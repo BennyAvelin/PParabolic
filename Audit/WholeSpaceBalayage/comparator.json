@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Audit.WholeSpaceBalayage.Challenge",
+  "solution_module": "Audit.WholeSpaceBalayage.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.WholeSpaceBalayage.wholeSpaceCompactBalayage_bounds",
+    "PParabolic.Comparator.WholeSpaceBalayage.wholeSpaceCompactBalayage_eq_zero_of_before",
+    "PParabolic.Comparator.WholeSpaceBalayage.capacitaryPotential_le_wholeSpaceCompactBalayage",
+    "PParabolic.Comparator.WholeSpaceBalayage.wholeSpaceCompactBalayage_le_ball_add",
+    "PParabolic.Comparator.WholeSpaceBalayage.exists_cofinal_compact_ball_references",
+    "PParabolic.Comparator.WholeSpaceBalayage.wholeSpaceCompactBalayage_tendsto",
+    "PParabolic.Comparator.WholeSpaceBalayage.existsUnique_wholeSpaceCompactBalayage_exhaustion",
+    "PParabolic.Comparator.WholeSpaceBalayage.wholeSpaceCompactBalayage_le_cumulative_singular",
+    "PParabolic.Comparator.WholeSpaceBalayage.exists_reception_wholeSpaceCompactBalayage_le_cumulative_singular"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

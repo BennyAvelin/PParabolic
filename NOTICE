@@ -1,0 +1,25 @@
+PParabolic
+Copyright (c) 2026 Benny Avelin and Mikko Parviainen
+
+This project is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It contains code adapted from the following third-party projects, each
+licensed under the Apache License, Version 2.0. The affected files say so in
+their headers, and the corresponding license texts are in licenses/.
+
+- CoarseGraining: a Lean 4 formalization of Coarse-Graining Theory for
+  Elliptic Equations, by Scott Armstrong, Tuomo Kuusi et al.
+  https://github.com/scottnarmstrong/CoarseGraining
+  licenses/CoarseGraining-APACHE-2.0.txt
+
+- nemytskii-lebesgue, by madvorak
+  https://github.com/madvorak/nemytskii-lebesgue
+  licenses/NemytskiiLebesgue-APACHE-2.0.txt
+
+- utilities-zcu, by madvorak
+  https://github.com/madvorak/utilities-zcu
+  licenses/UtilitiesZCU-APACHE-2.0.txt
+
+Some proofs adapt arguments from Mathlib (https://github.com/leanprover-community/mathlib4),
+also licensed under the Apache License, Version 2.0; those files credit the
+original Mathlib authors.

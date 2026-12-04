@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Audit.ReferenceCapacity.Challenge",
+  "solution_module": "Audit.ReferenceCapacity.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.ReferenceCapacity.capacitaryPotential_restriction_and_continuation",
+    "PParabolic.Comparator.ReferenceCapacity.capacitaryMeasure_continuation",
+    "PParabolic.Comparator.ReferenceCapacity.parabolicCapacity_eq_sup",
+    "PParabolic.Comparator.ReferenceCapacity.parabolicCapacity_top_independent",
+    "PParabolic.Comparator.ReferenceCapacity.continuationPotential_mono_reference",
+    "PParabolic.Comparator.ReferenceCapacity.capacitaryPotential_le_of_isSuperparabolic",
+    "PParabolic.Comparator.ReferenceCapacity.capacity_added_time_slice",
+    "PParabolic.Comparator.ReferenceCapacity.capacity_time_slice",
+    "PParabolic.Comparator.ReferenceCapacity.exists_capacity_rough_product_lower_bound",
+    "PParabolic.Comparator.ReferenceCapacity.exists_parabolicCapacity_height_comparison",
+    "PParabolic.Comparator.ReferenceCapacity.exists_penalty_family_degenerate",
+    "PParabolic.Comparator.ReferenceCapacity.exists_potential_union_sub_le",
+    "PParabolic.Comparator.ReferenceCapacity.exists_reception_saturation_finite_cumulative",
+    "PParabolic.Comparator.ReferenceCapacity.exists_variationalCapacity_comparison",
+    "PParabolic.Comparator.ReferenceCapacity.source_restriction"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

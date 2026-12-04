@@ -1,0 +1,22 @@
+# Local environment and Lean build files
+.agents/
+.aws/
+.codex/
+.lake/
+build/
+
+# Generated LaTeX files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# Generated Python tooling files
+__pycache__/
+*.pyc
+
+# Comparator output
+/comparator-receipts/

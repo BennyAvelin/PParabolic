@@ -1,0 +1,45 @@
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+
+module
+
+public import PParabolic.GeneralReference.AdmissibleSources
+public import PParabolic.GeneralReference.Balayage
+public import PParabolic.GeneralReference.CapacitaryMeasure
+public import PParabolic.GeneralReference.CapacitaryPotential
+public import PParabolic.GeneralReference.Capacity.DatumExtensionality
+public import PParabolic.GeneralReference.Capacity.EllipticComparison
+public import PParabolic.GeneralReference.Capacity.TimeScaling
+public import PParabolic.GeneralReference.Capacity.UnitHeightDatum
+public import PParabolic.GeneralReference.CapacityDatum
+public import PParabolic.GeneralReference.CompactObstacle
+public import PParabolic.GeneralReference.Continuation
+public import PParabolic.GeneralReference.Continuation.BalayageOrder
+public import PParabolic.GeneralReference.Continuation.ZeroReferenceValues
+public import PParabolic.GeneralReference.ContinuationMeasure
+public import PParabolic.GeneralReference.ContinuationPotential
+public import PParabolic.GeneralReference.Cylinder
+public import PParabolic.GeneralReference.EllipticCapacity
+public import PParabolic.GeneralReference.Geometry.CompactInteriorCutoff
+public import PParabolic.GeneralReference.Geometry.LargeBallReference
+public import PParabolic.GeneralReference.HasZeroReferenceValues
+public import PParabolic.GeneralReference.IsPotentialRieszMeasure
+public import PParabolic.GeneralReference.IsReferenceDomain
+public import PParabolic.GeneralReference.MaxObstacle
+public import PParabolic.GeneralReference.Obstacle.DatumExtensionality
+public import PParabolic.GeneralReference.ObstacleDatum
+public import PParabolic.GeneralReference.ObstacleMeasure
+public import PParabolic.GeneralReference.ObstacleOfCylinder
+public import PParabolic.GeneralReference.ObstaclePotential
+public import PParabolic.GeneralReference.OfBall
+public import PParabolic.GeneralReference.ParabolicCapacity
+public import PParabolic.GeneralReference.Reduction
+public import PParabolic.GeneralReference.Reference.ContinuationGeometry
+public import PParabolic.GeneralReference.Reference.Restriction
+public import PParabolic.GeneralReference.ReferenceCylinder
+public import PParabolic.GeneralReference.ReferenceDomain
+public import PParabolic.GeneralReference.VariationalCapacity
+public import PParabolic.GeneralReference.WholeSpaceCompactBalayage

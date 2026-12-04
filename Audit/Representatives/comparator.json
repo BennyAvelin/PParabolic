@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Audit.Representatives.Challenge",
+  "solution_module": "Audit.Representatives.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.Representatives.exists_continuous_ball_evolution_representative_Ioc",
+    "PParabolic.Comparator.Representatives.exists_singular_lower_bound",
+    "PParabolic.Comparator.Representatives.exists_continuous_forced_slab_representative",
+    "PParabolic.Comparator.Representatives.exists_continuous_forced_global_representative",
+    "PParabolic.Comparator.Representatives.continuous_representative_eq_l1_path_every_slice",
+    "PParabolic.Comparator.Representatives.continuous_representative_eq_hpath_every_slice",
+    "PParabolic.Comparator.Representatives.exists_forced_flux_bound_of_energy",
+    "PParabolic.Comparator.Representatives.exists_short_time_growth_bound_of_energy",
+    "PParabolic.Comparator.Representatives.exists_forced_waiting_representative"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

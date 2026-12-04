@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "statements": [
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Equation.Reaction.exists_measurable_reaction_repair",
+      "module": "PParabolic.Equation.Reaction.ExistsMeasurableReactionRepair",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "exists_measurable_reaction_repair_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Equation.Reaction.exists_common_spatial_set_cell_averages",
+      "module": "PParabolic.Equation.Reaction.ExistsCommonSpatialSetCellAverages",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "exists_common_spatial_set_cell_averages_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Existence.Rothe.exists_weak_derivative_of_euler_limits",
+      "module": "PParabolic.Existence.Rothe.Limits.ExistsWeakDerivativeOfEulerLimits",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "exists_weak_derivative_of_euler_limits_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Existence.Rothe.exists_weak_derivative_of_bounded_limits",
+      "module": "PParabolic.Existence.Rothe.Limits.ExistsWeakDerivativeOfBoundedLimits",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "exists_weak_derivative_of_bounded_limits_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Existence.Rothe.integral_euler_equation_all_tests",
+      "module": "PParabolic.Existence.Rothe.IntegralEulerEquationAllTests",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "integral_euler_equation_all_tests_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.FunctionSpaces.Evolution.eLpNorm_uniformTimeAverageProfile_sub_le",
+      "module": "PParabolic.FunctionSpaces.TimeDependent.Averaging.ELpNormUniformTimeAverageProfileSubLe",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "eLpNorm_uniformTimeAverageProfile_sub_le_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Existence.Rothe.integral_equation_of_weak_strong_limits",
+      "module": "PParabolic.Existence.Rothe.Limits.IntegralEquationOfWeakStrongLimits",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "integral_equation_of_weak_strong_limits_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Existence.Rothe.initial_trace_and_boundary_identity_of_euler_limits",
+      "module": "PParabolic.Existence.Rothe.Limits.InitialTraceAndBoundaryIdentityOfEulerLimits",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "initial_trace_and_boundary_identity_of_euler_limits_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.FunctionSpaces.DirichletSpace.exists_initial_euler_approximation_pos",
+      "module": "PParabolic.Existence.Rothe.Initialization.ExistsInitialEulerApproximationPos",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "exists_initial_euler_approximation_pos_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Analysis.memLp_and_tendsto_eLpNorm_superposition",
+      "module": "PParabolic.Analysis.Superposition.MemLpAndTendstoELpNormSuperposition",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "memLp_and_tendsto_eLpNorm_superposition_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub",
+      "module": "PParabolic.Equation.Reaction.PartitionAverageReactionConvergence",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "tendsto_eLpNorm_frozenPartitionAverage_sub_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub_pos",
+      "module": "PParabolic.Equation.Reaction.PositivePartitionAverageReactionConvergence",
+      "comparator_group": "RotheReaction",
+      "anchor_id": "tendsto_eLpNorm_frozenPartitionAverage_sub_pos_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_averaged_shifted_flux_bound",
+      "module": "PParabolic.Equation.Weak.FluxBounds.ExistsAveragedShiftedFluxBound",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "exists_averaged_shifted_flux_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.integral_inner_interval_average_product",
+      "module": "PParabolic.FunctionSpaces.TimeDependent.Averaging.IntegralInnerIntervalAverageProduct",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "integral_inner_interval_average_product_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.interval_average_product_pairing_error_and_weak_limit_iff",
+      "module": "PParabolic.FunctionSpaces.TimeDependent.Averaging.IntervalAverageProductPairingErrorAndWeakLimitIff",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "interval_average_product_pairing_error_and_weak_limit_iff_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.tendsto_interval_average_profile",
+      "module": "PParabolic.FunctionSpaces.TimeDependent.Averaging.TendstoIntervalAverageProfile",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "tendsto_interval_average_profile_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_negative_part_test",
+      "module": "PParabolic.Comparison.Weak.NegativePart.ExistsNegativePartTest",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "exists_negative_part_test_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.nonneg_of_homogeneous_and_nonnegative_lift",
+      "module": "PParabolic.Comparison.Weak.NegativePart.NonnegOfHomogeneousAndNonnegativeLift",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "nonneg_of_homogeneous_and_nonnegative_lift_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.weighted_shifted_power_balance",
+      "module": "PParabolic.Equation.Weak.Energy.WeightedShiftedPowerBalance",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "weighted_shifted_power_balance_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_weighted_shifted_power_bound",
+      "module": "PParabolic.Equation.Weak.Energy.ExistsWeightedShiftedPowerBound",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "exists_weighted_shifted_power_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_homogeneous_flux_power_bound",
+      "module": "PParabolic.Equation.Weak.FluxBounds.ExistsHomogeneousFluxPowerBound",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "exists_homogeneous_flux_power_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.ae_homogeneous_dual_equation_of_distribution",
+      "module": "PParabolic.Equation.Weak.Distribution.AeHomogeneousDualEquationOfDistribution",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "ae_homogeneous_dual_equation_of_distribution_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_forcedDifference_gradient_bound",
+      "module": "PParabolic.Equation.Weak.Energy.ExistsForcedDifferenceGradientBound",
+      "comparator_group": "WeakEquation",
+      "anchor_id": "exists_forcedDifference_gradient_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_continuous_ball_evolution_representative_Ioc",
+      "module": "PParabolic.Regularity.Continuity.Representatives.ExistsContinuousBallEvolutionRepresentativeIoc",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_continuous_ball_evolution_representative_Ioc_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_singular_lower_bound",
+      "module": "PParabolic.Regularity.Singular.LowerBounds.ExistsSingularLowerBound",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_singular_lower_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_continuous_forced_slab_representative",
+      "module": "PParabolic.Regularity.Continuity.Representatives.ExistsContinuousForcedSlabRepresentative",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_continuous_forced_slab_representative_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_continuous_forced_global_representative",
+      "module": "PParabolic.Regularity.Continuity.Representatives.ExistsContinuousForcedGlobalRepresentative",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_continuous_forced_global_representative_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.continuous_representative_eq_l1_path_every_slice",
+      "module": "PParabolic.Regularity.Continuity.Representatives.ContinuousRepresentativeEqL1PathEverySlice",
+      "comparator_group": "Representatives",
+      "anchor_id": "continuous_representative_eq_l1_path_every_slice_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.continuous_representative_eq_hpath_every_slice",
+      "module": "PParabolic.Regularity.Continuity.Representatives.ContinuousRepresentativeEqHilbertPathEverySlice",
+      "comparator_group": "Representatives",
+      "anchor_id": "continuous_representative_eq_hpath_every_slice_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_forced_flux_bound_of_energy",
+      "module": "PParabolic.Equation.Weak.Energy.ExistsForcedFluxBoundOfEnergy",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_forced_flux_bound_of_energy_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_short_time_growth_bound_of_energy",
+      "module": "PParabolic.Regularity.Continuity.ShortTime.ExistsShortTimeGrowthBoundOfEnergy",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_short_time_growth_bound_of_energy_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_forced_waiting_representative",
+      "module": "PParabolic.Regularity.Continuity.ShortTime.ExistsForcedWaitingRepresentative",
+      "comparator_group": "Representatives",
+      "anchor_id": "exists_forced_waiting_representative_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_penalty_family_ball",
+      "module": "PParabolic.Capacity.Compact.Penalty.ExistsPenaltyFamilyBall",
+      "comparator_group": "CompactHeight",
+      "anchor_id": "exists_penalty_family_ball_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_parabolicCapacity_height_comparison",
+      "module": "PParabolic.Capacity.Intrinsic.HeightComparison.ExistsParabolicCapacityHeightComparison",
+      "comparator_group": "CompactHeight",
+      "anchor_id": "exists_parabolicCapacity_height_comparison_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_wholeSpaceCapacity_height_comparison",
+      "module": "PParabolic.Capacity.Intrinsic.HeightComparison.ExistsWholeSpaceCapacityHeightComparison",
+      "comparator_group": "CompactHeight",
+      "anchor_id": "exists_wholeSpaceCapacity_height_comparison_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_plateau_persistence",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.ExistsPlateauPersistence",
+      "comparator_group": "Plateau",
+      "anchor_id": "exists_plateau_persistence_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_plateau_loss",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.ExistsPlateauLoss",
+      "comparator_group": "Plateau",
+      "anchor_id": "exists_plateau_loss_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.has_initial_trace_at_least_of_continuousOn",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.HasInitialTraceAtLeastOfContinuousOn",
+      "comparator_group": "Plateau",
+      "anchor_id": "has_initial_trace_at_least_of_continuousOn_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.has_plateau_deficit_trace_of_initial_trace_at_least",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.HasPlateauDeficitTraceOfInitialTraceAtLeast",
+      "comparator_group": "Plateau",
+      "anchor_id": "has_plateau_deficit_trace_of_initial_trace_at_least_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.has_plateau_source_energy_of_energy_witness",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.HasPlateauSourceEnergyOfEnergyWitness",
+      "comparator_group": "Plateau",
+      "anchor_id": "has_plateau_source_energy_of_energy_witness_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_plateau_persistence_of_energy_trace",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.ExistsPlateauPersistenceOfEnergyTrace",
+      "comparator_group": "Plateau",
+      "anchor_id": "exists_plateau_persistence_of_energy_trace_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_plateau_loss_of_energy_trace",
+      "module": "PParabolic.Regularity.Degenerate.Plateau.ExistsPlateauLossOfEnergyTrace",
+      "comparator_group": "Plateau",
+      "anchor_id": "exists_plateau_loss_of_energy_trace_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.isReferenceDomain_euclideanBall",
+      "module": "PParabolic.GeneralReference.Geometry.IsReferenceDomainEuclideanBall",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "isReferenceDomain_euclideanBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_obstaclePotential",
+      "module": "PParabolic.GeneralReference.Obstacle.ExistsUniqueObstaclePotential",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_obstaclePotential_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_continuationPotential",
+      "module": "PParabolic.GeneralReference.Continuation.ExistsUniqueContinuationPotential",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_continuationPotential_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_capacitaryPotential",
+      "module": "PParabolic.GeneralReference.Capacity.ExistsUniqueCapacitaryPotential",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_capacitaryPotential_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_obstacleMeasure",
+      "module": "PParabolic.GeneralReference.Obstacle.ExistsUniqueObstacleMeasure",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_obstacleMeasure_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_continuationMeasure",
+      "module": "PParabolic.GeneralReference.Continuation.ExistsUniqueContinuationMeasure",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_continuationMeasure_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_capacitaryMeasure",
+      "module": "PParabolic.GeneralReference.Capacity.ExistsUniqueCapacitaryMeasure",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "existsUnique_capacitaryMeasure_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.balayage_properties",
+      "module": "PParabolic.GeneralReference.Obstacle.Balayage.BalayageProperties",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "balayage_properties_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.balayage_continuousOn",
+      "module": "PParabolic.GeneralReference.Obstacle.Balayage.BalayageContinuousOn",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "balayage_continuousOn_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.balayage_lateral_limit",
+      "module": "PParabolic.GeneralReference.Obstacle.Balayage.BalayageLateralLimit",
+      "comparator_group": "ReferenceExistence",
+      "anchor_id": "balayage_lateral_limit_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.ellipticCapacity_lt_top",
+      "module": "PParabolic.GeneralReference.Capacity.EllipticCapacityLtTop",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "ellipticCapacity_lt_top_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.obstaclePotential_characterization",
+      "module": "PParabolic.GeneralReference.Obstacle.ObstaclePotentialCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "obstaclePotential_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.balayage_ofBall",
+      "module": "PParabolic.GeneralReference.Obstacle.Balayage.BalayageOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "balayage_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_eq_ofBall",
+      "module": "PParabolic.GeneralReference.Reference.ExistsEqOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "exists_eq_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.continuationPotential_characterization",
+      "module": "PParabolic.GeneralReference.Continuation.ContinuationPotentialCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "continuationPotential_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.obstacleMeasure_characterization",
+      "module": "PParabolic.GeneralReference.Obstacle.ObstacleMeasureCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "obstacleMeasure_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryMeasure_characterization",
+      "module": "PParabolic.GeneralReference.Capacity.CapacitaryMeasureCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "capacitaryMeasure_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.continuationPotential_ofBall",
+      "module": "PParabolic.GeneralReference.Continuation.ContinuationPotentialOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "continuationPotential_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryPotential_characterization",
+      "module": "PParabolic.GeneralReference.Capacity.CapacitaryPotentialCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "capacitaryPotential_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.continuationMeasure_characterization",
+      "module": "PParabolic.GeneralReference.Continuation.ContinuationMeasureCharacterization",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "continuationMeasure_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryPotential_ofBall",
+      "module": "PParabolic.GeneralReference.Capacity.CapacitaryPotentialOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "capacitaryPotential_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryMeasure_ofBall",
+      "module": "PParabolic.GeneralReference.Capacity.CapacitaryMeasureOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "capacitaryMeasure_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.parabolicCapacity_ofBall",
+      "module": "PParabolic.GeneralReference.Capacity.ParabolicCapacityOfBall",
+      "comparator_group": "ReferenceIdentification",
+      "anchor_id": "parabolicCapacity_ofBall_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryPotential_restriction_and_continuation",
+      "module": "PParabolic.GeneralReference.Continuation.CapacitaryPotentialRestrictionAndContinuation",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "capacitaryPotential_restriction_and_continuation_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryMeasure_continuation",
+      "module": "PParabolic.GeneralReference.Continuation.CapacitaryMeasureContinuation",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "capacitaryMeasure_continuation_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.parabolicCapacity_eq_sup",
+      "module": "PParabolic.GeneralReference.Capacity.ParabolicCapacityEqSup",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "parabolicCapacity_eq_sup_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.parabolicCapacity_top_independent",
+      "module": "PParabolic.GeneralReference.Capacity.ParabolicCapacityTopIndependent",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "parabolicCapacity_top_independent_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.continuationPotential_mono_reference",
+      "module": "PParabolic.GeneralReference.Continuation.ContinuationPotentialMonoReference",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "continuationPotential_mono_reference_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryPotential_le_of_isSuperparabolic",
+      "module": "PParabolic.GeneralReference.Capacity.CapacitaryPotentialLeOfIsSuperparabolic",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "capacitaryPotential_le_of_isSuperparabolic_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacity_added_time_slice",
+      "module": "PParabolic.GeneralReference.Capacity.TimeSlice.CapacityAddedTimeSlice",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "capacity_added_time_slice_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacity_time_slice",
+      "module": "PParabolic.GeneralReference.Capacity.TimeSlice.CapacityTimeSlice",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "capacity_time_slice_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_capacity_rough_product_lower_bound",
+      "module": "PParabolic.GeneralReference.Capacity.ExistsCapacityRoughProductLowerBound",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "exists_capacity_rough_product_lower_bound_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_parabolicCapacity_height_comparison",
+      "module": "PParabolic.GeneralReference.Capacity.HeightComparison.ExistsParabolicCapacityHeightComparison",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "tierC_exists_parabolicCapacity_height_comparison_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_penalty_family_degenerate",
+      "module": "PParabolic.GeneralReference.Obstacle.ExistsPenaltyFamilyDegenerate",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "exists_penalty_family_degenerate_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_potential_union_sub_le",
+      "module": "PParabolic.GeneralReference.Capacity.ExistsPotentialUnionSubLe",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "exists_potential_union_sub_le_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_reception_saturation_finite_cumulative",
+      "module": "PParabolic.Wiener.Reception.ExistsReceptionSaturationFiniteCumulative",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "exists_reception_saturation_finite_cumulative_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_variationalCapacity_comparison",
+      "module": "PParabolic.GeneralReference.Capacity.ExistsVariationalCapacityComparison",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "exists_variationalCapacity_comparison_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.source_restriction",
+      "module": "PParabolic.GeneralReference.Capacity.SourceRestriction",
+      "comparator_group": "ReferenceCapacity",
+      "anchor_id": "source_restriction_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.weakHarnack_degenerate_ae_with_energy_constants",
+      "module": "PParabolic.Regularity.Degenerate.WeakHarnack.WeakHarnackDegenerateAeWithEnergyConstants",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "weakHarnack_degenerate_ae_with_energy_constants_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.weakHarnack_degenerate_ae",
+      "module": "PParabolic.Regularity.Degenerate.WeakHarnack.WeakHarnackDegenerateAe",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "weakHarnack_degenerate_ae_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.singular_initial_smoothing",
+      "module": "PParabolic.Regularity.Singular.Smoothing.SingularInitialSmoothing",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "singular_initial_smoothing_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.singular_local_smoothing",
+      "module": "PParabolic.Regularity.Singular.Smoothing.SingularLocalSmoothing",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "singular_local_smoothing_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.IsPParabolic.singular_smoothing_of_initial_trace",
+      "module": "PParabolic.Regularity.Singular.Smoothing.SingularSmoothingOfInitialTrace",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "singular_smoothing_of_initial_trace_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.IsSuperparabolic.isWeakSupersolution_of_locally_bounded",
+      "module": "PParabolic.Supersolutions.WeakFormulation.IsWeakSupersolutionOfLocallyBounded",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "isWeakSupersolution_of_locally_bounded_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.existsUnique_rieszMeasure_of_isSuperparabolic",
+      "module": "PParabolic.Supersolutions.WeakFormulation.ExistsUniqueRieszMeasureOfIsSuperparabolic",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "existsUnique_rieszMeasure_of_isSuperparabolic_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.superparabolicRieszMeasure_characterization",
+      "module": "PParabolic.Supersolutions.WeakFormulation.SuperparabolicRieszMeasureCharacterization",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "superparabolicRieszMeasure_characterization_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.exists_bounded_continuous_lower_obstacle_seed",
+      "module": "PParabolic.Obstacle.Approximation.ExistsBoundedContinuousLowerObstacleSeed",
+      "comparator_group": "RegularityRiesz",
+      "anchor_id": "exists_bounded_continuous_lower_obstacle_seed_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.wholeSpaceCompactBalayage_bounds",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageBounds",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "wholeSpaceCompactBalayage_bounds_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.wholeSpaceCompactBalayage_eq_zero_of_before",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageEqZeroOfBefore",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "wholeSpaceCompactBalayage_eq_zero_of_before_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.capacitaryPotential_le_wholeSpaceCompactBalayage",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.CapacitaryPotentialLeWholeSpaceCompactBalayage",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "capacitaryPotential_le_wholeSpaceCompactBalayage_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.wholeSpaceCompactBalayage_le_ball_add",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageLeBallAdd",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "wholeSpaceCompactBalayage_le_ball_add_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_cofinal_compact_ball_references",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.ExistsCofinalCompactBallReferences",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "exists_cofinal_compact_ball_references_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.wholeSpaceCompactBalayage_tendsto",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageTendsto",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "wholeSpaceCompactBalayage_tendsto_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.existsUnique_wholeSpaceCompactBalayage_exhaustion",
+      "module": "PParabolic.Capacity.WholeSpace.Balayage.ExistsUniqueWholeSpaceCompactBalayageExhaustion",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "existsUnique_wholeSpaceCompactBalayage_exhaustion_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.wholeSpaceCompactBalayage_le_cumulative_singular",
+      "module": "PParabolic.Wiener.Reception.WholeSpaceCompactBalayageLeCumulativeSingular",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "wholeSpaceCompactBalayage_le_cumulative_singular_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.GeneralReference.exists_reception_wholeSpaceCompactBalayage_le_cumulative_singular",
+      "module": "PParabolic.Wiener.Reception.ExistsReceptionWholeSpaceCompactBalayageLeCumulativeSingular",
+      "comparator_group": "WholeSpaceBalayage",
+      "anchor_id": "exists_reception_wholeSpaceCompactBalayage_le_cumulative_singular_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.not_summable_intrinsicWienerTerm_stationary_of_ellipticWienerDivergence",
+      "module": "PParabolic.Wiener.StationaryCylinder.NotSummableIntrinsicWienerTermStationaryOfEllipticWienerDivergence",
+      "comparator_group": "StationaryCylinder",
+      "anchor_id": "not_summable_intrinsicWienerTerm_stationary_of_ellipticWienerDivergence_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.isRegularBoundaryPoint_stationaryCylinder_of_elliptic",
+      "module": "PParabolic.Boundary.StationaryCylinder.IsRegularBoundaryPointStationaryCylinderOfElliptic",
+      "comparator_group": "StationaryCylinder",
+      "anchor_id": "isRegularBoundaryPoint_stationaryCylinder_of_elliptic_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.not_summable_ellipticWienerDensity_of_intrinsic_stationary",
+      "module": "PParabolic.Wiener.StationaryCylinder.NotSummableEllipticWienerDensityOfIntrinsicStationary",
+      "comparator_group": "StationaryCylinder",
+      "anchor_id": "not_summable_ellipticWienerDensity_of_intrinsic_stationary_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.not_summable_intrinsicWienerTerm_stationary_of_elliptic_regular",
+      "module": "PParabolic.Wiener.StationaryCylinder.NotSummableIntrinsicWienerTermStationaryOfEllipticRegular",
+      "comparator_group": "StationaryCylinder",
+      "anchor_id": "not_summable_intrinsicWienerTerm_stationary_of_elliptic_regular_v1"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.Boundary.Internal.Legacy.Necessity.potential_wiener_criterion",
+      "module": "PParabolic.Boundary.Necessity.PotentialWienerCriterion",
+      "comparator_group": "PotentialCriterion"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.wienerCriterion",
+      "module": "PParabolic.Boundary.API.PotentialCriterion",
+      "comparator_group": "PotentialCriterion"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.Boundary.Internal.Legacy.Necessity.intrinsic_wiener_criterion",
+      "module": "PParabolic.Boundary.Necessity.IntrinsicWienerCriterion",
+      "comparator_group": "IntrinsicCriterion"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.intrinsicWienerCertificate_exists",
+      "module": "PParabolic.Boundary.API.IntrinsicCriterion",
+      "comparator_group": "IntrinsicCriterion"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.wienerCriterion_intrinsic",
+      "module": "PParabolic.Boundary.API.IntrinsicCriterion",
+      "comparator_group": "IntrinsicCriterion"
+    },
+    {
+      "kind": "headline_api",
+      "lean_name": "PParabolic.wienerCriterion_intrinsic_reciprocal",
+      "module": "PParabolic.Boundary.API.IntrinsicCriterion",
+      "comparator_group": "IntrinsicCriterion"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.isResolutive",
+      "module": "PParabolic.Perron.API.Resolutivity"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.exteriorCone_regular",
+      "module": "PParabolic.Examples.API.ExteriorCone"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.lipschitzGraph_regular_degenerate",
+      "module": "PParabolic.Examples.API.LipschitzGraph"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.powerDomain_regular_iff_degenerate",
+      "module": "PParabolic.Examples.API.PowerDomain"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.logTube_regular",
+      "module": "PParabolic.Examples.API.LogTube"
+    }
+  ]
+}

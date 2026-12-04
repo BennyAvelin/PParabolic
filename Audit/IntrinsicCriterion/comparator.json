@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Audit.IntrinsicCriterion.Challenge",
+  "solution_module": "Audit.IntrinsicCriterion.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.IntrinsicCriterion.intrinsic_wiener_criterion",
+    "PParabolic.Comparator.IntrinsicCriterion.intrinsicWienerCertificate_exists",
+    "PParabolic.Comparator.IntrinsicCriterion.wienerCriterion_intrinsic",
+    "PParabolic.Comparator.IntrinsicCriterion.wienerCriterion_intrinsic_reciprocal"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

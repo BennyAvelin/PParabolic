@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Audit.ReferenceIdentification.Challenge",
+  "solution_module": "Audit.ReferenceIdentification.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.ReferenceIdentification.ellipticCapacity_lt_top",
+    "PParabolic.Comparator.ReferenceIdentification.obstaclePotential_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.balayage_ofBall",
+    "PParabolic.Comparator.ReferenceIdentification.exists_eq_ofBall",
+    "PParabolic.Comparator.ReferenceIdentification.continuationPotential_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.obstacleMeasure_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.capacitaryMeasure_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.continuationPotential_ofBall",
+    "PParabolic.Comparator.ReferenceIdentification.capacitaryPotential_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.continuationMeasure_characterization",
+    "PParabolic.Comparator.ReferenceIdentification.capacitaryPotential_ofBall",
+    "PParabolic.Comparator.ReferenceIdentification.capacitaryMeasure_ofBall",
+    "PParabolic.Comparator.ReferenceIdentification.parabolicCapacity_ofBall"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

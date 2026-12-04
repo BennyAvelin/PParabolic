@@ -1,0 +1,297 @@
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+module
+public import PParabolic.Supersolutions.Classes
+public import PParabolic.Analysis.LipschitzBoundary
+public import PParabolic.Existence.HomogeneousReplacement.Degenerate.SmoothLiftingSolution
+public import PParabolic.Elliptic.PoissonTimeData
+public import PParabolic.Dirichlet.LipschitzCylinder.DirichletBarriers.LateralCapData
+public import PParabolic.Dirichlet.LipschitzCylinder.DirichletBarriers.BottomBarriers
+public import PParabolic.Analysis.SmoothCompactApproximation
+public import PParabolic.Regularity.Continuity.HomogeneousRegularity.LocallyUniformLimit
+import PParabolic.Dirichlet.LipschitzCylinder.ContinuousDirichlet.PointwiseContraction
+import PParabolic.Dirichlet.LipschitzCylinder.ContinuousDirichlet.SmoothSingle
+namespace Wiener
+end Wiener
+namespace Wiener.Comparison
+end Wiener.Comparison
+
+public section
+noncomputable section
+open Set MeasureTheory Filter Wiener
+open Wiener.Replacement Wiener.Evolution
+open scoped Topology ENNReal ContDiff
+namespace Wiener.Comparison
+
+private theorem weakSolutionOn_mono {n : ℕ} (p : PParabolic.Exponent)
+    {U V : Set (PParabolic.Space n × ℝ)} (hVU : V ⊆ U)
+    (u : PParabolic.Space n × ℝ → ℝ) (hu : PParabolic.IsWeakSolution p U u) :
+    PParabolic.IsWeakSolution p V u := by
+  change PParabolic.Equation.Internal.SobolevFoundations.HasLocalBochnerSobolev p U u ∧
+    ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
+      PParabolic.Equation.LocalEnergy.Weak.HasCoherentSpatialGradient p U u G ∧
+      ∀ φ : PParabolic.Analysis.smoothTestSubmodule U,
+        (∫ y in U, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ y) = 0 at hu
+  rcases hu with ⟨hLocal, G, hG, hEquation⟩
+  change PParabolic.Equation.Internal.SobolevFoundations.HasLocalBochnerSobolev p V u ∧
+    ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
+      PParabolic.Equation.LocalEnergy.Weak.HasCoherentSpatialGradient p V u G ∧
+      ∀ φ : PParabolic.Analysis.smoothTestSubmodule V,
+        (∫ y in V, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ y) = 0
+  refine ⟨?_, ?_⟩
+  · change AEStronglyMeasurable u (volume.restrict V) ∧
+      ∀ (D : Set (PParabolic.Space n)) (hD : IsOpen D) (a b : ℝ), a < b →
+        IsCompact (closure (PParabolic.spaceTimeCylinder D a b)) →
+        closure (PParabolic.spaceTimeCylinder D a b) ⊆ V →
+          ∃ z : ℝ → PParabolic.Sobolev p hD,
+          MemLp z p.q (volume.restrict (Ioo a b)) ∧
+          ∀ᵐ t ∂volume.restrict (Ioo a b),
+            ((z t).val.fst : PParabolic.Space n → ℝ) =ᵐ[volume.restrict D]
+              fun x => u (x,t)
+    refine ⟨hLocal.1.mono_measure (Measure.restrict_mono hVU le_rfl), ?_⟩
+    intro D hD a b hab hcompact hsub
+    exact hLocal.2 D hD a b hab hcompact (hsub.trans hVU)
+  · refine ⟨G, ?_, ?_⟩
+    · change AEStronglyMeasurable G (volume.restrict V) ∧
+        ∀ (D : Set (PParabolic.Space n)) (hD : IsOpen D) (a b : ℝ), a < b →
+          IsCompact (closure (PParabolic.spaceTimeCylinder D a b)) →
+          closure (PParabolic.spaceTimeCylinder D a b) ⊆ V →
+          PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn p D a b u G
+      exact ⟨hG.1.mono_measure (Measure.restrict_mono hVU le_rfl),
+        fun D hD a b hab hcompact hsub =>
+          hG.2 D hD a b hab hcompact (hsub.trans hVU)⟩
+    · intro φ
+      let ψ : PParabolic.Analysis.smoothTestSubmodule U :=
+        ⟨φ, φ.property.1, φ.property.2.1, φ.property.2.2.trans hVU⟩
+      calc
+        (∫ y in V, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ y) =
+            ∫ y, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ y ∂volume := by
+          apply setIntegral_eq_integral_of_forall_compl_eq_zero
+          intro y hy
+          exact PParabolic.Equation.Internal.LocalEnergy.Weak.weakIntegrand_eq_zero_of_notMem_tsupport
+            p u G φ (fun hφ => hy (φ.property.2.2 hφ))
+        _ = ∫ y in U, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ y := by
+          symm
+          apply setIntegral_eq_integral_of_forall_compl_eq_zero
+          intro y hy
+          exact PParabolic.Equation.Internal.LocalEnergy.Weak.weakIntegrand_eq_zero_of_notMem_tsupport
+            p u G φ (fun hφ => hy (hVU (φ.property.2.2 hφ)))
+        _ = 0 := hEquation ψ
+
+private theorem equicontinuous_of_uniform_cauchy
+    {α : Type*} [PseudoMetricSpace α]
+    (u : ℕ → α → ℝ) (hu : ∀ j, Continuous (u j))
+    (hCauchy : ∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ i ≥ J, ∀ j ≥ J,
+      ∀ x : α, |u i x-u j x| < ε) :
+    Equicontinuous (fun j (x : α) => u j x) := by
+  intro x
+  unfold EquicontinuousAt
+  intro W hW
+  obtain ⟨ε, hε, hWs⟩ := Metric.uniformity_basis_dist.mem_iff.mp hW
+  obtain ⟨J, hJ⟩ := hCauchy (ε/3) (by positivity)
+  have hnear (j : ℕ) : ∀ᶠ y : α in 𝓝 x,
+      dist (u j x) (u j y) < ε/3 := by
+    have ht : Tendsto (u j) (𝓝 x) (𝓝 (u j x)) := (hu j).continuousAt
+    filter_upwards [ht.eventually (Metric.ball_mem_nhds _ (by positivity : 0 < ε/3))]
+      with y hy
+    simpa only [Metric.mem_ball, dist_comm] using hy
+  have hnearBig (j : ℕ) : ∀ᶠ y : α in 𝓝 x,
+      dist (u j x) (u j y) < ε := by
+    have ht : Tendsto (u j) (𝓝 x) (𝓝 (u j x)) := (hu j).continuousAt
+    filter_upwards [ht.eventually (Metric.ball_mem_nhds _ hε)] with y hy
+    simpa only [Metric.mem_ball, dist_comm] using hy
+  have hfinite : ∀ m : ℕ, ∀ᶠ y : α in 𝓝 x,
+      ∀ j < m, dist (u j x) (u j y) < ε := by
+    intro m
+    induction m with
+    | zero =>
+        filter_upwards [] with y
+        intro j hj
+        exact (Nat.not_lt_zero _ hj).elim
+    | succ m ih =>
+        filter_upwards [ih, hnearBig m] with y hy hlast
+        intro j hj
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hj with h | h
+        · exact hy j h
+        · subst j
+          exact hlast
+  filter_upwards [hfinite J, hnear J] with y hy hclose
+  intro j
+  apply hWs
+  by_cases hj : j < J
+  · change dist (u j x) (u j y) < ε
+    exact hy j hj
+  · have hJj : J ≤ j := Nat.le_of_not_gt hj
+    have hcx : dist (u j x) (u J x) < ε/3 := by
+      rw [Real.dist_eq]
+      exact hJ j hJj J le_rfl x
+    have hcy : dist (u J y) (u j y) < ε/3 := by
+      rw [Real.dist_eq]
+      exact hJ J le_rfl j hJj y
+    calc
+      dist (u j x) (u j y) ≤
+          dist (u j x) (u J x) + dist (u J x) (u j y) := dist_triangle _ _ _
+      _ ≤ dist (u j x) (u J x) +
+          (dist (u J x) (u J y) + dist (u J y) (u j y)) := by
+            have htri := dist_triangle (u J x) (u J y) (u j y)
+            nlinarith
+      _ < ε/3 + (ε/3 + ε/3) := add_lt_add hcx (add_lt_add hclose hcy)
+      _ ≤ ε := by ring_nf; exact le_rfl
+
+section FamilyFromSingle
+
+private theorem exists_closed_cylinder_smooth_solution_family_from_single
+    {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hp2 : p.val ≠ 2)
+    (D : Set (PParabolic.Space n)) (hD : IsOpen D) (hDc : IsConnected D)
+    (hDb : Bornology.IsBounded D) (hDl : PParabolic.Analysis.HasLipschitzBoundary D)
+    (a b δ : ℝ) (hab : a < b) (hδ : 0 < δ)
+    (hSingle : ∀ (F : PParabolic.Existence.Replacement.SmoothLifting D a (b+δ)),
+      ∃ (hext : a < b+δ) (he : 2*(n:ℝ)/((n:ℝ)+2) < p.val)
+        (W : PParabolic.FunctionSpaces.Evolution.HPath D a (b+δ)) (u : PParabolic.Space n × ℝ → ℝ),
+        PParabolic.Existence.Internal.Replacement.IsSmoothLiftedSolution hn p hD hDb he hext F 0 W ∧
+        ContinuousOn u (closure D ×ˢ Icc a b) ∧
+        PParabolic.IsWeakSolution p (D ×ˢ Ioo a (b+δ)) u ∧
+        (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime a (b+δ),
+          (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
+            (fun x => W t x+F.toFun (x,t.val))) ∧
+        (∀ z ∈ (closure D ×ˢ {a}) ∪ (frontier D ×ˢ Icc a b),
+          u z = F.toFun z))
+    (F : ℕ → PParabolic.Existence.Replacement.SmoothLifting D a (b+δ))
+    (e : PParabolic.Space n × ℝ → ℝ)
+    (_he : ContinuousOn e (closure D ×ˢ Icc a (b+δ)))
+    (hF : TendstoUniformlyOn (fun j => (F j).toFun) e atTop
+      (closure D ×ˢ Icc a (b+δ))) :
+    ∃ u : ℕ → PParabolic.Space n × ℝ → ℝ,
+      (∀ j, ContinuousOn (u j) (closure D ×ˢ Icc a b) ∧
+        PParabolic.IsWeakSolution p (D ×ˢ Ioo a (b+δ)) (u j) ∧
+        ∀ z ∈ (closure D ×ˢ {a}) ∪ (frontier D ×ˢ Icc a b), u j z = (F j).toFun z) ∧
+      Equicontinuous (fun j (z : closure D ×ˢ Icc a b) => u j z) ∧
+      (∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ i ≥ J, ∀ j ≥ J,
+        ∀ z ∈ closure D ×ˢ Icc a b, |u i z-u j z| < ε) := by
+  let K : Set (PParabolic.Space n × ℝ) := closure D ×ˢ Icc a b
+  let P : Set (PParabolic.Space n × ℝ) := (closure D ×ˢ {a}) ∪ (frontier D ×ˢ Icc a b)
+  let U : Set (PParabolic.Space n × ℝ) := D ×ˢ Ioo a (b+δ)
+  let V : Set (PParabolic.Space n × ℝ) := D ×ˢ Ioo a b
+  have hVU : V ⊆ U := by
+    intro z hz
+    exact ⟨hz.1, hz.2.1, lt_trans hz.2.2 (by linarith)⟩
+  have hPsubK (z : P) : (z : PParabolic.Space n × ℝ) ∈ K := by
+    change (z : PParabolic.Space n × ℝ) ∈ closure D ×ˢ Icc a b
+    rcases z.property with hbottom | hlateral
+    · rcases hbottom with ⟨hx, ht⟩
+      have ht' : (z : PParabolic.Space n × ℝ).2 = a := by simpa using ht
+      refine ⟨hx, ?_⟩
+      rw [ht']
+      exact ⟨le_rfl, hab.le⟩
+    · exact ⟨frontier_subset_closure hlateral.1, hlateral.2⟩
+  have hPsubsetK : P ⊆ K := by
+    intro z hz
+    exact hPsubK ⟨z, hz⟩
+  have hOne (j : ℕ) : ∃ u : PParabolic.Space n × ℝ → ℝ,
+      ContinuousOn u K ∧ PParabolic.IsWeakSolution p U u ∧
+      ∀ z ∈ P, u z = (F j).toFun z := by
+    obtain ⟨_, _, _, u, hsol, huC, huWeak, _, hboundary⟩ := hSingle (F j)
+    exact ⟨u, huC, huWeak, hboundary⟩
+  choose u huData using hOne
+  have hCauchy : ∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ i ≥ J, ∀ j ≥ J,
+      ∀ z ∈ K, |u i z-u j z| < ε := by
+    intro ε hε
+    have hKlarger : K ⊆ closure D ×ˢ Icc a (b+δ) := by
+      rintro z ⟨hx, ht, htb⟩
+      exact ⟨hx, ht, htb.trans (by linarith)⟩
+    have hFclose : ∀ᶠ j : ℕ in atTop, ∀ z ∈ K,
+        dist ((F j).toFun z) (e z) < ε/4 := by
+      have h := (Metric.tendstoUniformlyOn_iff.mp hF) (ε/4) (by linarith)
+      filter_upwards [h] with j hj
+      intro z hz
+      simpa only [dist_comm] using hj z (hKlarger hz)
+    obtain ⟨J, hJ⟩ := Filter.eventually_atTop.1 hFclose
+    refine ⟨J, ?_⟩
+    intro i hi j hj z hz
+    have hbd : ∀ z ∈ P, |u i z-u j z| ≤ ε/2 := by
+      intro z hz
+      have hzK : z ∈ K := hPsubsetK hz
+      have hFi : |u i z-e z| < ε/4 := by
+        rw [(huData i).2.2 z hz]
+        have hh := hJ i hi z hzK
+        rw [Real.dist_eq] at hh
+        exact hh
+      have hFj : |e z-u j z| < ε/4 := by
+        rw [(huData j).2.2 z hz]
+        have hh := hJ j hj z hzK
+        rw [Real.dist_eq] at hh
+        simpa only [abs_sub_comm] using hh
+      have habs : |u i z-u j z| < ε/2 := by
+        calc
+        |u i z-u j z| = |(u i z-e z)+(e z-u j z)| := by congr 1; ring
+        _ ≤ |u i z-e z|+|e z-u j z| := by
+          rw [← Real.norm_eq_abs, ← Real.norm_eq_abs, ← Real.norm_eq_abs]
+          exact norm_add_le _ _
+        _ < ε/4+ε/4 := add_lt_add hFi hFj
+        _ = ε/2 := by ring
+      exact habs.le
+    have hcontract := PParabolic.Dirichlet.Comparison.continuous_closed_cylinder_uniform_contraction
+      hn p hp hp2 D hD hDc hDb hDl a b hab (u i) (u j)
+      (huData i).1 (huData j).1
+      (weakSolutionOn_mono p hVU (u i) (huData i).2.1)
+      (weakSolutionOn_mono p hVU (u j) (huData j).2.1) (ε/2) hbd
+    exact lt_of_le_of_lt (hcontract z hz) (by linarith)
+  have hKcompact : IsCompact K := hDb.isCompact_closure.prod isCompact_Icc
+  have huK (j : ℕ) : Continuous (fun z : K => u j z) := by
+    apply continuousOn_iff_continuous_domRestrict.mp
+    exact (huData j).1
+  have hCauchyK : ∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ i ≥ J, ∀ j ≥ J,
+      ∀ z : K, |u i z-u j z| < ε := by
+    intro ε hε
+    obtain ⟨J, hJ⟩ := hCauchy ε hε
+    refine ⟨J, ?_⟩
+    intro i hi j hj z
+    exact hJ i hi j hj z z.property
+  have hequi := equicontinuous_of_uniform_cauchy
+    (fun j (z : K) => u j z) huK hCauchyK
+  refine ⟨u, ?_, ?_, hCauchy⟩
+  · intro j
+    exact ⟨(huData j).1, (huData j).2.1,
+      (huData j).2.2⟩
+  · simpa only [K] using hequi
+
+end FamilyFromSingle
+
+theorem _root_.PParabolic.Dirichlet.Internal.Comparison.exists_closed_cylinder_smooth_solution_family {n : ℕ} (hn : 2 ≤ n)
+    (p : PParabolic.Exponent) (hp : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hp2 : p.val ≠ 2)
+    (D : Set (PParabolic.Space n)) (hD : IsOpen D) (hDc : IsConnected D)
+    (hDb : Bornology.IsBounded D) (hDl : PParabolic.Analysis.HasLipschitzBoundary D)
+    (a b δ : ℝ) (hab : a < b) (hδ : 0 < δ)
+    (F : ℕ → PParabolic.Existence.Replacement.SmoothLifting D a (b+δ))
+    (e : PParabolic.Space n × ℝ → ℝ) (he : ContinuousOn e (closure D ×ˢ Icc a (b+δ)))
+    (hF : TendstoUniformlyOn (fun j => (F j).toFun) e atTop
+      (closure D ×ˢ Icc a (b+δ))) :
+    ∃ u : ℕ → PParabolic.Space n × ℝ → ℝ,
+      (∀ j, ContinuousOn (u j) (closure D ×ˢ Icc a b) ∧
+        PParabolic.IsWeakSolution p (D ×ˢ Ioo a (b+δ)) (u j) ∧
+        ∀ z ∈ (closure D ×ˢ {a}) ∪ (frontier D ×ˢ Icc a b), u j z = (F j).toFun z) ∧
+      Equicontinuous (fun j (z : closure D ×ˢ Icc a b) => u j z) ∧
+      (∀ ε : ℝ, 0 < ε → ∃ J : ℕ, ∀ i ≥ J, ∀ j ≥ J,
+        ∀ z ∈ closure D ×ˢ Icc a b, |u i z-u j z| < ε) := by
+  have hSingle : ∀ (F : PParabolic.Existence.Replacement.SmoothLifting D a (b+δ)),
+      ∃ (hext : a < b+δ) (he : 2*(n:ℝ)/((n:ℝ)+2) < p.val)
+        (W : PParabolic.FunctionSpaces.Evolution.HPath D a (b+δ)) (u : PParabolic.Space n × ℝ → ℝ),
+        PParabolic.Existence.Internal.Replacement.IsSmoothLiftedSolution hn p hD hDb he hext F 0 W ∧
+        ContinuousOn u (closure D ×ˢ Icc a b) ∧
+        PParabolic.IsWeakSolution p (D ×ˢ Ioo a (b+δ)) u ∧
+        (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime a (b+δ),
+          (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
+            (fun x => W t x+F.toFun (x,t.val))) ∧
+        (∀ z ∈ (closure D ×ˢ {a}) ∪ (frontier D ×ˢ Icc a b),
+          u z = F.toFun z) := by
+    intro F
+    exact PParabolic.Dirichlet.Internal.Comparison.exists_closed_cylinder_smooth_lifted_representative
+      hn p hp hp2 D hD hDc hDb hDl a b δ hab hδ F
+  exact Wiener.Comparison.exists_closed_cylinder_smooth_solution_family_from_single
+    hn p hp hp2 D hD hDc hDb hDl a b δ hab hδ hSingle F e he hF
+
+end Wiener.Comparison

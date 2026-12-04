@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Audit.Plateau.Challenge",
+  "solution_module": "Audit.Plateau.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.Plateau.exists_plateau_persistence",
+    "PParabolic.Comparator.Plateau.exists_plateau_loss",
+    "PParabolic.Comparator.Plateau.has_initial_trace_at_least_of_continuousOn",
+    "PParabolic.Comparator.Plateau.has_plateau_deficit_trace_of_initial_trace_at_least",
+    "PParabolic.Comparator.Plateau.has_plateau_source_energy_of_energy_witness",
+    "PParabolic.Comparator.Plateau.exists_plateau_persistence_of_energy_trace",
+    "PParabolic.Comparator.Plateau.exists_plateau_loss_of_energy_trace"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

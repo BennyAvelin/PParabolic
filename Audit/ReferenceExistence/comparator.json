@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Audit.ReferenceExistence.Challenge",
+  "solution_module": "Audit.ReferenceExistence.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.ReferenceExistence.isReferenceDomain_euclideanBall",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_obstaclePotential",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_continuationPotential",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_capacitaryPotential",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_obstacleMeasure",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_continuationMeasure",
+    "PParabolic.Comparator.ReferenceExistence.existsUnique_capacitaryMeasure",
+    "PParabolic.Comparator.ReferenceExistence.balayage_properties",
+    "PParabolic.Comparator.ReferenceExistence.balayage_continuousOn",
+    "PParabolic.Comparator.ReferenceExistence.balayage_lateral_limit"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

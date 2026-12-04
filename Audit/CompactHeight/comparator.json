@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Audit.CompactHeight.Challenge",
+  "solution_module": "Audit.CompactHeight.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.CompactHeight.exists_penalty_family_ball",
+    "PParabolic.Comparator.CompactHeight.exists_parabolicCapacity_height_comparison",
+    "PParabolic.Comparator.CompactHeight.exists_wholeSpaceCapacity_height_comparison"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

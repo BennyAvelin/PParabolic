@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Audit.RegularityRiesz.Challenge",
+  "solution_module": "Audit.RegularityRiesz.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.RegularityRiesz.weakHarnack_degenerate_ae_with_energy_constants",
+    "PParabolic.Comparator.RegularityRiesz.weakHarnack_degenerate_ae",
+    "PParabolic.Comparator.RegularityRiesz.singular_initial_smoothing",
+    "PParabolic.Comparator.RegularityRiesz.singular_local_smoothing",
+    "PParabolic.Comparator.RegularityRiesz.singular_smoothing_of_initial_trace",
+    "PParabolic.Comparator.RegularityRiesz.isWeakSupersolution_of_locally_bounded",
+    "PParabolic.Comparator.RegularityRiesz.existsUnique_rieszMeasure_of_isSuperparabolic",
+    "PParabolic.Comparator.RegularityRiesz.superparabolicRieszMeasure_characterization",
+    "PParabolic.Comparator.RegularityRiesz.exists_bounded_continuous_lower_obstacle_seed"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

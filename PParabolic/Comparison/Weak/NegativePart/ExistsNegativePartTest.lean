@@ -1,0 +1,64 @@
+-- FROZEN_ANCHOR_PREFIX_BEGIN
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+
+module
+
+public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Order.LowerComparison
+public import PParabolic.FunctionSpaces.API.DirichletValueMaps
+public import PParabolic.Analysis.API.ExponentGuards
+public import PParabolic.Comparison.Weak.NegativePart.ExistsNegativePartTest.Proof
+
+public section
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+noncomputable section
+open MeasureTheory Set Filter
+open scoped ENNReal Topology
+
+namespace PParabolic
+open FunctionSpaces FunctionSpaces.Evolution
+
+/-- Source (manuscript, `bridge:negative-part-membership`). -/
+theorem exists_negative_part_test
+    {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp2 : 2 < p.val)
+    {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)
+    {b T : ℝ} (hbt : b < T)
+    (U Z : HPath D b T)
+    (u : Time b T → Sobolev p ho)
+    (z : Time b T → DirichletSpace hn p ho hb)
+    (hu : MemLp u p.q (timeMeasure b T))
+    (hz : MemLp z p.q (timeMeasure b T))
+    (huU : ∀ᵐ t ∂timeMeasure b T,
+      (u t).val.fst =ᵐ[spatialMeasure D] (U.interior t : Space n → ℝ))
+    (hzZ : ∀ᵐ t ∂timeMeasure b T,
+      DirichletSpace.toValueLp (old_energy_exponent_bridge hn hp2) (z t) = Z.interior t)
+    (hU0 : ∀ᵐ t ∂timeMeasure b T, ∀ᵐ x ∂spatialMeasure D, 0 ≤ U.interior t x)
+    (hZ0 : Z (initialTime hbt) = 0) :
+    ∃ W : HPath D b T,
+      (∀ t : ClosedTime b T, W t = Lp.posPart (-(U + Z) t)) ∧
+      W (initialTime hbt) = 0 ∧
+      ∃ w : Time b T → DirichletSpace hn p ho hb,
+        MemLp w p.q (timeMeasure b T) ∧
+        (∀ᵐ t ∂timeMeasure b T,
+          DirichletSpace.toValueLp (old_energy_exponent_bridge hn hp2) (w t) = W.interior t) ∧
+        (∀ᵐ t ∂timeMeasure b T,
+          ((w t).gradientLp : Space n → HilbertVec n) =ᵐ[spatialMeasure D]
+            (fun x => if (U + Z).interior t x < 0 then
+              -((u t).val.snd x + (z t).gradientLp x) else 0)) ∧
+        ((∫ t, ‖w t‖ ^ p.val ∂timeMeasure b T) ≤
+          ∫ t, ∫ x, ‖(u t).val.snd x + (z t).gradientLp x‖ ^ p.val
+            ∂spatialMeasure D ∂timeMeasure b T) ∧
+        (eLpNorm w p.q (timeMeasure b T)).toReal ^ p.val ≤
+          ∫ t, ∫ x, ‖(u t).val.snd x + (z t).gradientLp x‖ ^ p.val
+            ∂spatialMeasure D ∂timeMeasure b T :=
+  -- FROZEN_ANCHOR_PROOF_BEGIN
+  by exact PParabolic.Internal.TierA.exists_negative_part_test (hZ0 := hZ0) (hU0 := hU0) (hzZ := hzZ) (huU := huU) (hz := hz) (hu := hu) (hp2 := hp2) ..
+  -- FROZEN_ANCHOR_PROOF_END
+
+-- FROZEN_ANCHOR_SUFFIX_BEGIN
+end PParabolic
+-- FROZEN_ANCHOR_SUFFIX_END

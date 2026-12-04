@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Audit.WeakEquation.Challenge",
+  "solution_module": "Audit.WeakEquation.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.WeakEquation.exists_averaged_shifted_flux_bound",
+    "PParabolic.Comparator.WeakEquation.integral_inner_interval_average_product",
+    "PParabolic.Comparator.WeakEquation.interval_average_product_pairing_error_and_weak_limit_iff",
+    "PParabolic.Comparator.WeakEquation.tendsto_interval_average_profile",
+    "PParabolic.Comparator.WeakEquation.exists_negative_part_test",
+    "PParabolic.Comparator.WeakEquation.nonneg_of_homogeneous_and_nonnegative_lift",
+    "PParabolic.Comparator.WeakEquation.weighted_shifted_power_balance",
+    "PParabolic.Comparator.WeakEquation.exists_weighted_shifted_power_bound",
+    "PParabolic.Comparator.WeakEquation.exists_homogeneous_flux_power_bound",
+    "PParabolic.Comparator.WeakEquation.ae_homogeneous_dual_equation_of_distribution",
+    "PParabolic.Comparator.WeakEquation.exists_forcedDifference_gradient_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

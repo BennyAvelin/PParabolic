@@ -1,0 +1,59 @@
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+
+module
+
+public import PParabolic.Elliptic.Barriers.SingularRadialFlux
+public import PParabolic.Elliptic.BoxUnion.UsePoissonMinimizer
+public import PParabolic.Elliptic.BoxUnion.UsePoissonPositiveParts
+public import PParabolic.Elliptic.BoxUnion.UsePoissonTime
+public import PParabolic.Elliptic.Capacity.LocalizedTests
+public import PParabolic.Elliptic.Capacity.SmoothCutoff
+public import PParabolic.Elliptic.Capacity.SmoothTestEnergy
+public import PParabolic.Elliptic.Capacity.StationaryMajorant
+public import PParabolic.Elliptic.Capacity.WienerDensityBounds
+public import PParabolic.Elliptic.Comparison.AffineLoadBounds
+public import PParabolic.Elliptic.ContinuousDirichlet.PoissonBase
+public import PParabolic.Elliptic.Dirichlet.AffineSolutions
+public import PParabolic.Elliptic.Dirichlet.CofinalSmoothApproximation
+public import PParabolic.Elliptic.Dirichlet.ContinuousPoissonCap
+public import PParabolic.Elliptic.Dirichlet.StationaryLift
+public import PParabolic.Elliptic.Dirichlet.TorsionScaling
+public import PParabolic.Elliptic.EllipticBoundaryCaps
+public import PParabolic.Elliptic.EllipticBoundaryDecay.Assembly
+public import PParabolic.Elliptic.EllipticBoundaryDecay.DegenerateClock
+public import PParabolic.Elliptic.EllipticBoundaryDecay.Foundation
+public import PParabolic.Elliptic.EllipticBoundaryDecay.SingularClock
+public import PParabolic.Elliptic.Equation.Structure
+public import PParabolic.Elliptic.Explicit.SquaredRadialFlux
+public import PParabolic.Elliptic.IsPHarmonic
+public import PParabolic.Elliptic.IsPSuperharmonic
+public import PParabolic.Elliptic.IsRegularBoundaryPoint
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.BoundaryControl
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.DegenerateContinuity
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.FullBoundaryContinuity
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.OriginalTailDecay
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.TailDecay
+public import PParabolic.Elliptic.LocalEnergy.Degenerate.TailDecayEnergyTesting
+public import PParabolic.Elliptic.PoissonTimeData
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.BarrierSobolev
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.BottomFluxFubini
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.BottomGraphSigned
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.BottomGraphSuper
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.C1FluxBridge
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.C1FluxFubini
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.FluxCompactFubini
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralCoherence
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralEnergy
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralFluxFubini
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralGraphSuper
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralIdentified
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralShiftGraph
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralShiftSigned
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LateralTensorSign
+public import PParabolic.Elliptic.Resolutivity.Dirichlet.GraphEnergyComparison.LiftSobolev
+public import PParabolic.Elliptic.UpperPerronClass
+public import PParabolic.Elliptic.WienerDensity

@@ -1,0 +1,64 @@
+-- FROZEN_ANCHOR_PREFIX_BEGIN
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+
+module
+
+public import PParabolic.Existence.HomogeneousReplacement.Degenerate.ShiftedDualProfileSource
+public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.StrongApproximation
+public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Discrete.Flux
+public import PParabolic.Equation.Weak.FluxBounds.ExistsAveragedShiftedFluxBound.Proof
+
+public section
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+noncomputable section
+open MeasureTheory Set Filter
+open scoped ENNReal Topology
+
+namespace PParabolic
+open FunctionSpaces FunctionSpaces.Evolution
+
+/-- Source (manuscript, `bridge:averaged-flux-bound`). -/
+theorem exists_averaged_shifted_flux_bound (p : Exponent) (hp2 : 2 < p.val) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (hn : 2 ≤ n)
+      (D : Set (Space n)) (ho : IsOpen D) (hb : Bornology.IsBounded D)
+      (b T : ℝ) (hbt : b < T) (N : ℕ) (hN : 0 < N)
+      (c : Fin (N + 1) → ClosedTime b T)
+      (hc : StrictMono (fun k => (c k).val))
+      (hfirst : (c 0).val = b) (hlast : (c (Fin.last N)).val = T)
+      (a : Space n × Time b T → HilbertVec n)
+      (ha : MemLp a p.q (spaceTimeMeasure D b T))
+      (z : Fin N → DirichletSpace hn p ho hb),
+    let Q := fun k : Fin N => {t : Time b T | (c k.castSucc).val < t.val ∧ t.val ≤ (c k.succ).val}
+    let Z := fun t : Time b T => ∑ k : Fin N, (Q k).indicator (fun _ => z k) t
+    let F := fun xt : Space n × Time b T =>
+      Equation.pFlux p (a xt + (Z xt.2).gradientLp xt.1) - Equation.pFlux p (a xt)
+    let rhs := C * ((eLpNorm a p.q (spaceTimeMeasure D b T)).toReal ^ (p.val - 1) +
+      (eLpNorm Z p.q (timeMeasure b T)).toReal ^ (p.val - 1))
+    MemLp Z p.q (timeMeasure b T) ∧
+    MemLp F p.dual.q (spaceTimeMeasure D b T) ∧
+    ∃ Fprofile : Time b T → Lp (HilbertVec n) p.dual.q (spatialMeasure D),
+      StronglyMeasurable Fprofile ∧
+      MemLp Fprofile p.dual.q (timeMeasure b T) ∧
+      (∀ᵐ t ∂timeMeasure b T,
+        (Fprofile t : Space n → HilbertVec n) =ᵐ[spatialMeasure D] (fun x => F (x,t))) ∧
+      let K := DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)
+      let B := fun t : Time b T => ∑ k : Fin N, (Q k).indicator
+        (fun _ => ((c k.succ).val - (c k.castSucc).val)⁻¹ •
+          ∫ s in Q k, K (Fprofile s) ∂timeMeasure b T) t
+      AEStronglyMeasurable F (spaceTimeMeasure D b T) ∧
+      MemLp B p.dual.q (timeMeasure b T) ∧
+      (eLpNorm B p.dual.q (timeMeasure b T)).toReal ≤ rhs ∧
+      (eLpNorm F p.dual.q (spaceTimeMeasure D b T)).toReal ≤ rhs ∧
+      (eLpNorm Fprofile p.dual.q (timeMeasure b T)).toReal ≤ rhs :=
+  -- FROZEN_ANCHOR_PROOF_BEGIN
+  by exact PParabolic.Internal.TierA.exists_averaged_shifted_flux_bound (hp2 := hp2) ..
+  -- FROZEN_ANCHOR_PROOF_END
+
+-- FROZEN_ANCHOR_SUFFIX_BEGIN
+end PParabolic
+-- FROZEN_ANCHOR_SUFFIX_END

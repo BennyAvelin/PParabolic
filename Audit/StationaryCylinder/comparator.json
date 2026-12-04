@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Audit.StationaryCylinder.Challenge",
+  "solution_module": "Audit.StationaryCylinder.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.StationaryCylinder.not_summable_intrinsicWienerTerm_stationary_of_ellipticWienerDivergence",
+    "PParabolic.Comparator.StationaryCylinder.isRegularBoundaryPoint_stationaryCylinder_of_elliptic",
+    "PParabolic.Comparator.StationaryCylinder.not_summable_ellipticWienerDensity_of_intrinsic_stationary",
+    "PParabolic.Comparator.StationaryCylinder.not_summable_intrinsicWienerTerm_stationary_of_elliptic_regular"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

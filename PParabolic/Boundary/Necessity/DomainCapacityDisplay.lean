@@ -1,0 +1,36 @@
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+module
+public import PParabolic.Boundary.Necessity.TracesAndIntrinsicTerms
+namespace Wiener
+end Wiener
+namespace Wiener.Necessity
+end Wiener.Necessity
+
+public section
+noncomputable section
+namespace Wiener.Necessity
+open Set Wiener Wiener.Capacity
+open scoped ENNReal
+
+/-- Capacity decreases on nested ball references for the same compact set. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.necessity_domain_capacity_display {n : ℕ} (hn : 2 ≤ n)
+    (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (R₀ R₁ b₀ c₀ b₁ c₁ a : ℝ) (hR₀ : 0 < R₀) (hR₁ : 0 < R₁)
+    (hR : closure (PParabolic.euclideanBall (n := n) R₀) ⊆ PParabolic.euclideanBall R₁)
+    (hb : b₁ < b₀) (hbc : b₀ < c₀) (hc : c₀ < c₁) (ha : 0 < a)
+    (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)
+    (hKQ : K ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R₀) b₀ c₀) :
+    let d₀ : PParabolic.CapacityDatum n := ⟨R₀,b₀,c₀,a,K,hR₀,hbc,ha,hK,hKQ⟩
+    let d₁ : PParabolic.CapacityDatum n := ⟨R₁,b₁,c₁,a,K,hR₁,hb.trans (hbc.trans hc),ha,hK,
+      fun _ hz => ⟨hR (subset_closure (hKQ hz).1),hb.trans (hKQ hz).2.1,(hKQ hz).2.2.trans hc⟩⟩
+    PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp d₁ ≤ PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp d₀ ∧
+    (PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp d₁).toReal ≤ (PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp d₀).toReal := by
+  exact PParabolic.Boundary.Internal.Necessity.necessity_domain_capacity_compact_continuity_use_source hn p hp R₀ R₁ b₀ c₀ b₁ c₁ a
+    hR₀ hR₁ hR hb hbc hc ha K hK hKQ
+
+end Wiener.Necessity

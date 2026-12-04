@@ -1,0 +1,24 @@
+{
+  "challenge_module": "Audit.RotheReaction.Challenge",
+  "solution_module": "Audit.RotheReaction.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.RotheReaction.exists_measurable_reaction_repair",
+    "PParabolic.Comparator.RotheReaction.exists_common_spatial_set_cell_averages",
+    "PParabolic.Comparator.RotheReaction.exists_weak_derivative_of_euler_limits",
+    "PParabolic.Comparator.RotheReaction.exists_weak_derivative_of_bounded_limits",
+    "PParabolic.Comparator.RotheReaction.integral_euler_equation_all_tests",
+    "PParabolic.Comparator.RotheReaction.eLpNorm_uniformTimeAverageProfile_sub_le",
+    "PParabolic.Comparator.RotheReaction.integral_equation_of_weak_strong_limits",
+    "PParabolic.Comparator.RotheReaction.initial_trace_and_boundary_identity_of_euler_limits",
+    "PParabolic.Comparator.RotheReaction.exists_initial_euler_approximation_pos",
+    "PParabolic.Comparator.RotheReaction.memLp_and_tendsto_eLpNorm_superposition",
+    "PParabolic.Comparator.RotheReaction.tendsto_eLpNorm_frozenPartitionAverage_sub",
+    "PParabolic.Comparator.RotheReaction.tendsto_eLpNorm_frozenPartitionAverage_sub_pos"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

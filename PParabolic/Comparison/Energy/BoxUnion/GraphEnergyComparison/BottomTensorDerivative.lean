@@ -1,0 +1,64 @@
+/-
+Copyright (c) 2026 Benny Avelin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benny Avelin
+-/
+module
+public import PParabolic.Comparison.Energy.BoxUnion.GraphEnergyComparison.BarrierDerivative
+public import PParabolic.Comparison.Energy.BoxUnion.GraphEnergyComparison.TensorValueBridge
+namespace Wiener
+end Wiener
+namespace Wiener.Resolutivity
+end Wiener.Resolutivity
+namespace Wiener.Resolutivity.Dirichlet
+end Wiener.Resolutivity.Dirichlet
+
+@[expose] public section
+noncomputable section
+open Wiener MeasureTheory Set Filter
+open scoped ENNReal Topology
+namespace Wiener.Resolutivity.Dirichlet
+section
+variable {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (hD : IsOpen D)
+local instance _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottomTensorGraphAdd : NormedAddCommGroup (PParabolic.MixedGraph p hD) := inferInstance
+local instance _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottomTensorGraphSpace : NormedSpace ℝ (PParabolic.MixedGraph p hD) := PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD
+local instance _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottomTensorDualAdd : NormedAddCommGroup (StrongDual ℝ (PParabolic.MixedGraph p hD)) := by
+  exact @ContinuousLinearMap.toNormedAddCommGroup ℝ ℝ (PParabolic.MixedGraph p hD) ℝ
+    (inferInstance : NormedAddCommGroup (PParabolic.MixedGraph p hD))
+    inferInstance inferInstance inferInstance
+    (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD) inferInstance (RingHom.id ℝ) inferInstance
+local instance _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottomTensorDualSpace : NormedSpace ℝ (StrongDual ℝ (PParabolic.MixedGraph p hD)) := by
+  exact @ContinuousLinearMap.toNormedSpace ℝ ℝ (PParabolic.MixedGraph p hD) ℝ
+    (inferInstance : SeminormedAddCommGroup (PParabolic.MixedGraph p hD))
+    inferInstance inferInstance inferInstance
+    (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD) inferInstance (RingHom.id ℝ) inferInstance
+    ℝ inferInstance inferInstance inferInstance
+
+theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottom_barrier_tensor_derivative (hDb : Bornology.IsBounded D)
+    {a b : ℝ} (hab : a < b) (x₀ : PParabolic.Space n) (K L : ℝ) :
+    ∃ U : PParabolic.FunctionSpaces.Evolution.HPath D a b,
+    ∃ e : PParabolic.FunctionSpaces.Evolution.Time a b → StrongDual ℝ (PParabolic.MixedGraph p hD),
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime a b, (U t : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
+        fun x => PParabolic.Equation.Internal.Comparison.bottomPowerBarrier p x₀ a K L (x,t.val)) ∧
+      MemLp e p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) ∧
+      (∀ t : PParabolic.FunctionSpaces.Evolution.Time a b, ∀ v : PParabolic.MixedGraph p hD,
+        e t v = L * ∫ x, PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD v x ∂PParabolic.FunctionSpaces.spatialMeasure D) ∧
+      (∀ (v : PParabolic.MixedGraph p hD) (φ : ℝ → ℝ),
+        ContDiff ℝ (⊤ : ℕ∞) φ → HasCompactSupport φ → tsupport φ ⊆ Ioo a b →
+        (∫ t : PParabolic.FunctionSpaces.Evolution.Time a b, e t v*φ t.val ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b) =
+        -(∫ t : PParabolic.FunctionSpaces.Evolution.Time a b, inner ℝ (U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
+          (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD v)*deriv φ t.val ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b)) ∧
+      (∀ (t : PParabolic.FunctionSpaces.Evolution.Time a b) (z : PParabolic.MixedGraph p hD) (φ : PParabolic.Space n → ℝ),
+        (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD z : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] φ →
+        ∀ θ : ℝ → ℝ, e t (θ t.val • z) =
+          L * ∫ x, φ x * θ t.val ∂PParabolic.FunctionSpaces.spatialMeasure D) := by
+  have hbase := @PParabolic.Comparison.Internal.Resolutivity.Dirichlet.bottom_barrier_lift_distributional n p D hD hDb a b hab x₀ K L
+  obtain ⟨U,e,hU,he,hev,hi⟩ := hbase
+  refine ⟨U,e,hU,he,hev,hi,?_⟩
+  intro t z φ hz θ
+  rw [hev]
+  congr 1
+  exact integral_congr_ae (PParabolic.Comparison.Internal.Resolutivity.Dirichlet.source_tensor_graph_value p hD z φ hz θ t.val)
+end
+end Wiener.Resolutivity.Dirichlet
+end

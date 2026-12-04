@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Audit.PotentialCriterion.Challenge",
+  "solution_module": "Audit.PotentialCriterion.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.PotentialCriterion.potential_wiener_criterion",
+    "PParabolic.Comparator.PotentialCriterion.wienerCriterion"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
