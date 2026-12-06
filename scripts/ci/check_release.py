@@ -325,14 +325,6 @@ def lean_char_literal_end(source: str, start: int) -> int | None:
     return None
 
 
-def has_proof_hole(source: str) -> bool:
-    return re.search(r"\b(?:sorry|admit)\b", strip_comments_and_strings(source)) is not None
-
-
-def has_unconfigured_proof_hole(path: Path, source: str, configured_challenges: set[Path]) -> bool:
-    return path.resolve() not in configured_challenges and has_proof_hole(source)
-
-
 def library_lean_files() -> list[Path]:
     files: list[Path] = []
     for top in ("PParabolic", "Audit"):
@@ -674,12 +666,12 @@ def validate_theorem_index(
         kind_counts[kind] += 1
 
     if (
-        kind_counts["frozen_theorem"] != 102
+        kind_counts["frozen_theorem"] != 107
         or kind_counts["headline_api"] != 6
         or kind_counts["axiom_audit_only"] != 5
     ):
         errors.append(
-            f"{THEOREM_INDEX.relative_to(ROOT)}: expected 102 frozen theorems, six comparator API statements, "
+            f"{THEOREM_INDEX.relative_to(ROOT)}: expected 107 frozen theorems, six comparator API statements, "
             "and five axiom-audit-only statements"
         )
     for group, expected_targets in comparator_targets.items():
@@ -693,9 +685,9 @@ def validate_theorem_index(
             )
     for group in sorted(set(indexed_targets) - set(comparator_targets)):
         errors.append(f"{THEOREM_INDEX.relative_to(ROOT)}: indexed group has no validated comparator config: {group}")
-    if len(comparator_targets) != 13:
+    if len(comparator_targets) != 16:
         errors.append(
-            f"Audit comparator surface has {len(comparator_targets)} validated groups; expected 13"
+            f"Audit comparator surface has {len(comparator_targets)} validated groups; expected 16"
         )
 
 
@@ -833,14 +825,14 @@ def scan_release_text(paths: list[Path], errors: list[str]) -> None:
                     reported.add(label)
 
 
-def validate_generated_docs(errors: list[str]) -> None:
-    generator = ROOT / "scripts" / "release" / "gen_docs.py"
+def validate_generated_docs(errors: list[str], root: Path) -> None:
+    generator = root / "scripts" / "release" / "gen_docs.py"
     if not generator.is_file():
         errors.append("release documentation generator is missing: scripts/release/gen_docs.py")
         return
     result = subprocess.run(
         [sys.executable, str(generator), "--check"],
-        cwd=ROOT,
+        cwd=root,
         check=False,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -864,7 +856,25 @@ def main() -> int:
         "--release-tree", action="store_true",
         help="check a staged release tree using its files as the release inventory",
     )
+    parser.add_argument(
+        "--allow-registered-drafts", type=Path, metavar="MANIFEST",
+        help="allow proof holes validated by the development guard (requires --library-only)",
+    )
+    parser.add_argument(
+        "--generated-docs-root", type=Path, metavar="TREE",
+        help="check regenerated catalogue pages in a staging tree during a development landing",
+    )
     args = parser.parse_args()
+
+    draft_holes = {}
+    if args.allow_registered_drafts is not None:
+        if not args.library_only:
+            parser.error("--allow-registered-drafts requires --library-only")
+        from registered_drafts import validated_draft_holes
+
+        draft_holes = validated_draft_holes(ROOT, args.allow_registered_drafts)
+    if args.generated_docs_root is not None and args.allow_registered_drafts is None:
+        parser.error("--generated-docs-root requires --allow-registered-drafts")
 
     errors: list[str] = []
     if args.library_only:
@@ -885,7 +895,7 @@ def main() -> int:
         errors, release_mode=not args.library_only, tracked_paths=tracked_paths,
         comparator_targets=comparator_targets,
     )
-    validate_generated_docs(errors)
+    validate_generated_docs(errors, (args.generated_docs_root or ROOT).resolve())
     for path in files:
         relative = path.relative_to(ROOT)
         if not path.is_file():
@@ -894,8 +904,14 @@ def main() -> int:
         if path.is_symlink():
             errors.append(f"Lean source is a symlink: {relative}")
             continue
+        resolved = path.resolve()
+        allowed_holes = draft_holes.get(resolved, ())
         try:
-            source = path.read_text(encoding="utf-8")
+            # The guard records offsets in the original UTF-8 text, including line endings.
+            if allowed_holes:
+                source = path.read_bytes().decode("utf-8")
+            else:
+                source = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             errors.append(f"{relative}: cannot read UTF-8 source ({exc})")
             continue
@@ -905,7 +921,10 @@ def main() -> int:
         code = strip_comments_and_strings(source)
         if not re.match(r"\A[ \t\r\n]*module[ \t]*(?:\r?\n|\Z)", code):
             errors.append(f"{relative}: module must be the first command after comments")
-        if has_unconfigured_proof_hole(path, source, configured_challenges):
+        if resolved not in configured_challenges and any(
+            hole.span() not in allowed_holes or hole.group() != "sorry"
+            for hole in re.finditer(r"\b(?:sorry|admit)\b", code)
+        ):
             errors.append(f"{relative}: proof hole outside a configured comparator challenge")
 
     if args.library_only:

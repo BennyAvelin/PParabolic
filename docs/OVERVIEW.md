@@ -6,7 +6,7 @@ PParabolic formalizes results for the evolutionary $`p`$-Laplace equation
 u_t = \nabla\cdot(|\nabla u|^{p-2}\nabla u).
 ```
 
-The library develops weak space-time formulations, function spaces, solution construction, comparison and regularity estimates, superparabolic functions and their Riesz measures, obstacle potentials, capacities, Perron envelopes, and boundary criteria. See the [main results](THEOREMS.md) for the Wiener criteria, Perron resolutivity, geometric applications, and foundations. The [theorem and definition catalogue by area](theorems/README.md) records the public statements together with their source declarations and release audit status.
+The library develops weak space-time formulations, function spaces, solution construction, comparison and regularity estimates, superparabolic functions and their Riesz measures, obstacle potentials, capacities, Perron envelopes, and boundary criteria. See the [main results](THEOREMS.md) for the Wiener criteria, Perron resolutivity, geometric applications, the soda-can classification and barriers, and foundations. The [theorem and definition catalogue by area](theorems/README.md) records the public statements together with their source declarations and release audit status.
 
 The [references](REFERENCES.md) list the manuscript and works cited in the catalogue.
 

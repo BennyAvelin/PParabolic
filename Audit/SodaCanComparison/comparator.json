@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Audit.SodaCanComparison.Challenge",
+  "solution_module": "Audit.SodaCanComparison.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.SodaCanComparison.comparison_before"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

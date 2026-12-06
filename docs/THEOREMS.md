@@ -514,6 +514,181 @@ theorem lipschitzCriticalDomain_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : E
 
 **Definitions used:** [`PParabolic.Examples.lipschitzCriticalDomain`](theorems/Examples.md#theorem-pparabolic-examples-lipschitzcriticaldomain-a35f9e53), [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsRegularBoundaryPoint`](theorems/Perron.md#theorem-pparabolic-isregularboundarypoint-e1a645d8), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d)
 
+## Soda-can domains
+
+These results classify regularity for soda-can cusps, construct traditional barriers, give irregular examples with barriers, and establish comparison before a prescribed time.
+
+<a id="theorem-pparabolic-manuscript-sodacan-classification-2b87f7eb"></a>
+### `PParabolic.Manuscript.SodaCan.classification`
+
+**Audit status:** Comparator group: `SodaCanClassification`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/Classification.lean`](../PParabolic/Manuscript/SodaCan/Classification.lean#L25)
+
+**Reference:** AP26, Theorem 1.1.
+
+**Area entry:** [`PParabolic.Manuscript.SodaCan.classification`](theorems/Examples.md#theorem-pparabolic-manuscript-sodacan-classification-2b87f7eb)
+
+**Docstring**
+
+Theorem 1.1 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `thm:classification`, main.tex:253-263.
+
+**Plain-language statement**
+
+Let $`n\ge2`$, let $`p\gt1`$, and let $`l,\theta\gt0`$. For the soda-can cusp domain with parameters $`l,\theta`$, the origin is regular exactly when $`p\lt 2n/(n+1)`$ and $`p\lt l`$, or $`2n/(n+1)\le p\lt n`$ and $`p\le l`$, or $`n\le p`$.
+
+```lean
+theorem classification {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    let pStar : ℝ := 2 * (n : ℝ) / ((n : ℝ) + 1)
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      IsRegularBoundaryPoint p Θ ⟨0, h0⟩ ↔
+        (p.val < pStar ∧ p.val < l) ∨
+        (pStar ≤ p.val ∧ p.val < (n : ℝ) ∧ p.val ≤ l) ∨
+        (n : ℝ) ≤ p.val
+```
+
+**Definitions used:** [`PParabolic.Examples.cuspDomain`](theorems/Examples.md#theorem-pparabolic-examples-cuspdomain-52524d54), [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsRegularBoundaryPoint`](theorems/Perron.md#theorem-pparabolic-isregularboundarypoint-e1a645d8), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d)
+
+<a id="theorem-pparabolic-manuscript-sodacan-exists-traditionalbarrier-9c5fb17b"></a>
+### `PParabolic.Manuscript.SodaCan.exists_traditionalBarrier`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/TraditionalBarrier.lean`](../PParabolic/Manuscript/SodaCan/TraditionalBarrier.lean#L25)
+
+**Reference:** AP26, Theorem 1.2.
+
+**Area entry:** [`PParabolic.Manuscript.SodaCan.exists_traditionalBarrier`](theorems/Boundary.md#theorem-pparabolic-manuscript-sodacan-exists-traditionalbarrier-9c5fb17b)
+
+**Docstring**
+
+Theorem 1.2 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `thm:traditional-barrier`, main.tex:273-276.
+
+**Plain-language statement**
+
+For $`n\ge2`$, $`p\gt2`$, and $`l,\theta\gt0`$, there is a traditional barrier at the origin of the soda-can cusp domain.
+
+```lean
+theorem exists_traditionalBarrier {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 < p.val) (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      ∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ⟨0, h0⟩ w
+```
+
+**Definitions used:** [`PParabolic.Examples.cuspDomain`](theorems/Examples.md#theorem-pparabolic-examples-cuspdomain-52524d54), [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsTraditionalBarrier`](theorems/Boundary.md#theorem-pparabolic-istraditionalbarrier-c5b8e6cf), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d)
+
+<a id="theorem-pparabolic-manuscript-sodacan-irregular-and-has-traditionalbarrier-5c7af80c"></a>
+### `PParabolic.Manuscript.SodaCan.irregular_and_has_traditionalBarrier`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/OneBarrier.lean`](../PParabolic/Manuscript/SodaCan/OneBarrier.lean#L26)
+
+**Reference:** AP26, Corollary 1.3.
+
+**Area entry:** [`PParabolic.Manuscript.SodaCan.irregular_and_has_traditionalBarrier`](theorems/Examples.md#theorem-pparabolic-manuscript-sodacan-irregular-and-has-traditionalbarrier-5c7af80c)
+
+**Docstring**
+
+Corollary 1.3 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `cor:one-barrier`, main.tex:280-289.
+
+**Plain-language statement**
+
+For $`2\lt p\lt n`$ and $`0\lt l\lt p`$, with $`\theta\gt0`$, the origin of the soda-can cusp domain is irregular and admits a traditional barrier.
+
+```lean
+theorem irregular_and_has_traditionalBarrier {n : ℕ} (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < (n : ℝ)) (l θ : ℝ)
+    (hl : 0 < l) (hlp : l < p.val) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      ¬ IsRegularBoundaryPoint p Θ ⟨0, h0⟩ ∧
+        ∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ⟨0, h0⟩ w
+```
+
+**Definitions used:** [`PParabolic.Examples.cuspDomain`](theorems/Examples.md#theorem-pparabolic-examples-cuspdomain-52524d54), [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsRegularBoundaryPoint`](theorems/Perron.md#theorem-pparabolic-isregularboundarypoint-e1a645d8), [`PParabolic.IsTraditionalBarrier`](theorems/Boundary.md#theorem-pparabolic-istraditionalbarrier-c5b8e6cf), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d)
+
+<a id="theorem-pparabolic-manuscript-sodacan-exists-irregular-northpole-7ae1063c"></a>
+### `PParabolic.Manuscript.SodaCan.exists_irregular_northPole`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/NorthPole.lean`](../PParabolic/Manuscript/SodaCan/NorthPole.lean#L25)
+
+**Reference:** AP26, Corollary 1.4.
+
+**Area entry:** [`PParabolic.Manuscript.SodaCan.exists_irregular_northPole`](theorems/Examples.md#theorem-pparabolic-manuscript-sodacan-exists-irregular-northpole-7ae1063c)
+
+**Docstring**
+
+Corollary 1.4 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `cor:north-pole`, main.tex:293-298.
+
+**Plain-language statement**
+
+For $`2\lt p\lt n`$, there is a bounded, connected open domain with an irregular boundary point at the north pole of a closed Euclidean space-time ball contained in its complement; the point admits a traditional barrier.
+
+```lean
+theorem exists_irregular_northPole {n : ℕ} (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < (n : ℝ)) :
+    ∃ (Θ : Set (Space n × ℝ)) (ζ : frontier Θ),
+      IsOpen Θ ∧ IsConnected Θ ∧ Bornology.IsBounded Θ ∧
+      ¬ IsRegularBoundaryPoint p Θ ζ ∧
+      (∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ζ w) ∧
+      ∃ (c : Space n × ℝ) (r : ℝ),
+        0 < r ∧ (ζ : Space n × ℝ) = (c.1, c.2 + r) ∧
+        {z : Space n × ℝ | spatialLength (z.1 - c.1) ^ 2 + (z.2 - c.2) ^ 2 ≤ r ^ 2}
+          ⊆ Θᶜ
+```
+
+**Definitions used:** [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsRegularBoundaryPoint`](theorems/Perron.md#theorem-pparabolic-isregularboundarypoint-e1a645d8), [`PParabolic.IsTraditionalBarrier`](theorems/Boundary.md#theorem-pparabolic-istraditionalbarrier-c5b8e6cf), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d), [`PParabolic.spatialLength`](theorems/Analysis.md#theorem-pparabolic-spatiallength-c3f8dc9d)
+
+<a id="theorem-pparabolic-manuscript-sodacan-comparison-before-764351d4"></a>
+### `PParabolic.Manuscript.SodaCan.comparison_before`
+
+**Audit status:** Comparator group: `SodaCanComparison`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/Comparison.lean`](../PParabolic/Manuscript/SodaCan/Comparison.lean#L25)
+
+**Reference:** AP26, Proposition 2.4.
+
+**Area entry:** [`PParabolic.Manuscript.SodaCan.comparison_before`](theorems/Comparison.md#theorem-pparabolic-manuscript-sodacan-comparison-before-764351d4)
+
+**Docstring**
+
+Proposition 2.4 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `prop:comparison`, main.tex:498-509.
+
+**Plain-language statement**
+
+For a bounded, nonempty open domain and a comparison time $`T`$, if the upper boundary limit of a subparabolic function is finite from above and lies below the lower boundary limit of a superparabolic function at every boundary point before $`T`$, and the latter is finite from below, then the subparabolic function lies below the superparabolic function throughout the domain before $`T`$.
+
+```lean
+theorem comparison_before {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
+    (Θ : Set (Space n × ℝ)) (hΘopen : IsOpen Θ) (hΘnonempty : Θ.Nonempty)
+    (hΘbounded : Bornology.IsBounded Θ) (T : ℝ)
+    (u v : Space n × ℝ → EReal)
+    (hu : IsSuperparabolic p Θ u) (hv : IsSubparabolic p Θ v)
+    (hboundary : ∀ ξ ∈ frontier Θ, ξ.2 < T →
+      Filter.limsup v (𝓝[Θ] ξ) ≠ ⊤ ∧
+        Filter.limsup v (𝓝[Θ] ξ) ≤ Filter.liminf u (𝓝[Θ] ξ) ∧
+        Filter.liminf u (𝓝[Θ] ξ) ≠ ⊥) :
+    ∀ z ∈ Θ, z.2 < T → v z ≤ u z
+```
+
+**Definitions used:** [`PParabolic.Exponent`](theorems/Analysis.md#theorem-pparabolic-exponent-991f4179), [`PParabolic.IsSubparabolic`](theorems/Supersolutions.md#theorem-pparabolic-issubparabolic-cca466a3), [`PParabolic.IsSuperparabolic`](theorems/Supersolutions.md#theorem-pparabolic-issuperparabolic-689760bd), [`PParabolic.Space`](theorems/Analysis.md#theorem-pparabolic-space-fb0a649d)
+
 ## Foundations
 
 These results establish Cauchy–Dirichlet uniqueness and comparison on cylinders, and identify locally bounded superparabolic functions as weak supersolutions with a unique Riesz measure. The estimates include a degenerate weak Harnack inequality, singular extinction, and singular local smoothing.

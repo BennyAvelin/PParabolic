@@ -7,6 +7,7 @@ Authors: Benny Avelin
 module
 
 public import PParabolic.Boundary.API.IntrinsicCriterion
+public import PParabolic.Boundary.API.IsTraditionalBarrier
 public import PParabolic.Boundary.Barriers.Degenerate.Reception.EarlierMassComposition
 public import PParabolic.Boundary.Barriers.Degenerate.Reception.EarlierMassHarnack
 public import PParabolic.Boundary.Barriers.Degenerate.Reception.Endpoints

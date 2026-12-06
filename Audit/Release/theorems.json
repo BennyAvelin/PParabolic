@@ -752,6 +752,41 @@
       "comparator_group": "IntrinsicCriterion"
     },
     {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Manuscript.SodaCan.classification",
+      "module": "PParabolic.Manuscript.SodaCan.Classification",
+      "comparator_group": "SodaCanClassification",
+      "anchor_id": "soda_can_classification_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Manuscript.SodaCan.exists_traditionalBarrier",
+      "module": "PParabolic.Manuscript.SodaCan.TraditionalBarrier",
+      "comparator_group": "SodaCanBarriers",
+      "anchor_id": "soda_can_exists_traditionalBarrier_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Manuscript.SodaCan.irregular_and_has_traditionalBarrier",
+      "module": "PParabolic.Manuscript.SodaCan.OneBarrier",
+      "comparator_group": "SodaCanBarriers",
+      "anchor_id": "soda_can_irregular_and_has_traditionalBarrier_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Manuscript.SodaCan.exists_irregular_northPole",
+      "module": "PParabolic.Manuscript.SodaCan.NorthPole",
+      "comparator_group": "SodaCanBarriers",
+      "anchor_id": "soda_can_exists_irregular_northPole_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Manuscript.SodaCan.comparison_before",
+      "module": "PParabolic.Manuscript.SodaCan.Comparison",
+      "comparator_group": "SodaCanComparison",
+      "anchor_id": "soda_can_comparison_before_v1"
+    },
+    {
       "kind": "axiom_audit_only",
       "lean_name": "PParabolic.isResolutive",
       "module": "PParabolic.Perron.API.Resolutivity"

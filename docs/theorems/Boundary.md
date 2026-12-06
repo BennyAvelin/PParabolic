@@ -415,6 +415,31 @@ theorem IntrinsicWienerCertificate.reconstruct_joint {n : ℕ} {hn : 2 ≤ n} {p
       (IsRegularBoundaryPoint p Θ ⟨0,hzero⟩ ↔ (∀ (a : ℝ) (ha : 0 < a), ¬ Summable (intrinsicWienerTerm hn p hp T a ha))) ∧ (IsRegularBoundaryPoint p Θ ⟨0,hzero⟩ ↔ (∀ k : ℕ, ∀ hk : 0 < k, ¬ Summable (intrinsicWienerTerm hn p hp T (1/(k:ℝ)) (by positivity))))
 ```
 
+<a id="theorem-pparabolic-manuscript-sodacan-exists-traditionalbarrier-9c5fb17b"></a>
+### `PParabolic.Manuscript.SodaCan.exists_traditionalBarrier`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/TraditionalBarrier.lean`](../../PParabolic/Manuscript/SodaCan/TraditionalBarrier.lean#L25)
+
+**Reference:** AP26, Theorem 1.2.
+
+**Docstring**
+
+Theorem 1.2 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `thm:traditional-barrier`, main.tex:273-276.
+
+For $`n\ge2`$, $`p\gt2`$, and $`l,\theta\gt0`$, there is a traditional barrier at the origin of the soda-can cusp domain.
+
+```lean
+theorem exists_traditionalBarrier {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 < p.val) (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      ∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ⟨0, h0⟩ w
+```
+
 <a id="theorem-pparabolic-capacitarypotential-finiteunion-saturation-5791df7b"></a>
 ### `PParabolic.capacitaryPotential_finiteUnion_saturation`
 
@@ -756,6 +781,26 @@ structure IntrinsicWienerCertificate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     let T : IntrinsicData n p := ⟨Θ,L,Cstar,hΘ,hbΘ,hzero,hL,hC,singular_L⟩
     IsRegularBoundaryPoint p Θ ⟨0,hzero⟩ ↔
       ∀ k : ℕ, ∀ hk : 0 < k, ¬ Summable (intrinsicWienerTerm hn p hp T (1/(k:ℝ)) (by positivity))
+```
+
+<a id="theorem-pparabolic-istraditionalbarrier-c5b8e6cf"></a>
+### `PParabolic.IsTraditionalBarrier`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Boundary/API/IsTraditionalBarrier.lean`](../../PParabolic/Boundary/API/IsTraditionalBarrier.lean#L22)
+
+**Docstring**
+
+A positive superparabolic function with zero limit at the given boundary point
+and strictly positive lower limit at every other boundary point.
+
+For $`n\in\mathbb N`$, $`p\gt1`$, $`\Theta\subseteq\mathbb R^n\times\mathbb R`$, and $`\zeta\in\partial\Theta`$, an extended-real-valued function $`w`$ is a traditional barrier at $`\zeta`$ if and only if $`w`$ is $`p`$-superparabolic on $`\Theta`$, $`w(z)\gt0`$ for every $`z\in\Theta`$, and $`w(z)\to0`$ as $`z\to\zeta`$ from within $`\Theta`$. It must also satisfy $`\liminf_{\Theta\ni z\to\xi} w(z)\gt0`$ at every $`\xi\in\partial\Theta`$ with $`\xi\ne\zeta`$.
+
+```lean
+@[expose] def IsTraditionalBarrier {n : ℕ} (p : Exponent)
+    (Θ : Set (Space n × ℝ)) (ζ : frontier Θ)
+    (w : Space n × ℝ → EReal) : Prop
 ```
 
 <a id="theorem-pparabolic-potentialwienerterm-2809267f"></a>

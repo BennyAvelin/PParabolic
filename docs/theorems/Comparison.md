@@ -4,6 +4,36 @@
 
 ## Theorems
 
+<a id="theorem-pparabolic-manuscript-sodacan-comparison-before-764351d4"></a>
+### `PParabolic.Manuscript.SodaCan.comparison_before`
+
+**Audit status:** Comparator group: `SodaCanComparison`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/Comparison.lean`](../../PParabolic/Manuscript/SodaCan/Comparison.lean#L25)
+
+**Reference:** AP26, Proposition 2.4.
+
+**Docstring**
+
+Proposition 2.4 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `prop:comparison`, main.tex:498-509.
+
+For a bounded, nonempty open domain and a comparison time $`T`$, if the upper boundary limit of a subparabolic function is finite from above and lies below the lower boundary limit of a superparabolic function at every boundary point before $`T`$, and the latter is finite from below, then the subparabolic function lies below the superparabolic function throughout the domain before $`T`$.
+
+```lean
+theorem comparison_before {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
+    (Θ : Set (Space n × ℝ)) (hΘopen : IsOpen Θ) (hΘnonempty : Θ.Nonempty)
+    (hΘbounded : Bornology.IsBounded Θ) (T : ℝ)
+    (u v : Space n × ℝ → EReal)
+    (hu : IsSuperparabolic p Θ u) (hv : IsSubparabolic p Θ v)
+    (hboundary : ∀ ξ ∈ frontier Θ, ξ.2 < T →
+      Filter.limsup v (𝓝[Θ] ξ) ≠ ⊤ ∧
+        Filter.limsup v (𝓝[Θ] ξ) ≤ Filter.liminf u (𝓝[Θ] ξ) ∧
+        Filter.liminf u (𝓝[Θ] ξ) ≠ ⊥) :
+    ∀ z ∈ Θ, z.2 < T → v z ≤ u z
+```
+
 <a id="theorem-pparabolic-exists-negative-part-test-fc7829f9"></a>
 ### `PParabolic.exists_negative_part_test`
 

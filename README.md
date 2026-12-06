@@ -32,10 +32,14 @@ modules such as `PParabolic.Equation`, `PParabolic.Existence`,
 
 The [package overview](docs/OVERVIEW.md) introduces the mathematical areas and
 their connections. The [main results](docs/THEOREMS.md) collect the Wiener
-criteria, Perron resolutivity, geometric applications, and foundations. The
+criteria, Perron resolutivity, geometric applications, soda-can results, and foundations. The
 [theorem and definition catalogue by area](docs/theorems/README.md) lists
 the public API statements and their release audit status. The
 [references](docs/REFERENCES.md) list the manuscript and works cited in the catalogue.
+
+The library formalizes results from B. Avelin and M. Parviainen,
+[*Wiener’s criterion and resolutivity for the p-parabolic equation*](https://arxiv.org/abs/2610.26466),
+and [*Regularity of soda-can domains for the p-parabolic equation*](https://arxiv.org/abs/2610.06497).
 
 ## Wiener criterion
 
@@ -60,7 +64,8 @@ height test with the same reception constants.
 The library also proves Perron resolutivity for continuous data on the full
 boundary of a nonempty bounded open domain in positive spatial dimension.
 Geometric applications include exterior cones, Lipschitz graphs, power domains,
-and logarithmic tubes. For example, see `PParabolic.isResolutive` in
+logarithmic tubes, and the soda-can classification and barrier results. For
+example, see `PParabolic.isResolutive` in
 [Resolutivity.lean](PParabolic/Perron/API/Resolutivity.lean),
 `PParabolic.Examples.exteriorCone_regular` in
 [ExteriorCone.lean](PParabolic/Examples/API/ExteriorCone.lean),
@@ -71,11 +76,11 @@ and logarithmic tubes. For example, see `PParabolic.isResolutive` in
 `PParabolic.Examples.logTube_regular` in
 [LogTube.lean](PParabolic/Examples/API/LogTube.lean).
 
-The [theorem index](Audit/Release/theorems.json) lists 113 statements: 102
+The [theorem index](Audit/Release/theorems.json) lists 118 statements: 107
 frozen theorem exports and six headline or API statements in the comparator,
 plus five statements included only in the axiom audit. Each entry gives its
 source module and audit category. [Comparator coverage](Audit/COVERAGE.md)
-lists the 13 comparator groups and records their reviewed trust and visibility
+lists the 16 comparator groups and records their reviewed trust and visibility
 edges.
 
 ## Build and verify
@@ -98,7 +103,7 @@ release metadata checks run with:
 python3 scripts/ci/check_release.py
 ```
 
-The dedicated axiom audit checks all 113 indexed results:
+The dedicated axiom audit checks all 118 indexed results:
 
 ```sh
 lake -v build Audit.Release.Axioms
@@ -124,12 +129,16 @@ and
 These modules are explicit trusted inputs. Their presence does not bypass exact statement comparison,
 Lean kernel replay of each Solution, or the permitted-axiom check.
 
-The 36 frozen definitions used by the comparator statements have been
-statement-audited. Several definitions used by the headline statements are
-outside that set: `IsRegularBoundaryPoint`, `upperPerronEnvelope`,
-`potentialWienerTerm`, `intrinsicWienerTerm`, and `IsWienerExponent`. They have
-not been separately audited as definitions for this release. A Mathlib-only
-potential-criterion showcase is not included in the comparator surface.
+The 37 frozen definitions used by the comparator statements have been
+statement-audited. The classification and barrier challenges also use the
+public example-domain definition `PParabolic.Examples.cuspDomain`; the barrier
+challenges use the separately sealed definition anchor
+`PParabolic.IsTraditionalBarrier`. Several definitions used by the Wiener
+headline statements are outside the frozen set:
+`IsRegularBoundaryPoint`, `upperPerronEnvelope`, `potentialWienerTerm`,
+`intrinsicWienerTerm`, and `IsWienerExponent`. They have not been separately
+audited as definitions for this release. A Mathlib-only potential-criterion
+showcase is not included in the comparator surface.
 
 Run the comparator on Linux as a non-root user with a working systemd user
 session. The runner starts each group through `systemd-run --user` with Unix

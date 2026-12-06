@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Audit.SodaCanBarriers.Challenge",
+  "solution_module": "Audit.SodaCanBarriers.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.SodaCanBarriers.exists_traditionalBarrier",
+    "PParabolic.Comparator.SodaCanBarriers.irregular_and_has_traditionalBarrier",
+    "PParabolic.Comparator.SodaCanBarriers.exists_irregular_northPole"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

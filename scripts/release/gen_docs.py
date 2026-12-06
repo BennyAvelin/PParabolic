@@ -79,6 +79,18 @@ MAIN_SECTIONS = (
         ),
     ),
     (
+        "Soda-can domains",
+        "These results classify regularity for soda-can cusps, construct traditional barriers, "
+        "give irregular examples with barriers, and establish comparison before a prescribed time.",
+        (
+            "Manuscript.SodaCan.classification",
+            "Manuscript.SodaCan.exists_traditionalBarrier",
+            "Manuscript.SodaCan.irregular_and_has_traditionalBarrier",
+            "Manuscript.SodaCan.exists_irregular_northPole",
+            "Manuscript.SodaCan.comparison_before",
+        ),
+    ),
+    (
         "Foundations",
         "These results establish Cauchy–Dirichlet uniqueness and comparison on cylinders, and "
         "identify locally bounded superparabolic functions as weak supersolutions with a unique "
@@ -1220,6 +1232,15 @@ def status_for(name: str, rows: list[dict[str, object]]) -> str:
 
 def topic_for(declaration: dict[str, object]) -> str:
     module = str(declaration["source_path"])
+    area_overrides = {
+        "PParabolic/Manuscript/SodaCan/Classification.lean": "Examples",
+        "PParabolic/Manuscript/SodaCan/TraditionalBarrier.lean": "Boundary",
+        "PParabolic/Manuscript/SodaCan/OneBarrier.lean": "Examples",
+        "PParabolic/Manuscript/SodaCan/NorthPole.lean": "Examples",
+        "PParabolic/Manuscript/SodaCan/Comparison.lean": "Comparison",
+    }
+    if module in area_overrides:
+        return area_overrides[module]
     parts = Path(module).parts
     return parts[1] if len(parts) > 1 and parts[0] == "PParabolic" else "Release audit"
 

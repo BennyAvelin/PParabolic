@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Audit.SodaCanClassification.Challenge",
+  "solution_module": "Audit.SodaCanClassification.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.SodaCanClassification.classification"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1206,6 +1206,92 @@ theorem zero_mem_frontier_terminalCylinder {n : ℕ} (hn : 2 ≤ n) (p : Exponen
     (0 : Space n × ℝ) ∈ frontier Θ
 ```
 
+<a id="theorem-pparabolic-manuscript-sodacan-classification-2b87f7eb"></a>
+### `PParabolic.Manuscript.SodaCan.classification`
+
+**Audit status:** Comparator group: `SodaCanClassification`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/Classification.lean`](../../PParabolic/Manuscript/SodaCan/Classification.lean#L25)
+
+**Reference:** AP26, Theorem 1.1.
+
+**Docstring**
+
+Theorem 1.1 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `thm:classification`, main.tex:253-263.
+
+Let $`n\ge2`$, let $`p\gt1`$, and let $`l,\theta\gt0`$. For the soda-can cusp domain with parameters $`l,\theta`$, the origin is regular exactly when $`p\lt 2n/(n+1)`$ and $`p\lt l`$, or $`2n/(n+1)\le p\lt n`$ and $`p\le l`$, or $`n\le p`$.
+
+```lean
+theorem classification {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    let pStar : ℝ := 2 * (n : ℝ) / ((n : ℝ) + 1)
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      IsRegularBoundaryPoint p Θ ⟨0, h0⟩ ↔
+        (p.val < pStar ∧ p.val < l) ∨
+        (pStar ≤ p.val ∧ p.val < (n : ℝ) ∧ p.val ≤ l) ∨
+        (n : ℝ) ≤ p.val
+```
+
+<a id="theorem-pparabolic-manuscript-sodacan-exists-irregular-northpole-7ae1063c"></a>
+### `PParabolic.Manuscript.SodaCan.exists_irregular_northPole`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/NorthPole.lean`](../../PParabolic/Manuscript/SodaCan/NorthPole.lean#L25)
+
+**Reference:** AP26, Corollary 1.4.
+
+**Docstring**
+
+Corollary 1.4 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `cor:north-pole`, main.tex:293-298.
+
+For $`2\lt p\lt n`$, there is a bounded, connected open domain with an irregular boundary point at the north pole of a closed Euclidean space-time ball contained in its complement; the point admits a traditional barrier.
+
+```lean
+theorem exists_irregular_northPole {n : ℕ} (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < (n : ℝ)) :
+    ∃ (Θ : Set (Space n × ℝ)) (ζ : frontier Θ),
+      IsOpen Θ ∧ IsConnected Θ ∧ Bornology.IsBounded Θ ∧
+      ¬ IsRegularBoundaryPoint p Θ ζ ∧
+      (∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ζ w) ∧
+      ∃ (c : Space n × ℝ) (r : ℝ),
+        0 < r ∧ (ζ : Space n × ℝ) = (c.1, c.2 + r) ∧
+        {z : Space n × ℝ | spatialLength (z.1 - c.1) ^ 2 + (z.2 - c.2) ^ 2 ≤ r ^ 2}
+          ⊆ Θᶜ
+```
+
+<a id="theorem-pparabolic-manuscript-sodacan-irregular-and-has-traditionalbarrier-5c7af80c"></a>
+### `PParabolic.Manuscript.SodaCan.irregular_and_has_traditionalBarrier`
+
+**Audit status:** Comparator group: `SodaCanBarriers`; included in the release axiom audit.
+
+**Source:** [`PParabolic/Manuscript/SodaCan/OneBarrier.lean`](../../PParabolic/Manuscript/SodaCan/OneBarrier.lean#L26)
+
+**Reference:** AP26, Corollary 1.3.
+
+**Docstring**
+
+Corollary 1.3 of Avelin and Parviainen.
+
+Source arXiv:2610.06497v1, `cor:one-barrier`, main.tex:280-289.
+
+For $`2\lt p\lt n`$ and $`0\lt l\lt p`$, with $`\theta\gt0`$, the origin of the soda-can cusp domain is irregular and admits a traditional barrier.
+
+```lean
+theorem irregular_and_has_traditionalBarrier {n : ℕ} (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < (n : ℝ)) (l θ : ℝ)
+    (hl : 0 < l) (hlp : l < p.val) (hθ : 0 < θ) :
+    let Θ := Examples.cuspDomain (n := n) l θ
+    ∃ h0 : (0 : Space n × ℝ) ∈ frontier Θ,
+      ¬ IsRegularBoundaryPoint p Θ ⟨0, h0⟩ ∧
+        ∃ w : Space n × ℝ → EReal, IsTraditionalBarrier p Θ ⟨0, h0⟩ w
+```
+
 <a id="theorem-pparabolic-criticalheightcertificate-exists-27cddee1"></a>
 ### `PParabolic.criticalHeightCertificate_exists`
 

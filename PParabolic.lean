@@ -190,3 +190,8 @@ public import PParabolic.Wiener.StationaryCylinder.NotSummableIntrinsicWienerTer
 public import PParabolic.Wiener.StationaryCylinder.NotSummableEllipticWienerDensityOfIntrinsicStationary
 public import PParabolic.Boundary.StationaryCylinder.IsRegularBoundaryPointStationaryCylinderOfElliptic
 public import PParabolic.Wiener.StationaryCylinder.NotSummableIntrinsicWienerTermStationaryOfEllipticRegular
+public import PParabolic.Manuscript.SodaCan.Comparison
+public import PParabolic.Manuscript.SodaCan.TraditionalBarrier
+public import PParabolic.Manuscript.SodaCan.OneBarrier
+public import PParabolic.Manuscript.SodaCan.NorthPole
+public import PParabolic.Manuscript.SodaCan.Classification
