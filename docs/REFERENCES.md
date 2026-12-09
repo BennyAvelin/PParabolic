@@ -2,7 +2,7 @@
 
 ## Manuscript
 
-B. Avelin and M. Parviainen, *Wiener's criterion and resolutivity for the $`p`$-parabolic equation*, [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1).
+B. Avelin and M. Parviainen, *Wiener's criterion and resolutivity for the $`p`$-parabolic equation*, [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2). Results that this version no longer contains are cited from [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1).
 
 <a id="ref-akp"></a>
 ## AKP
@@ -29,6 +29,11 @@ A. Björn, J. Björn, U. Gianazza, and M. Parviainen, Boundary regularity for de
 
 M. Bonforte, R. G. Iagar, and J. L. Vázquez, Local smoothing effects, positivity, and Harnack inequalities for the fast p-Laplacian equation, Adv. Math. 224 (2010), no. 5, 2151–2215. [doi:10.1016/j.aim.2010.01.023](https://doi.org/10.1016/j.aim.2010.01.023).
 
+<a id="ref-dib"></a>
+## DiB
+
+E. DiBenedetto, Degenerate Parabolic Equations, Universitext, Springer-Verlag, New York, 1993. [doi:10.1007/978-1-4612-0895-2](https://doi.org/10.1007/978-1-4612-0895-2).
+
 <a id="ref-dib86"></a>
 ## DiB86
 
@@ -48,6 +53,11 @@ O. Guibé, A. Mokrane, Y. Tahraoui, and G. Vallet, Lewy–Stampacchia's inequali
 ## KKKP
 
 J. Kinnunen, R. Korte, T. Kuusi, and M. Parviainen, Nonlinear parabolic capacity and polar sets of superparabolic functions, Math. Ann. 355 (2013), 1349–1381. [doi:10.1007/s00208-012-0825-x](https://doi.org/10.1007/s00208-012-0825-x).
+
+<a id="ref-kkp"></a>
+## KKP
+
+R. Korte, T. Kuusi, and M. Parviainen, A connection between a general class of superparabolic functions and supersolutions, J. Evol. Equ. 10 (2010), no. 1, 1–20. [doi:10.1007/s00028-009-0037-3](https://doi.org/10.1007/s00028-009-0037-3).
 
 <a id="ref-klpsh"></a>
 ## KLPSh
@@ -84,6 +94,21 @@ T. Kuusi and G. Mingione, Riesz potentials and nonlinear parabolic equations, Ar
 
 T. Kuusi, Harnack estimates for weak supersolutions to nonlinear degenerate parabolic equations, Ann. Sc. Norm. Super. Pisa Cl. Sci. (5) 7 (2008), 673–716. [Journal version](https://www.numdam.org/item/ASNSP_2008_5_7_4_673_0/).
 
+<a id="ref-kuusilsc"></a>
+## KuusiLSC
+
+T. Kuusi, Lower semicontinuity of weak supersolutions to nonlinear parabolic equations, Differential Integral Equations 22 (2009), nos. 11–12, 1211–1222. [doi:10.57262/die/1356019413](https://doi.org/10.57262/die/1356019413).
+
+<a id="ref-lm"></a>
+## LM
+
+P. Lindqvist and J. J. Manfredi, Viscosity supersolutions of the evolutionary p-Laplace equation, Differential Integral Equations 20 (2007), no. 11, 1303–1319. [doi:10.57262/die/1356039290](https://doi.org/10.57262/die/1356039290).
+
+<a id="ref-lp"></a>
+## LP
+
+P. Lindqvist and M. Parviainen, Irregular time dependent obstacles, J. Funct. Anal. 263 (2012), no. 8, 2458–2482. [doi:10.1016/j.jfa.2012.07.014](https://doi.org/10.1016/j.jfa.2012.07.014).
+
 <a id="ref-liao"></a>
 ## Liao
 
@@ -104,7 +129,7 @@ W. Liu, Existence and uniqueness of solutions to nonlinear evolution equations w
 
 K. Moring and C. Scheven, On notions of p-parabolic capacity and applications, Potential Anal. 63 (2025), 895–946. [doi:10.1007/s11118-025-10193-5](https://doi.org/10.1007/s11118-025-10193-5).
 
-<a id="ref-zeidler"></a>
-## Zeidler
+<a id="ref-showalter"></a>
+## Showalter
 
-E. Zeidler, Nonlinear Functional Analysis and its Applications, II/B: Nonlinear Monotone Operators, Springer-Verlag, New York, 1990. [doi:10.1007/978-1-4612-0981-2](https://doi.org/10.1007/978-1-4612-0981-2).
+R. E. Showalter, Monotone Operators in Banach Space and Nonlinear Partial Differential Equations, Mathematical Surveys and Monographs, vol. 49, American Mathematical Society, Providence, RI, 1997. [doi:10.1090/surv/049](https://doi.org/10.1090/surv/049).

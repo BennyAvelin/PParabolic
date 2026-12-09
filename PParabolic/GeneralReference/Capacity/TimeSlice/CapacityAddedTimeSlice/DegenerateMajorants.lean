@@ -26,7 +26,7 @@ namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
 /-- Every translated half-radius ball centered in the old closed ball lies in
 the enlarged closed ball used by 
-(manuscript, `lem:capacity-time-slice`). -/
+(arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
 private theorem degenerate_inner_ball_subset {n : ℕ}
     (x₀ x : Space n) (ρ ε r : ℝ) (hε : 0 < ε)
     (hx : x ∈ earlierJumpBall x₀ ρ)
@@ -51,7 +51,7 @@ private theorem degenerate_inner_ball_subset {n : ℕ}
 /-- For `p>2`, one persistence constant works for all source data. After a
 smaller earlier paste, the same raised value reaches height `a` on the old
 ball and majorizes the added slice obstacle. This proves
- from (manuscript, `lem:capacity-time-slice`) and
+ from (arXiv:2610.26466v1, `lem:capacity-time-slice`) and
 
 -/
 theorem degenerate_majorants {n : ℕ} (hn : 2 ≤ n)

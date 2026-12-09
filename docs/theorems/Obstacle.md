@@ -65,7 +65,7 @@ theorem ShiftedObstacleSmoothPinCertificate.toLegacy {p : PParabolic.Exponent} {
 
 **Source:** [`PParabolic/Obstacle/Approximation/ExistsBoundedContinuousLowerObstacleSeed.lean`](../../PParabolic/Obstacle/Approximation/ExistsBoundedContinuousLowerObstacleSeed.lean#L29)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.1 (comparison on cylinders). The paper invokes [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp) for comparison off the obstacle.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3 (comparison off the obstacle on a finite cylinder). The comparison principle is [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp), which the paper cites in the proof of Lemma 5.17.
 
 **Docstring**
 
@@ -105,7 +105,7 @@ theorem exists_bounded_continuous_lower_obstacle_seed {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Obstacle/API/ShiftedObstacleCertificates.lean`](../../PParabolic/Obstacle/API/ShiftedObstacleCertificates.lean#L348)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 7.3. The proof uses [\[GMTV, Theorem 2.2\]](../REFERENCES.md#ref-gmtv) for smooth shifts and extends existence to general shifts by approximation.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 9.2, proved in Subsection A.1. The proof uses [\[GMTV, Theorem 2.2\]](../REFERENCES.md#ref-gmtv) for smooth shifts and extends existence to general shifts by approximation.
 
 **Docstring**
 

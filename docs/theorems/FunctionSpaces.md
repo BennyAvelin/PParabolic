@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/ELpNormUniformTimeAverageProfileSubLe.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/ELpNormUniformTimeAverageProfileSubLe.lean#L30)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (monotone evolution for the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter) for the evolution theorem and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter) for energy regularity.
 
 **Docstring**
 
@@ -42,7 +42,7 @@ theorem eLpNorm_uniformTimeAverageProfile_sub_le
 
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/IntegralInnerIntervalAverageProduct.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/IntegralInnerIntervalAverageProduct.lean#L25)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 
@@ -80,7 +80,7 @@ theorem integral_inner_interval_average_product
 
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/IntervalAverageProductPairingErrorAndWeakLimitIff.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/IntervalAverageProductPairingErrorAndWeakLimitIff.lean#L25)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 
@@ -128,7 +128,7 @@ theorem interval_average_product_pairing_error_and_weak_limit_iff
 
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/TendstoIntervalAverageProfile.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/TendstoIntervalAverageProfile.lean#L25)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 

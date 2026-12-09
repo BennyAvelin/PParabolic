@@ -26,12 +26,22 @@ INDEX = ROOT / "Audit" / "Release" / "theorems.json"
 TRANSLATIONS = ROOT / "docs" / "statements.json"
 REFERENCES = ROOT / "docs" / "references.json"
 BIBLIOGRAPHY = ROOT / "docs" / "bibliography.json"
+MANUSCRIPT_LABELS = ROOT / "docs" / "manuscript_labels.json"
 OUTPUT = ROOT / "docs" / "THEOREMS.md"
 OVERVIEW = ROOT / "docs" / "OVERVIEW.md"
 AREA_INDEX = OUTPUT.parent / "theorems" / "README.md"
 REFERENCES_PAGE = OUTPUT.with_name("REFERENCES.md")
-PAPER = "arXiv:2610.26466v1"
-PAPER_LINK = f"[{PAPER}](https://arxiv.org/abs/2610.26466v1)"
+PAPER = "arXiv:2610.26466v2"
+PAPER_LINK = f"[{PAPER}](https://arxiv.org/abs/2610.26466v2)"
+# Results that the current version no longer contains stay pinned to the first version.
+PAPER_V1 = "arXiv:2610.26466v1"
+PAPER_V1_LINK = f"[{PAPER_V1}](https://arxiv.org/abs/2610.26466v1)"
+PAPER_VERSION_RE = re.compile(r"arXiv:\d{4}\.\d{4,5}v\d+")
+LABEL_RE = re.compile(r"\{([A-Za-z][A-Za-z0-9:-]*)\}")
+NUMBERED_RE = re.compile(
+    r"\b(?:Theorems?|Lemmas?|Propositions?|Corollar(?:y|ies)|Remarks?|Definitions?|"
+    r"(?:Sub)*[Ss]ections?|Tables?|Appendi(?:x|ces)) [0-9A-Z]+(?:\.[0-9]+)*"
+)
 BIBLIOGRAPHY_KEY = r"[A-Za-z0-9][A-Za-z0-9_-]*"
 CITATION_RE = re.compile(rf"\[({BIBLIOGRAPHY_KEY})(?:, [^\[\]\r\n]+)?\]")
 MAIN_INTRO = (
@@ -1272,8 +1282,14 @@ def read_references(catalogue: dict[str, dict[str, object]]) -> tuple[dict[str, 
     ):
         raise ValueError("docs/bibliography.json must map bibliography keys to nonempty Markdown entries")
 
-    references = raw["references"]
+    labels = read_manuscript_labels()
+    references = {}
     used_keys: set[str] = set()
+    for name, text in raw["references"].items():
+        if not isinstance(text, str):
+            raise ValueError(f"docs/references.json: {name} must have a nonempty one-line reference")
+        check_label_references(name, text, labels)
+        references[name] = LABEL_RE.sub(lambda match: labels[match[1]], text)
     for name, text in references.items():
         if catalogue.get(name, {}).get("kind") not in THEOREM_KINDS:
             raise ValueError(f"docs/references.json: {name} is not a catalogued theorem")
@@ -1291,11 +1307,37 @@ def read_references(catalogue: dict[str, dict[str, object]]) -> tuple[dict[str, 
     return references, bibliography
 
 
+def read_manuscript_labels() -> dict[str, str]:
+    raw = json.loads(MANUSCRIPT_LABELS.read_text(encoding="utf-8"))
+    if (not isinstance(raw, dict) or raw.get("schema_version") != 1 or raw.get("paper") != PAPER
+            or not isinstance(raw.get("labels"), dict)):
+        raise ValueError(f"docs/manuscript_labels.json must contain schema_version 1, paper {PAPER}, and labels")
+    return raw["labels"]
+
+
+def check_label_references(name: str, text: str, labels: dict[str, str]) -> None:
+    """Numbers of the current version come from labels; only other papers may be cited by number."""
+    for match in LABEL_RE.finditer(text):
+        if match[1] not in labels:
+            raise ValueError(f"docs/references.json: {name} cites unknown manuscript label {match[1]}")
+    unbracketed = CITATION_RE.sub("", text)
+    owner = None  # text before the first paper identifier belongs to no version
+    position = 0
+    for match in [*PAPER_VERSION_RE.finditer(unbracketed), None]:
+        end = match.start() if match else len(unbracketed)
+        if owner == PAPER and (numbered := NUMBERED_RE.search(unbracketed, position, end)):
+            raise ValueError(
+                f"docs/references.json: {name} cites {PAPER} by number ({numbered[0]!r}); use a {{label}}"
+            )
+        if match:
+            owner, position = match[0], match.end()
+
+
 def reference_line(text: str, page: Path) -> str:
     target = relpath(REFERENCES_PAGE, page.parent)
     # Keep the original brackets visible in the link label.
     linked = CITATION_RE.sub(lambda match: rf"[\[{match[0][1:-1]}\]]({target}#ref-{match[1].lower()})", text)
-    return f"**Reference:** {linked.replace(PAPER, PAPER_LINK)}"
+    return f"**Reference:** {linked.replace(PAPER, PAPER_LINK).replace(PAPER_V1, PAPER_V1_LINK)}"
 
 
 def render(
@@ -1381,7 +1423,7 @@ def render(
         "# References", "",
         "## Manuscript", "",
         "B. Avelin and M. Parviainen, *Wiener's criterion and resolutivity for the $`p`$-parabolic equation*, "
-        f"{PAPER_LINK}.", "",
+        f"{PAPER_LINK}. Results that this version no longer contains are cited from {PAPER_V1_LINK}.", "",
     ]
     for key, text in sorted(bibliography.items()):
         references_lines.extend([f'<a id="ref-{key.lower()}"></a>', f"## {key}", "", text, ""])

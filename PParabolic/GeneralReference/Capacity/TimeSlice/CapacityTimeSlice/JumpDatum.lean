@@ -23,7 +23,7 @@ open scoped ENNReal Topology ContDiff NNReal CompactlySupported
 
 namespace PParabolic.Internal.TierC.CapacityTimeSlice
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 the continuous representative of an old obstacle balayage supplies one fixed
 L² datum at the jump time, with the old zero time collar. -/
 theorem jump_datum {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)

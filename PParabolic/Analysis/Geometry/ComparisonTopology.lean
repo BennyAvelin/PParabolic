@@ -94,7 +94,7 @@ end Wiener.Comparison
 
 namespace PParabolic.Internal.TierC
 
-/-- (manuscript, `lem:capacity-time-slice`): Pointwise domination of every
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): Pointwise domination of every
 genuine majorant implies domination of the literal lower regularization of
 their pointwise infimum. -/
 theorem _root_.PParabolic.Analysis.Comparison.le_lowerRegularization_iInf_of_le {n : ℕ}

@@ -128,7 +128,7 @@ private theorem forcedDifference_initial_average {n : ℕ}
       with δ hδ
     exact hδ.trans (le_of_lt hthreshold)
 
-/-- [; (manuscript, `app:forced-difference-proof`), (manuscript, `nec:app:forced-difference-proof`)]
+/-- [; (manuscript, `lem:forced-difference`), (manuscript, `nec:app:forced-difference-proof`)]
 When the original source mass is zero, the contraction estimate forces the value difference to
 vanish. Actual weak-gradient locality then gives equality of the supplied gradients, on bounded
 open domains and on the whole space. -/

@@ -23,8 +23,9 @@ open scoped Topology ENNReal
 namespace PParabolic
 
 /-- The two degenerate clauses share the same dimensional intrinsic constant.
-The bounded-weak clause uses its canonical representative; the comparison
-clause allows +infinity and has no height bound. -/
+The bounded-weak clause (manuscript, `lem:persistence`) uses its canonical
+representative; the comparison clause (the superparabolic clause of
+arXiv:2610.26466v1, `lem:persistence`) allows +infinity and has no height bound. -/
 theorem exists_plateau_persistence {n : ℕ} (_hn : 2 ≤ n)
     (p : Exponent) (_hp : 2 < p.val) :
     ∃ κ : ℝ, 0 < κ ∧

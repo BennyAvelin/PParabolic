@@ -40,7 +40,7 @@ local instance instSingularMajorantsDecidableCarrierMem
   fun _ => Classical.propDecidable _
 
 /-- The singular branch's fixed-terminal majorant package for
- (manuscript, `lem:capacity-time-slice`). The value is
+ (arXiv:2610.26466v1, `lem:capacity-time-slice`). The value is
 identified with the canonical earlier jump, including its old branch, raised
 initial datum, and future semigroup sections. -/
 structure SingularMajorantData {n : ℕ} (hn : 2 ≤ n)
@@ -48,71 +48,71 @@ structure SingularMajorantData {n : ℕ} (hn : 2 ≤ n)
     (D : GeneralReference.ReferenceDomain n) (b T a : ℝ)
     (ψ : GeneralReference.ObstacleDatum D b) (x₀ : Space n) (ρ ε τ : ℝ) where
   /-- The old obstacle potential in the canonical paste for
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   old : Space n × ℝ → ℝ
   /-- Identification of the old branch with the obstacle potential for
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   old_matches_obstacle : ∀ z : GeneralReference.continuation D b,
     old z.val = GeneralReference.obstaclePotential hn p hp D b ψ z
   /-- Continuity of the old branch for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   old_continuous : ContinuousOn old (GeneralReference.continuation D b)
   /-- The raised initial datum for the selected canonical jump in
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   raised : FunctionSpaces.ValueLp D.carrier
   /-- Almost-everywhere formula for the raised datum in
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   raised_eq : (raised : Space n → ℝ) =ᵐ[FunctionSpaces.spatialMeasure D.carrier]
     (fun x => if _hx : x ∈ D.carrier then
       let vT := old (x,T - τ)
       vT + (a - vT) * (earlierJumpBall x₀ (ρ + ε)).indicator (fun _ => (1 : ℝ)) x
       else 0)
   /-- The fixed future representative in the canonical paste for
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   future : Space n × ℝ → ℝ
   /-- The future sections are the semigroup orbit of the same raised datum in
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   future_sections : ∀ t : ℝ, (ht : T - τ < t) →
     (fun x => future (x,t)) =ᵐ[FunctionSpaces.spatialMeasure D.carrier]
       PParabolic.Equation.Evolution.homogeneousSemigroup hn p hp D (T - τ)
         ⟨t - (T - τ), sub_nonneg.mpr (le_of_lt ht)⟩ raised
   /-- The canonical earlier jump value for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   value : Space n × ℝ → ℝ
   /-- The value is the canonical old/future paste at the selected seam for
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   value_eq : ∀ z, value z = if T - τ < z.2 then future z else old z
   /-- Superparabolicity of the pasted value for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   value_superparabolic :
     IsSuperparabolic p (D.carrier ×ˢ Ioi b) (fun z => (value z : EReal))
   /-- The value bounds for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   value_bounds : ∀ z ∈ D.carrier ×ˢ Ioi b, 0 ≤ value z ∧ value z ≤ a
   /-- Superparabolicity of the shifted minimum for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   majorant_superparabolic : IsSuperparabolic p (D.carrier ×ˢ Ioi b)
     (fun z => ((min a (value z + ε) : ℝ) : EReal))
   /-- The majorant bounds for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   majorant_bounds : ∀ z ∈ D.carrier ×ˢ Ioi b,
     0 ≤ min a (value z + ε) ∧ min a (value z + ε) ≤ a
   /-- Obstacle majorization for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   majorizes_obstacle : ∀ z ∈ GeneralReference.continuation D b,
     ψ.function z ≤ min a (value z + ε)
   /-- Majorization of the obstacle together with the terminal set for
-   (manuscript, `lem:capacity-time-slice`). -/
+   (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   majorizes_jump_obstacle : ∀ z ∈ GeneralReference.continuation D b,
     max (ψ.function z)
       (if z.1 ∈ earlierJumpBall x₀ ρ ∧ z.2 = T then a else 0) ≤
         min a (value z + ε)
   /-- Terminal contact on the original closed ball for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   reaches_height : ∀ x ∈ earlierJumpBall x₀ ρ,
     min a (value (x,T) + ε) = a
   /-- Uniform distance from the pasted value for 
-  (manuscript, `lem:capacity-time-slice`). -/
+  (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
   uniform_close : ∀ z ∈ D.carrier ×ˢ Ioi b,
     |min a (value z + ε) - value z| ≤ ε
 
@@ -303,7 +303,7 @@ private theorem singular_canonical_assembly_of_glue {n : ℕ}
     by simpa only [earlierJumpBall] using hgFormula,
     q, hq, hqBounds, hqSections, Ureal, hUeq, hUsuper, hUbounds⟩
 
-/-- For singular Wiener exponents, choose one plateau-loss constant, then for each small radius enlargement choose one earlier jump and a canonical majorant. The selected time shift makes the loss at most `ε`, uniformly over the original closed ball. (manuscript, `lem:capacity-time-slice`) -/
+/-- For singular Wiener exponents, choose one plateau-loss constant, then for each small radius enlargement choose one earlier jump and a canonical majorant. The selected time shift makes the loss at most `ε`, uniformly over the original closed ball. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem singular_majorants {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p) (hpc : p.val < 2) :
     ∃ C : ℝ, 0 < C ∧

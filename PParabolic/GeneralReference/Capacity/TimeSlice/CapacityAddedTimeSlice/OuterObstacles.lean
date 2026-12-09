@@ -65,7 +65,7 @@ private theorem exists_later_time_index {n : ℕ}
   · exact lt_of_lt_of_le (Nat.lt_succ_self i) (le_max_left _ _)
   · exact hj₀ _ (le_max_right _ _)
 
-/-- For a compact subset of an open continuation neighborhood, one fixed family has common compact support and interlaced compact support collars. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- For a compact subset of an open continuation neighborhood, one fixed family has common compact support and interlaced compact support collars. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem outer_obstacles {n : ℕ}
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b : ℝ)
     (K U : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)
@@ -213,7 +213,7 @@ theorem outer_obstacles {n : ℕ}
     exact hsandwich m z
   · exact hnear'
 
-/-- The strict-before-`T` form of `outer_obstacles`. Compactness of the common support inside the prescribed open time collar preserves a source-free margin. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The strict-before-`T` form of `outer_obstacles`. Compactness of the common support inside the prescribed open time collar preserves a source-free margin. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem outer_obstacles_before {n : ℕ}
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b T : ℝ)
     (K U : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)
@@ -258,7 +258,7 @@ theorem outer_obstacles_before {n : ℕ}
   · exact hNV.trans inter_subset_left
   · exact fun z hz => (hNV hz).2
 
-/-- The added-support refinement of `outer_obstacles`. If the compact set ends by `tstar`, the same obstacle family has nested compact collars inside shrinking later-time slabs. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The added-support refinement of `outer_obstacles`. If the compact set ends by `tstar`, the same obstacle family has nested compact collars inside shrinking later-time slabs. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem outer_obstacles_time {n : ℕ}
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b : ℝ)
     (K U : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)
@@ -450,7 +450,7 @@ theorem outer_obstacles_time {n : ℕ}
   · intro m
     exact ⟨heta m, htime m⟩
 
-/-- The retained and added obstacle sequences are chosen once, and their union approximations are their pointwise maxima. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The retained and added obstacle sequences are chosen once, and their union approximations are their pointwise maxima. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem outer_obstacles_pair {n : ℕ}
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b : ℝ)
     (K F U : Set (PParabolic.Space n × ℝ))

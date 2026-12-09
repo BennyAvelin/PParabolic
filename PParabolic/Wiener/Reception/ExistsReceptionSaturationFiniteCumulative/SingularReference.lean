@@ -34,7 +34,7 @@ open scoped BigOperators
 
 namespace PParabolic.Internal.TierC.ExistsReceptionSaturationFiniteCumulative
 
-/-- (manuscript, `thm:upper-main`, `subsec:upper-proof`): Transfer the
+/-- (manuscript, `thm:upper-main`, `subsec:singular-upper-proof`): Transfer the
 fixed-frame finite singular estimate from balls to every general reference. -/
 theorem singular_reference {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (hp₂ : p.val < 2) :

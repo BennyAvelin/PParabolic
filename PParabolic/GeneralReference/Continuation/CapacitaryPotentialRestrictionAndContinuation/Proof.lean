@@ -31,7 +31,7 @@ noncomputable section
 namespace PParabolic.Internal.TierC
 
 /-- Restrict the fixed finite potential and use
-one real representative of the compact-obstacle balayage on the continuation. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+one real representative of the compact-obstacle balayage on the continuation. (manuscript, `def:reduction`) (arXiv:2610.26466v1, `subsec:capacity-foundations`) -/
 theorem capacitaryPotential_restriction_and_continuation {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)
     (d : PParabolic.GeneralReference.CapacityDatum n) :

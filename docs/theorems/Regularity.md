@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Regularity/Singular/Smoothing/SingularSmoothingOfInitialTrace.lean`](../../PParabolic/Regularity/Singular/Smoothing/SingularSmoothingOfInitialTrace.lean#L30)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.2; derived from [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](../REFERENCES.md#ref-biv).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.4; the paper derives it from [\[DiB, Chapter VII, Lemma 5.1 and Remark 5.1\]](../REFERENCES.md#ref-dib). See also [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -52,7 +52,7 @@ theorem PParabolic.IsPParabolic.singular_smoothing_of_initial_trace
 
 **Source:** [`PParabolic/Regularity/API/ForcedSolutionBoundaryModulus.lean`](../../PParabolic/Regularity/API/ForcedSolutionBoundaryModulus.lean#L19)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (bounded-forcing continuity). The paper invokes [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (bounded-forcing continuity). The paper invokes [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86).
 
 **Docstring**
 
@@ -122,7 +122,7 @@ theorem PParabolic.IsWeakForcedSolution.continuous_closure_uniform_modulus
 
 **Source:** [`PParabolic/Regularity/API/PowerCaccioppoli.lean`](../../PParabolic/Regularity/API/PowerCaccioppoli.lean#L19)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 4.1 (degenerate local upper bound). The paper invokes [\[KP, Theorem 3.1(i)\]](../REFERENCES.md#ref-kp) for the upper bound.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.2 (degenerate local upper bound). The paper invokes [\[KP, Theorem 3.1(i)\]](../REFERENCES.md#ref-kp) for the upper bound.
 
 **Docstring**
 
@@ -169,7 +169,7 @@ theorem PParabolic.IsWeakSubsolution.power_caccioppoli (n : ℕ)
 
 **Source:** [`PParabolic/Regularity/API/BoundedSupersolutionLimits.lean`](../../PParabolic/Regularity/API/BoundedSupersolutionLimits.lean#L20)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (limit of bounded supersolutions). The paper invokes [\[KKKP, Theorem 3.2\]](../REFERENCES.md#ref-kkkp) (p > 2) and [\[MS, Lemma 2.2\]](../REFERENCES.md#ref-ms) (singular range).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (limit of the bounded approximations). The paper cites [\[KKP, Proposition 5.1\]](../REFERENCES.md#ref-kkp) for the limit and [\[KKP, proof of Theorem 5.3 and Corollary 5.7\]](../REFERENCES.md#ref-kkp) for convergence of the Riesz measures.
 
 **Docstring**
 
@@ -258,7 +258,7 @@ theorem PParabolic.IsWeakSupersolutionWith.of_tendsto_ae_bounded {n : ℕ} (hn :
 
 **Source:** [`PParabolic/Regularity/Continuity/Representatives/ContinuousRepresentativeEqHilbertPathEverySlice.lean`](../../PParabolic/Regularity/Continuity/Representatives/ContinuousRepresentativeEqHilbertPathEverySlice.lean#L23)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (agreement of the continuous representative of the homogeneous replacement with its energy path at every slice). The paper uses [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) for interior continuity of the replacement.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (agreement of the continuous representative of the homogeneous comparison solution with its energy path at every slice). The paper uses [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) for interior continuity of the comparison solution.
 
 **Docstring**
 
@@ -290,7 +290,7 @@ theorem PParabolic.continuous_representative_eq_hpath_every_slice
 
 **Source:** [`PParabolic/Regularity/Continuity/Representatives/ContinuousRepresentativeEqL1PathEverySlice.lean`](../../PParabolic/Regularity/Continuity/Representatives/ContinuousRepresentativeEqL1PathEverySlice.lean#L23)
 
-**Reference:** Used in the Lean proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.10 (agreement of the continuous representative with the L¹ path at every slice). The representative comes from interior continuity for bounded forcing, [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (p > 2), cited in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8.
+**Reference:** Used in the Lean proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.8 (agreement of the continuous representative with the L¹ path at every slice). The representative comes from interior continuity for bounded forcing, [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (p > 2), cited in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6. The paper obtains time continuity in L² from [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter).
 
 **Docstring**
 
@@ -319,7 +319,7 @@ theorem PParabolic.continuous_representative_eq_l1_path_every_slice
 
 **Source:** [`PParabolic/Regularity/Continuity/Representatives/ExistsContinuousBallEvolutionRepresentativeIoc.lean`](../../PParabolic/Regularity/Continuity/Representatives/ExistsContinuousBallEvolutionRepresentativeIoc.lean#L22)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (continuous representative in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.5 (continuous representative in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -355,7 +355,7 @@ theorem PParabolic.exists_continuous_ball_evolution_representative_Ioc
 
 **Source:** [`PParabolic/Regularity/Continuity/Representatives/ExistsContinuousForcedGlobalRepresentative.lean`](../../PParabolic/Regularity/Continuity/Representatives/ExistsContinuousForcedGlobalRepresentative.lean#L23)
 
-**Reference:** [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (interior continuity for bounded forcing, p > 2), invoked in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8. This supplies the representative for the vanishing argument in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.11.
+**Reference:** [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (interior continuity for bounded forcing, p > 2), invoked in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6. This supplies the representative for the vanishing argument in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.9.
 
 **Docstring**
 
@@ -385,7 +385,7 @@ theorem PParabolic.exists_continuous_forced_global_representative
 
 **Source:** [`PParabolic/Regularity/Continuity/Representatives/ExistsContinuousForcedSlabRepresentative.lean`](../../PParabolic/Regularity/Continuity/Representatives/ExistsContinuousForcedSlabRepresentative.lean#L23)
 
-**Reference:** [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (interior continuity for bounded forcing, p > 2), invoked in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8. The slab representative supports the continuity arguments in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.2.
+**Reference:** [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (interior continuity for bounded forcing, p > 2), invoked in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6. The slab representative supports the continuity arguments in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsubsection 5.1.3.
 
 **Docstring**
 
@@ -416,7 +416,7 @@ theorem PParabolic.exists_continuous_forced_slab_representative
 
 **Source:** [`PParabolic/Regularity/Continuity/ShortTime/ExistsForcedWaitingRepresentative.lean`](../../PParabolic/Regularity/Continuity/ShortTime/ExistsForcedWaitingRepresentative.lean#L23)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.11, with the continuous representative constructed in the statement. That continuity comes from interior continuity for bounded forcing, [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (p > 2), cited in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8, where the paper applies it to the bounded penalizations.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.9, with the continuous representative constructed in the statement. That continuity comes from interior continuity for bounded forcing, [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) (p > 2), cited in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, where the paper applies it to the bounded approximations.
 
 **Docstring**
 
@@ -478,7 +478,7 @@ theorem PParabolic.exists_forced_waiting_representative
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauLoss.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauLoss.lean#L27)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(ii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(ii).
 
 **Docstring**
 
@@ -519,7 +519,7 @@ theorem exists_plateau_loss {n : ℕ} (_hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauLossOfEnergyTrace.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauLossOfEnergyTrace.lean#L29)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(ii), energy-trace case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(ii), energy-trace case.
 
 **Docstring**
 
@@ -565,15 +565,16 @@ theorem exists_plateau_loss_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
 
 **Audit status:** Comparator group: `Plateau`; included in the release axiom audit.
 
-**Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean#L28)
+**Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean#L29)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(i).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(i), for bounded weak supersolutions. The clause for superparabolic functions is [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(i).
 
 **Docstring**
 
 The two degenerate clauses share the same dimensional intrinsic constant.
-The bounded-weak clause uses its canonical representative; the comparison
-clause allows +infinity and has no height bound.
+The bounded-weak clause (manuscript, `lem:persistence`) uses its canonical
+representative; the comparison clause (the superparabolic clause of
+arXiv:2610.26466v1, `lem:persistence`) allows +infinity and has no height bound.
 
 Let $`n\ge2`$. For each $`p\gt 2`$ there is $`\kappa=\kappa(n,p)\gt 0`$ with both conclusions below. A bounded nonnegative weak supersolution on $`B_R(x_0)\times(s,S)`$ whose initial trace is at least $`b\gt 0`$ satisfies $`\mathrm{ess\,liminf}_{\mathrm{loc}}v(x,t)\ge b`$ whenever $`|x-x_0|\lt R/2`$ and $`t\lt s+\kappa b^{2-p}R^p`$. Also, a nonnegative extended-real-valued superparabolic function on that cylinder whose truncation $`\min\{v,b\}`$ has initial trace at least $`b`$ in the sense of `HasInitialTraceAtLeast` satisfies $`v(x,t)\ge b`$ at every such point, with no upper bound assumed on $`v`$.
 
@@ -613,7 +614,7 @@ theorem exists_plateau_persistence {n : ℕ} (_hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistenceOfEnergyTrace.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistenceOfEnergyTrace.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(i), energy-trace case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(i), energy-trace case.
 
 **Docstring**
 
@@ -665,7 +666,7 @@ theorem exists_plateau_persistence_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Regularity/Continuity/ShortTime/ExistsShortTimeGrowthBoundOfEnergy.lean`](../../PParabolic/Regularity/Continuity/ShortTime/ExistsShortTimeGrowthBoundOfEnergy.lean#L23)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.10. The Lean proof uses interior continuity for bounded forcing from [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86), cited in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.8, with a continuous L¹ path supplied as a hypothesis; the paper derives time continuity in L² from [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter). The Lean proof uses interior continuity for bounded forcing from [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86), cited in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6.
 
 **Docstring**
 
@@ -726,7 +727,7 @@ theorem PParabolic.exists_short_time_growth_bound_of_energy
 
 **Source:** [`PParabolic/Regularity/Singular/LowerBounds/ExistsSingularLowerBound.lean`](../../PParabolic/Regularity/Singular/LowerBounds/ExistsSingularLowerBound.lean#L22)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3. The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.5. The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -780,7 +781,7 @@ theorem PParabolic.exists_singular_lower_bound
 
 **Source:** [`PParabolic/Regularity/API/SingularExtinction.lean`](../../PParabolic/Regularity/API/SingularExtinction.lean#L22)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.5 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -823,7 +824,7 @@ theorem _root_.PParabolic.extinction_singular :
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/HasInitialTraceAtLeastOfContinuousOn.lean`](../../PParabolic/Regularity/Degenerate/Plateau/HasInitialTraceAtLeastOfContinuousOn.lean#L29)
 
-**Reference:** Used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(ii) (continuous-trace hypothesis).
+**Reference:** Used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(ii) (continuous-trace hypothesis).
 
 **Docstring**
 
@@ -848,7 +849,7 @@ theorem has_initial_trace_at_least_of_continuousOn {n : ℕ}
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/HasPlateauDeficitTraceOfInitialTraceAtLeast.lean`](../../PParabolic/Regularity/Degenerate/Plateau/HasPlateauDeficitTraceOfInitialTraceAtLeast.lean#L29)
 
-**Reference:** Step in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(i).
+**Reference:** Step in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6(i).
 
 **Docstring**
 
@@ -873,7 +874,7 @@ theorem has_plateau_deficit_trace_of_initial_trace_at_least {n : ℕ}
 
 **Source:** [`PParabolic/Regularity/Degenerate/Plateau/HasPlateauSourceEnergyOfEnergyWitness.lean`](../../PParabolic/Regularity/Degenerate/Plateau/HasPlateauSourceEnergyOfEnergyWitness.lean#L30)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4 (energy-trace hypotheses).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.6 (energy-trace hypotheses).
 
 **Docstring**
 
@@ -916,7 +917,7 @@ theorem has_plateau_source_energy_of_energy_witness {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Regularity/API/SingularMassPersistence.lean`](../../PParabolic/Regularity/API/SingularMassPersistence.lean#L22)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (mass persistence and extinction scale in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.5 (mass persistence and extinction scale in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -965,7 +966,7 @@ theorem _root_.PParabolic.mass_persistence_singular
 
 **Source:** [`PParabolic/Regularity/Singular/Smoothing/SingularInitialSmoothing.lean`](../../PParabolic/Regularity/Singular/Smoothing/SingularInitialSmoothing.lean#L30)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.2, initial-mass smoothing estimate; derived from [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.4, initial-mass smoothing estimate; the paper derives it from [\[DiB, Chapter VII, Lemma 5.1 and Remark 5.1\]](../REFERENCES.md#ref-dib). See also [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1.
 
 **Docstring**
 
@@ -1007,7 +1008,7 @@ theorem PParabolic.singular_initial_smoothing
 
 **Source:** [`PParabolic/Regularity/Singular/Smoothing/SingularLocalSmoothing.lean`](../../PParabolic/Regularity/Singular/Smoothing/SingularLocalSmoothing.lean#L31)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.2; derived from [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](../REFERENCES.md#ref-biv).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.4; the paper derives it from [\[DiB, Chapter VII, Lemma 5.1 and Remark 5.1\]](../REFERENCES.md#ref-dib). See also [\[BIV, Theorem 2.1\]](../REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](../REFERENCES.md#ref-biv).
 
 **Docstring**
 
@@ -1049,7 +1050,7 @@ theorem PParabolic.singular_local_smoothing
 
 **Source:** [`PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAe.lean`](../../PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAe.lean#L23)
 
-**Reference:** [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 4.1.
+**Reference:** [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.2.
 
 Let $`n\ge2`$ and $`p\gt 2`$. There are $`C_1,C_2\gt 0`$, depending only on $`n,p`$, such that for every $`x\in\mathbb R^n`$, $`R,T\gt 0`$, and $`b\in\mathbb R`$, each nonnegative weak supersolution on $`B_{8R}(x)\times(b,b+T)`$ satisfies the following for almost every $`t\in(b,b+T)`$. Set $`S=b+T-t`$ and $`M=|B_R(x)|^{-1}\int_{B_R(x)}u(y,t)\,dy`$; the slice is integrable on $`B_R(x)`$, and either $`M=0`$, or $`M\gt 0`$ and, with $`\theta=\min\{S,C_1R^pM^{2-p}\}`$,
 
@@ -1086,7 +1087,7 @@ theorem weakHarnack_degenerate_ae
 
 **Source:** [`PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAeWithEnergyConstants.lean`](../../PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAeWithEnergyConstants.lean#L25)
 
-**Reference:** [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 4.1.
+**Reference:** [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.2.
 
 Let $`n\ge2`$ and $`p\gt 2`$. There are $`C_1,C_2\gt 0`$, depending only on $`n,p`$, for which the following two conclusions hold on $`B_{8R}(x)\times(b,b+T)`$, whenever $`R,T\gt 0`$. First, for a nonnegative bounded weak supersolution with gradient, local source-energy paths, and $`L^2`$-continuous spatial slices on every smaller ball at every interior time, the weak Harnack estimate displayed below holds for every $`t\in(b,b+T)`$, using $`M=|B_R(x)|^{-1}\int_{B_R(x)}u(y,t)\,dy`$, $`S=b+T-t`$, and $`\theta=\min\{S,C_1R^pM^{2-p}\}`$; if $`M=0`$ the zero-mean alternative applies. Under those same bounded-supersolution and path assumptions, suppose in addition that $`f\in L^2(B_r(x))`$ for every $`0\lt r\lt8R`$ and $`u(\cdot,a)\to f`$ in $`L^2(B_r(x))`$ as $`a\downarrow b`$ outside a null set of times for every such $`r`$. Then the estimate also holds at $`t=b`$, with $`S=T`$ and $`M=|B_R(x)|^{-1}\int_{B_R(x)}f(y)\,dy`$. Second, for any nonnegative weak supersolution without these added path and boundedness assumptions, the same slices are integrable and the displayed estimate holds for almost every $`t\in(b,b+T)`$. In each positive-mean case the right side is
 
@@ -1143,7 +1144,7 @@ theorem weakHarnack_degenerate_ae_with_energy_constants
 
 **Source:** [`PParabolic/Regularity/API/DegenerateInitialWeakHarnack.lean`](../../PParabolic/Regularity/API/DegenerateInitialWeakHarnack.lean#L19)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 4.1. Initial-trace form of the estimate attributed to [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.2. Initial-trace form of the estimate attributed to [\[KuusiH, Theorem 1.1\]](../REFERENCES.md#ref-kuusih).
 
 **Docstring**
 

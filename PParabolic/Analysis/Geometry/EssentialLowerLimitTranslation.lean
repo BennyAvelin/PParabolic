@@ -36,7 +36,7 @@ private theorem essInf_map_measurableEquiv {α β γ : Type*}
   rw [← e.map_ae μ]
   exact Filter.liminf_comp f e (ae μ)
 
-/-- (manuscript, `suff:persistence`) and (manuscript, `lem:capacity-time-slice`):
+/-- (manuscript, `suff:persistence`) and (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 Translating a cylinder and its base point
 preserves the full essential lower limit. -/
 theorem essLiminf_translate_physicalBall {n : ℕ}

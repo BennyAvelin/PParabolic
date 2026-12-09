@@ -31,7 +31,7 @@ open scoped ENNReal Topology ContDiff NNReal CompactlySupported
 
 namespace PParabolic.GeneralReference
 
-/-- For the capacity of an added time slice (manuscript, `lem:capacity-time-slice`),
+/-- For the capacity of an added time slice (arXiv:2610.26466v1, `lem:capacity-time-slice`),
 the value at `T` is the canonical past value. -/
 theorem capacity_added_time_slice {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (d : CapacityDatum n)

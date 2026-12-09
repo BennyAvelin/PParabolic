@@ -25,7 +25,8 @@ namespace PParabolic
 the space–time origin of the stationary cylinder.
 
 Source (manuscript, `sec:g-rough-sec`), the forward direction of BBGP,
-Theorem 3.9, in the stationary example's setting. -/
+Theorem 3.9 (recalled in manuscript, `rem:g-stationary-equivalence`), in the
+stationary example's setting. -/
 theorem isRegularBoundaryPoint_stationaryCylinder_of_elliptic
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) (hpn : p.val < (n : ℝ))
     (D : Set (Space n)) (hD : IsOpen D) (hDb : Bornology.IsBounded D)

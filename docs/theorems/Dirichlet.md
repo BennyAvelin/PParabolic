@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean`](../../PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean#L19)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.1 (comparison on cylinders). The paper invokes [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp) for comparison off the obstacle.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3 (comparison off the obstacle on a finite cylinder). The comparison principle is [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp), which the paper cites in the proof of Lemma 5.17.
 
 **Docstring**
 

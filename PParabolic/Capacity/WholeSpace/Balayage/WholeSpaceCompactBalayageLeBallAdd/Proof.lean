@@ -21,7 +21,7 @@ open scoped BigOperators Topology
 
 namespace PParabolic.Internal.TierD
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:upper-proof`): Sufficiently large matching
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`): Sufficiently large matching
 balls bound the whole-space compact balayage by their capacitary potentials
 with any prescribed positive error. -/
 theorem wholeSpaceCompactBalayage_le_ball_add {n : ℕ} (hn : 2 ≤ n)

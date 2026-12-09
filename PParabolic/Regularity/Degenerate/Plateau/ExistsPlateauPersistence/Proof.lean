@@ -26,7 +26,8 @@ namespace PParabolic.Internal.TierB
 /-- Proof module for the persistence theorem, (manuscript, `lem:persistence`) (manuscript,
 `lem:persistence`; `subsec:preservation-lower`). The bounded-weak persistence export fixes the
 intrinsic constant once; the clipped superparabolic representative then supplies the canonical
-comparison bound with that same constant. -/
+comparison bound with that same constant (the superparabolic clause of
+arXiv:2610.26466v1, `lem:persistence`). -/
 theorem exists_plateau_persistence {n : ℕ} (_hn : 2 ≤ n)
     (p : Exponent) (_hp : 2 < p.val) :
     ∃ κ : ℝ, 0 < κ ∧

@@ -30,7 +30,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.GeneralReference
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): retain the fixed obstacle,
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`): retain the fixed obstacle,
 gradient, and regularizations from
 `PParabolic.GeneralReference.obstacle_energy_test_regularization`, then pass their common source
 bound to the terminal-energy limit. For each positive truncation level and almost every terminal

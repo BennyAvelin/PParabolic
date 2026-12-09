@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Equation/Reaction/ExistsCommonSpatialSetCellAverages.lean`](../../PParabolic/Equation/Reaction/ExistsCommonSpatialSetCellAverages.lean#L23)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (monotone evolution for the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter) for the evolution theorem and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter) for energy regularity.
 
 **Docstring**
 
@@ -55,7 +55,7 @@ theorem exists_common_spatial_set_cell_averages
 
 **Source:** [`PParabolic/Equation/Reaction/ExistsMeasurableReactionRepair.lean`](../../PParabolic/Equation/Reaction/ExistsMeasurableReactionRepair.lean#L23)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (monotone evolution for the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter) for the evolution theorem and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter) for energy regularity.
 
 **Docstring**
 
@@ -97,7 +97,7 @@ theorem exists_measurable_reaction_repair
 
 **Source:** [`PParabolic/Equation/Reaction/PartitionAverageReactionConvergence.lean`](../../PParabolic/Equation/Reaction/PartitionAverageReactionConvergence.lean#L24)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (monotone evolution for the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter) for the evolution theorem and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter) for energy regularity.
 
 **Docstring**
 
@@ -137,7 +137,7 @@ theorem tendsto_eLpNorm_frozenPartitionAverage_sub
 
 **Source:** [`PParabolic/Equation/Reaction/PositivePartitionAverageReactionConvergence.lean`](../../PParabolic/Equation/Reaction/PositivePartitionAverageReactionConvergence.lean#L24)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (monotone evolution for the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter) for the evolution theorem and [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter) for energy regularity.
 
 **Docstring**
 
@@ -338,7 +338,7 @@ theorem iff_neg_raw {n : ℕ} (p : Exponent) (U : Set (Space n × ℝ))
 
 **Source:** [`PParabolic/Equation/Weak/Distribution/AeHomogeneousDualEquationOfDistribution.lean`](../../PParabolic/Equation/Weak/Distribution/AeHomogeneousDualEquationOfDistribution.lean#L27)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 
@@ -389,7 +389,7 @@ theorem ae_homogeneous_dual_equation_of_distribution
 
 **Source:** [`PParabolic/Equation/Weak/FluxBounds/ExistsAveragedShiftedFluxBound.lean`](../../PParabolic/Equation/Weak/FluxBounds/ExistsAveragedShiftedFluxBound.lean#L26)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 
@@ -439,7 +439,7 @@ theorem exists_averaged_shifted_flux_bound (p : Exponent) (hp2 : 2 < p.val) :
 
 **Source:** [`PParabolic/Equation/Weak/Energy/ExistsForcedDifferenceGradientBound.lean`](../../PParabolic/Equation/Weak/Energy/ExistsForcedDifferenceGradientBound.lean#L24)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.8. The proof uses the difference-testing argument of [\[KuMi14, Lemma 4.1, equations (4.5) and (4.9)\]](../REFERENCES.md#ref-kumi14).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.6. The proof uses the difference-testing argument of [\[KuMi14, Lemma 4.1, equations (4.5) and (4.9)\]](../REFERENCES.md#ref-kumi14).
 
 **Docstring**
 
@@ -499,7 +499,7 @@ theorem PParabolic.exists_forcedDifference_gradient_bound
 
 **Source:** [`PParabolic/Equation/Weak/Energy/ExistsForcedFluxBoundOfEnergy.lean`](../../PParabolic/Equation/Weak/Energy/ExistsForcedFluxBoundOfEnergy.lean#L23)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9. The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence. The proof uses [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) for interior continuity of the replacement and the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp) for its flux bound.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7. The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence. The proof uses [\[DiB86, Theorem 1\]](../REFERENCES.md#ref-dib86) for interior continuity of the comparison solution and [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp), written with spatial integrals, for its gradient bound.
 
 **Docstring**
 
@@ -555,7 +555,7 @@ theorem PParabolic.exists_forced_flux_bound_of_energy
 
 **Source:** [`PParabolic/Equation/Weak/FluxBounds/ExistsHomogeneousFluxPowerBound.lean`](../../PParabolic/Equation/Weak/FluxBounds/ExistsHomogeneousFluxPowerBound.lean#L28)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsubsection 5.1.2 (gradient estimate (5.15) for p-parabolic solutions). The paper uses [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp), written with spatial integrals.
 
 **Docstring**
 
@@ -631,7 +631,7 @@ theorem exists_homogeneous_flux_power_bound (p : Exponent) (hp2 : 2 < p.val) :
 
 **Source:** [`PParabolic/Equation/Weak/Energy/ExistsWeightedShiftedPowerBound.lean`](../../PParabolic/Equation/Weak/Energy/ExistsWeightedShiftedPowerBound.lean#L28)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsubsection 5.1.2 (gradient estimate (5.15) for p-parabolic solutions). The paper uses [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp), written with spatial integrals.
 
 **Docstring**
 
@@ -810,7 +810,7 @@ theorem sub_with_bridge {n : ℕ} (p : Exponent) (U : Set (Space n × ℝ)) (u :
 
 **Source:** [`PParabolic/Equation/Weak/Energy/WeightedShiftedPowerBalance.lean`](../../PParabolic/Equation/Weak/Energy/WeightedShiftedPowerBalance.lean#L28)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsubsection 5.1.2 (gradient estimate (5.15) for p-parabolic solutions). The paper uses [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp), written with spatial integrals.
 
 **Docstring**
 

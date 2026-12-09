@@ -25,7 +25,7 @@ noncomputable section
 
 namespace PParabolic.Regularity.Internal.Necessity
 
-/-- (manuscript, `app:forced-difference-proof`) (manuscript, `nec:app:forced-difference-proof`). The
+/-- (manuscript, `lem:forced-difference`) (manuscript, `nec:app:forced-difference-proof`). The
 full extended flux integral equals the sum over the disjoint positive dyadic bands. Zero-level
 gradient locality removes the zero-level remainder, without assuming global flux integrability.
 -/
@@ -99,7 +99,7 @@ private theorem forcedDifference_ofReal_geometric_series
         hs.tsum_eq]
     _ = ENNReal.ofReal (c * q) := (ENNReal.ofReal_mul hc).symm
 
-/-- (manuscript, `app:forced-difference-proof`) (manuscript, `nec:app:forced-difference-proof`). In
+/-- (manuscript, `lem:forced-difference`) (manuscript, `nec:app:forced-difference-proof`). In
 the positive finite-mass branch, split the ENNReal band sum at its optimized height. The
 geometric tails give a finite full flux integral first; only then is real integrability used to
 apply the real-valued dyadic estimate. -/
@@ -341,7 +341,7 @@ private theorem forcedDifference_positive_mass_flux_bound_aux
       _ = C * D ^ (1 / ((n : ℝ) * (p.val - 2) + p.val)) *
           M ^ (1 + (p.val - 2) / ((n : ℝ) * (p.val - 2) + p.val)) := hshape
 
-/-- (manuscript, `app:forced-difference-proof`) (manuscript, `nec:app:forced-difference-proof`). The
+/-- (manuscript, `lem:forced-difference`) (manuscript, `nec:app:forced-difference-proof`). The
 positive finite-mass flux bound, with a constant chosen before the measure and data. -/
 theorem integral_flux_norm_le_of_dyadic_band_bounds
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val)
@@ -386,7 +386,7 @@ theorem integral_flux_norm_le_of_dyadic_band_bounds
     (ae_of_all _ fun y => Real.rpow_nonneg (norm_nonneg (g y)) _)]
   exact ENNReal.ofReal_le_ofReal hr
 
-/-- (manuscript, `app:forced-difference-proof`) (manuscript, `nec:app:forced-difference-proof`).
+/-- (manuscript, `lem:forced-difference`) (manuscript, `nec:app:forced-difference-proof`).
 Restricting to `{k < w}` gives a finite measure carrier from the low distribution estimate. The
 cap at `4*k` contains the band `{k < w ≤ 2*k}`, including its closed upper endpoint. -/
 theorem integral_flux_norm_on_band_le

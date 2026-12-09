@@ -27,7 +27,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
-/-- (manuscript, `lem:capacity-time-slice`): zero-pad the given homogeneous tail through
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): zero-pad the given homogeneous tail through
 its initial time and record the resulting signed boundary identity. -/
 theorem canonical_glue_tail_boundary {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)

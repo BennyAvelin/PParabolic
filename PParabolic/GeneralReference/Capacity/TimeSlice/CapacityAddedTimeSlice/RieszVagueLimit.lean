@@ -74,12 +74,12 @@ private theorem compact_obstacle_upper {n : ℕ}
   · simp [GeneralReference.compactObstacle, hz]
   · simp [GeneralReference.compactObstacle, hz, d.height_pos.le]
 
-/-- Transport a measure across an equality of its subtype carriers. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- Transport a measure across an equality of its subtype carriers. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def transportMeasure {n : ℕ}
     {s t : Set (Space n × ℝ)} (h : s = t) (μ : Measure s) : Measure t :=
   Eq.mp (congrArg (fun E : Set (Space n × ℝ) => Measure E) h) μ
 
-/-- Transport a subtype function across the continuation-carrier equality. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- Transport a subtype function across the continuation-carrier equality. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def transportPotential {n : ℕ}
     {s t : Set (Space n × ℝ)} (h : s = t) (v : s → EReal) : t → EReal :=
   Eq.mp (congrArg (fun E : Set (Space n × ℝ) => E → EReal) h) v
@@ -109,7 +109,7 @@ private theorem transport_support_subset {n : ℕ}
   cases h
   exact hμ
 
-/-- The fixed sequence, Riesz measures, common support, and vague limits are retained together. The outer and compact-collar sequences remain separate families. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The fixed sequence, Riesz measures, common support, and vague limits are retained together. The outer and compact-collar sequences remain separate families. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 structure RieszVagueData {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (d : GeneralReference.CapacityDatum n)
     (F V : Set (Space n × ℝ))
@@ -263,7 +263,7 @@ structure RieszVagueData {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (limitMeasure c).support ⊆ {z : GeneralReference.continuation d.domain d.bottom |
       z.val ∈ commonSupport}
 
-/-- (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`): retain
+/-- (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`): retain
 the one/two-obstacle outer data and prove vague convergence for both the
 continuous obstacle measures and the compact-indicator collar measures. -/
 theorem riesz_vague {n : ℕ} (hn : 2 ≤ n) (p : Exponent)

@@ -162,7 +162,7 @@ theorem frontier_closedBall_image_toVec {n : ℕ} (hn : 2 ≤ n)
     · simpa [center, PParabolic.Analysis.dist_ofVec_eq_spatialLength] using hx
     · exact HilbertVec.toVec_ofVec x
 
-/-- (manuscript, `lem:capacity-time-slice`): The translated Euclidean sphere
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): The translated Euclidean sphere
 in coordinate space is null. -/
 theorem volume_spatialLength_eq_zero {n : ℕ} {ρ : ℝ}
     (hρ : 0 < ρ) (x0 : Space n) :

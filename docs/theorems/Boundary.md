@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Boundary/Necessity/IntrinsicWienerCriterion.lean`](../../PParabolic/Boundary/Necessity/IntrinsicWienerCriterion.lean#L228)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1 with Lemma 4.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 and Lemma 4.7.
 
 **Corresponding public theorem:** [`PParabolic.wienerCriterion_intrinsic`](Boundary.md#theorem-pparabolic-wienercriterion-intrinsic-1300852b).
 
@@ -57,7 +57,7 @@ theorem _root_.PParabolic.Boundary.Internal.Legacy.Necessity.intrinsic_wiener_cr
 
 **Source:** [`PParabolic/Boundary/Necessity/PotentialWienerCriterion.lean`](../../PParabolic/Boundary/Necessity/PotentialWienerCriterion.lean#L20)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 1.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.1.
 
 **Corresponding public theorem:** [`PParabolic.wienerCriterion`](Boundary.md#theorem-pparabolic-wienercriterion-64ac8661).
 
@@ -80,7 +80,7 @@ theorem _root_.PParabolic.Boundary.Internal.Legacy.Necessity.potential_wiener_cr
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L66)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1 with Lemma 4.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 and Lemma 4.7.
 
 **Docstring**
 
@@ -100,7 +100,7 @@ theorem intrinsicWienerCertificate_exists {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 
 **Source:** [`PParabolic/Boundary/API/PotentialCriterion.lean`](../../PParabolic/Boundary/API/PotentialCriterion.lean#L27)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 1.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.1.
 
 **Docstring**
 
@@ -127,7 +127,7 @@ theorem wienerCriterion {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L147)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1(i) ⇔ (ii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2.
 
 **Docstring**
 
@@ -152,7 +152,7 @@ theorem wienerCriterion_intrinsic {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L157)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1(i) ⇔ (iii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 (countable-height formulation).
 
 **Docstring**
 
@@ -177,7 +177,7 @@ theorem wienerCriterion_intrinsic_reciprocal {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Boundary/API/PenalizedExcessEstimate.lean`](../../PParabolic/Boundary/API/PenalizedExcessEstimate.lean#L19)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.7.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.12, applied to the bounded approximations of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, as in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.13 and Subsubsection 5.3.4.
 
 **Docstring**
 
@@ -349,7 +349,7 @@ theorem intrinsic_wiener_term_bounds {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Ex
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L124)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1(i)–(iii) (criterion fields of the certificate).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 and Remark 5.18 (criterion fields of the certificate).
 
 **Docstring**
 
@@ -374,7 +374,7 @@ theorem IntrinsicWienerCertificate.criteria_on_same_witness {n : ℕ} {hn : 2 �
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L119)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.5 (reception field of the certificate).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.7 (reception field of the certificate).
 
 **Docstring**
 
@@ -395,7 +395,7 @@ theorem IntrinsicWienerCertificate.reception_on_same_witness {n : ℕ} {hn : 2 �
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../../PParabolic/Boundary/API/IntrinsicCriterion.lean#L134)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1 with Lemma 4.5 (certificate unpacking).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 and Lemma 4.7 (certificate unpacking).
 
 **Docstring**
 
@@ -447,7 +447,7 @@ theorem exists_traditionalBarrier {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Boundary/API/FiniteUnionCapacitySaturation.lean`](../../PParabolic/Boundary/API/FiniteUnionCapacitySaturation.lean#L24)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 4.8, given Lemma 4.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 4.10, given Lemma 4.7.
 
 **Docstring**
 
@@ -512,7 +512,7 @@ theorem capacitaryPotential_finiteUnion_saturation :
 
 **Source:** [`PParabolic/Boundary/API/DivergentIntrinsicWiener.lean`](../../PParabolic/Boundary/API/DivergentIntrinsicWiener.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.2, given Lemma 4.5. The proof uses [\[BBGP, Lemma 3.10\]](../REFERENCES.md#ref-bbgp) and [\[BBGP, Theorem 3.11\]](../REFERENCES.md#ref-bbgp) for the reduction to the past, [\[BBGP, Lemma 2.9\]](../REFERENCES.md#ref-bbgp) for pasting, and [\[BBGP, Theorem 2.6\]](../REFERENCES.md#ref-bbgp) for the Perron comparison.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 4.1, given Lemma 4.7. The proof uses [\[BBGP, Lemma 2.9\]](../REFERENCES.md#ref-bbgp) for pasting and [\[BBGP, Theorem 2.6\]](../REFERENCES.md#ref-bbgp) for the Perron comparison.
 
 **Docstring**
 
@@ -564,9 +564,9 @@ theorem isRegularBoundaryPoint_of_intrinsicWiener_diverges :
 
 **Audit status:** Comparator group: `StationaryCylinder`; included in the release axiom audit.
 
-**Source:** [`PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean`](../../PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean#L29)
+**Source:** [`PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean`](../../PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean#L30)
 
-**Reference:** [\[BBGP, Theorem 3.9\]](../REFERENCES.md#ref-bbgp) (forward implication); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.4.
+**Reference:** [\[BBGP, Theorem 3.9\]](../REFERENCES.md#ref-bbgp) (forward implication); as recalled in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.15, and also obtained in Proposition 8.14 with Theorem 1.2.
 
 **Docstring**
 
@@ -574,7 +574,8 @@ Elliptic regularity at the spatial origin implies parabolic regularity at
 the space–time origin of the stationary cylinder.
 
 Source (manuscript, `sec:g-rough-sec`), the forward direction of BBGP,
-Theorem 3.9, in the stationary example's setting.
+Theorem 3.9 (recalled in manuscript, `rem:g-stationary-equivalence`), in the
+stationary example's setting.
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. If $`0`$ is a regular boundary point for the elliptic $`p`$-Laplace problem in $`D`$, then $`(0,0)`$ is a regular boundary point for the parabolic problem in the stationary cylinder $`D\times(-1,1)`$.
 
@@ -596,7 +597,7 @@ theorem isRegularBoundaryPoint_stationaryCylinder_of_elliptic
 
 **Source:** [`PParabolic/Boundary/API/SummableIntrinsicWiener.lean`](../../PParabolic/Boundary/API/SummableIntrinsicWiener.lean#L19)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.4. For the past essential lower limit when p > 2, the proof also cites [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 5.1. For the past essential lower limit, the proof uses the past-representative identity of Section 2, which cites [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint) for p > 2.
 
 **Docstring**
 
@@ -631,7 +632,7 @@ theorem _root_.PParabolic.not_isRegularBoundaryPoint_of_summable_intrinsicWiener
 
 **Source:** [`PParabolic/Boundary/API/CapacityDomainAntitonicity.lean`](../../PParabolic/Boundary/API/CapacityDomainAntitonicity.lean#L19)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (domain monotonicity of capacity).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (domain monotonicity of capacity).
 
 **Docstring**
 
@@ -666,7 +667,7 @@ theorem _root_.PParabolic.parabolicCapacity_antitone_domain {n : ℕ} (hn : 2 �
 
 **Source:** [`PParabolic/Boundary/API/CapacitySetMonotonicity.lean`](../../PParabolic/Boundary/API/CapacitySetMonotonicity.lean#L19)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (set and height monotonicity of capacity).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (set and height monotonicity of capacity).
 
 **Docstring**
 

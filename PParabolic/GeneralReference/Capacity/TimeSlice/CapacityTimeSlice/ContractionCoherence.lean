@@ -18,7 +18,7 @@ namespace PParabolic.Internal.TierC.CapacityTimeSlice
 
 /-- Coefficient-one contraction, the strong initial trace, strong time
 continuity, and the restart identity for the selected homogeneous evolution.
- (manuscript, `lem:capacity-time-slice`). -/
+ (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
 theorem contraction_coherence {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
     (T : ℝ) :

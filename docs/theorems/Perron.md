@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Perron/API/Resolutivity.lean`](../../PParabolic/Perron/API/Resolutivity.lean#L21)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 1.3.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.4.
 
 **Docstring**
 

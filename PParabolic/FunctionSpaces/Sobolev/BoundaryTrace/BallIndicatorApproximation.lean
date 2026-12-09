@@ -33,7 +33,7 @@ def closedBallInnerCutoff {n : ℕ} (x₀ : Space n) (ρ : ℝ) (m : ℕ) :
     Space n → ℝ := fun x =>
   max 0 (min 1 (((m : ℝ) + 1) * (ρ - spatialLength (x - x₀))))
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 The zero extension of the fixed (L^2) jump datum's real-valued slice formula. -/
 def heightReplacedSlice {n : ℕ} (D : GeneralReference.ReferenceDomain n)
     (v : Space n × ℝ → ℝ) (T a : ℝ) (F : Set (Space n)) : Space n → ℝ :=
@@ -196,7 +196,7 @@ private theorem tendsto_scaled_reciprocal (c : ℝ) :
     Tendsto (fun j : ℕ => c / ((j : ℝ) + 1)) atTop (𝓝 0) := by
   simpa [div_eq_mul_inv] using tendsto_const_nhds.mul tendsto_reciprocal
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 Construct the smooth lower and upper data for the Hilbert ball slice, together
 with their genuine restricted `L²` classes and the two convergences to the
 fixed trace class. The radius-zero and negative-radius branches are included. -/

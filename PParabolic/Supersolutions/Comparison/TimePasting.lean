@@ -19,7 +19,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Supersolutions.Comparison
 
-/-- (manuscript, `lem:capacity-time-slice`): At the seam, the essential lower limit of
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): At the seam, the essential lower limit of
 the pasted profile equals the value of the continuous old profile when the future
 profile dominates it almost everywhere after the seam.
 -/
@@ -165,7 +165,7 @@ theorem essLiminf_paste_at_seam {n : ℕ}
       exact False.elim ((not_lt_of_ge hcontr) hOpos)
   simpa [U, W, z] using le_antisymm hupp hlow
 
-/-- (manuscript, `lem:capacity-time-slice`): Before the jump, the pasted function has
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): Before the jump, the pasted function has
 the old continuous canonical representative.
 -/
 theorem essLiminf_paste_before_seam {n : ℕ}

@@ -31,7 +31,7 @@ open scoped Topology ENNReal CompactlySupported
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
 
-/-- The common-support mass conclusion retains the actual cutoff, finite masses, and total-mass limit for one fixed sequence. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The common-support mass conclusion retains the actual cutoff, finite masses, and total-mass limit for one fixed sequence. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 structure CommonSupportMassLimit {n : ℕ}
     {U : Set (Space n × ℝ)} (μi : ℕ → Measure U) (μ : Measure U)
     (S : Set U) where
@@ -75,7 +75,7 @@ private theorem transport_measure_univ {n : ℕ}
   cases h
   rfl
 
-/-- The fixed source sequences, their common-support cutoffs and total-mass limits, and the compact-collar capacity limits refer to the same `rieszVague` witness. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The fixed source sequences, their common-support cutoffs and total-mass limits, and the compact-collar capacity limits refer to the same `rieszVague` witness. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 structure TotalMassLimitData {n : ℕ}
     (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
     (d : GeneralReference.CapacityDatum n)
@@ -133,7 +133,7 @@ structure TotalMassLimitData {n : ℕ}
       {rieszVague.limitDatum c with top := t, bottom_lt_top := hbt, subset := hK} =
     GeneralReference.parabolicCapacity hn p hp (rieszVague.limitDatum c)
 
-/-- (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`): for the same source-generated outer and compact-collar sequences
+/-- (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`): for the same source-generated outer and compact-collar sequences
 as, pass their common-support vague limits through a
 single compact cutoff. The compact-collar recipe masses are exactly their
 parabolic capacities, which also converge after taking `toReal`. -/

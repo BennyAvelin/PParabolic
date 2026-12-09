@@ -32,7 +32,7 @@ open scoped ENNReal Topology ContDiff
 
 namespace PParabolic.Equation.Evolution
 
-/-- (manuscript, `subsec:capacity-proof`): every finite future horizon admits the unique
+/-- (arXiv:2610.26466v1, `subsec:capacity-proof`): every finite future horizon admits the unique
 zero-reaction evolution from the given L² datum, together with its coherent spatial
 representatives and energy identity.
 -/
@@ -509,7 +509,7 @@ private theorem restart_normalized_solution {n : ℕ} (hn : 2 ≤ n) (p : PParab
   congr 1
 
 
-/-- A fixed finite-horizon representative of the homogeneous evolution. (manuscript,
+/-- A fixed finite-horizon representative of the homogeneous evolution. (arXiv:2610.26466v1,
 `subsec:capacity-proof`). -/
 noncomputable def homogeneousPath {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
@@ -520,7 +520,7 @@ noncomputable def homogeneousPath {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Expon
   exact Classical.choose (ExistsUnique.exists (hs S hTS))
 
 /-- The selected finite-horizon path is the zero-lateral homogeneous evolution with its original
-energy and representative witnesses. (manuscript, `subsec:capacity-proof`). -/
+energy and representative witnesses. (arXiv:2610.26466v1, `subsec:capacity-proof`). -/
 theorem homogeneousPath_spec {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
     (T : ℝ) (g : PParabolic.FunctionSpaces.ValueLp D.carrier)
@@ -594,7 +594,7 @@ private theorem finite_path_contraction {n : ℕ} (hn : 2 ≤ n) (p : PParabolic
   change ‖(u₁ - u₂) t‖ ≤ ‖f - g‖
   exact (sq_le_sq₀ hnorm₁ hnorm₂).1 hsq
 
-/-- The selected finite-horizon paths agree on every horizon overlap. (manuscript,
+/-- The selected finite-horizon paths agree on every horizon overlap. (arXiv:2610.26466v1,
 `subsec:capacity-proof`). -/
 theorem homogeneousPath_compatible {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
@@ -627,7 +627,7 @@ private def observationTime
     by linarith [show 0 ≤ τ.val from τ.property]⟩
 
 /-- The one globally selected homogeneous evolution, obtained from the finite horizon solutions and
-their uniqueness on overlaps. (manuscript, `subsec:capacity-proof`). -/
+their uniqueness on overlaps. (arXiv:2610.26466v1, `subsec:capacity-proof`). -/
 noncomputable def homogeneousSemigroup {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
     (T : ℝ) : Set.Ici (0 : ℝ) → PParabolic.FunctionSpaces.ValueLp D.carrier →
@@ -703,7 +703,7 @@ private theorem semigroup_continuous_at {n : ℕ} (hn : 2 ≤ n) (p : PParabolic
     simpa only [homogeneousSemigroup, hclamp] using hcompat'
   exact hcont.continuousAt.congr heq.symm
 
-/-- Strong continuity of the single chosen homogeneous evolution. (manuscript,
+/-- Strong continuity of the single chosen homogeneous evolution. (arXiv:2610.26466v1,
 `subsec:capacity-proof`). -/
 theorem continuous_homogeneousSemigroup {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
@@ -713,7 +713,7 @@ theorem continuous_homogeneousSemigroup {n : ℕ} (hn : 2 ≤ n) (p : PParabolic
   intro r
   exact semigroup_continuous_at hn p hp D T g r
 
-/-- The chosen homogeneous evolution has the prescribed strong initial trace. (manuscript,
+/-- The chosen homogeneous evolution has the prescribed strong initial trace. (arXiv:2610.26466v1,
 `subsec:capacity-proof`). -/
 theorem homogeneousSemigroup_zero {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
@@ -735,7 +735,7 @@ theorem homogeneousSemigroup_zero {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Expon
   rw [hobs]
   exact hspec.1
 
-/-- L² contraction for the same selected evolution family, with coefficient one. (manuscript,
+/-- L² contraction for the same selected evolution family, with coefficient one. (arXiv:2610.26466v1,
 `subsec:capacity-proof`). -/
 theorem norm_homogeneousSemigroup_sub_le {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
@@ -891,7 +891,7 @@ private theorem semigroup_law {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     _ = homogeneousSemigroup hn p hp D (T + a) t q := hRightEval.symm
 
 /-- The selected homogeneous evolution satisfies the restart identity across its common
-finite-horizon choices. (manuscript, `subsec:capacity-proof`). -/
+finite-horizon choices. (arXiv:2610.26466v1, `subsec:capacity-proof`). -/
 theorem homogeneousSemigroup_add {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (D : PParabolic.GeneralReference.ReferenceDomain n)
     (T : ℝ) (s t : Set.Ici (0 : ℝ)) (g : PParabolic.FunctionSpaces.ValueLp D.carrier) :
@@ -902,7 +902,7 @@ theorem homogeneousSemigroup_add {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Expone
   semigroup_law hn p hp D T s t g
 
 /-- The fixed homogeneous semigroup preserves the almost-everywhere order of its two initial values.
-(manuscript, `subsec:capacity-proof`). -/
+(arXiv:2610.26466v1, `subsec:capacity-proof`). -/
 theorem homogeneousSemigroup_mono {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)
     (D : PParabolic.GeneralReference.ReferenceDomain n) (T : ℝ)

@@ -85,7 +85,7 @@ private theorem c10s_assembly_coherent_congr_value_ae {n : ℕ} {p : Exponent}
   Equation.LocalEnergy.Weak.HasCoherentSpatialGradient.congr_value_ae hG huv
 
 /-- Assembly of the exact source clauses
-(manuscript, `lem:capacity-time-slice`) and
+(arXiv:2610.26466v1, `lem:capacity-time-slice`) and
 
 The selected old obstacle, its actual terminal class, the raised class,
 and one homogeneous future ray are kept fixed through the canonical paste. -/

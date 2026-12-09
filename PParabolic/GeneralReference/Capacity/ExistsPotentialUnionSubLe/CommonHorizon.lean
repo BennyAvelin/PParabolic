@@ -20,7 +20,7 @@ open scoped Topology
 
 namespace PParabolic.Internal.TierC.ExistsPotentialUnionSubLe
 
-/--  (manuscript, `thm:removal`) (manuscript, `rem:measure-union`)
+/--  (manuscript, `thm:removal`) (arXiv:2610.26466v1, `rem:measure-union`)
 
 Choose one later reference cylinder containing the retained, added, and maximum
 obstacle supports. The retained support is allowed to extend past `Q.top`. -/

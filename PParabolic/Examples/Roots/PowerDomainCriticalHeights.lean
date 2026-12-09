@@ -23,7 +23,7 @@ open Wiener Wiener.PotentialTheory Wiener.Sufficiency Wiener.Selection
 
 /-- The paper's power-domain example (Proposition
 `prop:g-power-divergence`(iii) and its proof), with the constant conventions
-and ratio identity `eq:g-singular-ratio`.
+and the (unnumbered) definition of `η_σ` following `lem:g-ball-band`.
 For the critical power `β = 1/p`, `2<p<n`: at small heights the test sets vanish
 eventually and the series converges; at large heights the terms are bounded below.
 `η` (the source's `η_{1/8}`) depends only on `n, p, C_*`; every `L>4` is allowed.

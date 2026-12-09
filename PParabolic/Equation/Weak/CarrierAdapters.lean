@@ -117,7 +117,7 @@ namespace PParabolic.IsWeakSupersolutionWith.Internal
 
 /-- Translate a raw weak supersolution on a physical ball to the centred ball,
 preserving its almost-everywhere bounds.
-Used in (manuscript, `suff:persistence`) and (manuscript, `lem:capacity-time-slice`).-/
+Used in (manuscript, `suff:persistence`) and (arXiv:2610.26466v1, `lem:capacity-time-slice`).-/
 theorem translate_physicalBall_to_center_with_bounds {n : ℕ} (p : PParabolic.Exponent)
     (x0 : PParabolic.Space n) (R s S M : ℝ)
     (_hR : 0 < R) (_hsS : s < S)

@@ -31,7 +31,7 @@ open scoped ENNReal Topology ContDiff NNReal CompactlySupported
 namespace PParabolic.Internal.TierC
 
 /-- The literal obstacle
-balayage has a continuous representative on the continuation. (manuscript, `subsec:capacity-foundations`) (manuscript, `lem:penalty`) -/
+balayage has a continuous representative on the continuation. (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `lem:penalty`) -/
 theorem balayage_continuousOn {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (D : GeneralReference.ReferenceDomain n)
     (b : ℝ) (ψ : GeneralReference.ObstacleDatum D b)

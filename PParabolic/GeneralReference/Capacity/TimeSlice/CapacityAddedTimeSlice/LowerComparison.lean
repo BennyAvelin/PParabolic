@@ -38,7 +38,7 @@ open scoped Topology ENNReal ContDiff
 
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 each continuous lower-cutoff datum has a continuous homogeneous Dirichlet
 solution below every genuine mixed-obstacle majorant. This is the cutoff
 comparison step before identifying the limit with the fixed raised orbit. -/
@@ -369,7 +369,7 @@ theorem lower_comparison_cutoff_dirichlet {n : ℕ} (hn : 2 ≤ n)
   · intro z hz
     exact hcmp z hz hz.2.2
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 for locally bounded superparabolic functions, almost everywhere order lifts to
 pointwise order through their literal canonical essential lower limits. -/
 
@@ -1111,7 +1111,7 @@ private theorem lower_comparison_majorant_bound {n : ℕ}
     _ = capE z := hcapAt
     _ ≤ w z := min_le_left _ _
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 one fixed raised orbit and its assembly-selected canonical paste lie below
 every genuine mixed-obstacle majorant, hence below the literal lower
 regularization of their pointwise infimum. -/

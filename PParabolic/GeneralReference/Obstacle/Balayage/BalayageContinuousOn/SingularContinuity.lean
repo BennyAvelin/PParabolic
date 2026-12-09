@@ -148,7 +148,7 @@ theorem singular_translation_uniform_continuity {n : ℕ}
 
 /-- The literal continuation balayage of every continuous
 compactly supported obstacle has one real representative continuous on the
-whole continuation, including its contact set. (manuscript, `subsec:capacity-foundations`) (manuscript, `lem:penalty`) -/
+whole continuation, including its contact set. (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `lem:penalty`) -/
 theorem exists_continuousOn_eq_balayage_of_singular {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent)
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)

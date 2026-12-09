@@ -58,7 +58,7 @@ theorem IsSuperparabolic.of_eq_on {n : ℕ} {p : PParabolic.Exponent}
         a b s t hst hy))]
     exact hbd y hy
 
-/-- (manuscript, `lem:capacity-time-slice`): For bounded superparabolic functions,
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): For bounded superparabolic functions,
 almost everywhere order lifts to pointwise order through their literal canonical
 essential lower limits.
 -/

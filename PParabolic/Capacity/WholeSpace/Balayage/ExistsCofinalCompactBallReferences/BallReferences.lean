@@ -23,7 +23,7 @@ open scoped Topology
 
 namespace PParabolic.Internal.TierD.ExistsCofinalCompactBallReferences
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`):
 assemble the fixed-bottom comparison balls into one nested cofinal family. -/
 theorem exists_cofinal_compact_ball_references {n : ℕ}
     (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)

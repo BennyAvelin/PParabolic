@@ -11,7 +11,7 @@ public import PParabolic.GeneralReference.WholeSpaceCompactBalayage
 import PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageEqZeroOfBefore.Prehistory
 
 /-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_eq_zero_of_before`
-(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`).
+(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`).
 
 
 -/
@@ -23,7 +23,7 @@ noncomputable section
 open Set
 open scoped BigOperators Topology
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`):
 the whole-space compact balayage vanishes at any point whose time is
 no later than the time of every point in the obstacle. -/
 theorem PParabolic.Internal.TierD.wholeSpaceCompactBalayage_eq_zero_of_before

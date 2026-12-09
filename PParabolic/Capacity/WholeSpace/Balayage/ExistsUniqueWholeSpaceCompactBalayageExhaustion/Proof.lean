@@ -19,7 +19,7 @@ open scoped BigOperators Topology
 
 namespace PParabolic.GeneralReference
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`):
 the literal whole-space compact balayage is the unique function with zero
 prehistory and the prescribed limits along every matching cofinal exhaustion. -/
 theorem _root_.PParabolic.Internal.TierD.existsUnique_wholeSpaceCompactBalayage_exhaustion

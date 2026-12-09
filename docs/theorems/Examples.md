@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Examples/API/ExteriorCone.lean`](../../PParabolic/Examples/API/ExteriorCone.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, exterior-cone case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.2 with Theorem 1.2, exterior-cone case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
 
 **Docstring**
 
@@ -40,7 +40,7 @@ theorem exteriorCone_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../../PParabolic/Examples/API/LipschitzGraph.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.8(i) with Theorem 6.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.8(i) with Theorem 1.2.
 
 **Docstring**
 
@@ -71,7 +71,7 @@ theorem lipschitzGraph_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 
 **Source:** [`PParabolic/Examples/API/LogTube.lean`](../../PParabolic/Examples/API/LogTube.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7, logarithmic-radius case, with Theorem 6.1; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg) (p > 2).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.7, logarithmic-radius case, with Theorem 1.2; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg) (p > 2).
 
 **Docstring**
 
@@ -95,7 +95,7 @@ theorem logTube_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L51)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Table 1, degenerate row, by Proposition 8.5 with Theorem 6.1; earlier [\[BBG, Theorem 1.1(a)\]](../REFERENCES.md#ref-bbg).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Table 1, degenerate row, by Proposition 8.5 with Theorem 1.2; earlier [\[BBG, Theorem 1.1(a)\]](../REFERENCES.md#ref-bbg).
 
 **Docstring**
 
@@ -119,7 +119,7 @@ theorem powerDomain_regular_iff_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L230)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii), small-height emptiness.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii), small-height emptiness.
 
 **Docstring**
 
@@ -145,7 +145,7 @@ theorem CriticalHeightCertificate.eventually_empty_below {n : ℕ} {hn : 2 ≤ n
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L218)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii), small-height zero tail.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii), small-height zero tail.
 
 **Docstring**
 
@@ -171,7 +171,7 @@ theorem CriticalHeightCertificate.eventually_zero_below {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L242)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii), large-height lower bound.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii), large-height lower bound.
 
 **Docstring**
 
@@ -198,7 +198,7 @@ theorem CriticalHeightCertificate.lower_bound_above {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L184)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii) (certificate unpacking).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii) (certificate unpacking).
 
 **Docstring**
 
@@ -232,7 +232,7 @@ theorem CriticalHeightCertificate.reconstruct_joint {n : ℕ} {hn : 2 ≤ n} {p 
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L207)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii), small-height summability.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii), small-height summability.
 
 **Docstring**
 
@@ -258,7 +258,7 @@ theorem CriticalHeightCertificate.summable_below {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Examples/API/Cusp.lean`](../../PParabolic/Examples/API/Cusp.lean#L49)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.12, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](../REFERENCES.md#ref-ap26).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.11, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](../REFERENCES.md#ref-ap26).
 
 **Docstring**
 
@@ -281,7 +281,7 @@ theorem cuspDomain_regular_iff {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/InitialBottom.lean`](../../PParabolic/Examples/API/InitialBottom.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.2 with Theorem 1.2, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
 
 **Docstring**
 
@@ -721,7 +721,7 @@ theorem isOpen_terminalCylinder {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L51)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.9, irregularity conclusion, with Theorem 6.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.9, irregularity conclusion, with Theorem 1.2.
 
 **Docstring**
 
@@ -744,7 +744,7 @@ theorem lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Expone
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L111)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular critical-domain case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.10 with Theorem 1.2, applied to the critical domain (8.12) in the singular range (the sentence following Proposition 8.10).
 
 **Docstring**
 
@@ -767,7 +767,7 @@ theorem lipschitzCriticalDomain_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : E
 
 **Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../../PParabolic/Examples/API/LipschitzGraph.lean#L43)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular graph case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.10 with Theorem 1.2.
 
 **Docstring**
 
@@ -798,7 +798,7 @@ theorem lipschitzGraph_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/Nonintrinsic.lean`](../../PParabolic/Examples/API/Nonintrinsic.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.6, series-divergence claim.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.6, series-divergence claim.
 
 **Docstring**
 
@@ -824,7 +824,7 @@ theorem nonintrinsicCapacitySeries_diverges {n : ℕ} (hn : 2 ≤ n) (p : Expone
 
 **Source:** [`PParabolic/Examples/API/Nonintrinsic.lean`](../../PParabolic/Examples/API/Nonintrinsic.lean#L52)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.6, irregularity claim, by Proposition 8.5(iii) with Theorem 6.1; earlier [\[BBG, Theorem 1.1(a)\]](../REFERENCES.md#ref-bbg).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.6, irregularity claim, by Proposition 8.5(iii) with Theorem 1.2; earlier [\[BBG, Theorem 1.1(a)\]](../REFERENCES.md#ref-bbg).
 
 **Docstring**
 
@@ -847,7 +847,7 @@ theorem not_isRegularBoundaryPoint_nonintrinsicCapacitySeries_diverges {n : ℕ}
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L254)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii).
 
 **Docstring**
 
@@ -868,7 +868,7 @@ theorem Examples.powerDomain_critical_heights {n : ℕ} (hn : 2 ≤ n) (p : Expo
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L87)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.4, regularity conclusion, with Theorem 6.1; earlier [\[BBG, Theorem 1.1(c)\]](../REFERENCES.md#ref-bbg) away from the critical exponent.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.4, regularity conclusion, with Theorem 1.2; earlier [\[BBG, Theorem 1.1(c)\]](../REFERENCES.md#ref-bbg) away from the critical exponent.
 
 **Docstring**
 
@@ -893,7 +893,7 @@ theorem powerDomain_regular_iff_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L59)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.9, series conclusions.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.9, series conclusions.
 
 **Docstring**
 
@@ -921,7 +921,7 @@ theorem series_lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p :
 
 **Source:** [`PParabolic/Examples/API/TerminalSlice.lean`](../../PParabolic/Examples/API/TerminalSlice.lean#L58)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.3, series-convergence claim; terminal-slice example in [\[BBGP, Section 4\]](../REFERENCES.md#ref-bbgp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.3, series-convergence claim.
 
 **Docstring**
 
@@ -945,7 +945,7 @@ theorem series_terminalSlice_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/SmallTube.lean`](../../PParabolic/Examples/API/SmallTube.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7 with Theorem 6.1, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.7 with Theorem 1.2, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg).
 
 **Docstring**
 
@@ -970,7 +970,7 @@ theorem smallTube_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/TerminalSlice.lean`](../../PParabolic/Examples/API/TerminalSlice.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.3, irregularity claim, obtained from convergence of the series and Theorem 6.1. The paper discusses this terminal-slice example in [\[BBGP, Section 4\]](../REFERENCES.md#ref-bbgp); its alternative direct Perron argument uses [\[BBGP, Lemma 2.7\]](../REFERENCES.md#ref-bbgp) to place the weak supersolution in the upper class.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.3, irregularity of the terminal slice, from convergence of the series at every height and Theorem 1.2.
 
 **Docstring**
 
@@ -1299,7 +1299,7 @@ theorem irregular_and_has_traditionalBarrier {n : ℕ} (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L132)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.5(iii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.5(iii).
 
 **Docstring**
 

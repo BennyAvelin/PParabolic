@@ -33,7 +33,7 @@ open Filter
 open scoped Topology ENNReal CompactlySupported
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 the measure added on the fixed time slice by the canonical mixed construction. -/
 def mixedSliceMeasure {n : ℕ}
     (D : GeneralReference.ReferenceDomain n) (b T a : ℝ)
@@ -247,7 +247,7 @@ private theorem mixed_mass_continuation_rep_eq {n : ℕ} (p : Exponent)
 
 /- its fixed limit -/
 /-- The fixed-family conclusion for 
-(manuscript, `lem:capacity-time-slice`). -/
+(arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
 structure MixedMassLimitData {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (d : GeneralReference.CapacityDatum n) (T : ℝ)
@@ -372,7 +372,7 @@ structure MixedMassLimitData {n : ℕ} (hn : 2 ≤ n)
         (mixedSliceMeasure d.domain d.bottom T d.height hT.1 F hF
           (total.rieszVague.limitValue .retained)) Set.univ
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 the mixed source sequence has one fixed-support vague limit, common cutoff,
 and exact limiting total-mass jump. -/
 theorem mixed_mass_limit {n : ℕ} (hn : 2 ≤ n)

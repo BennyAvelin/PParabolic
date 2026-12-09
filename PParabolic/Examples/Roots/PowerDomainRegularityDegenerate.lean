@@ -23,7 +23,7 @@ open Wiener Wiener.PotentialTheory Wiener.Sufficiency Wiener.Selection
 /-- The paper's power-domain example (`eq:g-power-domain`, Table
 `tab:g-power-classification`, row `2<p<n`), Proposition
 `prop:g-power-divergence` and the following irregularity statement, with
-`thm:main`. -/
+`cor:intrinsic-wiener-intro`. -/
 theorem _root_.PParabolic.Examples.Internal.Legacy.Examples.power_domain_regularity_degenerate {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 < p.val) (hpn : p.val < n) (C β : ℝ) (hC : 0 < C) (hβ : 0 < β) :
     let Θ : Set (PParabolic.Space n × ℝ) :=

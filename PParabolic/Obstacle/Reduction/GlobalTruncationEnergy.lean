@@ -767,7 +767,7 @@ private theorem global_energy_of_active_truncations {n : ℕ}
       _ = A := ENNReal.toReal_ofReal hA
   exact ⟨hInt, by simpa [μ, U] using hreal, hzero⟩
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): the terminal estimates for
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`): the terminal estimates for
 the positive truncations imply one global gradient-energy bound for the same coherent
 representative, after the zero-level gradient is removed. -/
 theorem obstacle_zero_trace_global_energy {n : ℕ}
@@ -945,7 +945,7 @@ private theorem source_truncations_uniform_profiles {n : ℕ} [NeZero n]
       (fun k => (henergy k).2)
   exact ⟨R, hTR, w, hw, hwvalue, hwgradient, hwnorm⟩
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): retain the fixed balayage,
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`): retain the fixed balayage,
 weak supersolution, Riesz, and the same coherent gradient from the truncated-energy producer;
 prove its all-future gradient bound, on every finite horizon, one zero-trace profile whose two
 sections are the original value and that same gradient. -/

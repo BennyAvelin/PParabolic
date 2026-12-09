@@ -72,7 +72,7 @@ private theorem old_potential_slice_identity {n : ℕ}
 
 /-! The first step fixes the actual scaled slice measure and the real representative used for both its potential formula and weak identity. -/
 
-/-- (manuscript, `lem:capacity-time-slice`): the canonical balayage is represented on its finite cylinder
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): the canonical balayage is represented on its finite cylinder
 by one real function whose Riesz measure is the literal scaled subtype image of
 the spatial slice measure. -/
 theorem pure_zero_old_potential_is_potential_riesz_measure {n : ℕ}
@@ -480,7 +480,7 @@ theorem pure_zero_old_potential_is_potential_riesz_measure {n : ℕ}
 
 /-! The next step evaluates the identified finite measure on the compact time slice, using the representation formula and exact subtype-map mass. -/
 
-/-- (manuscript, `lem:capacity-time-slice`): the pure zero-old-potential slice has capacity equal to its
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): the pure zero-old-potential slice has capacity equal to its
 coefficient times spatial volume, with the source radius and data unchanged. -/
 theorem pure_zero_old_potential {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)

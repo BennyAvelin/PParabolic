@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/CapacitaryPotentialLeWholeSpaceCompactBalayage.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/CapacitaryPotentialLeWholeSpaceCompactBalayage.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (finite-reference bound for singular whole-space exhaustion). The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (domain monotonicity) and proof of Theorem 5.2 in Subsubsection 5.3.4 (finite-reference bound for singular whole-space exhaustion). Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
@@ -34,7 +34,7 @@ theorem capacitaryPotential_le_wholeSpaceCompactBalayage {n : ℕ} (hn : 2 ≤ n
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/ExistsUniqueWholeSpaceCompactBalayageExhaustion.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/ExistsUniqueWholeSpaceCompactBalayageExhaustion.lean#L24)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (existence and uniqueness for singular whole-space exhaustion). The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 and Section 5, before Theorem 5.2 (existence and uniqueness for singular whole-space exhaustion). Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 Let $`n\ge2`$, let $`p`$ be in the Wiener range with $`p\lt2`$, let $`K\subset\mathbb R^n\times\mathbb R`$ be compact, and let $`a\gt0`$. There is a unique function $`u:\mathbb R^n\times\mathbb R\to\overline{\mathbb R}`$ that vanishes at every point whose time is no later than all points of $`K`$ and has the following limit property. Whenever $`b_0`$ lies strictly before every point of $`K`$, $`z_t\gt b_0`$, and a sequence of finite-cylinder data has compact set $`K`$, height $`a`$, contains $`z`$ in each reference cylinder, has nested continuation domains, and eventually contains every $`B_R\times(b_0,\infty)`$ in some continuation domain, the corresponding capacitary potentials at $`z`$ converge to $`u(z)`$.
 
@@ -64,7 +64,7 @@ theorem existsUnique_wholeSpaceCompactBalayage_exhaustion {n : ℕ} (hn : 2 ≤ 
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/ExistsCofinalCompactBallReferences.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/ExistsCofinalCompactBallReferences.lean#L25)
 
-**Reference:** Used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (reference-ball exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp)).
+**Reference:** Used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsubsection 5.1.1 (reference-ball exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp)).
 
 **Docstring**
 
@@ -95,7 +95,7 @@ theorem exists_cofinal_compact_ball_references {n : ℕ}
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageBounds.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageBounds.lean#L24)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (singular whole-space bounds by exhaustion). The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 and Section 5, before Theorem 5.2 (singular whole-space bounds by exhaustion). Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
@@ -119,7 +119,7 @@ theorem wholeSpaceCompactBalayage_bounds {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageEqZeroOfBefore.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageEqZeroOfBefore.lean#L24)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (zero values before the source in the singular whole-space exhaustion). The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 and Section 5, before Theorem 5.2 (zero values before the first obstacle time in the singular whole-space exhaustion). Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
@@ -142,7 +142,7 @@ theorem wholeSpaceCompactBalayage_eq_zero_of_before {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageLeBallAdd.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageLeBallAdd.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (singular whole-space exhaustion), with the limit used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 5.1. The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 5, before Theorem 5.2 (singular whole-space exhaustion), with the limit used in the proof of Theorem 5.2 in Subsubsection 5.3.4. Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
@@ -170,7 +170,7 @@ theorem wholeSpaceCompactBalayage_le_ball_add {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageTendsto.lean`](../../PParabolic/Capacity/WholeSpace/Balayage/WholeSpaceCompactBalayageTendsto.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (convergence in the singular whole-space exhaustion). The exhaustion follows [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 and Section 5, before Theorem 5.2 (convergence in the singular whole-space exhaustion). Whole-space potentials are obtained by exhaustion as in [\[KKKP, Remark 5.2(3)\]](../REFERENCES.md#ref-kkkp) (cited in Subsubsection 5.1.1), with singular reference conventions from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
@@ -202,7 +202,7 @@ theorem wholeSpaceCompactBalayage_tendsto {n : ℕ} (hn : 2 ≤ n)
 
 **Source:** [`PParabolic/Capacity/API/CapacitaryPotentialSuperparabolicity.lean`](../../PParabolic/Capacity/API/CapacitaryPotentialSuperparabolicity.lean#L22)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 2.2 and Definition 3.1. The weak-supersolution property uses [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2) and [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2). The full essential lower-limit representative uses [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) with time exponent one.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 2 (after Definition 2.2) and Definition 3.1. The weak-supersolution property uses [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2) and [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2). The full essential lower-limit representative uses [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) with time exponent one.
 
 **Docstring**
 
@@ -232,7 +232,7 @@ theorem PParabolic.capacitaryPotential_isSuperparabolic :
 
 **Source:** [`PParabolic/Capacity/Intrinsic/HeightComparison/ExistsParabolicCapacityHeightComparison.lean`](../../PParabolic/Capacity/Intrinsic/HeightComparison/ExistsParabolicCapacityHeightComparison.lean#L20)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.6, finite-reference case; by time scaling from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.4, finite-reference case; by time scaling from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp).
 
 **Docstring**
 
@@ -261,7 +261,7 @@ theorem PParabolic.exists_parabolicCapacity_height_comparison
 
 **Source:** [`PParabolic/Capacity/Compact/Penalty/ExistsPenaltyFamilyBall.lean`](../../PParabolic/Capacity/Compact/Penalty/ExistsPenaltyFamilyBall.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8, ball case. The proof invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for evolution and [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86) for continuity when p > 2. The continuity of the limiting potential uses [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp) (p > 2) and [\[GKM, Theorem 2.11\]](../REFERENCES.md#ref-gkm) (singular range). Riesz-measure convergence uses [\[KKKP, Theorem 3.2\]](../REFERENCES.md#ref-kkkp) and [\[MS, Lemma 2.2\]](../REFERENCES.md#ref-ms) in the respective ranges.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, ball case. Existence uses [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter), with energy regularity from [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter). The paper derives continuity from [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86) for p > 2 and [\[DiB, Chapter IV, Theorem 1.2\]](../REFERENCES.md#ref-dib) for 1 < p < 2; for 1 < p < 2 the formalization instead uses a torsion barrier and spatial translations, under its added spatial-Lipschitz hypothesis. The limit is superparabolic by [\[KKP, Proposition 5.1\]](../REFERENCES.md#ref-kkp) (see also [\[LM\]](../REFERENCES.md#ref-lm) and [\[GKM, Lemma 2.8\]](../REFERENCES.md#ref-gkm)), the potential is continuous by the argument of [\[LP, Theorem 3.2\]](../REFERENCES.md#ref-lp), and the Riesz measures converge by [\[KKP, proof of Theorem 5.3 and Corollary 5.7\]](../REFERENCES.md#ref-kkp).
 
 **Docstring**
 
@@ -362,7 +362,7 @@ theorem PParabolic.exists_penalty_family_ball
 
 **Source:** [`PParabolic/Capacity/Intrinsic/HeightComparison/ExistsWholeSpaceCapacityHeightComparison.lean`](../../PParabolic/Capacity/Intrinsic/HeightComparison/ExistsWholeSpaceCapacityHeightComparison.lean#L20)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.6, whole-space case; by time scaling and exhaustion from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.4, whole-space case; by time scaling from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp) and exhaustion as in Subsubsection 5.1.1.
 
 **Docstring**
 
@@ -390,7 +390,7 @@ theorem PParabolic.exists_wholeSpaceCapacity_height_comparison
 
 **Source:** [`PParabolic/Capacity/API/CapacityHeightMonotonicity.lean`](../../PParabolic/Capacity/API/CapacityHeightMonotonicity.lean#L19)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (height monotonicity of capacity).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (height monotonicity of capacity).
 
 **Docstring**
 
@@ -415,7 +415,7 @@ theorem parabolicCapacity_mono_height {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Capacity/API/IntrinsicRieszMeasureScaling.lean`](../../PParabolic/Capacity/API/IntrinsicRieszMeasureScaling.lean#L22)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.2 (scaling of Riesz mass).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.1 (scaling of Riesz mass).
 
 **Docstring**
 
@@ -526,7 +526,7 @@ theorem PParabolic.rieszMeasure_intrinsicScaling :
 
 **Source:** [`PParabolic/Capacity/API/PenaltyReductionConvergence.lean`](../../PParabolic/Capacity/API/PenaltyReductionConvergence.lean#L22)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8, ball case for p > 2 (existence and continuity of the penalizations and their locally uniform convergence to the potential). The proof invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for evolution, [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86) for continuity, and [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp) for continuity of the limiting potential.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, ball case for p > 2 (existence and continuity of the bounded approximations and their locally uniform convergence to the potential). Existence uses [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter), continuity uses [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86), and continuity of the limiting potential uses the argument of [\[LP, Theorem 3.2\]](../REFERENCES.md#ref-lp).
 
 **Docstring**
 

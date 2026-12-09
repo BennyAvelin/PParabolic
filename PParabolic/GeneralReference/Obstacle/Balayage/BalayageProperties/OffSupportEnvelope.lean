@@ -52,7 +52,7 @@ private theorem c1_full_majorant_superparabolic_congr_on {n : ℕ} {p : Exponent
 
 /-- One bounded decreasing sequence of genuine full superparabolic majorants has
 lower regularization equal to the literal balayage, and its same-family weak
-limit agrees almost everywhere with the canonical real representative. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+limit agrees almost everywhere with the canonical real representative. (manuscript, `def:reduction`) (arXiv:2610.26466v1, `subsec:capacity-foundations`) -/
 theorem full_majorant_family {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)

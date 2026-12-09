@@ -46,7 +46,7 @@ private theorem zero_is_riesz_measure {n : ℕ} (p : Exponent)
     · simp_rw [hzero]
       simp
 
-/-- (manuscript, `lem:capacity-time-slice`, `subsec:capacity-proof`): For every
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`, `subsec:capacity-proof`): For every
 Wiener exponent and positive-height reference datum with empty compact set, the
 canonical potential, its full Riesz measure, and its capacity all vanish. -/
 theorem potential_measure_capacity_eq_zero_of_empty {n : ℕ} (hn : 2 ≤ n) (p : Exponent)

@@ -294,7 +294,7 @@ private theorem truncation_profile {n : ℕ} (hn : 2 ≤ n)
     simpa only [ZeroMemClass.coe_zero, WithLp.zero_fst, Pi.zero_apply,
       hmax x hx] using hxzero
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): for the same canonical
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`): for the same canonical
 balayage representative, every positive truncation vanishes on one spatial boundary collar
 uniformly for all future times, and each finite horizon has a genuine zero-trace Sobolev
 profile. The proof uses the stationary Poisson cap, the initial zero strip, local Sobolev

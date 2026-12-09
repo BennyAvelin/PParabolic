@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Wiener/Reception/ExistsReceptionSaturationFiniteCumulative.lean`](../../PParabolic/Wiener/Reception/ExistsReceptionSaturationFiniteCumulative.lean#L41)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.5, Proposition 4.8 and Theorem 5.1 (finite-reference estimate).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.7, Proposition 4.10 and Theorem 5.2 (finite-reference estimate).
 
 **Docstring**
 
@@ -107,7 +107,7 @@ theorem exists_reception_saturation_finite_cumulative
 
 **Source:** [`PParabolic/Wiener/Reception/ExistsReceptionWholeSpaceCompactBalayageLeCumulativeSingular.lean`](../../PParabolic/Wiener/Reception/ExistsReceptionWholeSpaceCompactBalayageLeCumulativeSingular.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 5.1, singular whole-space estimate, with Lemma 4.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 5.2, singular whole-space estimate, with Lemma 4.7.
 
 **Docstring**
 
@@ -142,7 +142,7 @@ theorem exists_reception_wholeSpaceCompactBalayage_le_cumulative_singular
 
 **Source:** [`PParabolic/Wiener/Reception/WholeSpaceCompactBalayageLeCumulativeSingular.lean`](../../PParabolic/Wiener/Reception/WholeSpaceCompactBalayageLeCumulativeSingular.lean#L27)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 5.1, singular whole-space estimate.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 5.2, singular whole-space estimate.
 
 **Docstring**
 
@@ -186,7 +186,7 @@ The reverse transfer uses the intrinsic Wiener terms (manuscript,
 `sec:g-rough-sec`), together with the dyadic density (manuscript,
 `eq:g-rough-dyadic-density`) and elliptic Wiener series (manuscript,
 `eq:g-rough-elliptic-sum`). It applies in particular to divergence supplied
-by the criterion (manuscript, `thm:main`). The constants are in the range
+by the criterion (manuscript, `cor:intrinsic-wiener-intro`). The constants are in the range
 specified in the geometric examples (manuscript, `sec:g-examples`).
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. Fix $`L\gt4`$ and $`C_*\gt0`$, and form the intrinsic data for the stationary cylinder $`D\times(-1,1)`$. If its intrinsic Wiener series is nonsummable at some fixed height $`a\gt0`$, then the elliptic Wiener-density series is nonsummable. Its $`k`$th term is $`\bigl(\mathrm{Cap}_{p,\mathrm{ell}}(D^c\cap\overline B_{2^{-k}})/(2^{-k})^{n-p}\bigr)^{1/(p-1)}`$, where $`\mathrm{Cap}_{p,\mathrm{ell}}`$ is whole-space elliptic capacity.
@@ -209,7 +209,7 @@ theorem not_summable_ellipticWienerDensity_of_intrinsic_stationary
 
 **Source:** [`PParabolic/Wiener/StationaryCylinder/NotSummableIntrinsicWienerTermStationaryOfEllipticWienerDivergence.lean`](../../PParabolic/Wiener/StationaryCylinder/NotSummableIntrinsicWienerTermStationaryOfEllipticWienerDivergence.lean#L30)
 
-**Reference:** Step in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.11: divergence of the intrinsic series from the elliptic Wiener divergence (8.16), taken as the hypothesis in place of elliptic regularity.
+**Reference:** Step in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.14: divergence of the intrinsic series from the elliptic Wiener divergence (8.17), taken as the hypothesis in place of elliptic regularity.
 
 **Docstring**
 
@@ -240,7 +240,7 @@ theorem not_summable_intrinsicWienerTerm_stationary_of_ellipticWienerDivergence
 
 **Source:** [`PParabolic/Wiener/StationaryCylinder/NotSummableIntrinsicWienerTermStationaryOfEllipticRegular.lean`](../../PParabolic/Wiener/StationaryCylinder/NotSummableIntrinsicWienerTermStationaryOfEllipticRegular.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.11. The proof derives the elliptic Wiener divergence (8.16) from elliptic regularity of the origin by [\[KM, Theorem 1.1, p. 138\]](../REFERENCES.md#ref-km).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.14. The proof derives the elliptic Wiener divergence (8.17) from elliptic regularity of the origin by [\[KM, Theorem 1.1, p. 138\]](../REFERENCES.md#ref-km).
 
 **Docstring**
 

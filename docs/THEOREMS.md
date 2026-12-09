@@ -17,7 +17,7 @@ For $`n\geq 2`$ and $`p`$ in the Wiener exponent range, if the origin lies on th
 
 **Source:** [`PParabolic/Boundary/API/PotentialCriterion.lean`](../PParabolic/Boundary/API/PotentialCriterion.lean#L27)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 1.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.1.
 
 **Area entry:** [`PParabolic.wienerCriterion`](theorems/Boundary.md#theorem-pparabolic-wienercriterion-64ac8661)
 
@@ -50,7 +50,7 @@ theorem wienerCriterion {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../PParabolic/Boundary/API/IntrinsicCriterion.lean#L147)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1(i) ⇔ (ii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2.
 
 **Area entry:** [`PParabolic.wienerCriterion_intrinsic`](theorems/Boundary.md#theorem-pparabolic-wienercriterion-intrinsic-1300852b)
 
@@ -81,7 +81,7 @@ theorem wienerCriterion_intrinsic {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../PParabolic/Boundary/API/IntrinsicCriterion.lean#L157)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1(i) ⇔ (iii).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 (countable-height formulation).
 
 **Area entry:** [`PParabolic.wienerCriterion_intrinsic_reciprocal`](theorems/Boundary.md#theorem-pparabolic-wienercriterion-intrinsic-reciprocal-bedce8c1)
 
@@ -112,7 +112,7 @@ theorem wienerCriterion_intrinsic_reciprocal {n : ℕ} {hn : 2 ≤ n}
 
 **Source:** [`PParabolic/Boundary/API/IntrinsicCriterion.lean`](../PParabolic/Boundary/API/IntrinsicCriterion.lean#L66)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 6.1 with Lemma 4.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.2 with Remark 5.18 and Lemma 4.7.
 
 **Area entry:** [`PParabolic.intrinsicWienerCertificate_exists`](theorems/Boundary.md#theorem-pparabolic-intrinsicwienercertificate-exists-86ecca71)
 
@@ -142,7 +142,7 @@ For $`n\geq 1`$ and $`p\gt 1`$, the upper and lower Perron envelopes of continuo
 
 **Source:** [`PParabolic/Perron/API/Resolutivity.lean`](../PParabolic/Perron/API/Resolutivity.lean#L21)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 1.3.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 1.4.
 
 **Area entry:** [`PParabolic.isResolutive`](theorems/Perron.md#theorem-pparabolic-isresolutive-c68f01e4)
 
@@ -174,7 +174,7 @@ These results give regularity tests at the origin for exterior cones, Lipschitz 
 
 **Source:** [`PParabolic/Examples/API/ExteriorCone.lean`](../PParabolic/Examples/API/ExteriorCone.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, exterior-cone case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.2 with Theorem 1.2, exterior-cone case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
 
 **Area entry:** [`PParabolic.Examples.exteriorCone_regular`](theorems/Examples.md#theorem-pparabolic-examples-exteriorcone-regular-849066b8)
 
@@ -209,7 +209,7 @@ theorem exteriorCone_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../PParabolic/Examples/API/LipschitzGraph.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.8(i) with Theorem 6.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.8(i) with Theorem 1.2.
 
 **Area entry:** [`PParabolic.Examples.lipschitzGraph_regular_degenerate`](theorems/Examples.md#theorem-pparabolic-examples-lipschitzgraph-regular-degenerate-70d71f90)
 
@@ -246,7 +246,7 @@ theorem lipschitzGraph_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 
 **Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../PParabolic/Examples/API/LipschitzGraph.lean#L43)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular graph case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.10 with Theorem 1.2.
 
 **Area entry:** [`PParabolic.Examples.lipschitzGraph_regular_singular`](theorems/Examples.md#theorem-pparabolic-examples-lipschitzgraph-regular-singular-08c71b6b)
 
@@ -283,7 +283,7 @@ theorem lipschitzGraph_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../PParabolic/Examples/API/PowerDomain.lean#L51)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Table 1, degenerate row, by Proposition 8.5 with Theorem 6.1; earlier [\[BBG, Theorem 1.1(a)\]](REFERENCES.md#ref-bbg).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Table 1, degenerate row, by Proposition 8.5 with Theorem 1.2; earlier [\[BBG, Theorem 1.1(a)\]](REFERENCES.md#ref-bbg).
 
 **Area entry:** [`PParabolic.Examples.powerDomain_regular_iff_degenerate`](theorems/Examples.md#theorem-pparabolic-examples-powerdomain-regular-iff-degenerate-7902545b)
 
@@ -313,7 +313,7 @@ theorem powerDomain_regular_iff_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../PParabolic/Examples/API/PowerDomain.lean#L87)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.4, regularity conclusion, with Theorem 6.1; earlier [\[BBG, Theorem 1.1(c)\]](REFERENCES.md#ref-bbg) away from the critical exponent.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.4, regularity conclusion, with Theorem 1.2; earlier [\[BBG, Theorem 1.1(c)\]](REFERENCES.md#ref-bbg) away from the critical exponent.
 
 **Area entry:** [`PParabolic.Examples.powerDomain_regular_iff_singular`](theorems/Examples.md#theorem-pparabolic-examples-powerdomain-regular-iff-singular-7b1273b7)
 
@@ -344,7 +344,7 @@ theorem powerDomain_regular_iff_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/Cusp.lean`](../PParabolic/Examples/API/Cusp.lean#L49)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.12, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](REFERENCES.md#ref-ap26).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.11, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](REFERENCES.md#ref-ap26).
 
 **Area entry:** [`PParabolic.Examples.cuspDomain_regular_iff`](theorems/Examples.md#theorem-pparabolic-examples-cuspdomain-regular-iff-4e818f08)
 
@@ -373,7 +373,7 @@ theorem cuspDomain_regular_iff {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/LogTube.lean`](../PParabolic/Examples/API/LogTube.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7, logarithmic-radius case, with Theorem 6.1; earlier [\[BBG, Theorem 6.1\]](REFERENCES.md#ref-bbg) (p > 2).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.7, logarithmic-radius case, with Theorem 1.2; earlier [\[BBG, Theorem 6.1\]](REFERENCES.md#ref-bbg) (p > 2).
 
 **Area entry:** [`PParabolic.Examples.logTube_regular`](theorems/Examples.md#theorem-pparabolic-examples-logtube-regular-43c66047)
 
@@ -403,7 +403,7 @@ theorem logTube_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/InitialBottom.lean`](../PParabolic/Examples/API/InitialBottom.lean#L26)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.2 with Theorem 1.2, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
 
 **Area entry:** [`PParabolic.Examples.initialBottom_regular`](theorems/Examples.md#theorem-pparabolic-examples-initialbottom-regular-b15c42cf)
 
@@ -432,7 +432,7 @@ theorem initialBottom_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/SmallTube.lean`](../PParabolic/Examples/API/SmallTube.lean#L25)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7 with Theorem 6.1, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](REFERENCES.md#ref-bbg).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Remark 8.7 with Theorem 1.2, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](REFERENCES.md#ref-bbg).
 
 **Area entry:** [`PParabolic.Examples.smallTube_regular_degenerate`](theorems/Examples.md#theorem-pparabolic-examples-smalltube-regular-degenerate-924077c7)
 
@@ -463,7 +463,7 @@ theorem smallTube_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../PParabolic/Examples/API/CriticalDomain.lean#L51)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.9, irregularity conclusion, with Theorem 6.1.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.9, irregularity conclusion, with Theorem 1.2.
 
 **Area entry:** [`PParabolic.Examples.lipschitzCriticalDomain_not_regular`](theorems/Examples.md#theorem-pparabolic-examples-lipschitzcriticaldomain-not-regular-7f60f995)
 
@@ -492,7 +492,7 @@ theorem lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Expone
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../PParabolic/Examples/API/CriticalDomain.lean#L111)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular critical-domain case.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Proposition 8.10 with Theorem 1.2, applied to the critical domain (8.12) in the singular range (the sentence following Proposition 8.10).
 
 **Area entry:** [`PParabolic.Examples.lipschitzCriticalDomain_regular_singular`](theorems/Examples.md#theorem-pparabolic-examples-lipschitzcriticaldomain-regular-singular-609409e1)
 
@@ -700,7 +700,7 @@ These results establish Cauchy–Dirichlet uniqueness and comparison on cylinder
 
 **Source:** [`PParabolic/Existence/API/CauchyDirichletUniqueness.lean`](../PParabolic/Existence/API/CauchyDirichletUniqueness.lean#L23)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (uniqueness). The paper invokes [\[Lions\]](REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](REFERENCES.md#ref-liu).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6 (uniqueness of the bounded approximations, Subsection 3.3). The paper invokes [\[Lions\]](REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](REFERENCES.md#ref-showalter).
 
 **Area entry:** [`PParabolic.IsCauchyDirichletSolution.eq`](theorems/Existence.md#theorem-pparabolic-iscauchydirichletsolution-eq-83a1c47d)
 
@@ -734,7 +734,7 @@ theorem IsCauchyDirichletSolution.eq
 
 **Source:** [`PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean`](../PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean#L19)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.1 (comparison on cylinders). The paper invokes [\[BBGP, Theorem 2.4\]](REFERENCES.md#ref-bbgp) for comparison off the obstacle.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3 (comparison off the obstacle on a finite cylinder). The comparison principle is [\[BBGP, Theorem 2.4\]](REFERENCES.md#ref-bbgp), which the paper cites in the proof of Lemma 5.17.
 
 **Area entry:** [`PParabolic.Supersolutions.Comparison.continuous_local_cylinder_comparison`](theorems/Dirichlet.md#theorem-pparabolic-supersolutions-comparison-continuous-local-cylinder-comparison-bcb80797)
 
@@ -797,7 +797,7 @@ theorem existsUnique_rieszMeasure_of_isSuperparabolic {n : ℕ}
 
 **Source:** [`PParabolic/Supersolutions/WeakFormulation/IsWeakSupersolutionOfLocallyBounded.lean`](../PParabolic/Supersolutions/WeakFormulation/IsWeakSupersolutionOfLocallyBounded.lean#L23)
 
-**Reference:** [\[KLPSh, Theorem 8\]](REFERENCES.md#ref-klpsh) (p > 2), [\[GKM, Theorem 2.12\]](REFERENCES.md#ref-gkm) (1 < p < 2), and the classical result for supercaloric functions at p = 2, as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 2.2.
+**Reference:** [\[KLPSh, Theorem 8\]](REFERENCES.md#ref-klpsh) (p > 2), [\[GKM, Theorem 2.12\]](REFERENCES.md#ref-gkm) (1 < p < 2), and the classical result for supercaloric functions at p = 2, as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 2 (after Definition 2.2).
 
 **Area entry:** [`PParabolic.IsSuperparabolic.isWeakSupersolution_of_locally_bounded`](theorems/Supersolutions.md#theorem-pparabolic-issuperparabolic-isweaksupersolution-of-locally-bounded-31bc650f)
 
@@ -823,7 +823,7 @@ theorem IsSuperparabolic.isWeakSupersolution_of_locally_bounded {n : ℕ}
 
 **Source:** [`PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAe.lean`](../PParabolic/Regularity/Degenerate/WeakHarnack/WeakHarnackDegenerateAe.lean#L23)
 
-**Reference:** [\[KuusiH, Theorem 1.1\]](REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 4.1.
+**Reference:** [\[KuusiH, Theorem 1.1\]](REFERENCES.md#ref-kuusih); as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 4.2.
 
 **Area entry:** [`PParabolic.weakHarnack_degenerate_ae`](theorems/Regularity.md#theorem-pparabolic-weakharnack-degenerate-ae-ca2bdf0c)
 
@@ -866,7 +866,7 @@ theorem weakHarnack_degenerate_ae
 
 **Source:** [`PParabolic/Regularity/API/SingularExtinction.lean`](../PParabolic/Regularity/API/SingularExtinction.lean#L22)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](REFERENCES.md#ref-biv).
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.5 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](REFERENCES.md#ref-biv).
 
 **Area entry:** [`PParabolic.extinction_singular`](theorems/Regularity.md#theorem-pparabolic-extinction-singular-098d7e9d)
 
@@ -915,7 +915,7 @@ theorem _root_.PParabolic.extinction_singular :
 
 **Source:** [`PParabolic/Regularity/Singular/Smoothing/SingularLocalSmoothing.lean`](../PParabolic/Regularity/Singular/Smoothing/SingularLocalSmoothing.lean#L31)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.2; derived from [\[BIV, Theorem 2.1\]](REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](REFERENCES.md#ref-biv).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.4; the paper derives it from [\[DiB, Chapter VII, Lemma 5.1 and Remark 5.1\]](REFERENCES.md#ref-dib). See also [\[BIV, Theorem 2.1\]](REFERENCES.md#ref-biv) with integrability exponent 1 and [\[BIV, Corollary 2.1\]](REFERENCES.md#ref-biv).
 
 **Area entry:** [`PParabolic.singular_local_smoothing`](theorems/Regularity.md#theorem-pparabolic-singular-local-smoothing-fcdc89c5)
 

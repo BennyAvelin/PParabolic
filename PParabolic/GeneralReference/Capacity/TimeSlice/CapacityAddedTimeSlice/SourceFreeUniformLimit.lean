@@ -74,7 +74,7 @@ private def emptyOuterObstacleData {n : ℕ}
     rw [hzero]
     exact tendsto_const_nhds
 
-/-- (manuscript, `lem:capacity-time-slice`): from the
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`): from the
 compact set strictly before T, construct one  outer-obstacle family and
 prove that its canonical potentials converge locally uniformly to the
 canonical compact potential on the fixed source-free neighborhood. -/

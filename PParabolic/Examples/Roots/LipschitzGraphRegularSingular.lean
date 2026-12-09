@@ -20,8 +20,8 @@ namespace Wiener.Examples
 open Wiener Wiener.PotentialTheory Wiener.Sufficiency Wiener.Selection Filter
 open scoped Topology
 
-/-- The paper's Lipschitz-graph example (graph setup) and the paragraph
-"Singular parabolic Lipschitz graphs," with `thm:main`. -/
+/-- The paper's Lipschitz-graph example (graph setup) and
+`prop:g-lipschitz-singular`, with `cor:intrinsic-wiener-intro`. -/
 theorem _root_.PParabolic.Examples.Internal.Legacy.Examples.lipschitz_graph_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)
     (Θ : Set (PParabolic.Space n × ℝ)) (hΘo : IsOpen Θ) (hΘb : Bornology.IsBounded Θ)

@@ -41,7 +41,7 @@ theorem comparison_before {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/Comparison/Weak/NegativePart/ExistsNegativePartTest.lean`](../../PParabolic/Comparison/Weak/NegativePart/ExistsNegativePartTest.lean#L26)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 
@@ -97,7 +97,7 @@ theorem exists_negative_part_test
 
 **Source:** [`PParabolic/Comparison/Weak/NegativePart/NonnegOfHomogeneousAndNonnegativeLift.lean`](../../PParabolic/Comparison/Weak/NegativePart/NonnegOfHomogeneousAndNonnegativeLift.lean#L26)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.7 (homogeneous comparison solution). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1 and p. 126\]](../REFERENCES.md#ref-showalter) for existence.
 
 **Docstring**
 

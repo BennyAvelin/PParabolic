@@ -13,7 +13,7 @@ public import PParabolic.GeneralReference.Continuation
 import PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageTendsto.Limit
 
 /-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_tendsto`
-(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`).
+(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`).
 
 
 -/
@@ -27,7 +27,7 @@ open scoped BigOperators Topology
 
 namespace PParabolic.GeneralReference
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`):
 the matching nested finite-reference values converge to the whole-space
 compact balayage. -/
 theorem _root_.PParabolic.Internal.TierD.wholeSpaceCompactBalayage_tendsto

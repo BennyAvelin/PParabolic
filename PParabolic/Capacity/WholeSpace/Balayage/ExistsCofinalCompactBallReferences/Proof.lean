@@ -11,7 +11,7 @@ public import PParabolic.GeneralReference.Continuation
 public import PParabolic.Capacity.WholeSpace.Balayage.ExistsCofinalCompactBallReferences.BallReferences
 
 /-! Proof of `PParabolic.GeneralReference.exists_cofinal_compact_ball_references`
-(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`). -/
+(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`). -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -23,7 +23,7 @@ open scoped BigOperators Topology
 
 namespace PParabolic.Internal.TierD
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`):
 provide one fixed-bottom nested ball family cofinal in every spatial ball. -/
 theorem exists_cofinal_compact_ball_references {n : ℕ}
     (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K) (a : ℝ) (ha : 0 < a)

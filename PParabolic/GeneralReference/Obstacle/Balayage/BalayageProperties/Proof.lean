@@ -23,7 +23,7 @@ public import PParabolic.Obstacle.Reduction.GlobalZeroTraceProfile
 public import PParabolic.Obstacle.Reduction.InitialZeroStrip
 public import PParabolic.Obstacle.Reduction.OffSupportReplacement
 
-/-! One real representative of the reference balayage satisfies the stated potential and boundary properties. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-! One real representative of the reference balayage satisfies the stated potential and boundary properties. (manuscript, `def:reduction`) (arXiv:2610.26466v1, `subsec:capacity-foundations`) -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -105,7 +105,7 @@ private theorem c_balayage_pParabolic_congr_on {n : ℕ} (p : Exponent)
     c_balayage_weakSolution_congr_on p U hU f g hf.2 hfg⟩
 
 /-- All the stated
-properties hold for one real representative of the literal balayage. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+properties hold for one real representative of the literal balayage. (manuscript, `def:reduction`) (arXiv:2610.26466v1, `subsec:capacity-foundations`) -/
 theorem balayage_properties {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (D : ReferenceDomain n) (b : ℝ)
     (ψ : ObstacleDatum D b) :

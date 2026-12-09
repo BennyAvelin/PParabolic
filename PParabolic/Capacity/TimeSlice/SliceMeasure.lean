@@ -86,7 +86,7 @@ theorem slice_measure_finite_regular_and_integral {n : ℕ}
           (fun x : Space n => φ.val (x, T)))
 
 /-- Mapping the restricted-volume measure on `F` into any measurable set
-containing the image preserves its full slice mass. (manuscript, `subsec:capacity-proof`). -/
+containing the image preserves its full slice mass. (arXiv:2610.26466v1, `subsec:capacity-proof`). -/
 theorem map_slice_measure_mass {n : ℕ}
     (F : Set (Space n)) (hF : MeasurableSet F) {Y : Type*}
     [MeasurableSpace Y] (i : F → Y) (hi : Measurable i)

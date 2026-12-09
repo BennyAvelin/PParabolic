@@ -10,7 +10,7 @@ public import PParabolic.GeneralReference.WholeSpaceCompactBalayage
 public import PParabolic.GeneralReference.CapacitaryPotential
 public import PParabolic.Capacity.WholeSpace.Balayage.CapacitaryPotentialLeWholeSpaceCompactBalayage.FiniteComparison
 
-/-! (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:upper-proof`). -/
+/-! (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`). -/
 @[expose] public section
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace PParabolic.Internal.TierD
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:upper-proof`). -/
+/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`). -/
 theorem capacitaryPotential_le_wholeSpaceCompactBalayage {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)
     (hp₂ : p.val < 2) (d : PParabolic.GeneralReference.CapacityDatum n)

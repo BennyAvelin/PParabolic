@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/Supersolutions/API/EssentialLowerLimitIdentification.lean`](../../PParabolic/Supersolutions/API/EssentialLowerLimitIdentification.lean#L22)
 
-**Reference:** [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) (full essential lower limit) and [\[Liao, Theorem 3.1\]](../REFERENCES.md#ref-liao) (past essential lower limit), both with time exponent one, as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 2.2. See also [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint) (p > 2) and [\[MS, Lemmas 2.4 and 2.13–2.14\]](../REFERENCES.md#ref-ms) (singular range in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1) for the past limit.
+**Reference:** [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) (full essential lower limit) and [\[Liao, Theorem 3.1\]](../REFERENCES.md#ref-liao) (past essential lower limit), both with time exponent one, as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 2 (after Definition 2.2). The paper also cites [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint) for p > 2 and [\[KuusiLSC, Theorem 4.1\]](../REFERENCES.md#ref-kuusilsc) for p > 2n/(n+2).
 
 **Docstring**
 
@@ -40,7 +40,7 @@ theorem PParabolic.IsSuperparabolic.eq_essLiminf :
 
 **Source:** [`PParabolic/Supersolutions/API/EssentialLowerLimitIdentification.lean`](../../PParabolic/Supersolutions/API/EssentialLowerLimitIdentification.lean#L36)
 
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 2.2 (null-set rigidity for the canonical representative). The paper uses [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) (full essential lower limit) and [\[Liao, Theorem 3.1\]](../REFERENCES.md#ref-liao) (past essential lower limit), both with time exponent one. See also [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint) for the past limit when p > 2 and [\[MS, Lemmas 2.4 and 2.13–2.14\]](../REFERENCES.md#ref-ms) in the singular range.
+**Reference:** Supporting result for [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 2 (null-set rigidity for the canonical representative, after Definition 2.2). The paper uses [\[Liao, Theorem 2.3\]](../REFERENCES.md#ref-liao) (full essential lower limit) and [\[Liao, Theorem 3.1\]](../REFERENCES.md#ref-liao) (past essential lower limit), both with time exponent one. See also [\[KLpoint, Theorem 5.1\]](../REFERENCES.md#ref-klpoint) for p > 2 and [\[KuusiLSC, Theorem 4.1\]](../REFERENCES.md#ref-kuusilsc) for p > 2n/(n+2).
 
 **Docstring**
 
@@ -71,7 +71,7 @@ theorem PParabolic.IsSuperparabolic.eq_zero_of_ae :
 
 **Source:** [`PParabolic/Supersolutions/WeakFormulation/IsWeakSupersolutionOfLocallyBounded.lean`](../../PParabolic/Supersolutions/WeakFormulation/IsWeakSupersolutionOfLocallyBounded.lean#L23)
 
-**Reference:** [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2), [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2), and the classical result for supercaloric functions at p = 2, as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 2.2.
+**Reference:** [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2), [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2), and the classical result for supercaloric functions at p = 2, as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Section 2 (after Definition 2.2).
 
 Let $`n\ge1`$, $`p\gt1`$, and $`U`$ open. If $`u:U\to\mathbb R`$ is superparabolic and locally bounded on $`U`$, then $`u`$ is a weak supersolution on $`U`$.
 
@@ -131,7 +131,7 @@ theorem IsWeakSupersolutionWith.essLiminf_min_const {n : ℕ} (p : Exponent)
 
 **Source:** [`PParabolic/Supersolutions/API/LocalMajorantComparison.lean`](../../PParabolic/Supersolutions/API/LocalMajorantComparison.lean#L22)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.1, ball case. The proof uses [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms) for the boundary behavior of the potential and [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp) for comparison off the obstacle.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3, ball case. The proof is comparison off the obstacle, using the boundary properties of compact-set potentials from [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp).
 
 **Docstring**
 

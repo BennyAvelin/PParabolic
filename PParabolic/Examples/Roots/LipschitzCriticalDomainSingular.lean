@@ -19,7 +19,8 @@ namespace Wiener.Examples
 open Wiener Wiener.PotentialTheory Wiener.Sufficiency Wiener.Selection Filter
 open scoped Topology
 
-/-- The paper's Lipschitz-critical example (`eq:g-lipschitz-critical-domain`):
+/-- The paper's Lipschitz-critical example (`eq:g-lipschitz-critical-domain`,
+`prop:g-lipschitz-singular` and the sentence following it):
 `Θ_M` is regular at the origin for `p_c < p < 2`.
 -/
 theorem _root_.PParabolic.Examples.Internal.Legacy.Examples.lipschitz_critical_domain_singular {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)

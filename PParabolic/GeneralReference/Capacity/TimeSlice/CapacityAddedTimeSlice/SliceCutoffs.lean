@@ -110,7 +110,7 @@ private theorem c10sLowerCutoff_boundary_null {n : ℕ} (hn : 2 ≤ n)
     volume (frontier (HilbertVec.toVec '' Metric.closedBall (HilbertVec.ofVec x₀) ρ)) = 0 := by
   exact PParabolic.FunctionSpaces.volume_frontier_closedBall_image_zero hn x₀ ρ
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 one increasing family of continuous inner cutoffs of the corrected Euclidean
 ball, with its fixed jump datum, boundary-null and L² limits, and comparison at
 the jump slice against every genuine mixed-obstacle majorant. -/

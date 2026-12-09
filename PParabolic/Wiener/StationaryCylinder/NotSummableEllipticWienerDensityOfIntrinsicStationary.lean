@@ -30,7 +30,7 @@ The reverse transfer uses the intrinsic Wiener terms (manuscript,
 `sec:g-rough-sec`), together with the dyadic density (manuscript,
 `eq:g-rough-dyadic-density`) and elliptic Wiener series (manuscript,
 `eq:g-rough-elliptic-sum`). It applies in particular to divergence supplied
-by the criterion (manuscript, `thm:main`). The constants are in the range
+by the criterion (manuscript, `cor:intrinsic-wiener-intro`). The constants are in the range
 specified in the geometric examples (manuscript, `sec:g-examples`). -/
 theorem not_summable_ellipticWienerDensity_of_intrinsic_stationary
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) (hpn : p.val < (n : ℝ))

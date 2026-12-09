@@ -949,7 +949,7 @@ private theorem potential_singular_bounded_upper {n : ℕ} (hn : 2 ≤ n)
 end PParabolic.Internal.TierC.ExistsReceptionSaturationFiniteCumulative
 
 namespace PParabolic.Internal.TierC.ExistsReceptionSaturationFiniteCumulative
-/-- (manuscript, `subsec:upper-proof`):
+/-- (manuscript, `subsec:singular-upper-proof`):
 conditionally expose the finite-reference cumulative upper bound for a 
 frame identified with the canonical frame used by the source producers. -/
 theorem singular_ball_exposure {n : ℕ} (hn : 2 ≤ n)
@@ -1078,7 +1078,7 @@ theorem singular_ball_exposure {n : ℕ} (hn : 2 ≤ n)
   rw [hsum] at hcost
   exact le_min hheightBound hcost
 
-/-- (manuscript, `subsec:upper-proof`):
+/-- (manuscript, `subsec:singular-upper-proof`):
 use the fixed selected frame to expose the unconditional singular
 finite-reference upper bound. -/
 theorem singular_ball_exposure_selected {n : ℕ} (hn : 2 ≤ n)

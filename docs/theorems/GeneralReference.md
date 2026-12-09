@@ -11,7 +11,7 @@
 
 **Source:** [`PParabolic/GeneralReference/Obstacle/Balayage/BalayageContinuousOn.lean`](../../PParabolic/GeneralReference/Obstacle/Balayage/BalayageContinuousOn.lean#L32)
 
-**Reference:** [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp) (p > 2) and [\[GKM, Theorem 2.11\]](../REFERENCES.md#ref-gkm) (singular range), as used in the proof of [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8. See also [\[MS, Lemma 2.16\]](../REFERENCES.md#ref-ms) in the singular range in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1.
+**Reference:** Continuity of the potential of a continuous obstacle, as used in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, where the paper cites the argument of [\[LP, Theorem 3.2\]](../REFERENCES.md#ref-lp) in both ranges.
 
 For $`n\ge2`$, let $`p`$ satisfy $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$. Let $`D\subset\mathbb R^n`$ be a bounded connected Lipschitz domain, $`b\in\mathbb R`$, and let $`\psi`$ be a nonnegative bounded compactly supported obstacle whose support lies in $`D\times(b,\infty)`$. If $`\psi`$ is continuous, there is a real-valued function $`u`$ on space-time whose extended-real value agrees with the balayage of $`\psi`$ at every point of $`D\times(b,\infty)`$, and $`u`$ is continuous on $`D\times(b,\infty)`$. Here the balayage is the lower regularization of the pointwise reduction of the obstacle.
 
@@ -31,7 +31,7 @@ theorem balayage_continuousOn {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Obstacle/Balayage/BalayageLateralLimit.lean`](../../PParabolic/GeneralReference/Obstacle/Balayage/BalayageLateralLimit.lean#L32)
 
-**Reference:** [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms) (continuous zero lateral limits); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), proof of Lemma 4.1.
+**Reference:** Continuous zero lateral limits of compact-set potentials, as used in the proof of [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3, where the paper cites [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp). For 1 < p < 2 see [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms).
 
 For $`n\ge2`$, let $`p`$ satisfy $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$. For every bounded, connected, open set $`D\subset\mathbb R^n`$ with Lipschitz boundary, every $`b\in\mathbb R`$, and every nonnegative bounded compactly supported obstacle $`\psi`$ with support in $`D\times(b,\infty)`$, there is a real-valued function $`u`$ on space-time whose extended-real value agrees with the balayage of $`\psi`$ throughout $`D\times(b,\infty)`$. At every lateral boundary point $`x\in\partial D`$ and every $`t \gt b`$, $`u`$ tends to $`0`$ as points of $`D\times(b,\infty)`$ approach $`(x,t)`$.
 
@@ -68,7 +68,7 @@ theorem balayage_ofBall {n : ℕ} (p : Exponent) (d : PParabolic.CapacityDatum n
 
 **Source:** [`PParabolic/GeneralReference/Obstacle/Balayage/BalayageProperties.lean`](../../PParabolic/GeneralReference/Obstacle/Balayage/BalayageProperties.lean#L34)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (balayage properties). For compact potentials with p > 2, see [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp), with zero energy data as in [\[KKKP, Section 3.1\]](../REFERENCES.md#ref-kkkp). In the singular range, zero initial and lateral values use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) and the equation off the obstacle uses [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms). The weak-supersolution property uses [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2) and [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 (balayage). The listed properties are stated in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1. For compact potentials with p > 2, see [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp), with zero energy data as in [\[KKKP, Section 3.1\]](../REFERENCES.md#ref-kkkp). In the singular range, zero initial and lateral values use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) and the equation off the obstacle uses [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms). The weak-supersolution property uses [\[KLPSh, Theorem 8\]](../REFERENCES.md#ref-klpsh) (p > 2) and [\[GKM, Theorem 2.12\]](../REFERENCES.md#ref-gkm) (1 < p < 2).
 
 **Docstring**
 
@@ -116,7 +116,7 @@ theorem capacitaryMeasure_characterization {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 
 **Source:** [`PParabolic/GeneralReference/Continuation/CapacitaryMeasureContinuation.lean`](../../PParabolic/GeneralReference/Continuation/CapacitaryMeasureContinuation.lean#L36)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (restriction and Riesz mass under continuation). The continuation convention is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp). The singular reference conventions and mass identity use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 and Subsection 3.1 (restriction and homogeneous continuation). The continuation convention is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp). The singular reference conventions and mass representation use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), the capacitary measure on $`D\times(b,T)`$ is the restriction there of the continuation measure on $`\Omega=D\times(b,\infty)`$, after both are viewed as measures in ambient space-time. The support of the continuation measure lies in $`K`$, and its total mass equals both the capacitary measure of $`K`$ and the parabolic capacity of $`d`$. In particular, this parabolic capacity is finite.
 
@@ -177,7 +177,7 @@ theorem capacitaryPotential_characterization {n : ℕ} (hn : 2 ≤ n) (p : Expon
 
 **Source:** [`PParabolic/GeneralReference/Capacity/CapacitaryPotentialLeOfIsSuperparabolic.lean`](../../PParabolic/GeneralReference/Capacity/CapacitaryPotentialLeOfIsSuperparabolic.lean#L33)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.1. The proof uses [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms) for the boundary behavior of the potential and [\[BBGP, Theorem 2.4\]](../REFERENCES.md#ref-bbgp) for comparison off the obstacle.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 4.3. The proof is comparison off the obstacle, using the boundary properties of compact-set potentials from [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp).
 
 **Docstring**
 
@@ -220,7 +220,7 @@ theorem capacitaryPotential_ofBall {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Continuation/CapacitaryPotentialRestrictionAndContinuation.lean`](../../PParabolic/GeneralReference/Continuation/CapacitaryPotentialRestrictionAndContinuation.lean#L36)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (restriction and continuation). For p > 2 the compact-potential properties use [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp), with zero energy data as in [\[KKKP, Section 3.1\]](../REFERENCES.md#ref-kkkp) and continuation as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp). Singular reference values and continuation use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms), and the equation off the obstacle uses [\[MS, Lemma 2.17\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 and Subsection 3.1 (restriction and continuation). Zero energy data are as in [\[KKKP, Section 3.1\]](../REFERENCES.md#ref-kkkp) and continuation as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp). Singular reference values and continuation use [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), the capacitary potential on $`D\times(b,T)`$ equals the restriction of the continuation potential on $`\Omega=D\times(b,\infty)`$. There is also a real-valued representative $`u`$ of that continuation potential on all of $`\Omega`$ with zero reference values, $`0\le u\le h`$, and which is a continuous weak solution on both $`\Omega\setminus K`$ and $`D\times(T,\infty)`$.
 
@@ -245,11 +245,11 @@ theorem capacitaryPotential_restriction_and_continuation {n : ℕ} (hn : 2 ≤ n
 
 **Source:** [`PParabolic/GeneralReference/Capacity/TimeSlice/CapacityAddedTimeSlice.lean`](../../PParabolic/GeneralReference/Capacity/TimeSlice/CapacityAddedTimeSlice.lean#L36)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.6, added-slice identity. The proof uses [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for homogeneous evolution, [\[GKM, Theorems 2.2–2.3\]](../REFERENCES.md#ref-gkm) for continuous initial-value solvability and, for 2n/(n+1) < p < 2, [\[GKM, Lemma 2.7\]](../REFERENCES.md#ref-gkm) for the truncated majorants. The compact-obstacle limit uses [\[KKKP, Theorem 3.2, Lemma 4.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) and [\[MS, Lemmas 2.2, 2.16–2.17 and 3.2–3.3\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.6, added-slice identity; [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2) keeps only the special case for K_j and S_j = B̄_{ρ_j}×{0} in Remark 6.2, (6.1), without proof. The v1 proof uses [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for homogeneous evolution, [\[GKM, Theorems 2.2–2.3\]](../REFERENCES.md#ref-gkm) for continuous initial-value solvability and, for 2n/(n+1) < p < 2, [\[GKM, Lemma 2.7\]](../REFERENCES.md#ref-gkm) for the truncated majorants. The compact-obstacle limit uses [\[KKKP, Theorem 3.2, Lemma 4.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) and [\[MS, Lemmas 2.2, 2.16–2.17 and 3.2–3.3\]](../REFERENCES.md#ref-ms).
 
 **Docstring**
 
-For the capacity of an added time slice (manuscript, `lem:capacity-time-slice`),
+For the capacity of an added time slice (arXiv:2610.26466v1, `lem:capacity-time-slice`),
 the value at `T` is the canonical past value.
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, let $`d=(D,b,T_0,h,K)`$ be capacity data, where $`D`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T_0`$, $`h\gt0`$, and $`K`$ is compact in $`D\times(b,T_0)`$, and choose $`T\in(b,T_0)`$ such that $`K\subset D\times(b,T)`$. Let $`F`$ be the closed Euclidean ball in $`\mathbb R^n`$ with center $`x_0`$ and radius $`\rho`$, assumed to lie in $`D`$. Form new capacity data $`e`$ by adding the time slice $`F\times\{T\}`$ to $`K`$, keeping the same domain, time endpoints, and height. Then $`\mathrm{Cap}(e)-\mathrm{Cap}(d)=\int_F\bigl(h-u_d(x,T)\bigr)\,dx`$, where $`u_d`$ is the real-valued capacitary potential, `parabolicCapacity` supplies $`\mathrm{Cap}`$, and the integral is with respect to spatial Lebesgue measure.
@@ -285,7 +285,7 @@ theorem capacity_added_time_slice {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Capacity/TimeSlice/CapacityTimeSlice.lean`](../../PParabolic/GeneralReference/Capacity/TimeSlice/CapacityTimeSlice.lean#L34)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.6, pure-slice clause. The proof uses [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for homogeneous evolution, [\[GKM, Theorems 2.2–2.3\]](../REFERENCES.md#ref-gkm) for continuous initial-value solvability and, for 2n/(n+1) < p < 2, [\[GKM, Lemma 2.7\]](../REFERENCES.md#ref-gkm) for the truncated majorants.
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 6.6, pure-slice clause; [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2) states only the special case capc_a(S_j,Q_j) = a|B_{ρ_j}| in Remark 6.2, (6.1). The v1 proof uses [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for homogeneous evolution, [\[GKM, Theorems 2.2–2.3\]](../REFERENCES.md#ref-gkm) for continuous initial-value solvability and, for 2n/(n+1) < p < 2, [\[GKM, Lemma 2.7\]](../REFERENCES.md#ref-gkm) for the truncated majorants.
 
 **Docstring**
 
@@ -339,7 +339,7 @@ theorem continuationMeasure_characterization {n : ℕ} (hn : 2 ≤ n) (p : Expon
 
 **Source:** [`PParabolic/GeneralReference/Continuation/ContinuationPotentialCharacterization.lean`](../../PParabolic/GeneralReference/Continuation/ContinuationPotentialCharacterization.lean#L31)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (finite compact potentials). The paper cites [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) for the degenerate reference bounds and [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions. The continuation convention for p > 2 is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 and Subsection 3.1 (finite compact potentials). The paper identifies the unit-height capacity with [\[KKKP, Definition 5.1, Remark 5.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) and uses [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions. The continuation convention for p > 2 is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), a real-valued function $`v`$ on $`\Omega=D\times(b,\infty)`$ agrees pointwise, as an extended-real-valued function, with the balayage of $`h\mathbf 1_K`$ if and only if $`v`$ equals the continuation potential `continuationPotential` of $`d`$.
 
@@ -358,7 +358,7 @@ theorem continuationPotential_characterization {n : ℕ} (hn : 2 ≤ n) (p : Exp
 
 **Source:** [`PParabolic/GeneralReference/Continuation/ContinuationPotentialMonoReference.lean`](../../PParabolic/GeneralReference/Continuation/ContinuationPotentialMonoReference.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (monotonicity in the reference domain).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (monotonicity in the reference domain).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, let $`d`$ and $`e`$ be capacity data, each with a bounded, connected, open spatial domain with Lipschitz boundary, bottom time less than top time, positive height, and a compact set contained in its cylinder, and suppose they have the same compact set and the same height. If the continuation for $`d`$ is contained in the continuation for $`e`$, then the continuation potential of $`d`$ is at most the continuation potential of $`e`$ at every point of the former continuation.
 
@@ -430,7 +430,7 @@ theorem existsUnique_capacitaryMeasure {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ExistsUniqueCapacitaryPotential.lean`](../../PParabolic/GeneralReference/Capacity/ExistsUniqueCapacitaryPotential.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (finite compact potentials). The paper cites [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) for the degenerate reference bounds and [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 and Subsection 3.1 (finite compact potentials). The paper identifies the unit-height capacity with [\[KKKP, Definition 5.1, Remark 5.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) and uses [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions.
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), there is exactly one real-valued function on $`D\times(b,T)`$ whose extended-real values agree pointwise with the balayage of $`h\mathbf 1_K`$ restricted to that cylinder.
 
@@ -466,7 +466,7 @@ theorem existsUnique_continuationMeasure {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Continuation/ExistsUniqueContinuationPotential.lean`](../../PParabolic/GeneralReference/Continuation/ExistsUniqueContinuationPotential.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (finite compact potentials). The paper cites [\[KKKP, Section 4 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) for the degenerate reference bounds and [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions. The continuation convention for p > 2 is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 and Subsection 3.1 (finite compact potentials). The paper identifies the unit-height capacity with [\[KKKP, Definition 5.1, Remark 5.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp) and uses [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms) for the singular reference conventions. The continuation convention for p > 2 is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), there is exactly one real-valued function on $`\Omega=D\times(b,\infty)`$ whose extended-real values agree pointwise with the balayage of $`h\mathbf 1_K`$ there.
 
@@ -501,7 +501,7 @@ theorem existsUnique_obstacleMeasure {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Obstacle/ExistsUniqueObstaclePotential.lean`](../../PParabolic/GeneralReference/Obstacle/ExistsUniqueObstaclePotential.lean#L33)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (bounded-obstacle truncation).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Definition 3.1 (balayage of a bounded obstacle). The bounded-obstacle truncation is stated in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1.
 
 **Docstring**
 
@@ -524,7 +524,7 @@ theorem existsUnique_obstaclePotential {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ExistsCapacityRoughProductLowerBound.lean`](../../PParabolic/GeneralReference/Capacity/ExistsCapacityRoughProductLowerBound.lean#L36)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 8.10. The proof uses [\[AKP, Definition 2.6 and Theorem 4.9\]](../REFERENCES.md#ref-akp) for the variational capacity comparison and [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp) for the continuation convention.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 8.13. The proof follows Lemma 8.1, which uses [\[AKP, Lemma 5.3 and Theorem 4.9\]](../REFERENCES.md#ref-akp) for 2 <= p < n and [\[MS, Lemma 4.5 and Theorem 1.1\]](../REFERENCES.md#ref-ms) for the comparison of variational and measure capacity, together with the height scaling of the capacity.
 
 **Docstring**
 
@@ -575,7 +575,7 @@ theorem exists_eq_ofBall {n : ℕ} (d : CapacityDatum n) (R : ℝ) (hR : 0 < R)
 
 **Source:** [`PParabolic/GeneralReference/Capacity/HeightComparison/ExistsParabolicCapacityHeightComparison.lean`](../../PParabolic/GeneralReference/Capacity/HeightComparison/ExistsParabolicCapacityHeightComparison.lean#L33)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.6, finite-reference case; by time scaling from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.4, finite-reference case; by time scaling from [\[KKKP, Lemma 6.4\]](../REFERENCES.md#ref-kkkp).
 
 **Docstring**
 
@@ -604,7 +604,7 @@ theorem exists_parabolicCapacity_height_comparison
 
 **Source:** [`PParabolic/GeneralReference/Obstacle/ExistsPenaltyFamilyDegenerate.lean`](../../PParabolic/GeneralReference/Obstacle/ExistsPenaltyFamilyDegenerate.lean#L40)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8, case p > 2 (general reference domain). The proof invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for evolution and [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86) for continuity when p > 2. The limit uses [\[KKKP, Section 4, before Lemma 4.2\]](../REFERENCES.md#ref-kkkp) for continuity of the potential and [\[KKKP, Theorem 3.2\]](../REFERENCES.md#ref-kkkp) for convergence of the Riesz measures.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 3.6, case p > 2 (general reference domain). Existence uses [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter), with energy regularity from [\[Showalter, Proposition III.1.2\]](../REFERENCES.md#ref-showalter), and continuity uses [\[DiB86, Theorems 1 and 3\]](../REFERENCES.md#ref-dib86). The limit is superparabolic by [\[KKP, Proposition 5.1\]](../REFERENCES.md#ref-kkp) (see also [\[LM\]](../REFERENCES.md#ref-lm)), the potential is continuous by the argument of [\[LP, Theorem 3.2\]](../REFERENCES.md#ref-lp), and the Riesz measures converge by [\[KKP, proof of Theorem 5.3 and Corollary 5.7\]](../REFERENCES.md#ref-kkp).
 
 **Docstring**
 
@@ -698,7 +698,7 @@ theorem exists_penalty_family_degenerate
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ExistsPotentialUnionSubLe.lean`](../../PParabolic/GeneralReference/Capacity/ExistsPotentialUnionSubLe.lean#L44)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Theorem 5.5.
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Theorem 5.5. The outer approximation and capacity continuity follow [\[KKKP, Lemmas 4.2 and 5.8\]](../REFERENCES.md#ref-kkkp).
 
 **Docstring**
 
@@ -769,7 +769,7 @@ theorem exists_potential_union_sub_le
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ExistsVariationalCapacityComparison.lean`](../../PParabolic/GeneralReference/Capacity/ExistsVariationalCapacityComparison.lean#L35)
 
-**Reference:** [\[AKP, Theorem 4.9\]](../REFERENCES.md#ref-akp) (comparison of capacities, p > 2), as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1.
+**Reference:** [\[AKP, Theorem 4.9\]](../REFERENCES.md#ref-akp) (comparison of capacities, p > 2), as used in [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1.
 
 **Docstring**
 
@@ -843,7 +843,7 @@ theorem obstaclePotential_characterization {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ParabolicCapacityEqSup.lean`](../../PParabolic/GeneralReference/Capacity/ParabolicCapacityEqSup.lean#L35)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (after Definition 3.2). The admissible-measure representation cites [\[KKKP, Theorem 5.7\]](../REFERENCES.md#ref-kkkp) (p > 2). The singular total-mass identity uses [\[MS, Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (after Definition 3.2). For 1 < p < 2 the mass representation is that of [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms); at unit height the capacity agrees with [\[KKKP, Definition 5.1, Remark 5.2 and Theorem 5.7\]](../REFERENCES.md#ref-kkkp).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), the continuation measure `continuationMeasure` is an admissible source. Every admissible source measure $`\nu`$ has mass on $`K`$ at most the parabolic capacity of $`d`$, and this capacity is exactly the supremum of $`\nu(K)`$ over all admissible source measures. Here an admissible source is a measure supported in $`K`$ that is the weak Riesz measure of some weak supersolution on $`D\times(b,\infty)`$ taking values between $`0`$ and $`h`$ and having zero reference values.
 
@@ -880,7 +880,7 @@ theorem parabolicCapacity_ofBall {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 **Source:** [`PParabolic/GeneralReference/Capacity/ParabolicCapacityTopIndependent.lean`](../../PParabolic/GeneralReference/Capacity/ParabolicCapacityTopIndependent.lean#L32)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 3.1 (top-independence). The continuation convention is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp), with the singular reference convention from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Subsection 3.1 (top-independence). The continuation convention is as in [\[KKKP, Remark 5.2(2)\]](../REFERENCES.md#ref-kkkp), with the singular reference convention from [\[MS, Definition 3.1 and Lemma 3.2\]](../REFERENCES.md#ref-ms).
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$, where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$, suppose $`c\gt b`$ and $`K\subset D\times(b,c)`$. Replacing the upper endpoint $`T`$ by $`c`$ while keeping the other data fixed does not change the parabolic capacity.
 
@@ -900,7 +900,7 @@ theorem parabolicCapacity_top_independent {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 
 **Source:** [`PParabolic/GeneralReference/Capacity/SourceRestriction.lean`](../../PParabolic/GeneralReference/Capacity/SourceRestriction.lean#L35)
 
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.10. The proof uses the same monotone evolution theorem as [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8, where the paper cites [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu).
+**Reference:** [arXiv:2610.26466v2](https://arxiv.org/abs/2610.26466v2), Lemma 5.15. The restricted problem is solved by the monotone evolution theory of Subsection 3.3, where the paper cites [\[Lions\]](../REFERENCES.md#ref-lions) and [\[Showalter, Proposition III.4.1\]](../REFERENCES.md#ref-showalter).
 
 **Docstring**
 
