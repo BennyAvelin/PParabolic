@@ -295,10 +295,9 @@ private theorem bounded_antitone_homogeneous_limit {n : ℕ} {p : Exponent}
     simpa only [g] using hregularized z hz
 
 
-/-- (manuscript, `def:reduction`; `subsec:capacity-foundations`), (manuscript,
-`full:lem:lower-poisson-modification`): one local lower-Poisson operator replaces the same
-bounded decreasing full-majorant family on a source-free coordinate box, including its interior
-terminal face. -/
+/-- In dimension at least two and the Wiener exponent range, one local lower Poisson operator
+replaces the same nonnegative bounded decreasing superparabolic majorants on a source-free
+coordinate box, including its interior terminal face. -/
 theorem exists_homogeneous_replacement_off_support {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)
@@ -448,10 +447,10 @@ theorem exists_homogeneous_replacement_off_support {n : ℕ} (hn : 2 ≤ n)
     · intro y hy i j hij
       exact hPorder (w j) (w i) (hweorder i j hij) y hy
 
-/-- (manuscript, `subsec:capacity-foundations`) (manuscript, `full:perron-interior`): for the same
-bounded decreasing full-majorant family and lower-Poisson replacements, every verified
-source-free coordinate box has one locally uniform replacement limit. The limit is homogeneous
-and continuous, with the local gradient/flux stability of the same replacement sequence. -/
+/-- In dimension at least two and the Wiener exponent range, the lower Poisson replacements of a
+nonnegative bounded decreasing family of superparabolic majorants converge locally uniformly on
+each eligible source-free coordinate box to a continuous homogeneous solution. The fluxes
+converge in L¹ on compact subsets to the flux of its coherent gradient. -/
 theorem exists_off_support_homogeneous_limit {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)
@@ -546,10 +545,11 @@ theorem exists_off_support_homogeneous_limit {n : ℕ} (hn : 2 ≤ n)
   exact ⟨a, d, s, t, had, hst, hzQ, hclosed, hcompact, P, hPall, hPorder,
     G, f, H, hG, hf, hH, huniform, hflux, hregularized⟩
 
-/-- (manuscript, `full:lem:lower-poisson-modification`). For one fixed full-majorant family and its
-ordered lower-Poisson replacements, every replacement is again a full majorant, and the local
-homogeneous limit is the same canonical balayage representative. The active replacement set
-includes the interior terminal face; source-freeness is used on its closure. -/
+/-- In dimension at least two and the Wiener exponent range, for the fixed full-majorant family
+with its ordered lower-Poisson replacements, every replacement remains a full majorant and the
+local homogeneous limit agrees with the canonical balayage on the open comparison box. The
+active replacement set includes the interior terminal face, and the source is absent on its
+closure. -/
 theorem off_support_envelope_minimal {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)

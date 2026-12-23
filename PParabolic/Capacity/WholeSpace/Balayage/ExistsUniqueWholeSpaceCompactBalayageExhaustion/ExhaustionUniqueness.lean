@@ -30,9 +30,10 @@ open scoped BigOperators Topology
 
 namespace PParabolic.Internal.TierD.ExistsUniqueWholeSpaceCompactBalayageExhaustion
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`): The literal whole-space
-compact balayage is the unique function with zero prehistory and the prescribed
-limits along every matching cofinal exhaustion. -/
+/-- (forthcoming revision of arXiv:2610.26466, `def:reduction`, `subsec:capacity-foundations`,
+`sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`,
+`subsec:singular-upper-proof`): The literal whole-space compact balayage is the unique function with
+zero prehistory and the prescribed limits along every matching cofinal exhaustion. -/
 theorem existsUnique_whole_space_exhaustion {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p) (hp₂ : p.val < 2)
     (K : Set (Space n × ℝ)) (hK : IsCompact K) (a : ℝ) (ha : 0 < a) :

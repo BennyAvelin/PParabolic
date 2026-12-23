@@ -19,72 +19,11 @@ import Mathlib.MeasureTheory.Integral.ExpDecay
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
-/-!
-Native heat-operator identities and the cited higher-dimensional irregularity
-branch for the power soda-can proof.
-
-The irregularity proof is adapted from Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`: `formal/SodaCan/Background/Providers/HeatParameters.lean`
-(`polynomial_lower_bound`), `formal/SodaCan/Heat/Approach.lean`
-(`directProfile_heatPath_tendsto_zero`, `exists_heatPath_profile_gap`), and
-`formal/SodaCan/Heat/Boundary.lean` (`boundaryValue_continuousOn`,
-`boundaryDatum`, `boundaryDatum_origin_pos`,
-`boundaryDatum_eq_profile_of_time_lt`). The scalar parameter package and
-profile are supplied by the existing SC4 `Irregularity.parameters` and
-`Irregularity.profile_residual_formula`; the path limit uses its existing
-`approachCurve_tendsto`, `approachCurve_radius`, and
-`profile_approachCurve_limit`. PParabolic's `smooth_to_weak_supersolution`,
-continuous-weak-to-superparabolic, lower/upper Perron duality, and the sealed
-`comparison_before` discharge the donor background assumptions at their
-consumed forms. The boundary datum is extended to every positive height
-directly, so no height hypothesis is introduced.
-
-The higher-dimensional regular heat profile is adapted from Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`. Declaration-level maps for the
-kernel and ODE blocks appear at their definitions below. The profile, geometry,
-and barrier-family maps name the source declarations in the integral-profile
-section.
-
-The planar heat profile and its localized residual estimates below are adapted
-from Soda-can commit `e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Heat/Logarithmic.lean`, `LogarithmicBoundary.lean`,
-`LogarithmicFamily.lean`, and `LogarithmicWeak.lean`. Their declaration-level
-maps are recorded at the planar block below. In particular,
-`familyMember_eventually_eq_level_of_away` and `exists_uniform_family_index`
-are from `LogarithmicBoundary.lean`; `LogarithmicFamily.lean` supplies
-`logarithmic_heat_barrierFamily`. The cap-and-paste, local weak cover, and
-arbitrary-height Perron application are re-proved against PParabolic's native
-weak-supersolution and barrier-family APIs.
-
-For `l ≥ 2`, the integral-profile and geometry arguments follow donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Heat/IntegralProfile.lean` (`G_source_integral`,
-`G_hasDerivAt_source`, and `F_bounds`), `formal/SodaCan/Heat/Profile.lean`
-(`directProfile_classicalRegularity`), `formal/SodaCan/Heat/Geometry.lean`
-(`norm_le_spaceTimeLength` and `isCompact_spaceTimeLength_closedBall`), and
-`formal/SodaCan/Heat/IntegralFamily.lean`
-(`integralProfile_barrierFamily` and
-`integralProfile_regular_of_barrierSufficiency`). The native integral
-barrier-family implication supplies regularity for both `n = 2` and `n ≥ 3`.
-
-
-**Complete declaration-level donor map (pinned commit `e0a0e55b3934b70929110985784dc407477af8d3`).** The source sweep enumerated all 227 named declaration commands in `PParabolic/Examples/SodaCan/HeatClassification.lean`. It records same-name body matches and near-identical bodies after comments and whitespace are removed, plus same-name native adaptations. Each entry gives donor path and line, donor declaration, and receiving declaration and line.
-- `formal/SodaCan/CriticalDimension/Calculus.lean`: `55 coordinates → coordinates` (recv. `3386`); `76 power_derivative_div → power_derivative_div` (recv. `3551`); `83 W_derivative → W_derivative` (recv. `3557`)
-- `formal/SodaCan/Degenerate/Profile.lean`: `198 profile_superparabolic → profile_superparabolic` (recv. `4070`) [adapted]
-- `formal/SodaCan/Heat/IntegralODE.lean`: `13 NonnegativeReal → NonnegativeReal` (recv. `814`); `16 integralValue → integralValue` (recv. `817`); `20 H → H` (recv. `821`); `23 kernel_integrable → kernel_integrable` (recv. `824`); `27 kernel_norm_le_affinePowerKernel → kernel_norm_le_affinePowerKernel` (recv. `828`); `53 integralValue_continuous → integralValue_continuous` (recv. `854`); `98 H_continuous → H_continuous` (recv. `899`); `104 kernelYDeriv → kernelYDeriv` (recv. `905`); `107 kernel_hasDerivAt → kernel_hasDerivAt` (recv. `908`); `119 kernelYDeriv_continuousOn → kernelYDeriv_continuousOn` (recv. `920`); `130 kernelYDeriv_norm_le_affinePowerKernel → kernelYDeriv_norm_le_affinePowerKernel` (recv. `931`); `182 integral_kernel_hasDerivAt → integral_kernel_hasDerivAt` (recv. `983`); `238 kernelYDeriv_integrableOn → kernelYDeriv_integrableOn` (recv. `1039`); `258 H_literal_hasDerivAt → H_literal_hasDerivAt` (recv. `1059`); `264 H_literal_deriv → H_literal_deriv` (recv. `1065`); `270 kernelUDeriv → kernelUDeriv` (recv. `1071`); `274 kernel_hasDerivAt_u → kernel_hasDerivAt_u` (recv. `1075`); `290 kernelUDeriv_continuousOn → kernelUDeriv_continuousOn` (recv. `1091`); `331 kernelUDeriv_integrableOn → kernelUDeriv_integrableOn` (recv. `1132`); `371 neg_kernelUDeriv_integral_eq_one → neg_kernelUDeriv_integral_eq_one` (recv. `1172`); `389 integralODE_core → integralODE_core` (recv. `1190`); `433 H_integralODE → H_integralODE` (recv. `1234`); `451 H_integrand_positive → H_integrand_positive` (recv. `1252`); `459 integralValue_positive → integralValue_positive` (recv. `1260`); `486 H_positive → H_positive` (recv. `1287`); `491 integralValue_zero → integralValue_zero` (recv. `1292`); `496 H_zero → H_zero` (recv. `1297`)
-- `formal/SodaCan/Heat/IntegralODE/Kernel.lean`: `11 q → q` (recv. `645`); `14 kernel → kernel` (recv. `648`); `17 q_bounds → q_bounds` (recv. `651`); `26 kernel_continuousOn → kernel_continuousOn` (recv. `660`); `38 kernel_isBigO_exp_neg → kernel_isBigO_exp_neg` (recv. `672`); `111 kernel_integrableOn → kernel_integrableOn` (recv. `745`); `118 affinePowerKernel → affinePowerKernel` (recv. `752`); `121 affinePowerKernel_continuousOn → affinePowerKernel_continuousOn` (recv. `755`); `130 affinePowerKernel_isBigO_exp_neg → affinePowerKernel_isBigO_exp_neg` (recv. `764`); `161 affinePowerKernel_integrableOn → affinePowerKernel_integrableOn` (recv. `795`)
-- `formal/SodaCan/Heat/IntegralProfile.lean`: `14 NonnegativeReal → NonnegativeReal` (recv. `1386`); `16 carrierPoint → carrierPoint` (recv. `1388`); `22 Hinterval → Hinterval` (recv. `1394`); `25 continuous_Hinterval → continuous_Hinterval` (recv. `1397`); `32 Ginterval → Ginterval` (recv. `1404`); `35 G → G` (recv. `1407`); `37 Hinterval_eq_source → Hinterval_eq_source` (recv. `1409`); `41 Ginterval_hasDerivAt → Ginterval_hasDerivAt` (recv. `1413`); `48 G_hasDerivAt → G_hasDerivAt` (recv. `1420`); `52 G_source_integral → G_source_integral` (recv. `1424`); `63 continuous_Ginterval → continuous_Ginterval` (recv. `1435`); `69 HsourceIntegrand → HsourceIntegrand` (recv. `1441`); `72 GsourceReal → GsourceReal` (recv. `1444`); `75 Gsource_eq_Ginterval → Gsource_eq_Ginterval` (recv. `1447`); `84 G_hasDerivAt_source → G_hasDerivAt_source` (recv. `1456`); `97 Hinterval_nonneg → Hinterval_nonneg` (recv. `1469`); `101 G_nonneg → G_nonneg` (recv. `1473`); `106 AttainedBounds → AttainedBounds` (recv. `1478`); `114 exists_attainedBounds → exists_attainedBounds` (recv. `1486`); `132 attainedBounds → attainedBounds` (recv. `1504`); `136 M_H → M_H` (recv. `1508`); `140 M_G → M_G` (recv. `1512`); `143 H_range_bddAbove → H_range_bddAbove` (recv. `1515`); `153 G_range_bddAbove → G_range_bddAbove` (recv. `1525`); `161 H_le_M_H → H_le_M_H` (recv. `1533`); `167 M_H_le_of_upper → M_H_le_of_upper` (recv. `1539`); `177 G_le_M_G → G_le_M_G` (recv. `1549`); `182 M_G_le_of_upper → M_G_le_of_upper` (recv. `1554`); `190 M_H_pos → M_H_pos` (recv. `1562`); `196 M_G_nonneg → M_G_nonneg` (recv. `1568`); `203 alpha → alpha` (recv. `1575`); `206 alpha_pos → alpha_pos` (recv. `1578`); `213 alpha_mul_M_G_le_quarter → alpha_mul_M_G_le_quarter` (recv. `1585`); `223 alpha_mul_control_le_quarter → alpha_mul_control_le_quarter` (recv. `1595`); `233 Finterval → Finterval` (recv. `1605`); `236 F → F` (recv. `1608`); `239 F_bounds → F_bounds` (recv. `1611`); `252 F_hasDerivAt → F_hasDerivAt` (recv. `1624`); `261 Hprime → Hprime` (recv. `1633`); `265 Hinterval_hasDerivAt → Hinterval_hasDerivAt` (recv. `1637`); `280 Hinterval_deriv_eq_Hprime → Hinterval_deriv_eq_Hprime` (recv. `1652`); `294 continuousOn_Hprime → continuousOn_Hprime` (recv. `1666`); `307 toSpanSingleton_eq_smul → toSpanSingleton_eq_smul` (recv. `1679`); `312 Hinterval_contDiffAt_one → Hinterval_contDiffAt_one` (recv. `1684`); `331 G_contDiffAt_two → G_contDiffAt_two` (recv. `1703`); `344 G_contDiffAt_two_source → G_contDiffAt_two_source` (recv. `1716`); `356 F_contDiffAt_two → F_contDiffAt_two` (recv. `1728`); `381 F_contDiffAt_two_source → F_contDiffAt_two_source` (recv. `1753`); `400 F_carrierPoint_eq_Finterval → F_carrierPoint_eq_Finterval` (recv. `1772`); `408 radialSource → radialSource` (recv. `1780`); `412 radialActual → radialActual` (recv. `1784`); `418 heatProfileRaw → heatProfileRaw` (recv. `1790`); `425 SourceCusp → SourceCusp` (recv. `1797`); `429 PositiveSimilarity → PositiveSimilarity` (recv. `1801`); `432 sourceSimilarity → sourceSimilarity` (recv. `1804`); `441 heatProfile → heatProfile` (recv. `1813`); `449 heatProfile_source_literal → heatProfile_source_literal` (recv. `1821`); `465 heatProfileRaw_eq_source → heatProfileRaw_eq_source` (recv. `1837`); `479 radialActual_eq_radialSource → radialActual_eq_radialSource` (recv. `1851`); `487 radialActual_eventually_eq_radialSource_r → radialActual_eventually_eq_radialSource_r` (recv. `1859`); `493 radialActual_eventually_eq_radialSource_t → radialActual_eventually_eq_radialSource_t` (recv. `1865`); `499 radialSource_contDiffAt_two_r → radialSource_contDiffAt_two_r` (recv. `1871`); `522 heatProfile_radial_contDiffAt_two → heatProfile_radial_contDiffAt_two` (recv. `1894`); `530 similarity_hasDerivAt_radius → similarity_hasDerivAt_radius` (recv. `2143`); `541 similarity_hasDerivAt_time → similarity_hasDerivAt_time` (recv. `2154`); `546 radialSource_hasDerivAt_radius → radialSource_hasDerivAt_radius` (recv. `2159`); `600 Binterval → Binterval` (recv. `2213`); `603 Binterval_hasDerivAt → Binterval_hasDerivAt` (recv. `2216`); `641 radialSlope → radialSlope` (recv. `2254`); `646 radialSource_deriv_eq_slope → radialSource_deriv_eq_slope` (recv. `2259`); `654 radialSource_second_deriv_formula → radialSource_second_deriv_formula` (recv. `2267`); `730 radialSource_time_deriv_formula → radialSource_time_deriv_formula` (recv. `2343`); `760 radialActual_time_deriv_formula → radialActual_time_deriv_formula` (recv. `2373`); `770 radialActual_first_deriv_formula → radialActual_first_deriv_formula` (recv. `2383`); `781 radialActual_second_deriv_formula → radialActual_second_deriv_formula` (recv. `2394`); `796 radial_residual_bracket → radial_residual_bracket` (recv. `2409`); `818 heatProfileRaw_residual_ge_half → heatProfileRaw_residual_ge_half` (recv. `2431`); `979 heatProfileRaw_residual_pos → heatProfileRaw_residual_pos` (recv. `2578`); `995 heatProfile_residual_ge_half → heatProfile_residual_ge_half` (recv. `2594`); `1011 heatProfile_residual_pos → heatProfile_residual_pos` (recv. `2610`)
-- `formal/SodaCan/Heat/Logarithmic.lean`: `18 ell → ell` (recv. `3187`); `21 exponent → exponent` (recv. `3190`); `24 profile → profile` (recv. `3193`); `29 threshold → threshold` (recv. `3198`); `33 localCusp → localCusp` (recv. `3202`); `37 exponent_eq → exponent_eq` (recv. `3206`); `42 profile_eq_literal → profile_eq_literal` (recv. `3211`); `47 ell_pos → ell_pos` (recv. `3216`); `51 ell_lt_one → ell_lt_one` (recv. `3220`); `56 parameter_bounds → parameter_bounds` (recv. `3225`); `78 threshold_spec → threshold_spec` (recv. `3247`); `133 localCusp_subset → localCusp_subset` (recv. `3302`); `188 E_negative_two → E_negative_two` (recv. `3357`); `218 profile_time_positive → profile_time_positive` (recv. `3412`); `249 profile_laplacian_two → profile_laplacian_two` (recv. `3723`) [adapted]; `276 rho_ge_cutoff → rho_ge_cutoff` (recv. `3832`); `284 tail_bound → tail_bound` (recv. `3840`); `325 profile_heat_residual_local → profile_heat_residual_local` (recv. `3881`); `444 profile_heat_residual → profile_heat_residual` (recv. `4000`)
-- `formal/SodaCan/Heat/LogarithmicBoundary.lean`: `22 exponent_bounds → exponent_bounds` (recv. `4119`); `39 profile_bounds_unit → profile_bounds_unit` (recv. `4134`); `69 profile_interface_strict → profile_interface_strict` (recv. `4160`); `107 profile_origin_limit → profile_origin_limit` (recv. `4195`); `148 level → level` (recv. `4250`); `151 level_eq → level_eq` (recv. `4253`); `157 level_tendsto_atTop → level_tendsto_atTop` (recv. `4258`); `169 familyMember → familyMember` (recv. `4264`); `175 familyMember_eq_level_of_radius → familyMember_eq_level_of_radius` (recv. `4268`); `198 familyMember_positive → familyMember_positive` (recv. `4274`) [adapted]; `233 familyMember_origin_limit → familyMember_origin_limit` (recv. `4299`) [adapted]; `270 separationRadius → separationRadius` (recv. `4344`); `274 separationRadius_pos → separationRadius_pos` (recv. `4347`); `282 separationRadius_le_spatialLength → separationRadius_le_spatialLength` (recv. `4353`) [adapted]; `333 exists_uniform_index → exists_uniform_index` (recv. `4409`); `355 uniform_index_level_ge → uniform_index_level_ge` (recv. `4429`)
-- `formal/SodaCan/Heat/LogarithmicFamily.lean`: `25 heatExponent → heatExponent` (recv. `94`); `29 rawMember → rawMember` (recv. `4449`); `34 pastedMember → pastedMember` (recv. `4459`) [adapted]; `97 rawMember_continuousOn → rawMember_continuousOn` (recv. `4474`) [adapted]; `183 pastedMember_superparabolic → pastedMember_superparabolic` (recv. `4541`) [adapted]; `289 logarithmic_heat_barrierFamily → logarithmic_heat_barrierFamily` (recv. `4804`) [adapted]
-- Same-name lookalikes excluded after body comparison: local `sodaCan` and `sodaCan_bounds` compatibility declarations (receiving lines 1294, 1296, 3127, 3130) have native carrier bodies.
-- Inlined/renamed donor step: `formal/SodaCan/Heat/LogarithmicBoundary.lean:377` `familyMember_eventually_eq_level_of_away` → `logarithmic_heat_barrierFamily` (recv. `4804`).
-- Inlined/renamed donor step: `formal/SodaCan/Heat/LogarithmicBoundary.lean:416` `exists_uniform_family_index` → `logarithmic_heat_barrierFamily` (recv. `4804`).
-- Inlined/renamed donor step: `formal/SodaCan/Heat/LogarithmicWeak.lean:61` `profile_isWeakSupersolution` → `profile_weakSupersolutionWith` (recv. `4008`).
-- Inlined/renamed donor step: `formal/SodaCan/Heat/Profile.lean:170` `directProfile_classicalRegularity` → `heat_origin_regular_integral_any` (recv. `3082`).
-- Inlined/renamed donor step: `formal/SodaCan/Heat/IntegralFamily.lean:166` `integralProfile_barrierFamily` → `heat_origin_regular_integral_any` (recv. `3082`).
-- Inlined/renamed donor step: `formal/SodaCan/Heat/IntegralFamily.lean:254` `integralProfile_regular_of_barrierSufficiency` → `heat_origin_regular_integral_any` (recv. `3082`).
--/
+/-! Heat-equation classification on the power soda-can domains. The irregular branch uses a radial
+supersolution and a path with a strict boundary deficit. The regular branches use an integral
+profile in higher dimension and a logarithmic profile in the plane. The classification is
+stated by Björn and Björn (arXiv:2604.27516v1, Proposition 1.5), cited in the proof of
+Theorem 1.1 in arXiv:2610.06497v1. -/
 
 @[expose] public section
 
@@ -549,10 +488,8 @@ private theorem heatApproachCurve_eventually_mem {n : ℕ} {l θ : ℝ}
   · rw [hradius, hrpow]
     exact hsmall
 
-/-- In dimensions at least three, the heat origin is irregular when `l < 2`.
-The profile, datum and Perron comparison are the p=2 specialization of the
-donor route, with every background condition discharged by the native SC2
-interfaces. -/
+/-- In dimension at least three, the heat origin on the power cusp of positive height is irregular
+for 0 < l < 2. A radial profile and continuous boundary datum give a strict Perron deficit. -/
 theorem heat_origin_irregular {n : ℕ} (hn : 3 ≤ n) {l θ : ℝ}
     (hl : 0 < l) (hl2 : l < 2) (hθ : 0 < θ) :
     ¬ PParabolic.Perron.Internal.Legacy.PotentialTheory.IsPerronRegular
@@ -614,25 +551,7 @@ theorem heat_origin_irregular {n : ℕ} (hn : 3 ≤ n) {l θ : ℝ}
 
 end PParabolic.Examples.SodaCan.HeatClassification
 
-/-! Scalar ODE providers for the regular heat profile. These blocks are
-adapted declaration by declaration from Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`.
-
-`formal/SodaCan/Heat/IntegralODE/Kernel.lean` supplies `q`, `kernel`,
-`q_bounds`, `kernel_continuousOn`, `kernel_isBigO_exp_neg`,
-`kernel_integrableOn`, `affinePowerKernel`,
-`affinePowerKernel_continuousOn`, `affinePowerKernel_isBigO_exp_neg`, and
-`affinePowerKernel_integrableOn`.
-
-`formal/SodaCan/Heat/IntegralODE.lean` supplies `NonnegativeReal`,
-`integralValue`, `H`, `kernel_integrable`,
-`kernel_norm_le_affinePowerKernel`, `integralValue_continuous`, `H_continuous`,
-`kernelYDeriv`, `integral_kernel_hasDerivAt`,
-`kernelYDeriv_integrableOn`, `H_literal_hasDerivAt`, `H_literal_deriv`,
-`kernelUDeriv`, `kernelUDeriv_integrableOn`,
-`neg_kernelUDeriv_integral_eq_one`, `integralODE_core`, `H_integralODE`,
-`H_integrand_positive`, `integralValue_positive`, `H_positive`,
-`integralValue_zero`, and `H_zero`. -/
+/-! The integral heat profile uses a positive kernel. The scalar ODE follows by differentiating its integral and integrating a kernel derivative in the integration variable. -/
 
 
 open Filter MeasureTheory Set Real Asymptotics
@@ -817,7 +736,7 @@ abbrev NonnegativeReal := {y : ℝ // 0 ≤ y}
 def integralValue (n : ℕ) (y : NonnegativeReal) : ℝ :=
   ∫ u in Ici (0 : ℝ), kernel n y.1 u
 
-/-- The direct heat profile from the frozen B.1 calculation. -/
+/-- The integral heat profile, scaled by the dimension minus one. -/
 def H (n : ℕ) (y : NonnegativeReal) : ℝ :=
   ((n : ℝ) - 1) * integralValue n y
 
@@ -1301,7 +1220,7 @@ end
 
 end SodaCan.Background.HeatIntegralODE
 
-/-! Private compatibility notation for the pinned donor's scalar profile code. -/
+/-! Scalar notation for the integral heat profile. -/
 namespace PDE.Evolution
 private abbrev SpaceTime (n : ℕ) := PParabolic.Space n × ℝ
 private noncomputable abbrev spatialLength {n : ℕ} (x : PParabolic.Space n) :=
@@ -1339,9 +1258,7 @@ private theorem sodaCan_bounds {n : ℕ} {l θ : ℝ} (hl : 0 < l) (hθ : 0 < θ
   linarith
 end SodaCan
 
-/-! The donor names the classical heat Laplacian in its scalar parabolic API.
-This file interprets that use directly through the native heat flux and the
-native space-time divergence. -/
+/-! Express the classical heat Laplacian through the heat flux and the space-time divergence. -/
 namespace PDE.Parabolic
 
 private noncomputable def timeDerivative {n : ℕ}
@@ -1359,19 +1276,7 @@ private noncomputable def pLaplacian {n : ℕ} (_p : ℝ)
 end PDE.Parabolic
 
 
-/-! Integral heat profile calculus adapted declaration by declaration from
-Soda-can commit `e0a0e55b3934b70929110985784dc407477af8d3`, path
-`formal/SodaCan/Heat/IntegralProfile.lean`. The copied profile declarations
-include `G_source_integral`, `G_hasDerivAt_source`, `G_nonneg`, `M_H`, `M_G`,
-`H_le_M_H`, `M_H_le_of_upper`, `G_le_M_G`, `M_G_le_of_upper`, `M_H_pos`,
-`M_G_nonneg`, `alpha`, `alpha_pos`, `alpha_mul_M_G_le_quarter`,
-`alpha_mul_control_le_quarter`, `F`, `F_bounds`, `G_contDiffAt_two_source`,
-`F_contDiffAt_two_source`, `heatProfile`, `heatProfile_source_literal`,
-`radialSource`, `radialActual`, `heatProfileRaw`,
-`radialActual_time_deriv_formula`, `radialActual_first_deriv_formula`,
-`radialActual_second_deriv_formula`, `radial_residual_bracket`,
-`heatProfileRaw_residual_ge_half`, `heatProfileRaw_residual_pos`,
-`heatProfile_residual_ge_half`, and `heatProfile_residual`. -/
+/-! The integral heat profile has a positive residual on the local cusp. The proof differentiates the radial formula and uses the scalar ODE to bound the residual. -/
 
 
 set_option autoImplicit false
@@ -3104,34 +3009,7 @@ end
 end SodaCan.Heat.IntegralProfile
 
 
-/-! The planar logarithmic profile blocks follow donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3` declaration by declaration.
-
-`formal/SodaCan/Heat/Logarithmic.lean` supplies `ell`, `exponent`, `profile`,
-`threshold`, `localCusp`, `exponent_eq`, `profile_eq_literal`, `ell_pos`,
-`ell_lt_one`, `parameter_bounds`, `threshold_spec`, `localCusp_subset`,
-`E_negative_two`, `profile_time_positive`, `profile_laplacian_two`,
-`rho_ge_cutoff`, `tail_bound`, `profile_heat_residual_local`, and
-`profile_heat_residual`.
-
-`formal/SodaCan/Heat/LogarithmicBoundary.lean` supplies `exponent_bounds`,
-`profile_bounds_unit`, `profile_interface_strict`, `profile_origin_limit`,
-`level`, `level_eq`, `level_tendsto_atTop`, `familyMember`,
-`familyMember_eq_level_of_radius`, `familyMember_positive`,
-`familyMember_interface`, `familyMember_origin_limit`, `separationRadius`,
-`separationRadius_pos`, `separationRadius_le_spatialLength`,
-`exists_uniform_index`, `uniform_index_level_ge`,
-`familyMember_eventually_eq_level_of_away`, and
-`exists_uniform_family_index`. The first two uniform-index declarations are
-adapted in the receiving `exists_uniform_index` helper. The last two
-boundary-growth declarations are adapted in the uniform frontier estimate
-inside the receiving `logarithmic_heat_barrierFamily`.
-
-`formal/SodaCan/Heat/LogarithmicFamily.lean` supplies
-`logarithmic_heat_barrierFamily`; `formal/SodaCan/Heat/LogarithmicWeak.lean`
-supplies `profile_isWeakSupersolution`, adapted as the native
-`profile_weakSupersolutionWith` proof. The actual cap-and-paste and weak-cover
-proofs are re-proved with PParabolic's interfaces. -/
+/-! The planar heat barrier uses a logarithmic profile with a positive residual in a sufficiently small cusp. Cap the profile at a constant, paste across the cutoff, and choose the family index uniformly on the boundary away from the origin. -/
 namespace SodaCan.Heat.Logarithmic
 
 open PDE.Evolution PDE.Parabolic
@@ -3202,7 +3080,7 @@ noncomputable def threshold (l θ : ℝ) : ℝ :=
 noncomputable def localCusp (l θ j : ℝ) : Set (SpaceTime 2) :=
   sodaCan 2 l θ ∩ {z | spatialLength z.1 < Real.exp (-j)}
 
-/-- The dimension-two exponent is exactly the value specified by the packet. -/
+/-- The formula in dimension two gives the stated exponent. -/
 theorem exponent_eq (l : ℝ) : exponent l = (ell l / 4) ^ 2 / 14 := by
   dsimp [exponent, mu, y₀]
   norm_num
@@ -4403,11 +4281,7 @@ private theorem separationRadius_le_spatialLength {l θ k : ℝ}
   rw [hsqrt] at hfarSq
   linarith
 
-/-! The cutoff choice is adapted from donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Heat/LogarithmicBoundary.lean`: `exists_uniform_index`,
-`uniform_index_level_ge`, and the cutoff bounds used by
-`exists_uniform_family_index`. -/
+/-! A uniform cutoff choice supplies the radius and level needed for boundary growth of the planar heat barrier family. -/
 private theorem exists_uniform_index {l θ : ℝ} (hl : 0 < l)
     (hl2 : l < 2) (hθ : 0 < θ) (k : ℕ) (hk : 1 ≤ k) :
     ∃ j : ℕ, threshold l θ + 1 < (j : ℝ) ∧
@@ -4797,12 +4671,7 @@ private theorem pastedRealMember_eq_familyMember_on_source {l θ j : ℝ}
       exact hcut hzlocal.2
     simp [pastedRealMember, familyMember, hnot, hcut]
 
-/-! The uniform boundary-growth step in this native family application adapts
-donor `familyMember_eventually_eq_level_of_away` and
-`exists_uniform_family_index` from
-`formal/SodaCan/Heat/LogarithmicBoundary.lean`. The family construction follows
-donor `logarithmic_heat_barrierFamily` from
-`formal/SodaCan/Heat/LogarithmicFamily.lean`. -/
+/-! The capped planar barriers attain their constant levels near the boundary uniformly away from the origin. -/
 theorem logarithmic_heat_barrierFamily {l θ : ℝ} (hl : 0 < l)
     (hl2 : l < 2) (hθ : 0 < θ) :
     ∃ w : ℕ → SpaceTime 2 → EReal,

@@ -17,16 +17,14 @@ noncomputable section
 namespace PParabolic.Analysis.Comparison
 open Filter
 open scoped Topology
-/-- The physical space-time chart for the sum metric; see
-(manuscript, `full:thm:weak-harnack`). -/
+/-- The physical space-time chart for the sum metric. -/
 def spaceTimeSumMetricChart (n : ℕ) :
     WithLp 1 (PParabolic.HilbertVec n × ℝ) ≃ₜ PParabolic.Space n × ℝ :=
   (WithLp.homeomorphProd 1 (PParabolic.HilbertVec n) ℝ).trans
     ((PParabolic.HilbertVec.continuousLinearEquivVec n).toHomeomorph.prodCongr
       (Homeomorph.refl ℝ))
 
-/-- Restriction of the fixed chart to the inverse image of `Q`; see
-(manuscript, `full:thm:weak-harnack`). -/
+/-- Restriction of the fixed chart to the inverse image of `Q`. -/
 def spaceTimeSumMetricSubtypeHomeomorph {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ)) :
     {z : WithLp 1 (PParabolic.HilbertVec n × ℝ) // PParabolic.Analysis.Comparison.spaceTimeSumMetricChart n z ∈ Q} ≃ₜ
@@ -45,9 +43,8 @@ private theorem sum_metric_spatial_distance {n : ℕ}
   rw [map_sub]
   simp only [PParabolic.HilbertVec.ofVecL_apply, PParabolic.HilbertVec.ofVec_toVec]
 
-/-- The inverse-image carrier is open and nonempty, and the fixed subtype
-homeomorphism preserves the sum metric, neighborhoods, and lower
-semicontinuity; see (manuscript, `full:thm:weak-harnack`). -/
+/-- For an open nonempty set, the inverse-image carrier is open and nonempty. The subtype
+homeomorphism preserves the sum-metric distance formula, neighborhoods, and lower semicontinuity. -/
 theorem spaceTimeSumMetric_subtype_properties {n : ℕ} {Q : Set (PParabolic.Space n × ℝ)}
     (hQopen : IsOpen Q) (hQnonempty : Q.Nonempty) :
     IsOpen ((PParabolic.Analysis.Comparison.spaceTimeSumMetricChart n) ⁻¹' Q) ∧

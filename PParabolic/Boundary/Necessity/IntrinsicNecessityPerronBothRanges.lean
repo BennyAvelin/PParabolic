@@ -472,6 +472,115 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.necessity_singular_perron_
   exact ⟨(hz k).1,(hz k).2.2.1,hzsmall k⟩
 
 
+/-- For p_c < p < 2 and dimension at least two, summability of the intrinsic Wiener terms at one
+positive height for the stated scale and threshold gives Perron irregularity at the origin
+(`prop:necessity`). -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.necessity_singular_perron_pointwise_source {n : ℕ} (hn : 2 ≤ n)
+    (p : PParabolic.Exponent) (hpc : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hp2 : p.val < 2) :
+    let hrec := PParabolic.exists_capacitaryReception n hn p (Or.inl ⟨hpc,hp2⟩)
+    let L := Classical.choose hrec
+    let Cstar := Classical.choose (Classical.choose_spec hrec)
+    ∀ (T : PParabolic.IntrinsicData n p), T.scale = L → T.threshold = Cstar →
+    ∀ (a R0 : ℝ) (ha : 0 < a), 0 < R0 →
+    Summable (fun j : ℕ => PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p (Or.inl ⟨hpc,hp2⟩) T a ha j) →
+    ¬ PParabolic.Perron.Internal.Legacy.PotentialTheory.IsPerronRegular hn p T.theta ⟨((0:PParabolic.Space n),(0:ℝ)),T.zero_mem_frontier⟩ := by
+  classical
+  dsimp only
+  intro T _hL hC a R0 ha hR0 hω
+  obtain ⟨_C0, _hC0, hfs⟩ :=
+    PParabolic.Boundary.Internal.Necessity.singular_tail_pointwise_finite_small_source hn p hpc hp2
+  obtain ⟨N, R, b, c, ψ, _hN, hR, hb, hbc, hc, hTheta, hψ, hrest⟩ := hfs T hC a R0 ha hR0 hω
+  dsimp only at hrest
+  obtain ⟨_hsum, hCsmall, hpoint⟩ := hrest
+  obtain ⟨hsuperm, hmono, hbound, hcontact⟩ :=
+    PParabolic.Boundary.Internal.Necessity.singular_fixed_tail_supremum_source
+      hn p hpc hp2 T.theta N R0 R b c a hR0 hR hbc ha ψ hψ
+  let Q : Set (PParabolic.Space n × ℝ) := PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c
+  have hQ : IsOpen Q := (PParabolic.Analysis.isOpen_euclideanBall R).prod isOpen_Ioo
+  let U : ℕ → PParabolic.Space n × ℝ → ℝ := fun m z =>
+    (PParabolic.boundedBalayage p Q
+      (fun y => (Finset.Icc 0 m).sup' ⟨0,Finset.mem_Icc.mpr ⟨le_rfl,Nat.zero_le m⟩⟩ (fun i => ψ i y)) a z).toReal
+  let Ulim : PParabolic.Space n × ℝ → EReal := fun z => ⨆ m : ℕ, (U m z : EReal)
+  -- The pointwise supremum is superparabolic and has the past representative on Q.
+  have hsup := PParabolic.Boundary.Internal.Necessity.bounded_pointwise_increasing_supremum_source
+    hn p (Or.inl ⟨hpc, hp2⟩) Q hQ (fun m z => (U m z : EReal)) a ha.le hsuperm
+    (fun m z hz => EReal.coe_le_coe_iff.mpr (hmono m z hz))
+    (fun m z hz => ⟨EReal.coe_le_coe_iff.mpr (hbound m z hz).1, EReal.coe_le_coe_iff.mpr (hbound m z hz).2⟩)
+  have hUlimQ : ∀ z ∈ Q, (0 : EReal) ≤ Ulim z ∧ Ulim z ≤ (a : EReal) := by
+    intro z hz
+    refine ⟨le_iSup_of_le 0 (EReal.coe_le_coe_iff.mpr (hbound 0 z hz).1), iSup_le fun m => ?_⟩
+    exact EReal.coe_le_coe_iff.mpr (hbound m z hz).2
+  let u : PParabolic.Space n × ℝ → ℝ := fun z => (Ulim z).toReal
+  have hcoe : ∀ z ∈ Q, (u z : EReal) = Ulim z := by
+    intro z hz
+    have h0 := (hUlimQ z hz).1
+    have h1 := (hUlimQ z hz).2
+    exact EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top a) h1)
+      (ne_bot_of_le_ne_bot (EReal.coe_ne_bot 0) h0)
+  have hneg : PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2) < 0 := by
+    have := PParabolic.Capacity.Internal.Necessity.dyadicTime_pos ((N:ℤ)-2)
+    simp only [PParabolic.Boundary.Necessity.iterationTime]
+    linarith
+  have h0Q : ((0 : PParabolic.Space n), (0 : ℝ)) ∈ Q := by
+    refine ⟨?_, ?_, hc⟩
+    · change PParabolic.spatialLength (0 : PParabolic.Space n) < R
+      simpa [PParabolic.Analysis.spatialLength_eq_norm] using hR0.trans hR
+    · change b < (0 : ℝ)
+      linarith
+  -- The common bound for the finite potentials bounds their supremum at the origin.
+  have hsmallE : Ulim ((0 : PParabolic.Space n), (0 : ℝ)) ≤ ((a/4 : ℝ) : EReal) := by
+    apply iSup_le
+    intro m
+    exact EReal.coe_le_coe_iff.mpr ((hpoint m).trans hCsmall.le)
+  have hsmall : u ((0 : PParabolic.Space n), (0 : ℝ)) ≤ a/4 := by
+    apply EReal.coe_le_coe_iff.mp
+    rw [hcoe _ h0Q]
+    exact hsmallE
+  have hcan : (u ((0 : PParabolic.Space n), (0 : ℝ)) : EReal) = PParabolic.pastEssLiminf Q u ⟨_, h0Q⟩ :=
+    (hcoe _ h0Q).trans (hsup.2 _ h0Q)
+  -- Complementary points near the origin have value a.
+  let V : Set (PParabolic.Space n × ℝ) :=
+    PParabolic.euclideanBall R0 ×ˢ Ioi (-2*PParabolic.Capacity.Necessity.dyadicTime (N:ℤ))
+  have hV : IsOpen V := (PParabolic.Analysis.isOpen_euclideanBall R0).prod isOpen_Ioi
+  have hzV : ((0 : PParabolic.Space n), (0 : ℝ)) ∈ V := by
+    refine ⟨?_, ?_⟩
+    · change PParabolic.spatialLength (0 : PParabolic.Space n) < R0
+      simpa [PParabolic.Analysis.spatialLength_eq_norm] using hR0
+    · have := PParabolic.Capacity.Internal.Necessity.dyadicTime_pos (N:ℤ)
+      change -2*PParabolic.Capacity.Necessity.dyadicTime (N:ℤ) < (0:ℝ)
+      linarith
+  have hbd : ∀ ξ, ξ ∉ T.theta → PParabolic.spatialLength ξ.1 ≤ R0 →
+      -2*PParabolic.Capacity.Necessity.dyadicTime (N:ℤ) < ξ.2 → ξ.2 < 0 → ξ ∈ Q ∧ Ulim ξ = (a:EReal) := by
+    intro ξ hξ hξR hξt hξ0
+    obtain ⟨W, _hW, hξW, hWQ, hval⟩ := hcontact ξ hξ hξR hξt hξ0
+    exact ⟨hWQ hξW, hval ξ hξW⟩
+  have hcontactReal : ∀ y ∈ V ∩ Q, y.2 < 0 → y ∉ T.theta → u y = a := by
+    intro y hy ht hout
+    have hval := (hbd y hout (le_of_lt hy.1.1) hy.1.2 ht).2
+    apply EReal.coe_injective
+    rw [hcoe y hy.2, hval]
+  obtain ⟨x, hxlim, hx⟩ :=
+    PParabolic.Boundary.Internal.Necessity.past_canonical_interior_sequence_on
+      Q hQ u _ h0Q T.theta V hV hzV a ha hcan hsmall hcontactReal
+  -- Apply the Perron comparison on the negative-time part of Θ.
+  have hsub : PParabolic.Supersolutions.Internal.Comparison.negativeTimePart T.theta ⊆ Q := by
+    intro y hy
+    exact hTheta y (subset_closure hy.1) (le_of_lt hy.2)
+  have hnonneg : ∀ y ∈ PParabolic.Supersolutions.Internal.Comparison.negativeTimePart T.theta, (0:EReal) ≤ Ulim y :=
+    fun y hy => (hUlimQ y (hsub hy)).1
+  have hupper : ∃ M : ℝ, ∀ y ∈ PParabolic.Supersolutions.Internal.Comparison.negativeTimePart T.theta, Ulim y ≤ (M:EReal) :=
+    ⟨a, fun y hy => (hUlimQ y (hsub hy)).2⟩
+  have hxneg : ∀ k, x k ∈ PParabolic.Supersolutions.Internal.Comparison.negativeTimePart T.theta :=
+    fun k => ⟨(hx k).1, (hx k).2.2.1⟩
+  have hxsmall : ∀ k, Ulim (x k) < ((a/2:ℝ):EReal) := by
+    intro k
+    rw [← hcoe (x k) (hx k).2.1]
+    exact EReal.coe_lt_coe_iff.mpr (hx k).2.2.2
+  exact (PParabolic.Boundary.Internal.Necessity.perron_on_source_window
+    hn p (Or.inl ⟨hpc, hp2⟩) T.theta Q T.isOpen T.isBounded T.zero_mem_frontier
+    Ulim hsup.1 hsub hnonneg hupper a R0 (PParabolic.Capacity.Necessity.dyadicTime (N : ℤ))
+    ha hR0 (PParabolic.Capacity.Internal.Necessity.dyadicTime_pos (N : ℤ)) hbd x hxneg hxlim hxsmall).2
+
 /-- The source-window Perron application in both ranges. -/
 theorem _root_.PParabolic.Boundary.Internal.Necessity.necessity_perron_comparison_both_ranges {n : ℕ} (hn : 2 ≤ n) :
   (∀ p : {p : PParabolic.Exponent // 2 < p.val},

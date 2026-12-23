@@ -78,11 +78,9 @@ private theorem compatible_penalty_horizon_path_gluing
   intro T hT t
   exact hvalue T hT t
 
-/-- The source continuous-obstacle penalty equations have unique compatible
-finite-horizon solutions for every index. Their `L²` paths therefore glue on
-the full continuation half-line. This theorem retains the original obstacle
-hypotheses: continuity, compact support inside the cylinder, and the bounds
-`0 ≤ ψ ≤ a`. -/
+/-- For a continuous obstacle `ψ` with compact support inside the cylinder and `0 ≤ ψ ≤ a`,
+each penalty equation has unique compatible finite-horizon solutions. Their `L²` paths
+glue on the full continuation half-line. -/
 theorem _root_.PParabolic.Obstacle.Internal.Evolution.Penalty.exists_necessity_positive_part_continuation
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hpc : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val)

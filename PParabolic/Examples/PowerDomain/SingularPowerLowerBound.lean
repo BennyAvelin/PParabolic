@@ -28,9 +28,7 @@ open Wiener Wiener.Sufficiency Set
 open scoped Topology
 
 /-
-The ratio-admissibility statement at sigma = 1/8.
-   The implication retains the height ratio premise, both geometric premises,
-   and the complete conclusion.
+Ratio admissibility at `σ = 1 / 8` under the height-ratio and geometric hypotheses.
 -/
 @[expose] def _root_.PParabolic.Examples.Internal.Examples.singularPowerRatioAdmissibilityClaim
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)

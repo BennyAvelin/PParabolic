@@ -19,6 +19,8 @@ from typing import NamedTuple
 import unicodedata
 from urllib.parse import unquote, urlsplit
 
+from private_locators import render_lean
+
 
 ROOT = Path(__file__).resolve().parents[2]
 API_ROOT = ROOT / "PParabolic"
@@ -26,17 +28,27 @@ INDEX = ROOT / "Audit" / "Release" / "theorems.json"
 TRANSLATIONS = ROOT / "docs" / "statements.json"
 REFERENCES = ROOT / "docs" / "references.json"
 BIBLIOGRAPHY = ROOT / "docs" / "bibliography.json"
+MANUSCRIPT_LABELS = ROOT / "docs" / "manuscript_labels.json"
 OUTPUT = ROOT / "docs" / "THEOREMS.md"
 OVERVIEW = ROOT / "docs" / "OVERVIEW.md"
 AREA_INDEX = OUTPUT.parent / "theorems" / "README.md"
 REFERENCES_PAGE = OUTPUT.with_name("REFERENCES.md")
-PAPER = "arXiv:2610.26466v1"
-PAPER_LINK = f"[{PAPER}](https://arxiv.org/abs/2610.26466v1)"
+WIENER_ARXIV = "arXiv:2610.26466"
+PAPER_V1 = f"{WIENER_ARXIV}v1"
+PAPER_V1_LINK = f"[{PAPER_V1}](https://arxiv.org/abs/2610.26466v1)"
+FORTHCOMING_PAPER = f"Forthcoming revision of {WIENER_ARXIV}"
+FORTHCOMING_REVISION = f"the forthcoming revision of {WIENER_ARXIV}"
+PAPER_REFERENCE_RE = re.compile(rf"{re.escape(FORTHCOMING_PAPER)}\b|arXiv:\d{{4}}\.\d{{4,5}}(?:v\d+)?\b")
+LABEL_RE = re.compile(r"\{([A-Za-z][A-Za-z0-9:-]*)\}")
+NUMBERED_RE = re.compile(
+    r"\b(?:Theorems?|Lemmas?|Propositions?|Corollar(?:y|ies)|Remarks?|Definitions?|"
+    r"(?:Sub)*[Ss]ections?|Tables?|Appendi(?:x|ces)) [0-9A-Z]+(?:\.[0-9]+)*"
+)
 BIBLIOGRAPHY_KEY = r"[A-Za-z0-9][A-Za-z0-9_-]*"
 CITATION_RE = re.compile(rf"\[({BIBLIOGRAPHY_KEY})(?:, [^\[\]\r\n]+)?\]")
 MAIN_INTRO = (
     "These results cover boundary regularity, Perron resolutivity, geometric applications, "
-    "and foundations for the evolutionary $`p`$-Laplace equation."
+    "and foundations for the evolutionary $`p`$-Laplace equation and equations with measurable coefficients."
 )
 MAIN_SECTIONS = (
     (
@@ -58,6 +70,25 @@ MAIN_SECTIONS = (
         r"For $`n\geq 1`$ and $`p\gt 1`$, the upper and lower Perron envelopes of continuous "
         "boundary data agree throughout a nonempty bounded open space-time domain.",
         ("isResolutive",),
+    ),
+    (
+        "Equations with measurable coefficients",
+        f"The forthcoming revision of {WIENER_ARXIV} gives potential, intrinsic, and capacity-difference Wiener criteria "
+        "for fields satisfying the Wiener structure assumptions. For fields satisfying the resolutivity "
+        "assumptions globally or on the domain, continuous boundary data are resolutive. The capacity "
+        "results establish existence, uniqueness, and characterizations of the compact potential and "
+        "the real parabolic capacity.",
+        (
+            "Coefficient.wienerCriterion",
+            "Coefficient.wienerCriterion_intrinsic",
+            "Coefficient.wienerCriterion_capacityDifference",
+            "Coefficient.isResolutive",
+            "Coefficient.isResolutive_of_local",
+            "Coefficient.existsUnique_compactPotential",
+            "Coefficient.compactPotential_characterization",
+            "Coefficient.existsUnique_parabolicCapacity",
+            "Coefficient.parabolicCapacity_characterization",
+        ),
     ),
     (
         "Geometric applications",
@@ -1262,9 +1293,9 @@ def declaration_link(name: str, declaration: dict[str, object], page: Path) -> s
 
 def read_references(catalogue: dict[str, dict[str, object]]) -> tuple[dict[str, str], dict[str, str]]:
     raw = json.loads(REFERENCES.read_text(encoding="utf-8"))
-    if (not isinstance(raw, dict) or raw.get("schema_version") != 1 or raw.get("paper") != PAPER
+    if (not isinstance(raw, dict) or raw.get("schema_version") != 1 or raw.get("paper") != PAPER_V1
             or not isinstance(raw.get("references"), dict)):
-        raise ValueError(f"docs/references.json must contain schema_version 1, paper {PAPER}, and a references object")
+        raise ValueError(f"docs/references.json must contain schema_version 1, paper {PAPER_V1}, and a references object")
     bibliography = json.loads(BIBLIOGRAPHY.read_text(encoding="utf-8"))
     if not isinstance(bibliography, dict) or any(
         not re.fullmatch(BIBLIOGRAPHY_KEY, key) or not isinstance(text, str) or not text.strip()
@@ -1272,8 +1303,14 @@ def read_references(catalogue: dict[str, dict[str, object]]) -> tuple[dict[str, 
     ):
         raise ValueError("docs/bibliography.json must map bibliography keys to nonempty Markdown entries")
 
-    references = raw["references"]
+    labels = read_manuscript_labels()
+    references = {}
     used_keys: set[str] = set()
+    for name, text in raw["references"].items():
+        if not isinstance(text, str):
+            raise ValueError(f"docs/references.json: {name} must have a nonempty one-line reference")
+        check_label_references(name, text, labels)
+        references[name] = LABEL_RE.sub(lambda match: labels[match[1]], text)
     for name, text in references.items():
         if catalogue.get(name, {}).get("kind") not in THEOREM_KINDS:
             raise ValueError(f"docs/references.json: {name} is not a catalogued theorem")
@@ -1291,11 +1328,65 @@ def read_references(catalogue: dict[str, dict[str, object]]) -> tuple[dict[str, 
     return references, bibliography
 
 
+def read_manuscript_labels() -> dict[str, str]:
+    raw = json.loads(MANUSCRIPT_LABELS.read_text(encoding="utf-8"))
+    if (not isinstance(raw, dict) or raw.get("schema_version") != 1 or raw.get("paper") != FORTHCOMING_PAPER
+            or not isinstance(raw.get("labels"), dict)):
+        raise ValueError(
+            f"docs/manuscript_labels.json must contain schema_version 1, paper {FORTHCOMING_PAPER}, and labels"
+        )
+    return raw["labels"]
+
+
+def check_label_references(name: str, text: str, labels: dict[str, str]) -> None:
+    """Use label lookups for the forthcoming revision and direct locators for posted papers."""
+    unbracketed = CITATION_RE.sub(lambda match: " " * len(match[0]), text)
+    owner = None
+    start = 0
+    for paper in [*PAPER_REFERENCE_RE.finditer(unbracketed), None]:
+        end = paper.start() if paper else len(unbracketed)
+        if owner == FORTHCOMING_PAPER and (numbered := NUMBERED_RE.search(unbracketed, start, end)):
+            raise ValueError(
+                f"docs/references.json: {name} cites {FORTHCOMING_PAPER} by number ({numbered[0]!r}); use a {{label}}"
+            )
+        for label in LABEL_RE.finditer(text, start, end):
+            if owner != FORTHCOMING_PAPER:
+                raise ValueError(f"docs/references.json: {name} must cite {FORTHCOMING_PAPER} for label {label[1]}")
+            if label[1] not in labels:
+                raise ValueError(f"docs/references.json: {name} cites unknown manuscript label {label[1]}")
+        if paper:
+            owner, start = paper[0], paper.end()
+            if owner.startswith(WIENER_ARXIV) and owner != PAPER_V1:
+                raise ValueError(f"docs/references.json: {name} must cite {PAPER_V1} or {FORTHCOMING_PAPER}")
+
+
 def reference_line(text: str, page: Path) -> str:
     target = relpath(REFERENCES_PAGE, page.parent)
     # Keep the original brackets visible in the link label.
     linked = CITATION_RE.sub(lambda match: rf"[\[{match[0][1:-1]}\]]({target}#ref-{match[1].lower()})", text)
-    return f"**Reference:** {linked.replace(PAPER, PAPER_LINK)}"
+    linked = PAPER_REFERENCE_RE.sub(lambda match: PAPER_V1_LINK if match[0] == PAPER_V1 else match[0], linked)
+    return f"**Reference:** {linked}"
+
+
+def prose_label_pattern(labels: dict[str, str]) -> re.Pattern[str]:
+    """Match label citations in prose, including an explicit paper when present."""
+    keys = "|".join(re.escape(key) for key in labels) or r"(?!)"
+    label = rf"(?<![\w:-])`?(?:{keys})(?![\w:-])`?"
+    paper = rf"(?i:{PAPER_REFERENCE_RE.pattern})"
+    # Explicit manuscript citations can include labels outside the reference table.
+    manuscript = r"(?P<manuscript>\b[Mm]anuscript)(?P<explicit_label>,\s*`?[A-Za-z][\w-]*:[\w:-]+`?)"
+    return re.compile(
+        rf"{manuscript}|(?:(?P<paper>{paper}),\s*)?"
+        rf"(?P<labels>{label}(?:(?:,\s*(?:and\s+)?|\s+and\s+){label})*)"
+    )
+
+
+def attribute_prose_labels(match: re.Match[str]) -> str:
+    if match["paper"]:
+        return match[0]
+    if match["manuscript"]:
+        return f"{FORTHCOMING_REVISION}{match['explicit_label']}"
+    return f"{match['labels']} (in {FORTHCOMING_REVISION})"
 
 
 def render(
@@ -1307,6 +1398,7 @@ def render(
     if len(anchors) != len(set(anchors)):
         raise ValueError("catalogue names produce duplicate Markdown anchors")
     audit_names = {str(row["lean_name"]): row for row in rows}
+    prose_labels = prose_label_pattern(read_manuscript_labels())
     grouped: dict[str, list[str]] = {
         path.name: [] for path in API_ROOT.iterdir() if path.is_dir() and not path.name.startswith(".")
     }
@@ -1334,16 +1426,19 @@ def render(
             lines.extend([reference_line(references[name], page), ""])
         if main:
             lines.extend([f"**Area entry:** {declaration_link(name, declaration, page)}", ""])
-        docstring = str(declaration.get("docstring", ""))
+        docstring = render_lean(str(declaration.get("docstring", "")), name)[3:-2].strip()
         if docstring:
-            lines.extend(["**Docstring**", "", docstring[3:-2].strip(), ""])
+            lines.extend(["**Docstring**", "", prose_labels.sub(attribute_prose_labels, docstring), ""])
         if name in HEADLINE_SUPPORTS:
             parent = HEADLINE_SUPPORTS[name]
             lines.extend([f"**Corresponding public theorem:** {declaration_link(parent, catalogue[parent], page)}.", ""])
         if main:
             lines.extend(["**Plain-language statement**", ""])
-        lines.extend([github_math(translations[name], f"docs/statements.json: {name}"), ""])
-        lines.extend(["```lean", str(declaration["statement"]), "```", ""])
+        prose = prose_labels.sub(attribute_prose_labels, translations[name])
+        lines.extend([github_math(prose, f"docs/statements.json: {name}"), ""])
+        # The catalogue has already checked the raw source declaration. Only
+        # comment text is filtered for the public display.
+        lines.extend(["```lean", render_lean(str(declaration["statement"]), name), "```", ""])
         if main:
             links = [declaration_link(definition, catalogue[definition], page)
                      for definition in sorted(definitions_used.get(name, ()))]
@@ -1381,7 +1476,9 @@ def render(
         "# References", "",
         "## Manuscript", "",
         "B. Avelin and M. Parviainen, *Wiener's criterion and resolutivity for the $`p`$-parabolic equation*, "
-        f"{PAPER_LINK}.", "",
+        f"{PAPER_V1_LINK}.", "",
+        f"References marked “{FORTHCOMING_PAPER}” use the forthcoming revision's numbering, including "
+        "the coefficient results.", "",
     ]
     for key, text in sorted(bibliography.items()):
         references_lines.extend([f'<a id="ref-{key.lower()}"></a>', f"## {key}", "", text, ""])
@@ -1557,7 +1654,9 @@ def markdown_links_and_anchors(source: str, label: str) -> tuple[list[tuple[str,
     link_text = HTML_COMMENT_RE.sub(lambda match: re.sub(r"[^\r\n]", " ", match[0]), link_text)
 
     html = HTMLLinks(label)
-    html.feed(link_text)
+    # HTMLParser accepts malformed tag names such as the `<c,` in `b<c,`
+    # and consumes text through the next `>`, which can hide a catalogue anchor.
+    html.feed(re.sub(r"<(?=[A-Za-z][A-Za-z0-9-]*[^\w\s/>-])", "&lt;", link_text))
     html.close()
     html.handle_endtag("a")
 

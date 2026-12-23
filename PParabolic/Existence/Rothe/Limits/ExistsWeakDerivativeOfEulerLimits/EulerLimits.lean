@@ -32,9 +32,9 @@ variable {n : ℕ} {D : Set (Space n)} (hn : 2 ≤ n)
 local notation "V" => DirichletSpace hn p ho hb
 local notation "Vstar" => StrongDual ℝ V
 
-/-- (manuscript, `supp:sec:derivative`): turn arbitrary uniform Euler node arrays into the canonical
-finite affine profiles and their Bochner derivative classes. The five supplied uniform estimates
-are retained in the form consumed by the bounded-limits argument. -/
+/-- In dimension at least two, with bounded open base and p > 2*n/(n+2), the uniform Euler node
+arrays give canonical affine profiles and Bochner derivatives retaining the five supplied
+bounds. -/
 theorem exists_derivative_data_of_euler_estimates
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val)
     {b T : ℝ} (hbt : b < T)

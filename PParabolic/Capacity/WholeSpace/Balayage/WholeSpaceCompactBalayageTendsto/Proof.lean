@@ -12,9 +12,9 @@ public import PParabolic.GeneralReference.Continuation
 
 import PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageTendsto.Limit
 
-/-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_tendsto`
-(manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`).
-
+/-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_tendsto` (forthcoming revision
+of arXiv:2610.26466, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`,
+`subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`).
 
 -/
 
@@ -27,9 +27,10 @@ open scoped BigOperators Topology
 
 namespace PParabolic.GeneralReference
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
-the matching nested finite-reference values converge to the whole-space
-compact balayage. -/
+/-- (forthcoming revision of arXiv:2610.26466, `def:reduction`, `subsec:capacity-foundations`,
+`sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`,
+`subsec:singular-upper-proof`): the matching nested finite-reference values converge to the
+whole-space compact balayage. -/
 theorem _root_.PParabolic.Internal.TierD.wholeSpaceCompactBalayage_tendsto
     {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p) (hp₂ : p.val < 2)

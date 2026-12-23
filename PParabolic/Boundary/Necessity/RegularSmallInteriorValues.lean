@@ -772,6 +772,72 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.past_canonical_interior_se
     have he := hcontact (x k) hk.1.2 hk.2.1 hnot
     linarith [hk.2.2]
 
+/-- If `u z` equals the past essential lower limit of `u` over the open set `Q` and `u z < c`, then every open
+neighbourhood of `z` contains a point of `Q` at an earlier time where `u < c`. This is the point step of Step 3
+in the proof of `prop:necessity` on a bounded reference set. -/
+private theorem past_canonical_point_below_on {n : ℕ} (Q : Set (PParabolic.Space n × ℝ)) (hQ : IsOpen Q)
+    (u : PParabolic.Space n × ℝ → ℝ)
+    (z : PParabolic.Space n × ℝ) (hzQ : z ∈ Q) (s : Set (PParabolic.Space n × ℝ)) (hs : IsOpen s) (hz : z ∈ s)
+    (c : ℝ)
+    (hcan : (u z : EReal) = PParabolic.pastEssLiminf Q u ⟨z, hzQ⟩) (hlt : u z < c) :
+    ∃ y ∈ s ∩ Q, y.2 < z.2 ∧ u y < c := by
+  classical
+  by_contra hnone
+  push Not at hnone
+  let S := s ∩ {y : PParabolic.Space n × ℝ | y.2 < z.2}
+  have hS : IsOpen S := hs.inter (isOpen_lt continuous_snd continuous_const)
+  have hfloor : ∀ᵐ y ∂((volume.restrict Q).restrict S),
+      (c : EReal) ≤ (u y : EReal) := by
+    rw [Measure.restrict_restrict hS.measurableSet]
+    filter_upwards [ae_restrict_mem (hS.measurableSet.inter hQ.measurableSet)] with y hy
+    exact EReal.coe_le_coe_iff.mpr (hnone y ⟨hy.1.1, hy.2⟩ hy.1.2)
+  have hi : (c : EReal) ≤ essInf (fun y => (u y : EReal)) ((volume.restrict Q).restrict S) :=
+    le_essInf_of_ae_le _ hfloor
+  have hle : essInf (fun y => (u y : EReal)) ((volume.restrict Q).restrict S) ≤
+      PParabolic.pastEssLiminf Q u ⟨z, hzQ⟩ := by
+    unfold PParabolic.pastEssLiminf
+    exact le_iSup_of_le s (le_iSup_of_le (hs.mem_nhds hz) le_rfl)
+  have : (c : EReal) ≤ (u z : EReal) := (hi.trans hle).trans_eq hcan.symm
+  exact (not_le_of_gt hlt) (EReal.coe_le_coe_iff.mp this)
+
+/-- If `u z` equals the past essential lower limit of `u` over the open set `Q`, `u z ≤ h / 4`,
+and `u = h` at the earlier points of `V ∩ Q` outside `Theta`, then a sequence of points of
+`Theta ∩ Q` at earlier times converges to `z` with `u < h / 2` along it. Step 3 of the proof of
+`prop:necessity` on a bounded reference set. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.past_canonical_interior_sequence_on {n : ℕ}
+    (Q : Set (PParabolic.Space n × ℝ)) (hQ : IsOpen Q) (u : PParabolic.Space n × ℝ → ℝ)
+    (z : PParabolic.Space n × ℝ) (hzQ : z ∈ Q) (Theta V : Set (PParabolic.Space n × ℝ))
+    (hV : IsOpen V) (hzV : z ∈ V) (h : ℝ) (hh : 0 < h)
+    (hcan : (u z : EReal) = PParabolic.pastEssLiminf Q u ⟨z, hzQ⟩) (hsmall : u z ≤ h/4)
+    (hcontact : ∀ y ∈ V ∩ Q, y.2 < z.2 → y ∉ Theta → u y = h) :
+    ∃ x : ℕ → PParabolic.Space n × ℝ, Tendsto x atTop (𝓝 z) ∧
+      ∀ k, x k ∈ Theta ∧ x k ∈ Q ∧ (x k).2 < z.2 ∧ u (x k) < h/2 := by
+  classical
+  let δ : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1)
+  have hδ (k : ℕ) : 0 < δ k := by
+    dsimp [δ]
+    positivity
+  have hbelow : u z < h / 2 := by linarith only [hsmall, hh]
+  have hex (k : ℕ) : ∃ y ∈ (Metric.ball z (δ k) ∩ V) ∩ Q,
+      y.2 < z.2 ∧ u y < h / 2 :=
+    past_canonical_point_below_on Q hQ u z hzQ _ (Metric.isOpen_ball.inter hV)
+      ⟨Metric.mem_ball_self (hδ k), hzV⟩ (h / 2) hcan hbelow
+  choose x hx using hex
+  refine ⟨x, ?_, ?_⟩
+  · apply Metric.tendsto_atTop.mpr
+    intro ε hε
+    have hδzero : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    obtain ⟨K, hK⟩ := Filter.eventually_atTop.1 ((tendsto_order.mp hδzero).2 ε hε)
+    refine ⟨K, ?_⟩
+    intro k hk
+    exact (Metric.mem_ball.mp (hx k).1.1.1).trans (hK k hk)
+  · intro k
+    obtain ⟨⟨⟨_, hxV⟩, hxQ⟩, hxt, hxu⟩ := hx k
+    refine ⟨?_, hxQ, hxt, hxu⟩
+    by_contra hxTheta
+    have hxeq := hcontact (x k) ⟨hxV, hxQ⟩ hxt hxTheta
+    linarith only [hxeq, hxu, hh]
+
 end Wiener.Necessity
 
 namespace Wiener.Necessity

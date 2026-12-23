@@ -12,8 +12,7 @@ public import PParabolic.Equation.Analysis.SpaceTimeDilation
 public meta import Lean.Elab.Command
 public meta import Lean.Util.CollectAxioms
 
-/-! Provider for the frozen statement from arXiv:2610.06497v1,
-thm:traditional-barrier, main.tex:273-276. -/
+/-! Theorem 1.2 in arXiv:2610.06497v1 constructs a traditional barrier. -/
 
 public section
 
@@ -30,7 +29,7 @@ private theorem cuspDomain_eq_timeDilation_preimage {n : ℕ} {l θ : ℝ}
         PParabolic.Examples.cuspDomain (n := n) l 1 := by
   ext z
   rcases z with ⟨x, t⟩
-  simp [Set.mem_preimage, PParabolic.Equation.Analysis.bb26TimeDilation,
+  simp [↓Set.mem_preimage, PParabolic.Equation.Analysis.bb26TimeDilation,
     PParabolic.Examples.cuspDomain]
   have htime : -(θ⁻¹ * t) = θ⁻¹ * (-t) := by ring
   have hb : 0 < θ⁻¹ := inv_pos.mpr hθ
@@ -72,6 +71,7 @@ private theorem cuspDomain_eq_timeDilation_preimage {n : ℕ} {l θ : ℝ}
           mul_lt_mul_of_pos_left htcusp' hθ
     · simpa [mul_one] using mul_lt_mul_of_pos_left hside hθ
 
+set_option linter.unusedVariables false in
 /-- The BB26 amplitude at inverse height is exactly the source factor
 θ^(-1/(p-2)). -/
 theorem traditionalBarrier_height_amplitude {p : PParabolic.Exponent}
@@ -149,8 +149,6 @@ theorem exists_traditionalBarrier {n : ℕ} (hn : 2 ≤ n)
     rw [hwTransport]
     exact htransport
   refine ⟨h0θ, ⟨w, ?_⟩⟩
-  change PParabolic.IsTraditionalBarrier p
-    (PParabolic.Examples.cuspDomain (n := n) l θ) ⟨0, h0θ⟩ w
   rcases htransportSource with ⟨hsuper, hpositive, hzero, hother⟩
   have hsuper' :
       PParabolic.IsSuperparabolic p
@@ -199,17 +197,17 @@ elab "assert_sc1_traditional_provider_axioms" : command => do
     "PParabolic.Internal.SodaCan.traditionalBarrier_height_amplitude"]
   for name in required do
     unless names.contains name do
-      throwError m!"SC1 provider axiom scan did not find {name}"
+      throwError m!"provider axiom scan did not find {name}"
   let privateNames := names.filter (fun s =>
     s.startsWith "_private" && s.contains "SodaCan" && s.contains "TraditionalBarrier")
   unless !privateNames.isEmpty do
-    throwError "SC1 provider axiom scan found no private helper declarations"
+    throwError "provider axiom scan found no private helper declarations"
   let permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in declarations do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.toList.filter (fun ax => !permitted.contains ax)
     unless unexpected.isEmpty do
       throwError m!"{name} depends on disallowed axioms: {unexpected}"
-  logInfo m!"SC1 traditional provider axiom allowlist passed for {declarations.length} declarations including {privateNames.length} private helpers"
+  logInfo m!"traditional provider axiom allowlist passed for {declarations.length} declarations including {privateNames.length} private helpers"
 
 assert_sc1_traditional_provider_axioms

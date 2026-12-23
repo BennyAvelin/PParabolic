@@ -20,8 +20,10 @@ open scoped ContDiff Topology
 
 namespace PParabolic
 
-/-- 
-(manuscript, `sec:g-rough-sec`, `sec:g-examples`, `def:regularity`): Forward the elliptic-to-parabolic regularity implication. -/
+/-- The forward implication from elliptic to parabolic regularity for a stationary cylinder
+(arXiv:2610.26466v1, `sec:g-rough-sec`, `sec:g-examples`, `def:regularity`).
+The remark cited in `PParabolic.isRegularBoundaryPoint_stationaryCylinder_of_elliptic` is
+`rem:g-stationary-equivalence` in the forthcoming revision of arXiv:2610.26466. -/
 theorem Internal.TierE.stationary_regularity
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) (hpn : p.val < (n : ℝ))
     (D : Set (Space n)) (hD : IsOpen D) (hDb : Bornology.IsBounded D)

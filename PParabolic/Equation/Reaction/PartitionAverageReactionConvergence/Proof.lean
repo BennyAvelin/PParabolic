@@ -13,7 +13,7 @@ import PParabolic.Equation.Evolution.FrozenReactionAverages
 import PParabolic.Equation.Evolution.FrozenReactionConvergence
 import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.ProductAveraging
 
-/-! Proof of theorem `PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub` (manuscript, `lem:e5-superposition`).-/
+/-! Proof of theorem `PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub`. -/
 
 @[expose] public section
 noncomputable section
@@ -24,9 +24,10 @@ namespace PParabolic.Internal.TierA
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 open PParabolic.Equation.Reaction
 
-/-- (manuscript, `lem:e5-superposition`): Package the partition-average membership and
-convergence output with the theorem statement.
--/
+/-- For q ≥ 1 and bounded scalar-continuous reactions with almost-everywhere strongly measurable
+fixed-input sections, the frozen partition averages and the limit reaction at the given
+measurable inputs lie in L^q, and the averages converge to that reaction in L^q under the stated
+mesh and input convergence hypotheses. -/
 theorem tendsto_eLpNorm_frozenPartitionAverage_sub
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]
     {b T : ℝ} (hbt : b < T) (P : ℕ → TimeIntervalPartition b T)
@@ -50,8 +51,7 @@ theorem tendsto_eLpNorm_frozenPartitionAverage_sub
     Tendsto (fun j => eLpNorm (fun y =>
       frozenPartitionAverage (P j) f (zs j) y - f y.1 y.2 (z y))
         (ENNReal.ofReal q) (μ.prod (timeMeasure b T))) atTop (𝓝 0) := by
-  --The frozen signature retains positivity although the tail lemma needs only
-  --convergence of `h` and the mesh bound.
+  -- The mesh estimate and convergence of `h` suffice for the tail estimate.
   have _hpositive := hh
   refine ⟨?_, ?_⟩
   · intro j

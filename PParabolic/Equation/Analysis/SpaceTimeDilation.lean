@@ -13,19 +13,10 @@ public import PParabolic.Perron.API.IsRegularBoundaryPoint
 public import PParabolic.Boundary.API.IsTraditionalBarrier
 import Mathlib.Tactic
 
-/-! BB26 time dilation at fixed spatial scale, reduced to the native affine
-weak-equation transport.
-
-The potential, Perron, regularity, and traditional-barrier interfaces below
-adapt donor commit `e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Scaling/SpaceTimePotential/Assembly.lean`:
-`superparabolic_spaceTimeDilation_bb26_iff`,
-`upperPerron_spaceTimeDilation_bb26`,
-`isRegular_spaceTimeDilation_bb26_iff`, and
-`traditionalBarrier_spaceTimeDilation_bb26`. The adaptations use the native
-`PParabolic.IsSuperparabolic`, `PParabolic.upperPerronClass`,
-`PParabolic.IsRegularBoundaryPoint`, and
-`PParabolic.IsTraditionalBarrier` carriers. -/
+/-! For `p ≠ 2`, positive time dilation at fixed spatial scale and its accompanying amplitude
+transport superparabolicity, Perron solutions, regularity, and traditional barriers. On soda-can
+domains this specializes the scaling in arXiv:2604.27516v1, Lemma 3.6, used for the unit-height
+reduction in arXiv:2610.06497v1, §3.1. -/
 
 @[expose] public section
 

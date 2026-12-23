@@ -76,12 +76,12 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_saturation_select
         H-a < ∑ k : Fin N, α * q (indices k) ∧
         (∀ u v : Fin N, v.val = u.val + 1 →
           m ≤ indices v - indices u ∧
-          (2 < p.val → r (indices v) ≤ r (indices u) / 8) ∧
+          (2 < p.val → r (indices v) ≤ r (indices u) / 16) ∧
           (p.val < 2 → r (indices v) ≤ r (indices u) / 128) ∧
           ∀ (_hu : 0 < q (indices u)) (hv : 0 < q (indices v)),
-          (2 < p.val → PParabolic.intrinsicTestCylinder T (indices v) (q (indices v)) hv ⊆
+          (2 < p.val → closure (PParabolic.intrinsicTestCylinder T (indices v) (q (indices v)) hv) ⊆
             PParabolic.euclideanBall (n := n) (T.scale * r (indices u)) ×ˢ
-              Icc (-PParabolic.intrinsicTime (indices u)) (PParabolic.intrinsicTime (indices u)/2)) ∧
+              Ioo (-PParabolic.intrinsicTime (indices u)) (PParabolic.intrinsicTime (indices u)/2)) ∧
           (p.val < 2 → closure (PParabolic.intrinsicTestCylinder T (indices v) (q (indices v)) hv) ⊆
             PParabolic.euclideanBall (n := n) (r (indices u)) ×ˢ
               Ioo (-η * PParabolic.intrinsicTime (indices u)) (η * PParabolic.intrinsicTime (indices u)) ∧
@@ -96,7 +96,7 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_saturation_select
         (by norm_num : (2 : ℝ)⁻¹ < 1)) :
         Filter.Tendsto (fun m : ℕ => (5 : ℝ) * (2 : ℝ)⁻¹ ^ m) Filter.atTop (nhds (5 * 0)))
   obtain ⟨M,hM⟩ := Filter.eventually_atTop.mp (htend.eventually (gt_mem_nhds hη))
-  let Λ : ℝ := if 2 < p.val then 8 else 128
+  let Λ : ℝ := if 2 < p.val then 16 else 128
   have hΛ : 1 < Λ := by dsimp [Λ]; split_ifs <;> norm_num
   have hpne : p.val ≠ 2 := by rcases hp with h | h <;> linarith
   obtain ⟨m,hm,hmM,hselect⟩ := PParabolic.exists_sparse_intrinsic_selection
@@ -188,9 +188,9 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_saturation_select
     simpa [PParabolic.intrinsicTestCylinder, PParabolic.spaceTimeCylinder, PParabolic.intrinsicTestSet, PParabolic.intrinsicRadius, r] using _hBloc j hj
   · intro u v huv
     obtain ⟨hmg,hrg⟩ := hgap u v huv
-    have hrdeg : 2 < p.val → r (indices v) ≤ r (indices u) / 8 := by
+    have hrdeg : 2 < p.val → r (indices v) ≤ r (indices u) / 16 := by
       intro hp2
-      have : Λ = 8 := if_pos hp2
+      have : Λ = 16 := if_pos hp2
       simpa [this, div_eq_mul_inv, mul_comm] using hrg
     have hrsing : p.val < 2 → r (indices v) ≤ r (indices u) / 128 := by
       intro hp2
@@ -204,7 +204,7 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_saturation_select
     constructor
     · intro hp2
       apply hcont.1 hp2 hm3
-      have : Λ = 8 := if_pos hp2
+      have : Λ = 16 := if_pos hp2
       simpa [this, r, PParabolic.intrinsicRadius, div_eq_mul_inv, mul_comm] using hrg
     · intro hp2
       apply hcont.2 hp2

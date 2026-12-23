@@ -10,8 +10,9 @@ public import PParabolic.GeneralReference.WholeSpaceCompactBalayage
 
 import PParabolic.Capacity.WholeSpace.Balayage.WholeSpaceCompactBalayageBounds.Bounds
 
-/-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_bounds` (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`).
-
+/-! Proof of `PParabolic.GeneralReference.wholeSpaceCompactBalayage_bounds` (forthcoming revision of
+arXiv:2610.26466, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`,
+`subsec:singular-source`, `subsec:whole-space-potentials`, `subsec:singular-upper-proof`).
 
 -/
 
@@ -22,8 +23,10 @@ noncomputable section
 open Set
 open scoped BigOperators Topology
 
-/-- (manuscript, `def:reduction`, `subsec:capacity-foundations`, `sec:discussion`, `subsec:singular-source`, `subsec:upper-proof`):
-the whole-space compact balayage lies between zero and its obstacle height. -/
+/-- (forthcoming revision of arXiv:2610.26466, `def:reduction`, `subsec:capacity-foundations`,
+`sec:discussion`, `subsec:singular-source`, `subsec:whole-space-potentials`,
+`subsec:singular-upper-proof`): the whole-space compact balayage lies between zero and its obstacle
+height. -/
 theorem PParabolic.Internal.TierD.wholeSpaceCompactBalayage_bounds {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (hp₂ : p.val < 2)

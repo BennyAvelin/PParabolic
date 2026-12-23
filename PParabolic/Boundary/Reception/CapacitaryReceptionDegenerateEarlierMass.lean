@@ -515,6 +515,134 @@ private theorem exists_source_receiver_persistence
       · exact hpoint x hx s ⟨hτ,hs1⟩
 
 
+/-- One application of `lem:persistence`: if the penalized solution has `u > 2` essentially on
+`B_{4L} × (t + Θ / 2, t + Θ)`, then `u ≥ 2` on `B_{4L}` at some time `τ` of that interval and on
+`B_{2L} × [τ, 1 / 2]`; Step 3 of the proof of `lem:reception` for `p > 2`. -/
+private theorem exists_source_receiver_forward_persistence
+    (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val) :
+    ∃ κ : ℝ, 0 < κ ∧
+      ∀ (L : ℝ), 4 < L → 2 ≤ κ*(2*L)^p.val →
+      ∀ (a : ℝ), 0 ≤ a → ∀ (N : ℕ), 1 ≤ N →
+      ∀ (ψ : PParabolic.Space n × ℝ → ℝ), ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ →
+        tsupport ψ ⊆ PParabolic.euclideanBall (9/8) ×ˢ Icc (-33/8) (-15/8) →
+        (∀ y, 0 ≤ ψ y ∧ ψ y ≤ a) →
+      ∀ (P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (8*L)) (-5) 1),
+        PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall (8*L))
+          (PParabolic.Analysis.isBounded_euclideanBall (8*L)) (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+          (by norm_num : (-5:ℝ)<1) 0
+          (fun x t z => (N:ℝ)*max (ψ (x,t.val)-z) 0) P →
+      ∀ (u : PParabolic.Space n × ℝ → ℝ),
+        ContinuousOn u (PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1) →
+        (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+          (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))]
+            (P t : PParabolic.Space n → ℝ)) →
+        (∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1, 0 ≤ u y ∧ u y ≤ a) →
+      ∀ t ∈ Icc (-17/4:ℝ) (-7/4), ∀ Θ : ℝ, 0 < Θ → Θ ≤ -1-t →
+        (2:EReal) < essInf (fun z => (u z:EReal))
+          (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (4*L) ×ˢ
+            Ioo (t+Θ/2) (t+Θ))) →
+        ∃ τ : ℝ, t+Θ/2 < τ ∧ τ < t+Θ ∧
+          (∀ x ∈ PParabolic.euclideanBall (4*L), 2 ≤ u (x,τ)) ∧
+          (∀ x ∈ PParabolic.euclideanBall (2*L), ∀ s ∈ Icc τ (1/2), 2 ≤ u (x,s)) := by
+  obtain ⟨κ,hκ,hpersist⟩ :=
+    PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_cold_plateau_persistence_constant
+      n hn p hp2
+  refine ⟨κ,hκ,?_⟩
+  intro L hL hclock a ha N hN ψ hψ hcψ hsψ hψb P hP u hucont hushare _hubounds t ht Θ hΘpos hΘS hInf
+  have hplateau : ∀ᵐ z ∂volume.restrict
+      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (4*L) ×ˢ
+        Ioo (t+Θ/2) (t+Θ)), 2 ≤ u z := by
+    filter_upwards [ae_essInf_le (μ := volume.restrict
+      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (4*L) ×ˢ
+        Ioo (t+Θ/2) (t+Θ))) (f := fun z => (u z:EReal))] with z hz
+    exact EReal.coe_le_coe_iff.mp (hInf.le.trans hz)
+  obtain ⟨τ,hτlower,hτupper,hτslice⟩ :=
+    exists_time_slice_of_receiver_plateau L t Θ hΘpos u hplateau
+  have hτfive : -5 < τ := by linarith only [ht.1,hτlower,hΘpos]
+  have hτminus : τ < -1 := by linarith only [hτupper,hΘS]
+  have hτone : τ < 1 := by linarith only [hτminus]
+  have hB4sub : PParabolic.euclideanBall (n := n) (4*L) ⊆ PParabolic.euclideanBall (8*L) :=
+    fun _ hx => hx.trans (by linarith only [hL] : 4*L < 8*L)
+  have hB2sub : PParabolic.euclideanBall (n := n) (2*L) ⊆ PParabolic.euclideanBall (4*L) :=
+    fun _ hx => hx.trans (by linarith only [hL] : 2*L < 4*L)
+  have hB4open := PParabolic.Analysis.isOpen_euclideanBall (n := n) (4*L)
+  have hτin : τ ∈ Icc (-5:ℝ) 1 := ⟨hτfive.le,hτone.le⟩
+  have hτcont : ContinuousOn (fun x => -u (x,τ)) (PParabolic.euclideanBall (n := n) (4*L)) :=
+    hucont.neg.comp (continuousOn_id.prodMk continuousOn_const)
+      (fun _ hx => ⟨hB4sub hx,hτin⟩)
+  have hτae : ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall (n := n) (4*L)), -u (x,τ) ≤ -2 := by
+    rw [← PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
+    exact hτslice.mono fun _ hx => neg_le_neg hx
+  have hτpoint : ∀ x ∈ PParabolic.euclideanBall (4*L), 2 ≤ u (x,τ) := by
+    have hneg := PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.le_on_open_of_ae
+      hB4open hτcont hτae
+    intro x hx
+    exact neg_le_neg_iff.mp (hneg x hx)
+  obtain ⟨V,G,hVcont,hVshare,hVbounds,hRaw,hPaths⟩ :=
+    PParabolic.Boundary.Internal.original_penalty_supersolution_through_horizon
+      hn p hp2 L hL a ha N hN ψ hψ hcψ hsψ hψb P hP
+  have hEq := source_representatives_eq L P u V hucont hVcont hushare hVshare
+  let Q := PParabolic.euclideanBall (n := n) (4*L) ×ˢ Ioo τ 1
+  have hQopen : IsOpen Q := hB4open.prod isOpen_Ioo
+  have hRawQ : PParabolic.IsWeakSupersolutionWith p Q V G :=
+    hRaw.restrict_open (Set.prod_mono hB4sub (Ioo_subset_Ioo hτfive.le le_rfl)) hQopen
+  have hPathsQ : PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p
+      (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+      (PParabolic.euclideanBall (4*L)) τ 1 V G := by
+    intro E hEopen hEb hEc hED s c hs hsc hc
+    exact hPaths E hEopen hEb hEc (hED.trans hB4sub) s c (hτfive.trans hs) hsc hc
+  have hL2 := PParabolic.Regularity.Internal.LocalEnergy.localL2Path_of_shared_hpath
+    (s := τ) (S := 1) P V hB4sub hτfive.le le_rfl
+    (fun s => (hVshare s).mono fun _ hx => hx.symm)
+  have hRange : ∀ᵐ z ∂volume.restrict Q, 0 ≤ V z ∧ V z ≤ a := by
+    filter_upwards [ae_restrict_mem hQopen.measurableSet] with z hz
+    exact hVbounds z.2 ⟨(hτfive.trans hz.2.1).le,hz.2.2.le⟩ z.1
+  have hInit : ∀ r : ℝ, 0 < r → r < 4*L →
+      ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall (n := n) r), 2 ≤ V (x,τ) := by
+    intro r _ hr
+    filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall (n := n) r).measurableSet]
+      with x hx
+    have hx4 : x ∈ PParabolic.euclideanBall (4*L) := hx.trans hr
+    rw [hEq x (hB4sub hx4) τ hτin]
+    exact hτpoint x hx4
+  have hfactor : (2:ℝ)^(2-p.val)*(4*L)^p.val = 4*(2*L)^p.val := by
+    rw [show (4:ℝ)*L = 2*(2*L) by ring,
+      Real.mul_rpow (by norm_num : (0:ℝ) ≤ 2) (by linarith only [hL] : (0:ℝ) ≤ 2*L),
+      ← mul_assoc, ← Real.rpow_add (by norm_num : (0:ℝ) < 2), show 2-p.val+p.val = 2 by ring]
+    norm_num
+  have hclock8 : 8 ≤ κ*(2:ℝ)^(2-p.val)*(4*L)^p.val := calc
+    8 ≤ 4*(κ*(2*L)^p.val) := by linarith only [hclock]
+    _ = κ*((2:ℝ)^(2-p.val)*(4*L)^p.val) := by rw [hfactor]; ring
+    _ = κ*(2:ℝ)^(2-p.val)*(4*L)^p.val := by ring
+  have hstop : min (1:ℝ) (τ+κ*(2:ℝ)^(2-p.val)*(4*L)^p.val) = 1 :=
+    min_eq_left (by linarith only [hτfive,hclock8])
+  obtain ⟨_,_,hcanonical⟩ :=
+    hpersist (4*L) τ 1 2 (by linarith only [hL]) (by norm_num) hτone V G
+      hRawQ hPathsQ hL2 ⟨a,hRange⟩ hInit
+  have hVc : ContinuousOn V Q := by
+    apply hVcont.mono
+    intro z hz
+    have hx : PParabolic.spatialLength z.1 < 8*L := hB4sub hz.1
+    exact ⟨hx.le,(hτfive.trans hz.2.1).le,hz.2.2.le⟩
+  refine ⟨τ,hτlower,hτupper,hτpoint,?_⟩
+  intro x hx s hs
+  rcases eq_or_lt_of_le hs.1 with hτs | hτs
+  · subst s
+    exact hτpoint x (hB2sub hx)
+  · have hsone : s < 1 := hs.2.trans_lt (by norm_num)
+    let z : Q := ⟨(x,s),hB2sub hx,hτs,hsone⟩
+    have hreceiver : z.val ∈ PParabolic.euclideanBall (n := n) ((4*L)/2) ×ˢ
+        Ioo τ (min (1:ℝ) (τ+κ*(2:ℝ)^(2-p.val)*(4*L)^p.val)) := by
+      rw [hstop,show (4*L)/2 = 2*L by ring]
+      exact ⟨hx,hτs,hsone⟩
+    have hcanonical_at := hcanonical z hreceiver
+    rw [PParabolic.Analysis.LocalEnergy.Singular.Lower.essLiminf_eq_of_continuousAt Q hQopen V z
+      ((hVc z.val z.property).continuousAt (hQopen.mem_nhds z.property))] at hcanonical_at
+    have hVlower : 2 ≤ V (x,s) := EReal.coe_le_coe_iff.mp hcanonical_at
+    rw [hEq x (hB4sub (hB2sub hx)) s ⟨(hτfive.trans hτs).le,hsone.le⟩] at hVlower
+    exact hVlower
+
+
 /-- Complete Step 2 composition on the original normalized penalty source. -/
 private theorem reception_step2_degenerate_full_source
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val) :
@@ -863,6 +991,127 @@ theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_step2
       exact Wiener.Reception.Degenerate.reception_zero_harnack_estimate u L t _ _ C2 hθ0 hC2
     · exact hcorr
   · exact ⟨hest,hcorr⟩
+
+/-- Step 3 of the proof of `lem:reception` for `p > 2`: a large spatial integral over `B_2` at a time
+`t ∈ [-17/4, -7/4]` gives, by weak Harnack (`eq:weak-harnack`) and one application of
+`lem:persistence`, a time `t < τ < -1` with `u ≥ 2` on `B_{4L}` at `τ` and on `B_{2L} × [τ, 1 / 2]`. -/
+theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_step3_degenerate_forward_source
+    (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val) :
+    ∃ κ L C : ℝ, 0 < κ ∧ 4 < L ∧
+      4 ≤ κ*(2:ℝ)^(2-p.val)*(4*L)^p.val ∧ 2 ≤ κ*(2*L)^p.val ∧ 0 < C ∧
+    ∀ (a : ℝ), 0 ≤ a → ∀ (N : ℕ), 1 ≤ N →
+    ∀ (ψ : PParabolic.Space n × ℝ → ℝ), ContDiff ℝ (⊤ : ℕ∞) ψ →
+    ∀ (F : Set (PParabolic.Space n × ℝ)), IsCompact F →
+      F ⊆ interior ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ (9/8:ℝ)} ×ˢ
+        Icc (-33/8:ℝ) (-15/8)) →
+      tsupport ψ ⊆ F →
+      (∀ y, 0 ≤ ψ y ∧ ψ y ≤ a) →
+    ∀ (P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (8*L)) (-5) 1),
+      PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall (8*L))
+        (PParabolic.Analysis.isBounded_euclideanBall (8*L)) (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+        (by norm_num : (-5:ℝ)<1) 0
+        (fun x t z => (N:ℝ)*max (ψ (x,t.val)-z) 0) P →
+    ∀ (u : PParabolic.Space n × ℝ → ℝ),
+      ContinuousOn u (PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1) →
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+        (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))]
+          (P t : PParabolic.Space n → ℝ)) →
+      (∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1, 0 ≤ u y ∧ u y ≤ a) →
+    ∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+      C < (∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, u (x,t)) →
+      ∃ τ : ℝ, t < τ ∧ τ < -1 ∧
+        (∀ x ∈ PParabolic.euclideanBall (4*L), 2 ≤ u (x,τ)) ∧
+        (∀ x ∈ PParabolic.euclideanBall (2*L), ∀ s ∈ Icc τ (1/2), 2 ≤ u (x,s)) := by
+  obtain ⟨κ,hκ,hforward⟩ := exists_source_receiver_forward_persistence n hn p hp2
+  obtain ⟨C1,C2,hC1,_hC2,hHarnack⟩ := reception_degenerate_harnack_source hn p hp2
+  let L : ℝ := max 5 (2/κ)
+  have hL : 4 < L := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  have hκL : 2 ≤ κ*L := by
+    rw [mul_comm κ L]
+    exact (div_le_iff₀ hκ).mp (le_max_right _ _)
+  have hpow : 2*L ≤ (2*L)^p.val := by
+    simpa only [Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le (by linarith only [hL] : (1:ℝ) ≤ 2*L)
+        (by linarith only [hp2] : (1:ℝ) ≤ p.val)
+  have hclock2 : 2 ≤ κ*(2*L)^p.val :=
+    hκL.trans (mul_le_mul_of_nonneg_left ((by linarith only [hL] : L ≤ 2*L).trans hpow) hκ.le)
+  have hfactor : (2:ℝ)^(2-p.val)*(4*L)^p.val = 4*(2*L)^p.val := by
+    rw [show (4:ℝ)*L = 2*(2*L) by ring,
+      Real.mul_rpow (by norm_num : (0:ℝ) ≤ 2) (by linarith only [hL] : (0:ℝ) ≤ 2*L),
+      ← mul_assoc, ← Real.rpow_add (by norm_num : (0:ℝ) < 2), show 2-p.val+p.val = 2 by ring]
+    norm_num
+  have hclock1 : 4 ≤ κ*(2:ℝ)^(2-p.val)*(4*L)^p.val := by
+    rw [mul_assoc, hfactor, mul_left_comm κ 4]
+    linarith only [hclock2]
+  obtain ⟨Astar,_hAstarLarge,hAstarBase,hsource⟩ := hHarnack L hL
+  let BL := PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L
+  let volumeL := (volume BL).toReal
+  let C := Astar*volumeL
+  have hLpos : 0 < L := by linarith only [hL]
+  have hBLeq : BL = PParabolic.euclideanBall L :=
+    PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq L
+  have hvolFinite : volume BL ≠ ⊤ := by
+    rw [hBLeq]
+    exact (PParabolic.Regularity.Internal.LocalEnergy.Moser.volume_euclideanBall_lt_top L).ne
+  have hvol : 0 < volumeL := by
+    apply ENNReal.toReal_pos _ hvolFinite
+    rw [hBLeq]
+    exact (PParabolic.Regularity.LocalEnergy.Moser.volume_euclideanBall_pos hLpos).ne'
+  have hAstar : 0 < Astar :=
+    (Real.rpow_pos_of_pos
+      (mul_pos (mul_pos (by norm_num) hC1) (Real.rpow_pos_of_pos hLpos _)) _).trans hAstarBase
+  refine ⟨κ,L,C,hκ,hL,hclock1,hclock2,mul_pos hAstar hvol,?_⟩
+  intro a ha N hN ψ hψ F hF hFint hψF hψb P hP u hu hshare hubounds t ht hmass
+  have hcψ : HasCompactSupport ψ := hF.of_isClosed_subset (isClosed_tsupport ψ) hψF
+  have hsψ : tsupport ψ ⊆ PParabolic.euclideanBall (9/8) ×ˢ Icc (-33/8) (-15/8) := by
+    rw [reception_fixed_support_interior] at hFint
+    intro y hy
+    obtain ⟨hx,htlo,hthi⟩ := hFint (hψF hy)
+    exact ⟨hx,htlo.le,hthi.le⟩
+  have htClosed : t ∈ Icc (-5:ℝ) 1 :=
+    ⟨by linarith only [ht.1],by linarith only [ht.2]⟩
+  have hBL8 : BL ⊆ PParabolic.euclideanBall (8*L) := by
+    rw [hBLeq]
+    exact fun _ hx => hx.trans (by linarith only [hL] : L < 8*L)
+  have hBLmeas : MeasurableSet BL :=
+    (PParabolic.Regularity.Internal.LocalEnergy.Hot.isOpen_spatialBall _ _).measurableSet
+  have huSlice : ContinuousOn (fun x => u (x,t)) BL :=
+    hu.comp (continuousOn_id.prodMk continuousOn_const) (fun _ hx => ⟨hBL8 hx,htClosed⟩)
+  have hSliceBounds : ∀ᵐ x ∂volume.restrict BL, 0 ≤ u (x,t) ∧ u (x,t) ≤ a := by
+    filter_upwards [ae_restrict_mem hBLmeas] with x hx
+    exact hubounds (x,t) ⟨hBL8 hx,htClosed⟩
+  have hInt : IntegrableOn (fun x => u (x,t)) BL := by
+    let hFiniteSlice : IsFiniteMeasure (volume.restrict BL) :=
+      isFiniteMeasure_restrict.mpr hvolFinite
+    apply Integrable.of_bound (huSlice.aestronglyMeasurable hBLmeas) a
+    filter_upwards [hSliceBounds] with x hx
+    rw [Real.norm_eq_abs, abs_of_nonneg hx.1]
+    exact hx.2
+  have hB2L : PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2 ⊆ BL :=
+    PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_mono _ (by linarith only [hL])
+  have hMassL : C < ∫ x in BL, u (x,t) :=
+    hmass.trans_le (setIntegral_mono_set hInt (hSliceBounds.mono fun _ hx => hx.1)
+      (ae_of_all _ hB2L))
+  let A := volumeL⁻¹ * ∫ x in BL, u (x,t)
+  have hlarge : Astar < A :=
+    (lt_inv_mul_iff₀' hvol).mpr hMassL
+  obtain ⟨_V,_G,_hVcont,_hVshare,_hEq,_hdata,hestimate⟩ :=
+    hsource a ha N hN ψ hψ hcψ hsψ hψb P hP u hu hshare
+  have htHarnack : t ∈ Icc (-9/2:ℝ) (-3/2) :=
+    ⟨by linarith only [ht.1],by linarith only [ht.2]⟩
+  rcases hestimate t htHarnack with hzero | ⟨_hApos,hΘpos,hΘS,_hest,_hcorr,hImp⟩
+  · change A = 0 at hzero
+    rw [hzero] at hlarge
+    exact (lt_asymm hAstar hlarge).elim
+  · obtain ⟨hshort,_hS,hInf⟩ := hImp hlarge
+    let Θ : ℝ := min (-1-t) (C1*L^p.val*A^(2-p.val))
+    have hΘhalf : Θ < 1/2 := (min_le_right _ _).trans_lt hshort
+    obtain ⟨τ,hτlo,hτhi,hplateau,hpersist⟩ :=
+      hforward L hL hclock2 a ha N hN ψ hψ hcψ hsψ hψb P hP u hu hshare hubounds
+        t ht Θ hΘpos hΘS hInf
+    change 0 < Θ at hΘpos
+    exact ⟨τ,by linarith only [hτlo,hΘpos],by linarith only [hτhi,hΘhalf,ht.2],
+      hplateau,hpersist⟩
 
 end Wiener.Reception.Degenerate
 end

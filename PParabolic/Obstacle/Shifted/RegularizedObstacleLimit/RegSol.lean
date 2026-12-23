@@ -398,8 +398,8 @@ abbrev _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.CDataRegSolC14W
   (∀ᵐ y ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d,
     mu y * (maps.P u y - d.psiExtension y) = 0)
 
-/-- Complete type of the same-data uniqueness theorem. It retains both source map
-identities and every premise for the regularized solution. -/
+/-- Two regularized solutions with the same data and the prescribed value and gradient maps
+agree in their state, derivative, reaction and closed-time Hilbert path. -/
 private abbrev C14RegSolUniqueProvider : Prop :=
   ∀ {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
     (P : d.X →L[ℝ] Lp ℝ p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d))

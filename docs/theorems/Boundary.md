@@ -318,7 +318,7 @@ theorem _root_.PParabolic.Boundary.Necessity.exists_one_step_excess_estimate_wit
 
 **Docstring**
 
-(manuscript, `def:wiener`): The literal supremum of zero and the genuine
+(the forthcoming revision of arXiv:2610.26466, `def:wiener`): The literal supremum of zero and the genuine
 intrinsic admissible increments is bounded, bounds every admissible increment
 from above, vanishes at index zero, and is below every nonnegative common upper
 bound for those increments.
@@ -428,7 +428,7 @@ theorem IntrinsicWienerCertificate.reconstruct_joint {n : ℕ} {hn : 2 ≤ n} {p
 
 Theorem 1.2 of Avelin and Parviainen.
 
-Source arXiv:2610.06497v1, `thm:traditional-barrier`, main.tex:273-276.
+Source arXiv:2610.06497v1, `thm:traditional-barrier`.
 
 For $`n\ge2`$, $`p\gt2`$, and $`l,\theta\gt0`$, there is a traditional barrier at the origin of the soda-can cusp domain.
 
@@ -564,7 +564,7 @@ theorem isRegularBoundaryPoint_of_intrinsicWiener_diverges :
 
 **Audit status:** Comparator group: `StationaryCylinder`; included in the release axiom audit.
 
-**Source:** [`PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean`](../../PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean#L29)
+**Source:** [`PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean`](../../PParabolic/Boundary/StationaryCylinder/IsRegularBoundaryPointStationaryCylinderOfElliptic.lean#L30)
 
 **Reference:** [\[BBGP, Theorem 3.9\]](../REFERENCES.md#ref-bbgp) (forward implication); as used in [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.4.
 
@@ -573,8 +573,9 @@ theorem isRegularBoundaryPoint_of_intrinsicWiener_diverges :
 Elliptic regularity at the spatial origin implies parabolic regularity at
 the space–time origin of the stationary cylinder.
 
-Source (manuscript, `sec:g-rough-sec`), the forward direction of BBGP,
-Theorem 3.9, in the stationary example's setting.
+Source (the forthcoming revision of arXiv:2610.26466, `sec:g-rough-sec`), the forward direction of BBGP,
+Theorem 3.9 (recalled in the forthcoming revision of arXiv:2610.26466, `rem:g-stationary-equivalence`), in the
+stationary example's setting.
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. If $`0`$ is a regular boundary point for the elliptic $`p`$-Laplace problem in $`D`$, then $`(0,0)`$ is a regular boundary point for the parabolic problem in the stationary cylinder $`D\times(-1,1)`$.
 
@@ -828,9 +829,9 @@ Let $`p\gt1`$, let $`\Theta\subseteq\mathbb R^n\times\mathbb R`$ be open, and fi
 
 The intrinsic test data for the stationary cylinder `D ×ˢ Ioo (-1) 1`.
 
-Source (manuscript, `sec:g-rough-sec`) and (manuscript, `def:wiener`),
+Source (the forthcoming revision of arXiv:2610.26466, `sec:g-rough-sec`) and (the forthcoming revision of arXiv:2610.26466, `def:wiener`),
 with the degenerate parameter range specified in the geometric examples
-(manuscript, `sec:g-examples`).
+(the forthcoming revision of arXiv:2610.26466, `sec:g-examples`).
 
 Let $`p\gt2`$, $`L\gt4`$, and $`C_*\gt0`$, and let $`D\subseteq\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. The intrinsic data for the stationary cylinder consist of the bounded open set $`\Theta=D\times(-1,1)`$, with $`(0,0)\in\partial\Theta`$, and the prescribed scale $`L`$ and threshold $`C_*`$.
 

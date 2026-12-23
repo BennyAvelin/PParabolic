@@ -435,7 +435,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.exists_degenerate
   intro j
   exact ⟨hlimitlo j,hlimithi j⟩
 
-/-- Original bounded forced energy data give the fixed-top interval packet at
+/-- Original bounded forced energy data give the fixed-top interval bounds at
 any interior spatial point. The top of every interval is the source terminal
 time `T`. -/
 private theorem exists_degenerate_terminal_interval_packet_on_original_data
@@ -818,7 +818,7 @@ end Wiener.LocalEnergy.Weak
 
 namespace Wiener.LocalEnergy.Weak
 
-/-- Every point in a sufficiently small terminal packet is close to its
+/-- Every point in a sufficiently small terminal cylinder is close to its
 common terminal value. This is the inside continuity estimate at a terminal
 point, with the source's fixed top `T`. -/
 private theorem terminal_packet_limit_controls_interior_approach
@@ -879,8 +879,9 @@ private theorem terminal_spatialLength_sub_triangle {n : ℕ}
   rw [← map_add,sub_add_sub_cancel] at hh
   exact hh
 
-/-- One fixed choice of constants and radii gives the fixed-top packets at
-all terminal centers in a spatial neighborhood. -/
+/-- In dimension at least two and for p > 2, for bounded energy solutions on a ball cylinder with
+bounded almost-everywhere strongly measurable forcing, one choice of constants and radii gives
+fixed-top interval bounds at every center in an open spatial neighborhood. -/
 private theorem exists_uniform_degenerate_terminal_packets_on_original_data
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val)
     (R0 b T F M : ℝ) (hR0 : 0 < R0) (hbT : b < T)
@@ -1101,7 +1102,8 @@ private theorem spatialLength_le_n_mul_of_coordinate_bounds {n : ℕ} (hn : 1 �
             exact mul_le_mul_of_nonneg_right (by nlinarith) (sq_nonneg r)
           _ = ((n:ℝ)*r)^2 := by ring
 
-/-- Overlapping fixed-top packets force continuity of their terminal limits. -/
+/-- Shrinking interval bounds for the same value almost everywhere on overlapping fixed-top
+cylinders give continuity at the given center of the terminal value lying in every interval. -/
 private theorem continuousAt_terminal_packet_limit
     {n : ℕ} (p : PParabolic.Exponent) (T K θ σ R ω : ℝ)
     (hK : 0<K) (hθ : θ∈Ioo 0 1) (hσ : 0<σ) (hR : 0<R) (hω : 0<ω)
@@ -1207,7 +1209,7 @@ private theorem continuousAt_terminal_packet_limit
 
 
 /-- A continuous representative carries every essential interval bound to all
-points of its open packet cylinder. -/
+points of the corresponding open cylinder. -/
 private theorem terminal_packet_bounds_continuous_on_points
     {n : ℕ} {U : Set (PParabolic.Space n × ℝ)} {T K θ σ R ω : ℝ} {p : PParabolic.Exponent}
     (Y : Set (PParabolic.Space n)) (u : PParabolic.Space n × ℝ → ℝ)
@@ -1286,8 +1288,8 @@ end Wiener.LocalEnergy.Weak
 
 namespace Wiener.LocalEnergy.Weak
 
-/-- Uniform fixed-top packets make their common terminal values continuous in
-the spatial center. -/
+/-- Uniform shrinking interval bounds for the same value almost everywhere on fixed-top cylinders
+give continuity in the spatial center of the terminal value lying in every interval. -/
 private theorem continuous_uniform_terminal_packet_limit
     {n : ℕ} (p : PParabolic.Exponent) (T K θ σ R ω : ℝ)
     (hK : 0<K) (hθ : θ∈Ioo 0 1) (hσ : 0<σ) (hR : 0<R) (hω : 0<ω)
@@ -1340,7 +1342,7 @@ end Wiener.LocalEnergy.Weak
 
 namespace Wiener.LocalEnergy.Weak
 
-/-- Original bounded forced energy data give a uniform terminal packet
+/-- Original bounded forced energy data give a uniform terminal
 neighborhood, a continuous interior representative, and the continuous
 terminal-value extension estimate at a prescribed point. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.exists_uniform_terminal_packet_extension_on_original_data
@@ -1507,7 +1509,7 @@ namespace Wiener.LocalEnergy.Weak
 
 /-- The scalar extension is continuous on the full local closed cylinder:
 ordinary interior continuity comes from the regular representative and every
-terminal point uses the fixed-top packet limit. -/
+terminal point uses the limit of the fixed-top interval bounds. -/
 private theorem continuous_terminal_packet_extension
     {n : ℕ} {Y D : Set (PParabolic.Space n)} {a b T : ℝ}
     (hab : b<a) (haT : a<T) (hYD : Y⊆D)

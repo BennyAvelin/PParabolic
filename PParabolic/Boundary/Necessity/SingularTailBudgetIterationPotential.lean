@@ -358,6 +358,246 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_tail_actual_penal
   intro j hj
   exact (hexcess j hj).trans (hMass j hj)
 
+/-- For one penalty index, the penalized solution on the reference cylinder has a forcing term `f` with an energy
+witness, the forced equation, `0 ≤ f ≤ (j + 1) * a`, the identity of `f` with the penalty source, and the source
+budget on every window of the iteration. This is the source bound of `s:local-budget` in the form used by the
+pointwise iteration bound `s:iteration-point`. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_finite_forcing_mass_with_identity {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : 2*(n:ℝ)/((n:ℝ)+2) < p.val)
+    (N : ℕ) (R b c a C0 : ℝ) (hbc : b < c)
+    (bseq : ℕ → ℝ) (hbseq : ∀ k, 0 < bseq k)
+    (hwin : ∀ k, closure (PParabolic.euclideanBall (n := n)
+      (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k))) ×ˢ
+      Icc (PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-1+k-1)) (PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-1+k)) ⊆
+        PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c)
+    (ψ : PParabolic.Space n × ℝ → ℝ) (hψ : Continuous ψ)
+    (hψbound : ∀ y, 0 ≤ ψ y ∧ ψ y ≤ a)
+    (j : ℕ) (u g : PParabolic.Space n × ℝ → ℝ) (P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall R) b c)
+    (hsol : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall R)
+      (PParabolic.Analysis.isBounded_euclideanBall R) hp hbc 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ) P)
+    (hu : ContinuousOn u (PParabolic.Analysis.Comparison.continuationCylinder R b))
+    (hubound : ∀ y ∈ PParabolic.Analysis.Comparison.continuationCylinder R b, 0 ≤ u y ∧ u y ≤ a)
+    (hrep : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c,
+      (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)] P.interior t)
+    (hsource : ∀ k, ∀ z ∈ PParabolic.euclideanBall (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k)) ×ˢ
+      Ioo (-4*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)),
+      g z = ((j+1:ℕ):ℝ)*max (ψ z-u z) 0)
+    (hbudget : ∀ k, (∫ z in PParabolic.euclideanBall (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k)) ×ˢ
+      Ioo (-4*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)),
+      g z ∂(volume.prod volume)) ≤ C0*bseq k*(PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k))^n) :
+    ∃ (f : PParabolic.Space n × ℝ → ℝ)
+      (z : PParabolic.FunctionSpaces.Evolution.Time b c → PParabolic.Sobolev p (PParabolic.Analysis.isOpen_euclideanBall R))
+      (d : PParabolic.FunctionSpaces.Evolution.Time b c → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p (PParabolic.Analysis.isOpen_euclideanBall R) (PParabolic.Analysis.isBounded_euclideanBall R)),
+      Measurable f ∧
+      PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p (PParabolic.Analysis.isOpen_euclideanBall R) (PParabolic.Analysis.isBounded_euclideanBall R) hp P z d ∧
+      PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p (PParabolic.Analysis.isOpen_euclideanBall R) (PParabolic.Analysis.isBounded_euclideanBall R) hp
+        (fun y => f (y.1,y.2.val)) z d ∧
+      (∀ᵐ y ∂(volume.prod volume), y ∈ PParabolic.euclideanBall R ×ˢ Ioo b c →
+        0 ≤ f y ∧ f y ≤ ((j+1:ℕ):ℝ)*a) ∧
+      (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R),
+        0 ≤ P.interior t x ∧ P.interior t x ≤ a) ∧
+      (∀ y ∈ PParabolic.euclideanBall R ×ˢ Ioo b c,
+        f y = ((j+1:ℕ):ℝ) * max (ψ y-u y) 0) ∧
+      ∀ k, (∫ y, f (y.1,y.2.val) ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure
+        (PParabolic.euclideanBall (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k)))
+        (PParabolic.Boundary.Necessity.iterationTime (((N:ℤ)-1+k)-1))
+        (PParabolic.Boundary.Necessity.iterationTime (((N:ℤ)-1+k)-1)+2*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k))) ≤
+        C0*bseq k*(PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k))^n := by
+  obtain ⟨f,z,d,hfm,hfb,hW,he,hpb,hfeq⟩ :=
+    PParabolic.Obstacle.Internal.Necessity.penalty_actual_forcing_energy_witness hn p hp R b c a hbc ψ hψ hψbound j u P hsol hu hubound hrep
+  refine ⟨f,z,d,hfm,hW,he,hfb,hpb,hfeq,?_⟩
+  intro k
+  let i : ℤ := (N:ℤ)-1+k
+  let r : ℝ := PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) i
+  have hi : (N:ℤ)-1 ≤ i := by dsimp [i]; omega
+  have hk : (i-((N:ℤ)-1)).toNat = k := by dsimp [i]; omega
+  have hw := PParabolic.Boundary.Internal.Necessity.singular_tail_iteration_window_geometry N p R b c bseq hbseq hwin i hi
+  simp only [hk] at hw
+  have hfg : ∀ y ∈ PParabolic.euclideanBall (n := n) r ×ˢ Ioo (-4*PParabolic.Capacity.Necessity.dyadicTime i) (-2*PParabolic.Capacity.Necessity.dyadicTime i), f y = g y := by
+    intro y hy
+    have hid := PParabolic.Boundary.Internal.Necessity.iteration_time_identities i
+    have ht : PParabolic.Boundary.Necessity.iterationTime (i-1)+2*PParabolic.Capacity.Necessity.dyadicTime i = PParabolic.Boundary.Necessity.iterationTime i := by rw [hid.1,hid.2.1]; ring
+    have hy' : y ∈ closure (PParabolic.euclideanBall (n := n) r) ×ˢ
+        Icc (PParabolic.Boundary.Necessity.iterationTime (i-1)) (PParabolic.Boundary.Necessity.iterationTime (i-1)+2*PParabolic.Capacity.Necessity.dyadicTime i) := by
+      refine ⟨subset_closure hy.1,?_,?_⟩
+      · rw [hid.1]; exact hy.2.1.le
+      · rw [ht,hid.2.1]; exact hy.2.2.le
+    have hQ := hw.2.2.2.2.1 hy'
+    rw [hfeq y hQ, hsource k y hy]
+  exact PParabolic.Boundary.Internal.Necessity.singular_tail_iteration_mass_transport (PParabolic.euclideanBall (n := n) r)
+    (PParabolic.Analysis.isOpen_euclideanBall r).measurableSet i f g _ hfg (hbudget k)
+
+/-- For `p_c < p < 2`, a penalized solution whose sources vanish near `t = 0` and satisfy the window budgets has
+`u (0, 0) ≤ C * ∑' k, b k`, with `C = Cθ * (C0 ^ (p / (p + n (p - 2))) + 2 ^ (1 / (2 - p)))`. This is the
+pointwise iteration bound `s:iteration-point` of `s:iteration`, with the source bound of `s:local-budget`. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_finite_penalty_origin_estimate_from_budget {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hpc : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hp2 : p.val < 2)
+    (hp : 2*(n:ℝ)/((n:ℝ)+2) < p.val)
+    (N : ℕ) (R b c a C0 : ℝ) (hbc : b < c) (hR : 0 < R) (hbneg : b < 0)
+    (hb0 : b ≤ PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2)) (h0c : PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2) ≤ c)
+    (bseq : ℕ → ℝ)
+    (hbseq : ∀ k, 0 < bseq k ∧ PParabolic.Capacity.Necessity.regularizationAlpha p.val*bseq k ≤ bseq (k+1) ∧
+      bseq (k+1) ≤ (PParabolic.Capacity.Necessity.regularizationAlpha p.val)⁻¹*bseq k)
+    (hsum : Summable bseq)
+    (hwin : ∀ k, closure (PParabolic.euclideanBall (n := n)
+      (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k))) ×ˢ
+      Icc (PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-1+k-1)) (PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-1+k)) ⊆
+        PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c)
+    (ψ : PParabolic.Space n × ℝ → ℝ) (hψ : Continuous ψ)
+    (hterminal : ∃ δ : ℝ, 0 < δ ∧ ∀ x t, -δ < t → ψ (x,t) = 0)
+    (hψbound : ∀ y, 0 ≤ ψ y ∧ ψ y ≤ a)
+    (q : ℕ) (u g : PParabolic.Space n × ℝ → ℝ) (P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall R) b c)
+    (hsol : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall R)
+      (PParabolic.Analysis.isBounded_euclideanBall R) hp hbc 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (q+1) ψ) P)
+    (hu : ContinuousOn u (PParabolic.Analysis.Comparison.continuationCylinder R b))
+    (hubound : ∀ y ∈ PParabolic.Analysis.Comparison.continuationCylinder R b, 0 ≤ u y ∧ u y ≤ a)
+    (hrep : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c,
+      (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)] P.interior t)
+    (hzero : P ⟨PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2),⟨hb0,h0c⟩⟩ = 0)
+    (hsource : ∀ k, ∀ y ∈ PParabolic.euclideanBall (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k)) ×ˢ
+      Ioo (-4*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)),
+      g y = ((q+1:ℕ):ℝ)*max (ψ y-u y) 0)
+    (hbudget : ∀ k, (∫ y in PParabolic.euclideanBall (PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k)) ×ˢ
+      Ioo (-4*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N:ℤ)-1+k)),
+      g y ∂(volume.prod volume)) ≤ C0*bseq k*(PParabolic.Capacity.Necessity.intrinsicRadius p.val (bseq k) ((N:ℤ)-1+k))^n) :
+    let θ : ℝ := (2:ℝ)^((-1:ℝ)/(2*p.val))
+    let hθ0 : 0 < θ := Real.rpow_pos_of_pos (by norm_num) _
+    let hθ1 : θ < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
+      (div_neg_of_neg_of_pos (by norm_num) (mul_pos (by norm_num) p.pos))
+    let hstep := PParabolic.Boundary.Internal.Legacy.Necessity.exists_one_step_excess_estimate_with_penalized_applications n hn p hpc hp2 θ hθ0 hθ1
+    let Cθ := Classical.choose hstep
+    u (0,0) ≤ (Cθ * (C0 ^ (p.val / (p.val + (n : ℝ) * (p.val - 2))) +
+      (2 : ℝ) ^ (1 / (2 - p.val)))) * (∑' k, bseq k) := by
+  classical
+  let base : ℤ := (N:ℤ)-1
+  let β : ℤ → ℝ := fun j => bseq (j-base).toNat
+  let r : ℤ → ℝ := fun j => PParabolic.Capacity.Necessity.intrinsicRadius p.val (β j) j
+  have hβ := PParabolic.Boundary.Internal.Necessity.singular_tail_integer_reindex N bseq (PParabolic.Capacity.Necessity.regularizationAlpha p.val) hbseq hsum
+  have hb : ∀ j, base ≤ j → 0 < β j := hβ.1
+  have hratio : ∀ j, base ≤ j → PParabolic.Capacity.Necessity.regularizationAlpha p.val*β j ≤ β (j+1) ∧
+      β (j+1) ≤ (PParabolic.Capacity.Necessity.regularizationAlpha p.val)⁻¹*β j := hβ.2.1
+  have hs : Summable (fun j : {j : ℤ // base ≤ j} => β j.val) := hβ.2.2.1
+  have hbp : ∀ k, 0 < bseq k := fun k => (hbseq k).1
+  obtain ⟨f,z,d,hfm,hW,he,hfglobal,hPglobal,hfeq,hMassNat⟩ :=
+    PParabolic.Boundary.Internal.Necessity.singular_finite_forcing_mass_with_identity hn p hp N R b c a C0 hbc bseq hbp hwin ψ hψ hψbound q u g P hsol hu hubound hrep hsource hbudget
+  have hGeo (j : ℤ) (hj : base ≤ j) :=
+    PParabolic.Boundary.Internal.Necessity.singular_tail_iteration_window_geometry N p R b c bseq hbp hwin j hj
+  let w (j : ℤ) : ℝ := PParabolic.Boundary.Necessity.iterationTime (j-1)+2*PParabolic.Capacity.Necessity.dyadicTime j
+  let Pj (j : ℤ) (hj : base ≤ j) : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) :=
+    PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.spatialRestrictPath (hGeo j hj).2.2.2.2.2 (PParabolic.Equation.LocalEnergy.Weak.Trace.restrictPath P (hGeo j hj).2.2.1.le (hGeo j hj).2.2.2.1.le)
+  have hlocal : ∀ (j : ℤ) (hj : base ≤ j),
+      ∃ (z' : PParabolic.FunctionSpaces.Evolution.Time (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) → PParabolic.Sobolev p (PParabolic.Analysis.isOpen_euclideanBall (r j)))
+        (d' : PParabolic.FunctionSpaces.Evolution.Time (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p
+          (PParabolic.Analysis.isOpen_euclideanBall (r j)) (PParabolic.Analysis.isBounded_euclideanBall (r j))),
+      PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p (PParabolic.Analysis.isOpen_euclideanBall (r j)) (PParabolic.Analysis.isBounded_euclideanBall (r j)) hp (Pj j hj) z' d' ∧
+      PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p (PParabolic.Analysis.isOpen_euclideanBall (r j)) (PParabolic.Analysis.isBounded_euclideanBall (r j)) hp
+        (fun y => f (y.1,y.2.val)) z' d' ∧
+      ((Pj j hj) (PParabolic.FunctionSpaces.Evolution.initialTime (hGeo j hj).2.1) : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (r j))]
+        (fun x => u (x,PParabolic.Boundary.Necessity.iterationTime (j-1))) ∧
+      ((Pj j hj) (PParabolic.FunctionSpaces.Evolution.terminalTime (hGeo j hj).2.1) : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (r j))]
+        (fun x => u (x,PParabolic.Boundary.Necessity.iterationTime j)) ∧
+      ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j), ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (r j)),
+        0 ≤ (Pj j hj).interior t x ∧ (Pj j hj).interior t x ≤ a := by
+    intro j hj
+    have hgeo := hGeo j hj
+    have hcont : ContinuousOn u (closure (PParabolic.euclideanBall (n := n) (r j)) ×ˢ
+        Icc (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j)) := by
+      apply hu.mono
+      intro y hy
+      have hy' := hgeo.2.2.2.2.1 hy
+      exact ⟨hy'.1,hy'.2.1⟩
+    have hbound : ∀ y ∈ PParabolic.euclideanBall (n := n) (r j) ×ˢ Ioo (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j),
+        0 ≤ u y ∧ u y ≤ a := by
+      intro y hy
+      have hy' := hgeo.2.2.2.2.1 ⟨subset_closure hy.1,hy.2.1.le,hy.2.2.le⟩
+      exact hubound y ⟨hy'.1,hy'.2.1⟩
+    have hrep' : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c,
+        (P.interior t : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)] fun x => u (x,t.val) :=
+      hrep.mono (fun _ h => h.symm)
+    have hw := PParabolic.Boundary.Internal.Necessity.singular_tail_actual_forced_window hn p hp R b c (r j) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) a
+      hgeo.2.2.2.2.2 hgeo.2.2.1.le hgeo.2.1 hgeo.2.2.2.1.le u f P z d hW he hrep' hcont hbound
+    have hid := PParabolic.Boundary.Internal.Necessity.iteration_time_identities j
+    have ht : w j = PParabolic.Boundary.Necessity.iterationTime j := by dsimp [w]; rw [hid.1,hid.2.1]; ring
+    simpa only [Pj,ht] using hw
+  choose z' d' hW' he' hinit hterm hPbound using hlocal
+  have hfacts : ∀ (j : ℤ) (hj : base ≤ j),
+      AEStronglyMeasurable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) => f (y.1,y.2.val))
+        (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j)) ∧
+      (∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j), 0 ≤ f (y.1,y.2.val)) ∧
+      (∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j), |f (y.1,y.2.val)| ≤ ((q+1:ℕ):ℝ)*a) := by
+    intro j hj
+    have hgeo := hGeo j hj
+    apply PParabolic.Boundary.Internal.Necessity.singular_tail_window_forcing_facts (PParabolic.euclideanBall R) (PParabolic.euclideanBall (r j))
+      (PParabolic.Analysis.isOpen_euclideanBall (r j)).measurableSet b c _ _ _ ?_ f hfm hfglobal
+    intro y hy
+    have h := hgeo.2.2.2.2.1 ⟨subset_closure hy.1,hy.2.1.le,hy.2.2.le⟩
+    exact h
+  have hMass : ∀ (j : ℤ) (_hj : base ≤ j),
+      (∫ y, f (y.1,y.2.val) ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j)) ≤
+        C0*β j*(r j)^(n:ℝ) := by
+    intro j hj
+    let k := (j-base).toNat
+    have hk : base+(k:ℤ) = j := by dsimp [k]; omega
+    have hh := hMassNat k
+    rw [hk] at hh
+    simpa only [r,β,k,Real.rpow_natCast] using hh
+  have hzeroU : ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (r base)),
+      u (x,PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2)) = 0 := by
+    have hj : base ≤ base := le_rfl
+    have hg := hGeo base hj
+    have hindex : base-1 = (N:ℤ)-2 := by dsimp [base]; omega
+    have hcont : ContinuousOn u (closure (PParabolic.euclideanBall (n := n) (r base)) ×ˢ
+        Icc (PParabolic.Boundary.Necessity.iterationTime (base-1)) (w base)) := by
+      apply hu.mono
+      intro y hy
+      have hh := hg.2.2.2.2.1 hy
+      exact ⟨hh.1,hh.2.1⟩
+    have hrep' : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c,
+        (P.interior t : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)] fun x => u (x,t.val) :=
+      hrep.mono (fun _ h => h.symm)
+    have hz : P ⟨PParabolic.Boundary.Necessity.iterationTime (base-1),⟨hg.2.2.1.le,hg.2.1.le.trans hg.2.2.2.1.le⟩⟩ = 0 := by
+      simpa only [hindex] using hzero
+    have hh := PParabolic.Boundary.Internal.Necessity.continuous_source_zero_initial_restricted
+      (PParabolic.Analysis.isOpen_euclideanBall (r base)).measurableSet
+      (PParabolic.Analysis.isBounded_euclideanBall (n := n) (r base)).isCompact_closure hg.2.2.2.2.2
+      hg.2.2.1.le hg.2.1 hg.2.2.2.1.le u hcont P hrep' hz
+    simpa only [hindex] using hh
+  have hres := PParabolic.Boundary.Internal.Necessity.iteration_nested_balls_source n N p C0 hn hpc hp2 β hb hratio u f a (((q+1:ℕ):ℝ)*a)
+    Pj z' d' hW' he' hinit hterm hzeroU hPbound
+    (fun j hj => (hfacts j hj).1) (fun j hj => (hfacts j hj).2.2)
+    (fun j hj => (hfacts j hj).2.1) hMass hs
+  obtain ⟨Cθ,hCθ,_hzero',_hmono,_hnonneg,_hexcess,_hlevel,_htime,_hlimit,hrest⟩ := hres
+  obtain ⟨δ,hδ,hterminal'⟩ := hterminal
+  have hvanish : ∃ δ : ℝ, 0 < δ ∧ ∀ (j : ℤ), base ≤ j →
+      ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (n := n) (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j),
+        -δ < y.2.val → f (y.1,y.2.val) = 0 := by
+    refine ⟨δ,hδ,?_⟩
+    intro j hj
+    have hg := hGeo j hj
+    have hAE : ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall (n := n) (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j),
+        -δ < y.2 → f y = 0 := by
+      have hμ : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall (n := n) (r j)) (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j) =
+          (volume.prod volume).restrict (PParabolic.euclideanBall (r j) ×ˢ Ioo (PParabolic.Boundary.Necessity.iterationTime (j-1)) (w j)) := by
+        rw [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict]
+      rw [hμ]
+      filter_upwards [ae_restrict_mem ((PParabolic.Analysis.isOpen_euclideanBall (n := n) (r j)).measurableSet.prod measurableSet_Ioo)] with y hy
+      intro ht
+      have hy' := hg.2.2.2.2.1 ⟨subset_closure hy.1,hy.2.1.le,hy.2.2.le⟩
+      have hu0 := (hubound y ⟨hy'.1,hy'.2.1⟩).1
+      rw [hfeq y hy', hterminal' y.1 y.2 ht]
+      simp only [zero_sub, max_eq_right (neg_nonpos.mpr hu0), mul_zero]
+    exact (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff (D := PParabolic.euclideanBall (r j)) (b := PParabolic.Boundary.Necessity.iterationTime (j-1)) (T := w j)).mpr hAE
+  have hcont : ∃ D : Set (PParabolic.Space n × ℝ), IsOpen D ∧ (0,0) ∈ D ∧ ContinuousOn u D := by
+    refine ⟨PParabolic.Analysis.Comparison.continuationCylinder R b, ?_, ?_, hu⟩
+    · exact (PParabolic.Analysis.isOpen_euclideanBall R).prod isOpen_Ioi
+    · refine ⟨?_, hbneg⟩
+      change PParabolic.spatialLength (0 : PParabolic.Space n) < R
+      simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVec, WithLp.toLp_zero, norm_zero] using hR
+  have hbound := ((hrest hvanish).2 hcont).2
+  rw [hCθ] at hbound
+  rw [hβ.2.2.2] at hbound
+  exact hbound
+
 private theorem singular_tail_ae_cylinder_le_of_sections {n : ℕ}
     (D : Set (PParabolic.Space n)) (b T : ℝ) (v w : PParabolic.Space n × ℝ → ℝ)
     (hv : AEStronglyMeasurable v (volume.restrict (PParabolic.spaceTimeCylinder D b T)))
@@ -1309,6 +1549,157 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_tail_actual_path_
   intro z hz
   rw [heq j (hKQ hz)]
   exact hj z hz
+
+/-- For `p_c < p < 2` and summable Wiener terms there is one reference cylinder `Q` and test functions `ψ i`, equal to
+`a` near the complement on the dyadic time bands, such that every finite-maximum balayage satisfies
+`U_m (0, 0) ≤ C * ∑' k, b k < a / 4`. This is Step 1 of the proof of `prop:necessity` for `p_c < p < 2`, from the
+pointwise iteration bound `s:iteration-point`. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_tail_pointwise_finite_small_source {n : ℕ} (hn : 2 ≤ n)
+    (p : PParabolic.Exponent) (hpc : 2 * (n : ℝ) / ((n : ℝ)+1) < p.val) (hp2 : p.val < 2)
+    :
+    let Cstar := Classical.choose (Classical.choose_spec
+      (PParabolic.exists_capacitaryReception n hn p (Or.inl ⟨hpc,hp2⟩)))
+    ∃ C0 : ℝ, 0 < C0 ∧ ∀ (T : PParabolic.IntrinsicData n p), T.threshold = Cstar →
+    ∀ (a R0 : ℝ) (ha : 0 < a), 0 < R0 →
+    Summable (fun j : ℕ => PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p (Or.inl ⟨hpc,hp2⟩) T a ha j) →
+    ∃ (N : ℕ) (R b c : ℝ) (ψ : ℕ → PParabolic.Space n × ℝ → ℝ),
+      1 ≤ N ∧ R0 < R ∧ b < PParabolic.Boundary.Necessity.iterationTime ((N:ℤ)-2) ∧ b < c ∧ 0 < c ∧
+      (∀ z ∈ closure T.theta, z.2 ≤ 0 → z ∈ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c) ∧
+      (∀ i, ContDiff ℝ (⊤ : ℕ∞) (ψ i) ∧ HasCompactSupport (ψ i) ∧
+        tsupport (ψ i) ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c ∩
+          {z : PParabolic.Space n × ℝ | z.2 < 0} ∧
+        (∀ z, 0 ≤ ψ i z ∧ ψ i z ≤ a) ∧
+        ∃ V : Set (PParabolic.Space n × ℝ), IsOpen V ∧
+          T.thetaᶜ ∩ ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ R0} ×ˢ
+            Icc (-4*PParabolic.Capacity.Necessity.dyadicTime ((N+i:ℕ):ℤ)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N+i:ℕ):ℤ))) ⊆ V ∧
+          ∀ z ∈ V, ψ i z = a) ∧
+      let hpStanding : (2 * (n : ℝ) / ((n : ℝ)+1) < p.val ∧ p.val < 2) ∨ 2 < p.val := Or.inl ⟨hpc,hp2⟩
+      let d : ℕ → ℝ := fun i => PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hpStanding T a ha (i+N) + (1/2:ℝ)^(i+N)
+      let K : ℝ := 2 / (PParabolic.Capacity.Necessity.regularizationAlpha p.val * PParabolic.Capacity.Necessity.regularizationGamma p.val)
+      let bseq : ℕ → ℝ := fun k => PParabolic.Capacity.Necessity.regularizedSequence (PParabolic.Capacity.Necessity.regularizationAlpha p.val) K d k
+      let θ : ℝ := (2:ℝ)^((-1:ℝ)/(2*p.val))
+      let hθ0 : 0 < θ := Real.rpow_pos_of_pos (by norm_num) _
+      let hθ1 : θ < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
+        (div_neg_of_neg_of_pos (by norm_num) (mul_pos (by norm_num) p.pos))
+      let hstep := PParabolic.Boundary.Internal.Legacy.Necessity.exists_one_step_excess_estimate_with_penalized_applications n hn p hpc hp2 θ hθ0 hθ1
+      let Cθ := Classical.choose hstep
+      let C : ℝ := Cθ * (C0 ^ (p.val / (p.val + (n : ℝ) * (p.val - 2))) + (2 : ℝ) ^ (1 / (2 - p.val)))
+      let Q := PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c
+      Summable bseq ∧ C * (∑' k, bseq k) < a/4 ∧
+      ∀ m : ℕ, (PParabolic.boundedBalayage p Q
+          (fun z => (Finset.Icc 0 m).sup' ⟨0,Finset.mem_Icc.mpr ⟨le_rfl,Nat.zero_le m⟩⟩ (fun i => ψ i z)) a (0,0)).toReal ≤
+        C * (∑' k, bseq k) := by
+  classical
+  obtain ⟨C0, hC0, hbudget⟩ :=
+    PParabolic.Boundary.Internal.Necessity.singular_tail_fixed_budget_full_reference_source hn p hpc hp2
+  refine ⟨C0, hC0, ?_⟩
+  intro T hthreshold a R0 ha hR0 hω
+  let θ : ℝ := (2 : ℝ) ^ ((-1 : ℝ) / (2 * p.val))
+  have hθ0 : 0 < θ := Real.rpow_pos_of_pos (by norm_num) _
+  have hθ1 : θ < 1 := Real.rpow_lt_one_of_one_lt_of_neg (by norm_num)
+    (div_neg_of_neg_of_pos (by norm_num) (mul_pos (by norm_num) p.pos))
+  let hstep := PParabolic.Boundary.Internal.Legacy.Necessity.exists_one_step_excess_estimate_with_penalized_applications
+    n hn p hpc hp2 θ hθ0 hθ1
+  let Cθ := Classical.choose hstep
+  have hCθ : 0 < Cθ := (Classical.choose_spec hstep).1
+  let C : ℝ := Cθ * (C0 ^ (p.val / (p.val + (n : ℝ) * (p.val - 2))) +
+    (2 : ℝ) ^ (1 / (2 - p.val)))
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  obtain ⟨N, R, b, c, ψ, hN, hR0R, hb, hbc, hc, hΘ, hsum, hseq, hsmall, hψ, hwin, _hslice, hpaths⟩ :=
+    hbudget T hthreshold a R0 ha hR0 hω (1 / 2) C (by norm_num) hC
+  let hpStanding : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val := Or.inl ⟨hpc, hp2⟩
+  let d : ℕ → ℝ := fun i =>
+    PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hpStanding T a ha (i + N) + (1 / 2 : ℝ) ^ (i + N)
+  let K : ℝ := 2 / (PParabolic.Capacity.Necessity.regularizationAlpha p.val *
+    PParabolic.Capacity.Necessity.regularizationGamma p.val)
+  let bseq : ℕ → ℝ := fun k =>
+    PParabolic.Capacity.Necessity.regularizedSequence (PParabolic.Capacity.Necessity.regularizationAlpha p.val) K d k
+  let Q := PParabolic.spaceTimeCylinder (PParabolic.euclideanBall (n := n) R) b c
+  refine ⟨N, R, b, c, ψ, hN, hR0R, hb, hbc, hc, hΘ, hψ, hsum, ?_, ?_⟩
+  · change C * (∑' k, bseq k) < a / 4
+    calc
+      _ < (1 / 2 : ℝ) * a / 2 := hsmall
+      _ = a / 4 := by ring
+  have hR : 0 < R := hR0.trans hR0R
+  have htneg : PParabolic.Boundary.Necessity.iterationTime ((N : ℤ) - 2) < 0 :=
+    mul_neg_of_neg_of_pos (by norm_num) (PParabolic.Capacity.Internal.Necessity.dyadicTime_pos _)
+  have hbneg : b < 0 := hb.trans htneg
+  have h0c := (htneg.trans hc).le
+  have horigin : ((0, 0) : PParabolic.Space n × ℝ) ∈ Q := by
+    refine ⟨?_, hbneg, hc⟩
+    change PParabolic.spatialLength (0 : PParabolic.Space n) < R
+    simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVec,
+      WithLp.toLp_zero, norm_zero] using hR
+  have hp := PParabolic.Capacity.Necessity.restriction_exponent_lower hn p hpStanding
+  intro m
+  let I := Finset.range (m + 1)
+  have hI : I.Nonempty := ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ m)⟩
+  let ψmax := I.sup' hI ψ
+  obtain ⟨paths, u, f, hsol, _huniq, hu, hubound, hrep, hzero, hsource, hmass⟩ := hpaths m
+  have hψmaxCont : Continuous ψmax := by
+    refine Finset.sup'_induction hI ψ (p := fun g : PParabolic.Space n × ℝ → ℝ => Continuous g) ?_ ?_
+    · intro g hg g' hg'
+      exact hg.max hg'
+    · intro i _
+      exact (hψ i).1.continuous
+  have hψmaxBound : ∀ z, 0 ≤ ψmax z ∧ ψmax z ≤ a := by
+    refine Finset.sup'_induction hI ψ (p := fun g : PParabolic.Space n × ℝ → ℝ => ∀ z, 0 ≤ g z ∧ g z ≤ a) ?_ ?_
+    · intro g hg g' hg' z
+      exact ⟨le_max_of_le_left (hg z).1, max_le (hg z).2 (hg' z).2⟩
+    · intro i _
+      exact (hψ i).2.2.2.1
+  have hterminal : ∃ δ : ℝ, 0 < δ ∧ ∀ x t, -δ < t → ψmax (x, t) = 0 := by
+    let support : Set (PParabolic.Space n × ℝ) := ⋃ i ∈ I, tsupport (ψ i)
+    have hcompact : IsCompact support := I.isCompact_biUnion fun i _ => (hψ i).2.1
+    have hnegative : ∀ z ∈ support, z.2 < 0 := by
+      intro z hz
+      simp only [support, Set.mem_iUnion] at hz
+      obtain ⟨i, _, hi⟩ := hz
+      exact ((hψ i).2.2.1 hi).2
+    have hvanish : ∀ z, z ∉ support → ψmax z = 0 := by
+      intro z hz
+      have hzeroAt : ∀ i ∈ I, ψ i z = 0 := by
+        intro i hi
+        by_contra hne
+        exact hz (Set.mem_biUnion hi (subset_tsupport (ψ i) (Function.mem_support.mpr hne)))
+      change (I.sup' hI ψ) z = 0
+      rw [Finset.sup'_apply]
+      obtain ⟨i, hi, he⟩ := Finset.exists_mem_eq_sup' hI (fun i => ψ i z)
+      exact he.trans (hzeroAt i hi)
+    rcases support.eq_empty_or_nonempty with hempty | hnonempty
+    · exact ⟨1, one_pos, fun x t _ => hvanish (x, t) (by rw [hempty]; exact Set.notMem_empty _)⟩
+    · obtain ⟨z, hz, hmax⟩ := hcompact.exists_isMaxOn hnonempty continuous_snd.continuousOn
+      refine ⟨-z.2, neg_pos.mpr (hnegative z hz), fun x t ht => hvanish (x, t) fun hxt => ?_⟩
+      exact (not_lt_of_ge (show t ≤ z.2 from hmax hxt)) (by simpa only [neg_neg] using ht)
+  let P (j : ℕ) := paths j c hbc
+  have hpenalty (j : ℕ) : u j (0, 0) ≤ C * (∑' k, bseq k) :=
+    PParabolic.Boundary.Internal.Necessity.singular_finite_penalty_origin_estimate_from_budget
+      hn p hpc hp2 hp N R b c a C0 hbc hR hbneg hb.le h0c bseq hseq hsum hwin
+      ψmax hψmaxCont hterminal hψmaxBound j (u j) (f j) (P j) (hsol j c hbc)
+      (hu j) (hubound j) (hrep j c hbc) (hzero j c hbc hb.le h0c) (hsource j) (hmass j)
+  let J := Finset.Icc 0 m
+  have hJ : J.Nonempty := ⟨0, Finset.mem_Icc.mpr ⟨le_rfl, Nat.zero_le m⟩⟩
+  have hmaxEq : ψmax = J.sup' hJ ψ := by
+    dsimp only [ψmax, I, J]
+    simp only [Nat.range_succ_eq_Icc_zero]
+  have hsol' (j : ℕ) : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p
+      (PParabolic.Analysis.isOpen_euclideanBall R) (PParabolic.Analysis.isBounded_euclideanBall R)
+      hp hbc 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j + 1) (J.sup' hJ ψ)) (P j) := by
+    rw [← hmaxEq]
+    exact hsol j c hbc
+  have hconv := PParabolic.Boundary.Internal.Necessity.singular_tail_actual_path_local_uniform_convergence
+    hn p hpc hp2 R b c a hR hbc ha 0 m (Nat.zero_le m) ψ
+    (fun i _ => ⟨(hψ i).1, (hψ i).2.1, (hψ i).2.2.1, (hψ i).2.2.2.1⟩)
+    hp P u hsol' (fun j => (hu j).mono (fun _ hz => ⟨hz.1, hz.2.1⟩)) (fun j => hrep j c hbc)
+  have hlim := (hconv {(0, 0)} isCompact_singleton (singleton_subset_iff.mpr horigin)).tendsto_at (mem_singleton _)
+  have hbound := le_of_tendsto hlim (Eventually.of_forall hpenalty)
+  have hpointwise : J.sup' hJ ψ = fun z => J.sup' hJ (fun i => ψ i z) := by
+    funext z
+    exact Finset.sup'_apply hJ ψ z
+  change (PParabolic.boundedBalayage p Q (fun z => J.sup' hJ (fun i => ψ i z)) a (0, 0)).toReal ≤
+    C * (∑' k, bseq k)
+  rw [← hpointwise]
+  exact hbound
 
 /-- At the fixed structural reception constants, the actual penalty paths have
 one common iteration and its excess estimate passes to each source potential. -/

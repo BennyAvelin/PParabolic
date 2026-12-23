@@ -19,7 +19,7 @@ noncomputable section
 
 namespace PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `supp:lem:initial-approximation`): Choose one prescribed-error
+/-- Choose one prescribed-error
 family of Dirichlet approximants, its running energy maxima, and strictly
 decreasing positive thresholds. -/
 private theorem exists_recovery_sequence_and_step_thresholds
@@ -114,7 +114,7 @@ private theorem exists_recovery_sequence_and_step_thresholds
       _ = 1 / ((m : ℝ) + 1) := hδB m
   exact ⟨v, B, δ, hv, hBone, hBenergy, hδpos, hδmono, hδB, hδle⟩
 
-/-- (manuscript, `supp:lem:initial-approximation`): Choose one initial
+/-- Choose one initial
 approximation for every positive real mesh, with vanishing weighted energy,
 convergence in `H`, and the source's uniform bound including coarse meshes. -/
 theorem exists_initial_recovery_family_of_step_size

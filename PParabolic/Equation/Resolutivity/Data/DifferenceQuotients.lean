@@ -88,6 +88,17 @@ private theorem forwardDifferenceQuotient_tendsto_of_differentiableAt
   simp [PParabolic.Equation.Internal.Resolutivity.Data.forwardDifferenceQuotient, g, div_eq_mul_inv, smul_eq_mul]
   ring
 
+/-- At a point of differentiability, the forward difference-quotient limit in direction `v` is
+the classical directional derivative `fderiv ℝ f x v`; this identifies the derivatives of a smooth
+datum in the proof of `lem:r-data`. -/
+theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.forwardDifferenceQuotientLimit_eq_fderiv
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} {x : E} (hf : DifferentiableAt ℝ f x) (v : E) :
+    PParabolic.Equation.Internal.Resolutivity.Data.forwardDifferenceQuotientLimit f v x =
+      fderiv ℝ f x v := by
+  exact forwardDifferenceQuotientLimit_eq_of_tendsto
+    (forwardDifferenceQuotient_tendsto_of_differentiableAt hf)
+
 /-- Spatial forward quotients of a function on space-time. -/
 def _root_.PParabolic.Equation.Internal.Resolutivity.Data.spatialForwardDifferenceQuotient {n : ℕ}
     (F : PParabolic.Space n × ℝ → ℝ) (i : Fin n) (k : ℕ) (z : PParabolic.Space n × ℝ) : ℝ :=

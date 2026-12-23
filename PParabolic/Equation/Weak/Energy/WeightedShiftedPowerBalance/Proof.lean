@@ -13,7 +13,7 @@ public import PParabolic.FunctionSpaces.Sobolev.SobolevZero
 public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Regularity.LocalEnergy.Nonlinear.Spatial.WeightedShiftedPower
 
-/-! Proof of theorem `PParabolic.weighted_shifted_power_balance` (manuscript, `bridge:weighted-power-test`).-/
+/-! Proof of theorem `PParabolic.weighted_shifted_power_balance`. -/
 
 public section
 set_option autoImplicit false
@@ -28,9 +28,10 @@ open FunctionSpaces FunctionSpaces.Evolution
 
 namespace Internal.TierA
 
-/-- (manuscript, `bridge:weighted-power-test`): Project the canonical exact balance and
-the four density integrability conclusions to the interface.
--/
+/-- For p > 2 in dimension at least one, on a slab over a bounded open base the nonnegative bounded
+p-Laplace energy solution with a dual time derivative and almost-everywhere strongly measurable
+values and gradient satisfies the exact weighted shifted-power balance and its four density
+integrability conclusions for a smooth cutoff valued in [0, 1]. -/
 theorem weighted_shifted_power_balance
     (p : Exponent) (hp2 : 2 < p.val)
     (β γ : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hγ : 0 < γ)

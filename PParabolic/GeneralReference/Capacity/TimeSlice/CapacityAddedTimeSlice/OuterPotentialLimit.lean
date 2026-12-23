@@ -31,20 +31,20 @@ namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
 /-! The two original obstacles and their pointwise maximum. -/
 
-/-- The retained obstacle, the added obstacle, and their pointwise maximum. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The retained obstacle, the added obstacle, and their pointwise maximum. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 inductive OuterPotentialFamily where
   | retained
   | added
   | union
 
-/-- The compact set associated with one member of `OuterPotentialFamily`. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The compact set associated with one member of `OuterPotentialFamily`. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def outerPotentialSet {n : ℕ} (K F : Set (Space n × ℝ)) :
     OuterPotentialFamily → Set (Space n × ℝ)
   | .retained => K
   | .added => F
   | .union => K ∪ F
 
-/-- The paired continuous obstacle used for one family. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The paired continuous obstacle used for one family. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def outerPotentialFunction {n : ℕ}
     (ψ φ ξ : ℕ → Space n × ℝ → ℝ) :
     OuterPotentialFamily → ℕ → Space n × ℝ → ℝ
@@ -52,7 +52,7 @@ def outerPotentialFunction {n : ℕ}
   | .added, j => φ j
   | .union, j => ξ j
 
-/-- The compact collar used for one family. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- The compact collar used for one family. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def outerPotentialCollar {n : ℕ}
     (K_m F_m L_m : ℕ → Set (Space n × ℝ)) :
     OuterPotentialFamily → ℕ → Set (Space n × ℝ)
@@ -60,7 +60,7 @@ def outerPotentialCollar {n : ℕ}
   | .added, j => F_m j
   | .union, j => L_m j
 
-/-- Replace only the compact set in a capacity datum, retaining its reference cylinder and height. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- Replace only the compact set in a capacity datum, retaining its reference cylinder and height. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 def capacityDatumOnCompact {n : ℕ}
     (d : GeneralReference.CapacityDatum n) (K : Set (Space n × ℝ))
     (hK : IsCompact K) (hKQ : K ⊆ GeneralReference.cylinder d.toReferenceCylinder) :
@@ -72,7 +72,7 @@ def capacityDatumOnCompact {n : ℕ}
     isCompact := hK
     subset := hKQ }
 
-/-- Fixed geometric data for the potential-limit argument. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-- Fixed geometric data for the potential-limit argument. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 structure OuterObstacleData {n : ℕ}
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)
     (K U : Set (Space n × ℝ)) (a : ℝ) where
@@ -482,7 +482,7 @@ private theorem balayage_ae_limit {n : ℕ} (hn : 2 ≤ n)
   · intro z hz
     exact hPotentialRegularization z hz
 
-/-- (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`): for the fixed outer-obstacle sequences of,
+/-- (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`): for the fixed outer-obstacle sequences of,
 the continuous potentials, compact-collar potentials, and their paired maxima
 all converge almost everywhere on the same continuation to the canonical
 potentials of the corresponding compact sets. -/
@@ -1193,5 +1193,5 @@ theorem outer_potential_limit {n : ℕ} (hn : 2 ≤ n)
       outerAntitone, collarAntitone, outerRegularization, collarRegularization,
       outerAE, collarAE⟩
 
-/-! Canonical potential limits for one or two outer compact obstacles. (manuscript, `thm:removal`) (manuscript, `lem:capacity-time-slice`) -/
+/-! Canonical potential limits for one or two outer compact obstacles. (manuscript, `thm:removal`) (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 end PParabolic.Internal.TierC.CapacityAddedTimeSlice

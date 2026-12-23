@@ -157,8 +157,10 @@ end Wiener.LocalEnergy.Singular.Lower
 namespace PParabolic.Analysis
 open MeasureTheory Filter
 open scoped Topology
-/-- (manuscript, `full:thm:weak-harnack`):
-Pass an indexed essential-infimum inequality to a limit on a receiver whose sets may move. -/
+/-- Pass an essential-infimum inequality to a measurable limiting receiver whose points eventually
+lie in the measurable moving receivers. The coefficient is positive, the scalar terms converge,
+and the approximants lie almost everywhere below the limiting function up to nonnegative errors
+tending to zero. -/
 theorem le_add_mul_essInf_of_eventually_le
     {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (V : Set α) (Vseq : ℕ → Set α) (hVseq : ∀ j, MeasurableSet (Vseq j))

@@ -48,8 +48,10 @@ private theorem dd34_reflected_good_slice {n : ℕ} (v : PParabolic.Space n × �
     rw [heq]
     exact h a ha had
 
-/-- Select the source's increasing sequence with both reflected slice conditions
-and the pointwise exterior orthant donor estimate at each selected time. -/
+set_option linter.dupNamespace false in
+/-- Given the exterior orthant, local Bochner Sobolev regularity and the slice hypotheses on the
+fitted compact cylinder, choose an increasing sequence with both reflected slice conditions and
+the stated superlevel measure bound for the reflected truncation at each selected time. -/
 theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd34_select_reflected_donor_times {n : ℕ} (p : PParabolic.Exponent)
     {Q : Set (PParabolic.Space n × ℝ)} (D : Set (PParabolic.Space n)) (u : PParabolic.Space n × ℝ → ℝ)
     (k : ℝ) (x : PParabolic.Space n) (r H t₀ T rstar : ℝ) (sign : Fin n → ℝ)

@@ -29,7 +29,7 @@ open scoped ENNReal Topology BigOperators
 
 namespace PParabolic.Existence.Internal.Replacement
 
-/-- (manuscript, `bridge:n12-geometry`): join the finite-cell gradient classes and obtain the
+/-- Join the finite-cell gradient classes and obtain the
 product flux together with a strongly measurable Bochner representative whose sections are the
 physical shifted flux on almost every time slice. -/
 theorem exists_joint_shifted_flux_profile
@@ -169,9 +169,9 @@ theorem exists_joint_shifted_flux_profile
     filter_upwards [hprofile, hraw_t] with x hprofile_x hraw_x
     exact hprofile_x.trans hraw_x
 
-/-- (manuscript, `bridge:n12-geometry`): apply the norm-one gradient-dual map to the already
-evaluated joined flux, then take the actual positive-cell means. The output includes the
-conjugate-Lp bound and Jensen's coefficient-one estimate on every cell. -/
+/-- For p > 2 in dimension at least two and on a slab over a bounded open base, take time-cell means
+of the gradient-dual image of the shifted flux with an L^p shift. The means lie in the conjugate
+L^p space and satisfy the coefficient-one bound on every cell. -/
 theorem exists_cell_average_shifted_flux_profile
     (p : Exponent) (hp2 : 2 < p.val)
     {n : ℕ} (hn : 2 ≤ n)
@@ -382,9 +382,9 @@ theorem exists_cell_average_shifted_flux_profile
     ⟨hB_bound, ?_⟩⟩
   exact hB_jensen
 
-/-- (manuscript, `bridge:n12-geometry`): choose a positive power constant from `p` alone, then bound
-the shifted flux pointwise and in product `L^(p')`. The energy of the joined spatial gradients
-is the time energy of the cell profile. -/
+/-- For p > 2 in dimension at least two and on a slab over a bounded open base, choose a power
+constant from p alone to bound the shifted flux pointwise and in product L^(p'). The joined
+gradient energy is the time energy of the cell profile. -/
 theorem exists_shifted_flux_integral_power_bound (p : Exponent) (hp2 : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ {n : ℕ} (hn : 2 ≤ n)
       {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)
@@ -749,7 +749,7 @@ private theorem flux_norm_bound_from_power
         _ = _ := by rw [← Real.rpow_mul hv, ← Real.rpow_mul hw, hprho]
     _ = _ := rfl
 
-/-- (manuscript, `bridge:n12-geometry`): transport the product flux estimate to its Bochner profile
+/-- Transport the product flux estimate to its Bochner profile
 and its cell averages, with one positive constant depending only on `p`, not on the partition. -/
 theorem exists_averaged_shifted_flux_norm_bound (p : Exponent) (hp2 : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ {n : ℕ} (hn : 2 ≤ n)

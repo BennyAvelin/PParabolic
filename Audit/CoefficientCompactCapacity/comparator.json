@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Audit.CoefficientCompactCapacity.Challenge",
+  "solution_module": "Audit.CoefficientCompactCapacity.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.CoefficientCompactCapacity.existsUnique_compactPotential",
+    "PParabolic.Comparator.CoefficientCompactCapacity.existsUnique_parabolicCapacity"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

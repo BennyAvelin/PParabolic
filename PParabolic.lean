@@ -18,6 +18,7 @@ public import PParabolic.Dirichlet
 public import PParabolic.Obstacle
 public import PParabolic.Perron
 public import PParabolic.Capacity
+public import PParabolic.Coefficient
 public import PParabolic.Boundary
 public import PParabolic.GeneralReference
 public import PParabolic.Examples

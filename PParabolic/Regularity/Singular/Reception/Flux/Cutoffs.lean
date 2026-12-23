@@ -32,28 +32,28 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_flux_cut
     0 < Kx ∧ 0 < Kt ∧
     ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ PParabolic.euclideanBall (7/4) ∧
     (∀ x, 0 ≤ φ x ∧ φ x ≤ 1) ∧
-    (∀ x, PParabolic.spatialLength x ≤ (5/4:ℝ) → φ x = 1) ∧
+    (∀ x, PParabolic.spatialLength x ≤ (3/2:ℝ) → φ x = 1) ∧
     (∀ x, ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖ ≤ Kx) ∧
     (∀ x, PParabolic.FunctionSpaces.smoothSpatialGradient φ x ≠ 0 → x ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.innerAnnulus n) ∧
-    ContDiff ℝ ∞ ζ ∧ HasCompactSupport ζ ∧ tsupport ζ ⊆ Ioo (-9/2) (-13/8) ∧
+    ContDiff ℝ ∞ ζ ∧ HasCompactSupport ζ ∧ tsupport ζ ⊆ Ioo (-17/4) (-29/16) ∧
     (∀ t, 0 ≤ ζ t ∧ ζ t ≤ 1) ∧
     (∀ t ∈ Icc (-33/8:ℝ) (-15/8), ζ t = 1) ∧
     (∀ t, |deriv ζ t| ≤ Kt) ∧
-    (∀ t, deriv ζ t ≠ 0 → t ∈ Ioo (-9/2:ℝ) (-17/4) ∪ Ioo (-7/4:ℝ) (-13/8)) := by
+    (∀ t, deriv ζ t ≠ 0 → t ∈ Ioo (-17/4:ℝ) (-33/8) ∪ Ioo (-15/8:ℝ) (-29/16)) := by
   have hlen := PParabolic.Regularity.LocalEnergy.Annular.continuous_spatialLength n
-  have hcompact : IsCompact {x : PParabolic.Space n | PParabolic.spatialLength x ≤ (5/4:ℝ)} :=
+  have hcompact : IsCompact {x : PParabolic.Space n | PParabolic.spatialLength x ≤ (3/2:ℝ)} :=
     Metric.isCompact_of_isClosed_isBounded
       (isClosed_Iic.preimage hlen)
       ((PParabolic.Analysis.isBounded_euclideanBall (n := n) 2).subset fun x hx => by
         change PParabolic.spatialLength x < 2
-        linarith only [show PParabolic.spatialLength x ≤ (5/4:ℝ) from hx])
+        linarith only [show PParabolic.spatialLength x ≤ (3/2:ℝ) from hx])
   obtain ⟨φ,hφ,hcφ,hsφ,hφ01,hφ1⟩ := PParabolic.Analysis.Internal.exists_smooth_compact_cutoff hcompact
     (PParabolic.Analysis.isOpen_euclideanBall (7/4)) (fun x hx => by
       change PParabolic.spatialLength x < 7/4
-      linarith only [show PParabolic.spatialLength x ≤ (5/4:ℝ) from hx])
+      linarith only [show PParabolic.spatialLength x ≤ (3/2:ℝ) from hx])
   obtain ⟨ζ,hζ,hcζ,hsζ,hζ01,hζ1⟩ := PParabolic.Analysis.Internal.exists_smooth_compact_cutoff
-    (K := Icc (-17/4:ℝ) (-7/4)) (U := Ioo (-9/2:ℝ) (-13/8)) isCompact_Icc
-    isOpen_Ioo (by intro t ht; constructor <;> linarith only [ht.1,ht.2])
+    (K := Icc (-33/8:ℝ) (-15/8)) (U := Ioo (-17/4:ℝ) (-29/16)) isCompact_Icc
+    isOpen_Ioo (Icc_subset_Ioo (by norm_num) (by norm_num))
   obtain ⟨Kφ,hKφ⟩ :=
     (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient (hφ.of_le (by norm_num))).norm.bddAbove_range_of_hasCompactSupport
       (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.hasCompactSupport_spatialGradient hcφ).norm
@@ -84,20 +84,19 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_flux_cut
           (fun hm => hout (tsupport_fderiv_apply_subset ℝ (PParabolic.FunctionSpaces.Internal.basisVec i) hm))
       exact hsφ hs
   · intro t ht
-    apply hζ1.self_of_nhdsSet
-    constructor <;> linarith only [ht.1,ht.2]
+    exact hζ1.self_of_nhdsSet t ht
   · intro t
     exact (hKζ (mem_range_self t)).trans (le_add_of_nonneg_right zero_le_one)
   · intro t hne
     have hs : t ∈ tsupport ζ := tsupport_deriv_subset (subset_tsupport (deriv ζ) hne)
     have hout := hsζ hs
-    have hn : t ∉ Icc (-17/4:ℝ) (-7/4) := by
+    have hn : t ∉ Icc (-33/8:ℝ) (-15/8) := by
       intro ht
       apply hne
       have he : ζ =ᶠ[𝓝 t] fun _ => (1:ℝ) :=
         eventually_nhdsSet_iff_forall.mp hζ1 t ht
       exact he.deriv_eq.trans (deriv_const t 1)
-    rcases lt_or_ge t (-17/4:ℝ) with hlo | hlo
+    rcases lt_or_ge t (-33/8:ℝ) with hlo | hlo
     · exact Or.inl ⟨hout.1,hlo⟩
     · exact Or.inr ⟨lt_of_not_ge (fun hhi => hn ⟨hlo,hhi⟩),hout.2⟩
 end Wiener.Reception.Singular

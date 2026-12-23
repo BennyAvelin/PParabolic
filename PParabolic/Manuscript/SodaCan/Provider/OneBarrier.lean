@@ -13,7 +13,7 @@ public import PParabolic.Manuscript.SodaCan.TraditionalBarrier
 public import PParabolic.Perron.API.IsRegularBoundaryPoint
 import PParabolic.Perron.Perron.SodaCanInterfaces
 
-/-! Provider for the frozen statement from arXiv:2610.06497v1, `cor:one-barrier`, main.tex:280-289. -/
+/-! Corollary 1.3 in arXiv:2610.06497v1 gives an irregular boundary point with a traditional barrier. -/
 
 public section
 
@@ -22,8 +22,8 @@ open scoped Topology
 
 namespace PParabolic.Internal.SodaCan
 
-/-- Corollary 1.3 of arXiv:2610.06497v1, assembling the source irregularity
-application and the sealed traditional barrier at the same origin. -/
+/-- For 2 < p < n and 0 < l < p, the origin of the cusp of any positive height is irregular and
+admits a traditional barrier (arXiv:2610.06497v1, Corollary 1.3). -/
 theorem irregular_and_has_traditionalBarrier {n : ℕ} (p : PParabolic.Exponent)
     (hp : 2 < p.val) (hpn : p.val < (n : ℝ)) (l θ : ℝ)
     (hl : 0 < l) (hlp : l < p.val) (hθ : 0 < θ) :

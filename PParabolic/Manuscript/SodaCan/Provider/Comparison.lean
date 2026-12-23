@@ -126,7 +126,9 @@ end Wiener.Resolutivity.Perron
 
 namespace PParabolic.Internal.SodaCan
 
-/-- Native proof of the frozen v1 comparison statement, using the approved N2 closed-superlevel reconstruction. -/
+/-- In dimension at least one, on a nonempty bounded open set, a superparabolic function bounds a
+subparabolic function at interior points before the cutoff if their interior frontier liminf and
+limsup are one-sided finite and ordered before that cutoff. -/
 theorem comparison_before {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     (Θ : Set (Space n × ℝ)) (hΘopen : IsOpen Θ) (hΘnonempty : Θ.Nonempty)
     (hΘbounded : Bornology.IsBounded Θ) (T : ℝ)

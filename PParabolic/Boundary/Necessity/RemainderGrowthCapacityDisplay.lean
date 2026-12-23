@@ -44,7 +44,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_growth_capacity_
         (p.val.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
             (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p.val cd ⟨(x,t),hz⟩)) ∧
-    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       ∀ (T : PParabolic.IntrinsicData n p.val), T.scale = L → T.threshold = Cstar →
       ∀ (a R₀ : ℝ) (ha : 0 < a) (_hR₀ : 0 < R₀) (j : ℕ), 1 ≤ j →
       ∀ (q : ℝ) (hq : 0 < q), q < a →

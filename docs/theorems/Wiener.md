@@ -49,7 +49,7 @@ theorem exists_reception_saturation_finite_cumulative
         (p.val < 2 → ∀ x ∈ euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ cylinder d.toReferenceCylinder,
             c₀*q ≤ capacitaryPotential hn p hp d ⟨(x,t), hz⟩)) ∧
-      -- C7: every reference cylinder containing zero, both Wiener ranges.
+      -- Every reference cylinder containing zero, in both Wiener ranges.
       (∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
         (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
         let T : IntrinsicData n p := ⟨Θ, L, Cstar, hΘ, hbΘ, hzero, hL, hCstar, hLs⟩
@@ -70,7 +70,7 @@ theorem exists_reception_saturation_finite_cumulative
               IsOpen O ∧ (0 : Space n × ℝ) ∈ O ∧ O ⊆ cylinder Q ∧ Disjoint O K ∧
               (∀ z : cylinder Q, z.val ∈ O → H-a ≤ capacitaryPotential hn p hp d z) ∧
               ContinuousOn (capacitaryPotential hn p hp d) (Subtype.val ⁻¹' O)) ∧
-      -- C9 singular clause: finite references only, no height reduction.
+      -- Singular range with finite references and no height reduction.
       (p.val < 2 →
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
@@ -84,7 +84,7 @@ theorem exists_reception_saturation_finite_cumulative
         ∀ hz : (0 : Space n × ℝ) ∈ cylinder d.toReferenceCylinder,
           capacitaryPotential hn p hp d ⟨0, hz⟩ ≤
             min a (C * ∑ j ∈ Finset.Icc N m, intrinsicWienerTerm hn p hp T a ha j)) ∧
-      -- Finite-reference consequence of C9's degenerate bound.
+      -- Finite-reference consequence of the degenerate bound.
       (2 < p.val → ∃ A : ℝ, 1 < A ∧
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
@@ -181,13 +181,13 @@ theorem wholeSpaceCompactBalayage_le_cumulative_singular
 Divergence of a stationary intrinsic series at a fixed positive height
 and fixed admissible constants implies divergence of the elliptic dyadic series.
 
-The reverse transfer uses the intrinsic Wiener terms (manuscript,
-`def:wiener`) and stationary-cylinder comparison (manuscript,
-`sec:g-rough-sec`), together with the dyadic density (manuscript,
-`eq:g-rough-dyadic-density`) and elliptic Wiener series (manuscript,
+The reverse transfer uses the intrinsic Wiener terms (the forthcoming revision of arXiv:2610.26466,
+`def:wiener`) and stationary-cylinder comparison (the forthcoming revision of arXiv:2610.26466,
+`sec:g-rough-sec`), together with the dyadic density (the forthcoming revision of arXiv:2610.26466,
+`eq:g-rough-dyadic-density`) and elliptic Wiener series (the forthcoming revision of arXiv:2610.26466,
 `eq:g-rough-elliptic-sum`). It applies in particular to divergence supplied
-by the criterion (manuscript, `thm:main`). The constants are in the range
-specified in the geometric examples (manuscript, `sec:g-examples`).
+by the criterion (the forthcoming revision of arXiv:2610.26466, `cor:intrinsic-wiener-intro`). The constants are in the range
+specified in the geometric examples (the forthcoming revision of arXiv:2610.26466, `sec:g-examples`).
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. Fix $`L\gt4`$ and $`C_*\gt0`$, and form the intrinsic data for the stationary cylinder $`D\times(-1,1)`$. If its intrinsic Wiener series is nonsummable at some fixed height $`a\gt0`$, then the elliptic Wiener-density series is nonsummable. Its $`k`$th term is $`\bigl(\mathrm{Cap}_{p,\mathrm{ell}}(D^c\cap\overline B_{2^{-k}})/(2^{-k})^{n-p}\bigr)^{1/(p-1)}`$, where $`\mathrm{Cap}_{p,\mathrm{ell}}`$ is whole-space elliptic capacity.
 
@@ -216,9 +216,9 @@ theorem not_summable_ellipticWienerDensity_of_intrinsic_stationary
 Divergence of the elliptic dyadic Wiener series implies divergence of the
 intrinsic Wiener series on the stationary cylinder at every positive height.
 
-Assumes the elliptic Wiener series diverges (manuscript,
+Assumes the elliptic Wiener series diverges (the forthcoming revision of arXiv:2610.26466,
 `eq:g-rough-elliptic-sum`) as the premise `hdiv`; this is the geometric step
-of (manuscript, `prop:g-rough-divergence`). This differs from the statement of `prop:g-rough-divergence`, whose premise is
+of (the forthcoming revision of arXiv:2610.26466, `prop:g-rough-divergence`). This differs from the statement of `prop:g-rough-divergence` (in the forthcoming revision of arXiv:2610.26466), whose premise is
 elliptic regularity of `0`.
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. Fix $`L\gt4`$ and $`C_*\gt0`$. If the elliptic Wiener-density series for $`D`$ is nonsummable, then for the stationary-cylinder intrinsic data with these constants, the intrinsic Wiener series is nonsummable at every height $`a\gt0`$.
@@ -247,10 +247,10 @@ theorem not_summable_intrinsicWienerTerm_stationary_of_ellipticWienerDivergence
 At an elliptically regular origin, the stationary intrinsic Wiener series
 diverges for every positive height at any fixed `L > 4` and `Cstar > 0`.
 
-Source (manuscript, `prop:g-rough-divergence`), in the setting of
-(manuscript, `sec:g-rough-sec`), with the terms from (manuscript,
+Source (the forthcoming revision of arXiv:2610.26466, `prop:g-rough-divergence`), in the setting of
+(the forthcoming revision of arXiv:2610.26466, `sec:g-rough-sec`), with the terms from (the forthcoming revision of arXiv:2610.26466,
 `def:wiener`). The constants are in the range specified in the geometric
-examples (manuscript, `sec:g-examples`).
+examples (the forthcoming revision of arXiv:2610.26466, `sec:g-examples`).
 
 Let $`n\ge2`$, $`2\lt p\lt n`$, and let $`D\subset\mathbb R^n`$ be bounded and open with $`0\in\partial D`$. Fix $`L\gt4`$ and $`C_*\gt0`$. If $`0`$ is elliptically regular for the $`p`$-Laplace problem in $`D`$, then for the stationary-cylinder intrinsic data with these constants, the intrinsic Wiener series is nonsummable at every height $`a\gt0`$.
 

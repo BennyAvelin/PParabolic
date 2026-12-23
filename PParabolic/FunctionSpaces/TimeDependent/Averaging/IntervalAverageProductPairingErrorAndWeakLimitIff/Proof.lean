@@ -10,8 +10,7 @@ public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Limit.FluxA
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.StrongApproximation
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.WeakConvergence
 
-/-! Proof of the interval-average error and weak-limit equivalence; see
-(manuscript, `bridge:averaging-pairing`). -/
+/-! Proof of the interval-average error and weak-limit equivalence. -/
 
 public section
 set_option autoImplicit false
@@ -24,8 +23,7 @@ open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 namespace PParabolic.Internal.TierA
 
 /-- The all-continuous-dual weak-limit equivalence for the shared
-partition-average witness; see (manuscript,
-`bridge:averaging-pairing`). -/
+partition-average witness. -/
 theorem interval_average_product_pairing_error_and_weak_limit_iff
     {n : ℕ} (p : Exponent) (D : Set (Space n)) (hb : Bornology.IsBounded D)
     {b T : ℝ} (hbt : b < T) {ι : Type*} (l : Filter ι)

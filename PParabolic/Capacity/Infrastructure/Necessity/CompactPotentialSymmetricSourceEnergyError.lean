@@ -1173,7 +1173,8 @@ noncomputable section
 open Set MeasureTheory Filter Wiener Wiener.Comparison Wiener.LocalEnergy.Weak
 open scoped Topology ENNReal
 namespace Wiener.Necessity
-/-- The symmetric source pairing has the R5XN energy-error bound. -/
+/-- The symmetrically time-smoothed pairing against the source measure is bounded by the
+gradient energy plus an error tending to zero with the smoothing width. -/
 theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_symmetric_source_energy_error
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val)
     (d : PParabolic.CapacityDatum n) (N : ℕ) (x0 : Fin N → PParabolic.Space n)

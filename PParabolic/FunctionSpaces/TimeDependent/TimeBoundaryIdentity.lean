@@ -263,8 +263,7 @@ private theorem scalarPrimitive_eq_intervalIntegral (hbt : b < T)
   apply integral_congr_ae
   exact Eventually.of_forall fun τ => (scalarDerivativeLift_coe g τ).symm
 
-/-- (manuscript, `supp:lem:initial-boundary`):
-For the original continuous H path, every scalar observation has the full
+/-- For the original continuous H path, every scalar observation has the full
 boundary formula against a C¹ test on the closed interval. -/
 theorem integral_inner_mul_deriv_eq_boundary_sub
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val) (hbt : b < T)
@@ -393,7 +392,7 @@ theorem integral_inner_mul_deriv_eq_boundary_sub
   rw [hTF, hbF] at hparts
   linarith
 
-/-- (manuscript, `supp:lem:initial-boundary`): When the C¹ test
+/-- When the C¹ test
 vanishes near the terminal time, the terminal boundary term is zero. -/
 theorem integral_inner_mul_deriv_of_vanish_near_terminal
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val) (hbt : b < T)

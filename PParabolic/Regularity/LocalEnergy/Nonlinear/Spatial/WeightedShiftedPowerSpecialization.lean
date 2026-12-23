@@ -29,9 +29,9 @@ namespace PParabolic.Regularity.Internal.LocalEnergy.Nonlinear.Spatial
 
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `bridge:weighted-power-test`; `bridge:localized-chain-rule`): specialize the
-weighted shifted-power estimate at the source exponents and absorb the factor `γ ≤ 1`,
-preserving the lower endpoint term. -/
+/-- For p > 2 in dimension at least one on a slab over a bounded open base, the nonnegative bounded
+p-Laplace energy data with measurable values and gradients and the stated cutoff give the
+specialized shifted-power flux bound, including the lower endpoint term. -/
 theorem exists_flux_power_bound_of_parameter_choice
     (p : Exponent) (hp2 : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀

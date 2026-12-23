@@ -22,7 +22,7 @@ open scoped Topology ContDiff
 
 namespace PParabolic.Internal.TierD
 
-/-- Zero extension from the physical open set (manuscript, `full:thm:weak-harnack`). -/
+/-- Zero extension from the physical open set. -/
 noncomputable def _root_.PParabolic.Analysis.extendByZero {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ))
     (f : {z : PParabolic.Space n × ℝ // z ∈ Q} → ℝ) :
@@ -91,7 +91,7 @@ private theorem _root_.PParabolic.Analysis.continuous_minorants_continuous {n : 
       · simp [f, PParabolic.Analysis.continuousMinorantsH, hyQ]
     exact (continuousAt_const (x := z) (y := (0 : ℝ))).congr_of_eventuallyEq hzero
 
-/-- (manuscript, `full:thm:weak-harnack`): Choose one compact exhaustion and
+/-- Choose one compact exhaustion and
 one pointwise increasing smooth cutoff sequence whose members are compactly
 supported in the open set and eventually equal one at each of its points. -/
 theorem _root_.PParabolic.Analysis.exists_monotone_smooth_cutoff_exhaustion {n : ℕ} (U : Set (PParabolic.Space n × ℝ))
@@ -127,8 +127,7 @@ theorem _root_.PParabolic.Analysis.exists_monotone_smooth_cutoff_exhaustion {n :
 
 /-- The fixed metric infima multiplied by one compact cutoff family give
 ambient continuous nonnegative minorants, compact support collars, monotone
-EReal convergence to `q`, and the pointwise bound by `q`; see (manuscript,
-`full:thm:weak-harnack`). -/
+EReal convergence to `q`, and the pointwise bound by `q`. -/
 theorem _root_.PParabolic.Analysis.exists_monotone_continuous_minorants_with_compact_support {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ)) (hQopen : IsOpen Q)
     (hQnonempty : Q.Nonempty)
@@ -263,7 +262,7 @@ theorem _root_.PParabolic.Analysis.exists_monotone_continuous_minorants_with_com
     exact ⟨hLcompact j, hLinterior j, interior_subset, hLQ j⟩
 
 
-/-- (manuscript, `full:thm:weak-harnack`): For the fixed continuous minorants
+/-- For the fixed continuous minorants
 and their compact collars, choose one nonnegative smooth obstacle sequence, its
 prescribed errors, and one finite ambient cap for each obstacle. -/
 theorem _root_.PParabolic.Analysis.exists_smooth_minorants_of_compactly_supported_minorants {n : ℕ}

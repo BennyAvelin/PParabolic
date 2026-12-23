@@ -239,10 +239,8 @@ private theorem continuous_weak_subparabolic {n : ℕ}
   change PParabolic.IsSuperparabolic p U (fun z => -(v z : EReal))
   exact PParabolic.IsSuperparabolic.congr_on hsuper hEq
 
-/-- Source
-
-The proof uses the smooth lifted Dirichlet representative and identifies all
-its closed sections with the one selected homogeneous semigroup. -/
+/-- On each time slice of the closed interval, the smooth lifted Dirichlet representative agrees
+almost everywhere in space with the selected homogeneous semigroup. -/
 theorem pure_zero_smooth_future {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p)

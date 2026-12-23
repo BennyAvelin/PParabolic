@@ -23,9 +23,8 @@ open PParabolic
 
 namespace PParabolic.Internal.TierC
 
-/-- Package the old 
-numerical and reception data together with the canonical producer identities
-needed by the singular and waiting branches. -/
+/-- The selected scales and reception constants, together with the identities used
+in the singular and waiting branches. -/
 structure C79SelectedFrame {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) where
   /-- The single selected scale. -/

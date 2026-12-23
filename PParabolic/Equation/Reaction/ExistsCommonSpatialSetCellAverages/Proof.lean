@@ -9,7 +9,7 @@ module
 public import PParabolic.Equation.Evolution.CellReaction
 public import PParabolic.Equation.Operator.Reaction.ScalarPrimitive
 
-/-! Proof of theorem `PParabolic.Equation.Reaction.exists_common_spatial_set_cell_averages` (manuscript, `supp:lem:cell-averages`).-/
+/-! Proof of theorem `PParabolic.Equation.Reaction.exists_common_spatial_set_cell_averages`. -/
 
 @[expose] public section
 noncomputable section
@@ -20,9 +20,9 @@ open scoped ENNReal Topology BigOperators
 namespace PParabolic.Internal.TierA
 open PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `supp:lem:cell-averages`): Assemble one spatial full set for all
-positive time intervals and all scalar values.
--/
+/-- For the jointly measurable representative with continuous, nonincreasing, bounded scalar
+sections, one measurable conull spatial set works for every nontrivial time interval and every
+scalar value in the cell-average identities. -/
 theorem exists_common_spatial_set_cell_averages
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     {b T : ℝ} (hbt : b < T)

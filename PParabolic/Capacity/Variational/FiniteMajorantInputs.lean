@@ -239,8 +239,8 @@ fixed-time Fubini output of positive time smoothing.
 -/
 /-- For every scalar representative, transport the obstacle order across the
 middle reflection, the reflected nonnegativity across both side pieces, and
-the time convolution mass back to the real line. The conclusion keeps the
-quantifiers `∀ j, ∀ i, ∀ τ, ∀ᵐ x`.
+the time convolution mass back to the real line. The slice bounds hold for every family
+index, every box, every time and almost every spatial point, in that order.
 -/
 theorem time_smoothed_box_slice_floor
     {n m : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)

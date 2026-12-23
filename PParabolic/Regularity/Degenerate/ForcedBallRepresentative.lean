@@ -22,7 +22,7 @@ open scoped ENNReal
 
 namespace PParabolic.Regularity.Internal.LocalEnergy.Degenerate
 
-/-- (manuscript, `full:degenerate-continuity`). The signed forced interior representative theorem
+/-- The signed forced interior representative theorem
 applies to the original energy and equation data. Its cylinder-subtype output is extended by
 zero outside the open cylinder; continuity and the closed bound are asserted only inside that
 cylinder. -/

@@ -16,7 +16,7 @@ public import PParabolic.Analysis.EssentialLowerLimit
 public import PParabolic.FunctionSpaces.Sobolev.QuantitativeSobolev.Balls
 public import PParabolic.Supersolutions.API.HasComparisonInitialTraceAtLeast
 
-/-! Proof module for the source-energy result (manuscript, `suff:persistence`). -/
+/-! Proof module for the source-energy result. -/
 
 @[expose] public section
 noncomputable section
@@ -25,7 +25,7 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Internal.TierB
 
-/-- `has_plateau_source_energy_of_energy_witness` (manuscript, `suff:persistence`): restrict
+/-- Restrict
 supplied full-energy data to each inner ball and shorter horizon, retaining their value and
 gradient representatives. -/
 theorem has_plateau_source_energy_of_energy_witness {n : ℕ} (hn : 2 ≤ n)

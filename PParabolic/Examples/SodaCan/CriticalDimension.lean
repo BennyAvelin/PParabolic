@@ -17,9 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
 
 /-! The logarithmic family for the critical case `p = n`, `l < p`, follows
-arXiv:2610.06497v1, main.tex:897–1219. The previously exposed `p < n`
-classification application was removed: v1's irregularity proof in this range
-is owned by SC4 and cannot serve this graph node. -/
+arXiv:2610.06497v1, §4.2. -/
 
 @[expose] public section
 
@@ -29,25 +27,7 @@ namespace PParabolic.Examples.SodaCan
 
 namespace CriticalDimension
 
-/-! The logarithmic profile and estimates are ported from the donor files
-`formal/SodaCan/CriticalDimension/{Calculus,Estimates,Residual,Family}.lean`
-and `formal/SodaCan/CriticalDimension.lean` at Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`. From `Calculus.lean` the copied
-declarations are `F`, `G`, `B`, `E`, `y₀`, `mu`, `rho`, `L`, `Y`, `W`,
-`profile`, `polynomial_bounds`, `parameter_bounds`, `coordinates`,
-`W_smooth`, `power_derivative_div`, `W_derivative`, `W_second`, `W_time`,
-and `profile_smooth`. From `Estimates.lean` they are `B_neg`, `B_bound`,
-`E_bound`, `E_negative_region`, `square_exp_bound`, `exponential_bound`,
-`time_radius_identity`, `profile_gradient_ne`, and `profile_laplacian`. From
-`Residual.lean` they are `K`, `scalar_ratio`, `small_y_ratio`,
-`amplitude_bound`, `profile_time_pos`, and `profile_residual`. From
-`Family.lean` they are `radius` (renamed `familyRadius`), `level` (renamed
-`familyLevel`), `familyMember`, `level_eq`, `radius_iff`, `localDomain`,
-`profile_bounds`, `cap_le_profile`, `familyMember_eq_min`,
-`familyMember_continuous`, `familyMember_positive`, `profile_origin_limit`,
-`familyMember_origin_limit`, and `familyMember_superparabolic`. The formulas
-and branch ranges are checked against arXiv:2610.06497v1, Theorem 4.2
-(main.tex:897–1219). -/
+/-! The logarithmic profile, derivative bounds, and residual estimates follow the proof of Theorem 4.2 (arXiv:2610.06497v1, §4.2). The family members cap the local profile at an index-dependent level. -/
 
 open Set Filter MeasureTheory
 open scoped Topology ContDiff
@@ -1286,15 +1266,7 @@ theorem familyMember_superparabolic {n : ℕ} (hn : 2 ≤ n)
     rw [← heq hzΘ]
     exact hcomp z hz
 
-/-! The index choice, boundary separation, and regularity assembly below port
-`formal/SodaCan/CriticalDimension.lean` at Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`. The copied declarations are
-`index` (renamed `familyIndex`), `index_bounds` (renamed
-`familyIndex_bounds`), `choose_index`, `boundary_limit`, `boundary_levels`,
-`barrierFamily` (renamed `critical_barrier_family`), and `regular` (renamed
-`critical_regular_unit`). Their estimates match the family-amplitude choice
-and boundary-growth steps at main.tex:990–997 and 1187–1218 of
-arXiv:2610.06497v1. -/
+/-! Choose the family parameters to make the capped profile large uniformly away from the origin. This gives the boundary separation in the proof of Theorem 4.2 (arXiv:2610.06497v1, §4.2). -/
 
 private noncomputable def familyIndex (p l : ℝ) (i : ℕ) : ℕ :=
   ⌈max 1 (K p l)⌉₊ + i + 1

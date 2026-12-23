@@ -10,8 +10,7 @@ public import PParabolic.FunctionSpaces.TimeDependent.TimeAverageApproximation
 public import PParabolic.Equation.Evolution.SpaceTimeDualOperators
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.UniformApproximation
 
-/-! Proof of the uniform time-average error estimate; see
-(manuscript, `supp:lem:cell-testing`). -/
+/-! Proof of the uniform time-average error estimate. -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -26,7 +25,7 @@ open PParabolic.FunctionSpaces.Internal.Evolution
 namespace PParabolic.Internal.TierA
 
 /-- The uniform-time-average error bound follows from the direct Sobolev
-estimate; see (manuscript, `supp:lem:cell-testing`). -/
+estimate. -/
 theorem eLpNorm_uniformTimeAverageProfile_sub_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (r : Exponent) {b T : ℝ} (hbt : b < T) {N : ℕ} (hN : 0 < N)

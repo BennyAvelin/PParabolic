@@ -68,8 +68,7 @@ private theorem metric_infimum_generic_kernel_nonneg {X : Type u}
   exact add_nonneg (metric_infimum_trunc_nonneg _ (hq _) j)
     (mul_nonneg (Nat.cast_nonneg _) dist_nonneg)
 
-/-- The generic metric-space infimum estimate; see
-(manuscript, `full:thm:weak-harnack`). -/
+/-- The generic metric-space infimum estimate. -/
 private theorem metric_infimum_generic_facts {X : Type u}
     [MetricSpace X] (hne : Nonempty X)
     (q : X → EReal) (hq : ∀ z, 0 ≤ q z) :
@@ -184,8 +183,7 @@ private def metricInfimumModelG {n : ℕ}
     (j : ℕ) (z : metricInfimumModelCarrier Q) : ℝ :=
   metricInfimumGenericG (metricInfimumModelQ Q q) j z
 
-/-- The fixed clipped metric infimum on the physical subtype; see
-(manuscript, `full:thm:weak-harnack`). -/
+/-- The fixed clipped metric infimum on the physical subtype. -/
 noncomputable def spaceTimeInfimalMinorant {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ))
     (q : {z : PParabolic.Space n × ℝ // z ∈ Q} → EReal) :
@@ -239,8 +237,9 @@ private theorem metric_infimum_model_eq_physical {n : ℕ}
   rw [metricInfimumModelG, metricInfimumGenericG,
     spaceTimeInfimalMinorant, hrange]
 
-/-- The physical sum-metric family and arbitrary metric-space infimum theorem;
-see (manuscript, `full:thm:weak-harnack`). -/
+/-- On a nonempty metric space, the clipped infima of a nonnegative function are nonnegative
+minorants, monotone in the index, and Lipschitz. On a nonempty open space-time set the same
+conclusions hold with the explicit sum metric. -/
 theorem spaceTimeInfimalMinorant_properties {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ)) (hQopen : IsOpen Q)
     (hQnonempty : Q.Nonempty)
@@ -324,8 +323,7 @@ theorem spaceTimeInfimalMinorant_properties {n : ℕ}
     · intro j z
       rfl
 
-/-- Named physical specialization of `spaceTimeInfimalMinorant_properties`;
-see (manuscript, `full:thm:weak-harnack`). -/
+/-- Named physical specialization of `spaceTimeInfimalMinorant_properties`. -/
 theorem spaceTimeInfimalMinorant_physical_properties {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ)) (hQopen : IsOpen Q)
     (hQnonempty : Q.Nonempty)
@@ -475,8 +473,7 @@ private theorem metric_infimum_limit_lower {n : ℕ}
   exact har.trans_le ((EReal.coe_le_coe_iff).2 hge)
 
 /-- The fixed infimal convolutions converge pointwise in the physical open
-subtype, including at values equal to `⊤`; see (manuscript,
-`full:thm:weak-harnack`). -/
+subtype, including at values equal to `⊤`. -/
 theorem tendsto_spaceTimeInfimalMinorant {n : ℕ}
     (Q : Set (PParabolic.Space n × ℝ)) (hQopen : IsOpen Q)
     (hQnonempty : Q.Nonempty)

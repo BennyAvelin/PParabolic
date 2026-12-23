@@ -11,7 +11,7 @@ public import PParabolic.Equation.Operator.Reaction.ScalarPrimitive
 public import Mathlib.MeasureTheory.Measure.NullMeasurable
 public import PParabolic.Equation.Operator.Reaction.MeasurableRepair
 
-/-! Proof of theorem `PParabolic.Equation.Reaction.exists_measurable_reaction_repair` (manuscript, `supp:lem:reaction-repair`).-/
+/-! Proof of theorem `PParabolic.Equation.Reaction.exists_measurable_reaction_repair`. -/
 
 @[expose] public section
 noncomputable section
@@ -21,9 +21,8 @@ open scoped ENNReal Topology BigOperators
 
 namespace PParabolic.Internal.TierA
 
-/-- (manuscript, `supp:lem:reaction-repair`): Assemble the common-set repair and
-signed-primitive outputs with shared witnesses.
--/
+/-- Assemble the common-set repair and
+signed-primitive outputs with shared witnesses. -/
 theorem exists_measurable_reaction_repair
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     (g : X → ℝ → ℝ) (M : ℝ)

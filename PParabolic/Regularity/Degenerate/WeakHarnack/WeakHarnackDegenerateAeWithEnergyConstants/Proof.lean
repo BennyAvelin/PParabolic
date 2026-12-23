@@ -23,7 +23,9 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Internal.TierD
 
-/-- `weakHarnack_degenerate_ae_with_energy_constants`, (manuscript, `full:thm:weak-harnack`). -/
+/-- In dimension at least two and for p > 2, the almost-everywhere weak Harnack estimate for
+nonnegative p-Laplace weak supersolutions on the buffered cylinder uses the constants of the
+bounded-energy estimates. -/
 theorem weakHarnack_degenerate_ae_with_energy_constants
     (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) :
     let B := @Regularity.LocalEnergy.Hot.spatialBall n

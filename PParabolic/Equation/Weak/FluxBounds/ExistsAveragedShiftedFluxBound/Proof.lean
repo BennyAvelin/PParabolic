@@ -11,7 +11,7 @@ public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.StrongAp
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Discrete.Flux
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.AveragedShiftedFlux
 
-/-! Proof of theorem `PParabolic.exists_averaged_shifted_flux_bound` (manuscript, `bridge:averaged-flux-bound`).-/
+/-! Proof of theorem `PParabolic.exists_averaged_shifted_flux_bound`. -/
 
 @[expose] public section
 
@@ -26,9 +26,8 @@ namespace PParabolic.Internal.TierA
 
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `bridge:averaged-flux-bound`): Assemble the arbitrary-cell join and
-common-constant norm estimates into the theorem.
--/
+/-- For p > 2 in dimension at least two on a slab with bounded open base, the shifted-flux cell
+averages obey the common-constant norm bound. -/
 theorem exists_averaged_shifted_flux_bound (p : Exponent) (hp2 : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (hn : 2 ≤ n)
       (D : Set (Space n)) (ho : IsOpen D) (hb : Bornology.IsBounded D)

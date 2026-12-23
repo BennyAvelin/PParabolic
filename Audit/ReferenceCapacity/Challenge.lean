@@ -499,7 +499,7 @@ open PParabolic.GeneralReference
 theorem _root_.PParabolic.Comparator.ReferenceCapacity.exists_potential_union_sub_le
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧
-    -- C8 compact obstacles, continued beyond the displayed finite top.
+    -- Compact obstacles, continued beyond the displayed finite top.
     (∀ (d : CapacityDatum n) (F : Set (Space n × ℝ))
       (hF : IsCompact F) (hFQ : F ⊆ cylinder d.toReferenceCylinder)
       (tstar : ℝ), (∀ z ∈ F, z.2 ≤ tstar) →
@@ -522,7 +522,7 @@ theorem _root_.PParabolic.Comparator.ReferenceCapacity.exists_potential_union_su
         Integrable w (volume.comap (Subtype.val : d.domain.carrier → Space n)) ∧
         (∫ x, w x ∂(volume.comap (Subtype.val : d.domain.carrier → Space n))) ≤
           (parabolicCapacity hn p (Or.inr hp) dF).toReal)) ∧
-    -- C8 continuous obstacles. The retained support need not lie below Q.top or tstar.
+    -- Continuous obstacles. The retained support need not lie below Q.top or tstar.
     (∀ (Q : ReferenceCylinder n) (h : ℝ) (hh : 0 < h)
       (ψ φ : ObstacleDatum Q.domain Q.bottom),
       Continuous ψ.function → Continuous φ.function →
@@ -601,7 +601,7 @@ theorem _root_.PParabolic.Comparator.ReferenceCapacity.exists_reception_saturati
         (p.val < 2 → ∀ x ∈ euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ cylinder d.toReferenceCylinder,
             c₀*q ≤ capacitaryPotential hn p hp d ⟨(x,t), hz⟩)) ∧
-      -- C7: every reference cylinder containing zero, both Wiener ranges.
+      -- Every reference cylinder containing zero, in both Wiener ranges.
       (∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
         (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
         let T : IntrinsicData n p := ⟨Θ, L, Cstar, hΘ, hbΘ, hzero, hL, hCstar, hLs⟩
@@ -622,7 +622,7 @@ theorem _root_.PParabolic.Comparator.ReferenceCapacity.exists_reception_saturati
               IsOpen O ∧ (0 : Space n × ℝ) ∈ O ∧ O ⊆ cylinder Q ∧ Disjoint O K ∧
               (∀ z : cylinder Q, z.val ∈ O → H-a ≤ capacitaryPotential hn p hp d z) ∧
               ContinuousOn (capacitaryPotential hn p hp d) (Subtype.val ⁻¹' O)) ∧
-      -- C9 singular clause: finite references only, no height reduction.
+      -- Singular range with finite references and no height reduction.
       (p.val < 2 →
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
@@ -636,7 +636,7 @@ theorem _root_.PParabolic.Comparator.ReferenceCapacity.exists_reception_saturati
         ∀ hz : (0 : Space n × ℝ) ∈ cylinder d.toReferenceCylinder,
           capacitaryPotential hn p hp d ⟨0, hz⟩ ≤
             min a (C * ∑ j ∈ Finset.Icc N m, intrinsicWienerTerm hn p hp T a ha j)) ∧
-      -- Finite-reference consequence of C9's degenerate bound.
+      -- Finite-reference consequence of the degenerate bound.
       (2 < p.val → ∃ A : ℝ, 1 < A ∧
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),

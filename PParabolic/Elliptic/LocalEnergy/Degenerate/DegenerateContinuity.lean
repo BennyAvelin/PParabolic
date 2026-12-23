@@ -1153,7 +1153,9 @@ private theorem exists_degenerate_full_closed_cylinder_uniform_modulus
     have hL' : 0<L := by rw [← hTL]; linarith
     exact (False.elim ((not_lt_of_ge (le_of_not_gt hL)) hL'))
 
-/-- Uniform continuity up to the closed cylinder boundary for bounded forced solutions. This relay preserves the private provider type. -/
+/-- In dimension at least two and for p > 2, obtain a closed-cylinder uniform continuity modulus for
+bounded energy solutions with essentially bounded, almost-everywhere strongly measurable forcing
+and the prescribed zero traces. -/
 theorem _root_.PParabolic.IsWeakForcedSolution.Internal.continuous_closure_uniform_modulus
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val)
     (R0 L F M : ℝ) (hR0 : 0 < R0) :

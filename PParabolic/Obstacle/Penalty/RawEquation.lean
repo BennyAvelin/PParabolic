@@ -26,10 +26,10 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Obstacle.Penalty
 
-/-- (manuscript, `subsec:penalization`) (manuscript, `full:degenerate-continuity`): for a fixed
-family, its finite horizon representative satisfies the signed raw forced equation with the
-unclipped. This is the finite horizon equation part of the interior continuity task; the global
-representative construction remains separate. -/
+/-- In dimension at least two and for p > 2, take a bounded nonnegative penalty family for a
+measurable continuous nonnegative bounded obstacle with the prescribed finite-horizon paths and
+raw gradients. Its value and gradient satisfy the raw forced equation with source `(j + 1) * (ψ
+- u j)₊` on that horizon (forthcoming revision of arXiv:2610.26466, `eq:penalty`). -/
 theorem isRawForcedWeakSolution_of_penalty {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b a : ℝ) (ha : 0 ≤ a)

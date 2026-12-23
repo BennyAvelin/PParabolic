@@ -28,8 +28,9 @@ local notation "H" => ValueLp D
 
 namespace PParabolic.Internal.TierA
 
-/-- `integral_equation_of_weak_strong_limits`, (manuscript, `supp:lem:test-limit`): combine the
-integrated limit equation with the common-time residual argument for the same supplied limits. -/
+/-- In dimension at least two, on a slab over a bounded open base, weak derivative and flux limits
+and a strong reaction limit in the conjugate Bochner spaces give both the integrated equation
+and the equation at common almost-everywhere times. -/
 theorem integral_equation_of_weak_strong_limits
     {b T : ℝ} (hbt : b < T)
     (ds : ℕ → Lp Vstar p.dual.q (timeMeasure b T))

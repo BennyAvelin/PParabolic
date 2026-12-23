@@ -75,7 +75,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.exists_annular
   have hsθtime : tsupport θ ⊆ Ioo b T := by
     intro t ht
     have h := hsθ ht
-    exact ⟨hbtime.trans h.1, h.2.trans hTtime⟩
+    exact ⟨hbtime.trans h.1, h.2.trans (by linarith only [hTtime])⟩
   have hcutsource : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T,
       χ y.1 * θ y.2.val ≠ 0 → f y = 0 := by
     filter_upwards [hsource] with y hy hne

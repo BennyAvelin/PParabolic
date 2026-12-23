@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 /- Uses the source-limit definitions from
-`PParabolic.Obstacle.Shifted.C29SourceLimits`. -/
+`PParabolic.Obstacle.Shifted.ShiftedObstacleLimitPassage.SourceLimits`. -/
 module
 public import PParabolic.Perron.Resolutivity.Argument.FCorrectionInterface
 public import PParabolic.Obstacle.Shifted.ShiftedObstacleLimitPassage.SourceLimits

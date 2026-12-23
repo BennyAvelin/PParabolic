@@ -27,11 +27,10 @@ variable {n : ℕ} {D : Set (Space n)} (hn : 2 ≤ n)
 local notation "V" => DirichletSpace hn p ho hb
 local notation "Vstar" => StrongDual ℝ V
 
-/-- (manuscript, `supp:lem:test-limit`): Form the actual time-dual residual from the
+/-- Form the actual time-dual residual from the
 supplied derivative, flux, and reaction classes. The residual has a strongly
 measurable conjugate-Lp representative, and its physical flux and reaction pairings
-hold for every spatial test on one common full-measure set of times.
--/
+hold for every spatial test on one common full-measure set of times. -/
 theorem exists_reaction_residual_representation
     {b T : ℝ} (_hbt : b < T)
     (d : Lp Vstar p.dual.q (timeMeasure b T))
@@ -106,13 +105,10 @@ end ReactionResidual
 section HomogeneousResidual
 open FunctionSpaces FunctionSpaces.Evolution
 
-/-- (manuscript, `nproof:homogeneous-replacement`), (manuscript,
-`bridge:negative-part-membership`), (manuscript, `bridge:weighted-power-test`):
-Build the space-time flux dual class from the supplied gradient sections and add
+/-- Build the space-time flux dual class from the supplied gradient sections and add
 the original derivative as an `Lp` class. The chosen representative is strongly
 measurable even though the raw derivative is only assumed `MemLp`. Its physical
-pairings share one full-measure time set before the spatial test is chosen.
--/
+pairings share one full-measure time set before the spatial test is chosen. -/
 theorem exists_homogeneous_residual_representation
     (p : Exponent) (_hp2 : 2 < p.val)
     {n : ℕ} (hn : 2 ≤ n)

@@ -294,11 +294,9 @@ private theorem truncation_profile {n : ℕ} (hn : 2 ≤ n)
     simpa only [ZeroMemClass.coe_zero, WithLp.zero_fst, Pi.zero_apply,
       hmax x hx] using hxzero
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): for the same canonical
-balayage representative, every positive truncation vanishes on one spatial boundary collar
-uniformly for all future times, and each finite horizon has a genuine zero-trace Sobolev
-profile. The proof uses the stationary Poisson cap, the initial zero strip, local Sobolev
-profiles, a compactly supported spatial cutoff, and the compact-support zero-trace conversion. -/
+/-- In dimension at least two and the Wiener exponent range, every positive truncation of the
+canonical balayage vanishes on a spatial collar uniformly for all future times and has a
+zero-trace Sobolev profile on every finite horizon. The stationary Poisson cap gives the collar. -/
 theorem obstacle_boundary_truncation {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)

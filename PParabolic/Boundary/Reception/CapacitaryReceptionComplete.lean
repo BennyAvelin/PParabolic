@@ -657,26 +657,29 @@ private theorem reception_degenerate_step4_continued_source
         (∀ x ∈ PParabolic.euclideanBall (2*L), 1 < U (x,-1)) ∧
         (∀ x ∈ PParabolic.euclideanBall (2*L), Tendsto (fun t : ℝ => U (x,t)) (𝓝[>] (-1:ℝ)) (𝓝 (U (x,-1)))) ∧
         (∀ x ∈ PParabolic.euclideanBall L, ∀ t ∈ Icc (-1:ℝ) (1/2), 1 ≤ U (x,t)) := by
-  obtain ⟨κ,L,C1,C2,Astar,C,hκ,hprovider,hL,hclock1,hclock2,_hC1,_hC2,_hAstar1,_hAstar2,hC,hStep2⟩ :=
-    PParabolic.Boundary.Internal.Reception.Degenerate.reception_step2_degenerate_neighborhood_source n hn p hp2
-  obtain ⟨Cmass,hCmass,htransfer⟩ := PParabolic.Boundary.Internal.Reception.Degenerate.reception_degenerate_source_mass_transfer n hn p hp2 L C hL hC
+  obtain ⟨κ,L,C,hκ,hL,hclock1,hclock2,hC,hforward⟩ :=
+    PParabolic.Boundary.Internal.Reception.Degenerate.reception_step3_degenerate_forward_source n hn p hp2
+  obtain ⟨Cmass,hCmass,htransfer⟩ :=
+    PParabolic.Boundary.Internal.Reception.Degenerate.reception_degenerate_source_mass_transfer n hn p hp2 L C hL hC
   refine ⟨κ,L,Cmass,hκ,hL,hclock1,hclock2,hCmass,?_⟩
-  intro a ha N hN F hFcompact hFsubset ψ hψsmooth hψF hψsupportInput hψbounds P U hsol hcont hshare hbottom hbounds Cstar hstar hmass
-  let hp := PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2
-  let ϕ := ψ
-  have hψsupport : tsupport ϕ ⊆ {y : PParabolic.Space n × ℝ | PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧
-      y.2 ∈ Icc (-33/8:ℝ) (-15/8)} := hψsupportInput
-  let P1 : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) (8*L)) (-5) 1 := P 1 (by norm_num)
-  have hP1 : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall (8*L))
-      (PParabolic.Analysis.isBounded_euclideanBall (8*L)) hp (by norm_num : (-5:ℝ)<1) 0
-      (fun x t v => (N:ℝ)*max (ϕ (x,t.val)-v) 0) P1 := hsol 1 (by norm_num)
-  have hcont1 : ContinuousOn U (PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1) := by
-    apply hcont.mono
-    intro y hy
-    exact ⟨subset_closure hy.1,hy.2.1⟩
-  have hshare1 : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
-      (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))]
-        (P1 t : PParabolic.Space n → ℝ) := hshare 1 (by norm_num)
+  intro a ha N hN F hFcompact hFsubset ψ hψsmooth hψF _hψsupport hψbounds P U hsol hcont hshare hbottom hbounds
+    Cstar hstar hmass
+  have hcontT (T : ℝ) (_hT : (-5:ℝ) < T) :
+      ContinuousOn U (PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) T) :=
+    hcont.mono (fun _ hy => ⟨subset_closure hy.1,hy.2.1⟩)
+  have hearlier : ∃ t ∈ Icc (-17/4:ℝ) (-7/4),
+      C < (∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, U (x,t)) := by
+    by_contra hnoTime
+    have hsmall : ∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+        (∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, U (x,t)) ≤ C := by
+      intro t ht
+      exact le_of_not_gt (fun hlarge => hnoTime ⟨t,ht,hlarge⟩)
+    have hmassle := htransfer a ha.le N hN ψ U hψsmooth F hFcompact hFsubset hψF hψbounds
+      P hsol hcontT hshare hsmall
+    exact (hstar.trans hmass).not_ge hmassle
+  obtain ⟨t,ht,hlarge⟩ := hearlier
+  have hOne : (-5:ℝ) < 1 := by norm_num
+  have hcont1 := hcontT 1 hOne
   have hUbound : ∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1,
       0 ≤ U y ∧ U y ≤ a := by
     intro y hy
@@ -687,39 +690,26 @@ private theorem reception_degenerate_step4_continued_source
       exact ⟨le_rfl,ha.le⟩
     · have ht' : (-5:ℝ) < y.2 := lt_of_le_of_ne hy.2.1 (Ne.symm ht)
       exact hbounds y ⟨hy.1,ht'⟩
-  obtain ⟨_V,_hVc,_hVs,_hEq,_hdisp,_hsteps,hsmallmass⟩ :=
-    hStep2 a ha.le N hN ϕ hψsmooth F hFcompact hFsubset hψF hψbounds P1 hP1 U hcont1 hshare1
-  have hreceiverSmallImpliesMass :
-      sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) ≤ 1 →
-      (∫ y, (N:ℝ)*max (ϕ y-U y) 0
-        ∂volume.restrict (PParabolic.euclideanBall (8*L) ×ˢ Ioi (-5:ℝ))) ≤ Cmass := by
-    intro hsmall
-    apply htransfer a ha.le N hN ϕ U hψsmooth F hFcompact hFsubset hψF hψbounds P hsol
-    · intro T hT
-      exact hcont.mono (fun y hy => ⟨subset_closure hy.1,hy.2.1⟩)
-    · exact hshare
-    · exact hsmallmass hsmall
-  have hnotSmall : ¬ (sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) ≤ 1) := by
-    intro hsmall
-    have hmassle := hreceiverSmallImpliesMass hsmall
-    change Cstar < ∫ y, (N:ℝ)*max (ϕ y-U y) 0
-      ∂volume.restrict (PParabolic.euclideanBall (8*L) ×ˢ Ioi (-5:ℝ)) at hmass
-    linarith only [hstar,hmass,hmassle]
-  have hrecv : ∀ x ∈ PParabolic.euclideanBall (n := n) (2*L), 1 < U (x,-1) := by
+  obtain ⟨τ,_htτ,hτ,_hstart,hpersist⟩ :=
+    hforward a ha.le N hN ψ hψsmooth F hFcompact hFsubset hψF hψbounds
+      (P 1 hOne) (hsol 1 hOne) U hcont1 (hshare 1 hOne) hUbound t ht hlarge
+  have htwo : ∀ x ∈ PParabolic.euclideanBall (n := n) (2*L), 2 ≤ U (x,-1) := by
     intro x hx
-    by_contra hnot
-    have hxle : U (x,-1) ≤ 1 := le_of_not_gt hnot
-    have hbd : BddBelow ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) := by
-      refine ⟨0,?_⟩
-      rintro y ⟨z,hz,rfl⟩
-      apply (hUbound (z,-1) ⟨?_,by norm_num⟩).1
-      exact hz.trans (by linarith only [hL] : 2*L < 8*L)
-    have hsmall : sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) ≤ 1 :=
-      (csInf_le hbd ⟨x,hx,rfl⟩).trans hxle
-    have hmassle := hreceiverSmallImpliesMass hsmall
-    change Cstar < ∫ y, (N:ℝ)*max (ϕ y-U y) 0
-      ∂volume.restrict (PParabolic.euclideanBall (8*L) ×ˢ Ioi (-5:ℝ)) at hmass
-    linarith only [hstar,hmass,hmassle]
+    exact hpersist x hx (-1) ⟨hτ.le,by norm_num⟩
+  have hnotSmall : ¬ (sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) ≤ 1) := by
+    let x₀ : PParabolic.Space n := fun _ => 0
+    have hzero : x₀ ∈ PParabolic.euclideanBall (2*L) := by
+      change PParabolic.spatialLength (fun _ : Fin n => (0:ℝ)) < 2*L
+      rw [PParabolic.Analysis.spatialLength_eq_norm,PParabolic.HilbertVec.ofVec_zero,norm_zero]
+      linarith only [hL]
+    have hInf : 2 ≤ sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) := by
+      apply le_csInf
+      · exact ⟨U (x₀,-1),x₀,hzero,rfl⟩
+      · rintro _ ⟨x,hx,rfl⟩
+        exact htwo x hx
+    exact ((by norm_num : (1:ℝ) < 2).trans_le hInf).not_ge
+  have hrecv : ∀ x ∈ PParabolic.euclideanBall (n := n) (2*L), 1 < U (x,-1) :=
+    fun x hx => (by norm_num : (1:ℝ) < 2).trans_le (htwo x hx)
   have htrace : ∀ x ∈ PParabolic.euclideanBall (n := n) (2*L),
       Tendsto (fun t : ℝ => U (x,t)) (𝓝[>] (-1:ℝ)) (𝓝 (U (x,-1))) := by
     intro x hx
@@ -734,83 +724,11 @@ private theorem reception_degenerate_step4_continued_source
     have ht : ContinuousAt (fun t : ℝ => U (x,t)) (-1) :=
       hc.comp (continuousAt_const.prodMk continuousAt_id)
     exact ht.tendsto.mono_left nhdsWithin_le_nhds
-  have hclip := PParabolic.Obstacle.Internal.Evolution.Penalty.literal_penalty_nonneg_and_clipped hn p (PParabolic.euclideanBall (8*L))
-    (PParabolic.Analysis.isOpen_euclideanBall (8*L)) (PParabolic.Analysis.isBounded_euclideanBall (8*L)) hp (-5) 1
-    (by norm_num) N ϕ P1 hP1
-  have hpen : PParabolic.Boundary.Internal.LocalEnergy.IsContinuousZeroDataPenalty hn p (PParabolic.euclideanBall (8*L))
-      (PParabolic.Analysis.isOpen_euclideanBall (8*L)) (PParabolic.Analysis.isBounded_euclideanBall (8*L)) hp (-5) 1
-      (by norm_num) N ϕ U := ⟨hcont1,P1,hclip.2,hshare1⟩
-  have hzero : ∀ x : PParabolic.Space n, ∀ t ∈ Ioo (-1:ℝ) 1, ϕ (x,t) = 0 := by
-    intro x t ht
-    apply image_eq_zero_of_notMem_tsupport
-    intro hmem
-    have hh := (hψsupport hmem).2.2
-    linarith only [ht.1,hh]
-  obtain ⟨Pr,z,d,hw,hrestartShare⟩ := PParabolic.Boundary.Internal.LocalEnergy.continuous_penalty_homogeneous_after hn p
-    (PParabolic.euclideanBall (8*L)) (PParabolic.Analysis.isOpen_euclideanBall _) (PParabolic.Analysis.isBounded_euclideanBall _) hp
-    (-5) 1 (by norm_num) (N:ℝ) ϕ U hpen (-1) (by norm_num) hzero
-  have hC : ContinuousOn U (PParabolic.euclideanBall (n := n) (8*L) ×ˢ Ioo (-1:ℝ) 1) :=
-    hcont1.mono (fun y hy => ⟨hy.1,by linarith only [hy.2.1],hy.2.2.le⟩)
-  have hmeas : AEStronglyMeasurable U (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure
-      (PParabolic.euclideanBall (n := n) (8*L)) (-1) 1) := by
-    rw [PParabolic.Regularity.LocalEnergy.Singular.Lower.cylinderMeasure_eq_restrict]
-    exact hC.aestronglyMeasurable ((PParabolic.Analysis.isOpen_euclideanBall _).prod isOpen_Ioo).measurableSet
-  obtain ⟨G,hraw,hpaths⟩ := PParabolic.Regularity.Internal.LocalEnergy.raw_data_of_shared_homogeneous_witness hn p
-    (PParabolic.Analysis.isOpen_euclideanBall _) (PParabolic.Analysis.isBounded_euclideanBall _) hp (by norm_num)
-    Pr z d hw U hmeas hrestartShare
-  have hsmall : PParabolic.euclideanBall (n := n) (2*L) ⊆ PParabolic.euclideanBall (8*L) := by
-    intro x hx
-    exact hx.trans (by linarith only [hL] : 2*L < 8*L)
-  have hraw' := PParabolic.IsWeakSupersolutionWith.restrict_open hraw
-    (Set.prod_mono hsmall subset_rfl)
-    ((PParabolic.Analysis.isOpen_euclideanBall (n := n) (2*L)).prod isOpen_Ioo)
-  have hpaths' : PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p hp
-      (PParabolic.euclideanBall (n := n) (2*L)) (-1) 1 U G := by
-    intro E hoE hbE hcE hE a c hsa hac hcS
-    exact hpaths E hoE hbE hcE (hE.trans hsmall) a c hsa hac hcS
-  have hL2 := PParabolic.Regularity.Internal.LocalEnergy.localL2Path_of_shared_hpath Pr U hsmall le_rfl le_rfl
-    (fun t => (hrestartShare t).symm)
-  have hbnd : ∃ M : ℝ, ∀ᵐ y ∂volume.restrict
-      (PParabolic.euclideanBall (n := n) (2*L) ×ˢ Ioo (-1:ℝ) 1), 0 ≤ U y ∧ U y ≤ M := by
-    refine ⟨a,?_⟩
-    filter_upwards [ae_restrict_mem
-      ((PParabolic.Analysis.isOpen_euclideanBall (n := n) (2*L)).prod isOpen_Ioo).measurableSet] with y hy
-    exact hUbound y ⟨hsmall hy.1,by linarith only [hy.2.1],hy.2.2.le⟩
-  have hinit : ∀ r : ℝ, 0 < r → r < 2*L →
-      ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall (n := n) r), 1 ≤ U (x,-1) := by
-    intro r _hr hrL
-    filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall (n := n) r).measurableSet] with x hx
-    exact (hrecv x (hx.trans hrL)).le
-  obtain ⟨_hae,_hslices,hcanonical⟩ := hprovider (2*L) (-1) 1 1 (by linarith only [hL])
-    (by norm_num) (by norm_num) U G hraw' hpaths' hL2 hbnd hinit
-  have hstop : min (1:ℝ) (-1+κ*1^(2-p.val)*(2*L)^p.val) = 1 := by
-    rw [Real.one_rpow,mul_one,min_eq_left]
-    linarith only [hclock2]
-  have hpoint : ∀ x ∈ PParabolic.euclideanBall (n := n) L, ∀ t ∈ Ioo (-1:ℝ) 1,
-      1 ≤ U (x,t) := by
-    intro x hx t ht
-    have hx2 : x ∈ PParabolic.euclideanBall (n := n) (2*L) :=
-      hx.trans (by linarith only [hL] : L < 2*L)
-    let y : PParabolic.euclideanBall (n := n) (2*L) ×ˢ Ioo (-1:ℝ) 1 := ⟨(x,t),hx2,ht⟩
-    have hrec : y.val ∈ PParabolic.euclideanBall ((2*L)/2) ×ˢ
-        Ioo (-1:ℝ) (min 1 (-1+κ*1^(2-p.val)*(2*L)^p.val)) := by
-      rw [hstop,show (2*L)/2=L by ring]
-      exact ⟨hx,ht⟩
-    have hh := hcanonical y hrec
-    have hC' : ContinuousOn U (PParabolic.euclideanBall (n := n) (2*L) ×ˢ Ioo (-1:ℝ) 1) :=
-      hC.mono (Set.prod_mono hsmall subset_rfl)
-    have hOpen : IsOpen (PParabolic.euclideanBall (n := n) (2*L) ×ˢ Ioo (-1:ℝ) 1) :=
-      (PParabolic.Analysis.isOpen_euclideanBall _).prod isOpen_Ioo
-    rw [PParabolic.Analysis.LocalEnergy.Singular.Lower.essLiminf_eq_of_continuousAt _ hOpen U y
-      ((hC' y.val y.property).continuousAt (hOpen.mem_nhds y.property))] at hh
-    exact EReal.coe_le_coe_iff.mp hh
-  have hclosed : ∀ x ∈ PParabolic.euclideanBall (n := n) L, ∀ t ∈ Icc (-1:ℝ) (1/2), 1 ≤ U (x,t) := by
-    intro x hx t ht
-    rcases eq_or_lt_of_le ht.1 with heq | hlt
-    · subst t
-      exact (hrecv x (hx.trans (by linarith only [hL] : L < 2*L))).le
-    · exact hpoint x hx t ⟨hlt,lt_of_le_of_lt ht.2 (by norm_num)⟩
-  exact ⟨hnotSmall,hrecv,htrace,hclosed⟩
+  refine ⟨hnotSmall,hrecv,htrace,?_⟩
+  intro x hx s hs
+  have hx2 : x ∈ PParabolic.euclideanBall (n := n) (2*L) :=
+    hx.trans (by linarith only [hL] : L < 2*L)
+  exact (by norm_num : (1:ℝ) ≤ 2).trans (hpersist x hx2 s ⟨hτ.le.trans hs.1,hs.2⟩)
 
 end Wiener.Reception.Degenerate
 
@@ -848,14 +766,14 @@ private theorem reception_step4_common_receiver
         ∂volume.restrict (PParabolic.euclideanBall (8*L) ×ˢ Ioi (-5:ℝ))) →
       ∀ x ∈ PParabolic.euclideanBall r, ∀ t ∈ Icc t₀ t₁, d ≤ U (x,t) := by
   rcases hp with ⟨hpLow,hpHigh⟩ | hp2
-  · obtain ⟨_m0,c₁,Cmass,C,η,_hm0,hc₁,hc₁one,hCmass,_hC,hη,hη4,_hloss,_hprofile,hstep⟩ :=
-      PParabolic.Boundary.Internal.Reception.Singular.reception_step4_singular_continued_source n hn p hpLow hpHigh
-    refine ⟨8,Cmass,1,-η,η,c₁/2,by norm_num,hCmass,by norm_num,by norm_num,
-      by linarith,by linarith,by linarith,?_,?_,?_⟩
+  · obtain ⟨_m0,c1,Cmass,_hm0,hc1,hc1half,hCmass,hstep⟩ :=
+      PParabolic.Boundary.Internal.Reception.Singular.reception_step4_singular_direct_source n hn p hpLow hpHigh
+    refine ⟨8,Cmass,1,-(1/8),1/8,c1,by norm_num,hCmass,by norm_num,by norm_num,
+      by norm_num,by norm_num,hc1,?_,?_,?_⟩
     · intro hbad
       linarith
     · intro _
-      exact ⟨rfl,rfl,η,c₁,hη,hη4,hc₁,hc₁one,rfl,rfl,rfl⟩
+      exact ⟨rfl,rfl,1/8,2*c1,by norm_num,by norm_num,by linarith,by linarith,rfl,rfl,by ring⟩
     · intro a ha N _hN F _hFcompact _hFsubset ψ hψsmooth _hψF hψsupport hψbounds
         hpE P U hsol hcont hshare _hbottom _hbounds Cstar hstar hmass
       have hR : (8:ℝ)*8=64 := by norm_num
@@ -863,7 +781,7 @@ private theorem reception_step4_common_receiver
       have hcont' : ∀ T, (-5:ℝ)<T → ContinuousOn U (PParabolic.euclideanBall ((8:ℝ)*8) ×ˢ Icc (-5:ℝ) T) := by
         intro T hT
         exact hcont.mono (fun z hz => ⟨subset_closure hz.1,hz.2.1⟩)
-      exact (hstep a ha N ψ U hψsmooth hψsupport hψbounds P hsol hcont' hshare Cstar hstar hmass).2.2
+      exact hstep a ha N ψ U hψsmooth hψsupport hψbounds P hsol hcont' hshare Cstar hstar hmass
 
   · obtain ⟨κ,L,Cmass,_hκ,hL,_hclock1,_hclock2,hCmass,hstep⟩ :=
       Wiener.Reception.Degenerate.reception_degenerate_step4_continued_source n hn p hp2

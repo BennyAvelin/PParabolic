@@ -64,6 +64,7 @@ public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.Poly
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.PolyInterface
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.RepDetail
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.SmoothCutoff
+public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.SmoothExtension
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.StoneWeierstrass
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.Translate
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.TranslationGradient

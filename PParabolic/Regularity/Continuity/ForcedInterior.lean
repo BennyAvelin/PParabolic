@@ -571,7 +571,7 @@ private theorem order_ae_of_path_sections {n : ℕ}
   exact (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff
     (D := D.carrier) (b := b) (T := T)).1 hrawOrderProd
 
-/-- (manuscript, `subsec:penalization`) (manuscript, `full:degenerate-continuity`): a fixed penalty
+/-- A fixed penalty
 family has continuous, bounded, monotone representatives on the open future cylinder. -/
 
 theorem exists_continuous_representative_of_penalty_forced_raw {n : ℕ} (hn : 2 ≤ n)

@@ -291,9 +291,9 @@ private theorem dc25_boundary_limit {n : ℕ} (hn : 2 ≤ n)
       dsimp [e] at hosc' ⊢
       linarith
 
-/-- The actual full-range Poisson minimizer has a representative continuous on
-the closure, with the original boundary values and the full positive-part
-decay packet at each boundary point. -/
+/-- In dimension at least two, on a bounded open Lipschitz domain with smooth boundary lift, the
+full-range Poisson minimizer has a representative continuous on the closure, with the original
+boundary values and the full positive-part decay bound at each boundary point. -/
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Dirichlet.db_dc25_continuous_boundary {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (D : Set (PParabolic.Space n)) (hD : IsOpen D)
     (hDb : Bornology.IsBounded D) (hDl : PParabolic.Analysis.HasLipschitzBoundary D)

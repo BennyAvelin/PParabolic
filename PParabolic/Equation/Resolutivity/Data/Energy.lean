@@ -23,10 +23,10 @@ open scoped ENNReal Topology
 
 namespace Wiener.Resolutivity.Data
 
-/-- The uniform whole-space resolvent energy estimate from `xe:energy`.
-The family `z` records the source slices in their original Sobolev classes;
-its second coordinate is the weak gradient of the fixed datum `G`. Thus `B`
-is exactly the supremum of the source gradient energies. -/
+/-- In dimension at least one, jointly continuous data with common compact spatial support, spatial
+and temporal Lipschitz bounds, and matching Sobolev slices of uniformly bounded gradient energy
+have a uniform squared L² resolvent error bound in terms of the supremum of those gradient
+energies. -/
 theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolvent_uniform_L2_energy
     {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent) {T Lx Lt : ℝ}
     (hT : 0 < T)

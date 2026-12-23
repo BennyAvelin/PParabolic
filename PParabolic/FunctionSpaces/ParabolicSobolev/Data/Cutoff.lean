@@ -51,4 +51,32 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Resolutivity.exists_spaceTime_
   exact ⟨G, hG, ⟨K, hK, hKzero⟩, hproductNear,
     ⟨C₀, C₁, C₂, C₃, hC, hGbound, hGgrad, hGtime, henergy⟩⟩
 
+/-- A smooth space-time function can be cut off in space to a smooth function with compact
+spatial support that agrees with it near `closure B(x, r) × [0, T]`; the spatial cutoff in Step 1
+of the proof of `lem:r-data`. -/
+theorem _root_.PParabolic.FunctionSpaces.Internal.Resolutivity.exists_spaceTime_smooth_cutoff
+    {n : ℕ} (x : PParabolic.Space n) (r T : ℝ)
+    {G₁ : PParabolic.Space n × ℝ → ℝ} (hG₁ : ContDiff ℝ (⊤ : ℕ∞) G₁) :
+    ∃ G : PParabolic.Space n × ℝ → ℝ,
+      ContDiff ℝ (⊤ : ℕ∞) G ∧
+      (∃ K : Set (PParabolic.Space n), IsCompact K ∧
+        ∀ t y, y ∉ K → G (y,t) = 0) ∧
+      (∀ᶠ z in 𝓝ˢ (closure ({y : PParabolic.Space n | PParabolic.spatialLength (y - x) < r}) ×ˢ Icc (0 : ℝ) T),
+        G z = G₁ z) := by
+  obtain ⟨χ, hχ, hχcompact, hχone⟩ :=
+    PParabolic.FunctionSpaces.Internal.exists_smooth_cutoff_near_ball_closure x r
+  refine ⟨fun z => χ z.1 * G₁ z, (hχ.comp contDiff_fst).mul hG₁,
+    ⟨tsupport χ, hχcompact.isCompact, ?_⟩, ?_⟩
+  · intro t y hy
+    change χ y * G₁ (y, t) = 0
+    rw [image_eq_zero_of_notMem_tsupport hy, zero_mul]
+  · apply eventually_nhdsSet_iff_forall.mpr
+    intro z hz
+    have hχlocal : ∀ᶠ y in 𝓝 z.1, χ y = 1 :=
+      (eventually_nhdsSet_iff_forall.mp hχone) z.1 hz.1
+    have hχlift : ∀ᶠ w in 𝓝 z, χ w.1 = 1 :=
+      continuous_fst.continuousAt.tendsto.eventually hχlocal
+    filter_upwards [hχlift] with w hw
+    rw [hw, one_mul]
+
 end Wiener.Resolutivity

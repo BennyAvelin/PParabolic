@@ -30,9 +30,9 @@ local notation "H" => ValueLp D
 
 namespace PParabolic.Internal.TierA
 
-/-- exists_weak_derivative_of_bounded_limits (manuscript, `supp:lem:weak-derivative`): assemble the
-supplied-family weak derivative conclusion from the common-limit, extraction, and identification
-steps. -/
+/-- In dimension at least two, with bounded open base and p > 2*n/(n+2), the supplied weak
+derivative identities, uniform bounds, affine-step gap and weak and strong value limits give a
+weakly convergent derivative subsequence with the common value limit as its primitive. -/
 theorem exists_weak_derivative_of_bounded_limits
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val)
     {b T : ℝ} (hbt : b < T)

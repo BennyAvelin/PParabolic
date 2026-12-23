@@ -495,12 +495,10 @@ end Wiener.LocalEnergy.Weak
 
 namespace PParabolic.Supersolutions.Internal.LocalEnergy.Weak
 
-/-- (manuscript, `full:thm:canonical-representative`), (manuscript,
-`full:thm:weak-harnack`): The one fixed representative is the literal essential
+/-- The one fixed representative is the literal essential
 lower limit on the original open carrier; it is nonnegative, lower semicontinuous,
 agrees with the source almost everywhere, and remains lower semicontinuous on each
-compactly contained open subcarrier.
--/
+compactly contained open subcarrier. -/
 theorem essLiminf_nonneg_and_lowerSemicontinuous_and_ae_eq {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (_hp : 2 < p.val) (U : Set (PParabolic.Space n × ℝ)) (hU : IsOpen U)
     (u : PParabolic.Space n × ℝ → ℝ)

@@ -15,19 +15,7 @@ public import PParabolic.Supersolutions.Comparison.ContinuousWeakBoxComparison
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
 
-/-! Native endpoint barriers from arXiv:2610.06497v1, main.tex:775–892.
-
-The profile and coefficient calculation follow the v1 proof.  The matching
-calculus and coefficient setup was adapted from donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Degenerate/Profile.lean`. The copied formulas correspond to
-`denominator`, `coefficient`, `radial`, `profile`, `denominator_bounds`,
-`coefficient_bounds`, `coefficient_balance`, `radial_bounds`,
-`radial_derivative`, `radial_second`, `radial_time`, `radial_smooth`,
-`profile_smooth`, `profile_laplacian`, `profile_residual_pos`, and
-`profile_strict_bounds`; the exported residual name is
-`profile_residual_positive`.
--/
+/-! The endpoint profile, its coefficient balance, and the residual estimate follow the proof of Theorem 4.1 (arXiv:2610.06497v1, §4.1). -/
 
 @[expose] public section
 

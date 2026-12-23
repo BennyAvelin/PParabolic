@@ -10,8 +10,7 @@ public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.StrongAp
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Limit.FluxAverageLimits
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.Banach
 
-/-! Proof of strong convergence for interval-average profiles; see
-(manuscript, `bridge:averaging-pairing`). -/
+/-! Proof of strong convergence for interval-average profiles. -/
 
 public section
 set_option autoImplicit false
@@ -24,8 +23,7 @@ open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 namespace PParabolic.Internal.TierA
 
 /-- Transfer arbitrary finite-cell contraction and strong convergence from the
-real interval to the open time subtype; see (manuscript,
-`bridge:averaging-pairing`). -/
+real interval to the open time subtype. -/
 theorem tendsto_interval_average_profile
     {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
     (q : ℝ≥0∞) (hq : 1 ≤ q) (hqfin : q ≠ ∞)

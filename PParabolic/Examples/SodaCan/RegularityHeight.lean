@@ -13,9 +13,9 @@ open scoped Topology
 
 namespace PParabolic.Examples.SodaCan
 
-/-- Source Perron regularity transports under the SC0 BB26 time dilation.
-The exponent guard is exactly the nonquadratic condition needed for the
-positive amplitude. -/
+/-- For p ≠ 2 in dimension at least two, positive time dilation preserves Perron regularity at the
+corresponding frontier point. On soda-can domains this gives the time-only case of
+arXiv:2604.27516v1, Lemma 3.6. -/
 theorem isPerronRegular_spaceTimeDilation_iff {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : p.val ≠ 2) {b : ℝ} (hb : 0 < b)
     (D : Set (PParabolic.Space n × ℝ))

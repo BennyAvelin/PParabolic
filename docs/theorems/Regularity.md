@@ -262,7 +262,7 @@ theorem PParabolic.IsWeakSupersolutionWith.of_tendsto_ae_bounded {n : ℕ} (hn :
 
 **Docstring**
 
-B1 helper: identify every interior slice of the original L2 energy path.
+Identify every interior slice of the original L2 energy path.
 
 Let $`D\subset\mathbb R^n`$ be bounded and open, $`b\lt T`$, and let $`V`$ be continuous on $`D\times(b,T)`$ with $`|V|\le M`$ there for some $`M\ge0`$. If an $`L^2(D)`$-continuous evolution path agrees almost everywhere in space with $`V(\cdot,t)`$ for almost every $`t\in(b,T)`$, then this agreement holds almost everywhere in space for every $`t\in(b,T)`$.
 
@@ -294,7 +294,7 @@ theorem PParabolic.continuous_representative_eq_hpath_every_slice
 
 **Docstring**
 
-B1 helper: identify the scalar representative with every supplied L1 slice.
+Identify the scalar representative with every supplied L1 slice.
 
 Let $`b\lt T`$, let $`V`$ be continuous on $`\mathbb R^n\times(b,T)`$, and let $`Q:[b,T)\to L^1(\mathbb R^n)`$ be continuous. If $`V(\cdot,t)=Q(t)`$ almost everywhere in space for almost every $`t\in(b,T)`$, then this equality holds almost everywhere in space for every $`t\in(b,T)`$.
 
@@ -359,7 +359,7 @@ theorem PParabolic.exists_continuous_ball_evolution_representative_Ioc
 
 **Docstring**
 
-B1 helper: gluing in space and time produces global scalar continuity.
+Gluing in space and time produces a globally continuous scalar representative.
 
 Let $`n\ge2`$ and $`p\gt 2`$. Suppose $`U,f,G`$ satisfy the local energy condition and the forced weak equation on $`\mathbb R^n\times(a,b)`$ for every finite interval $`a\lt b`$, with $`f\in L^\infty`$ on each such cylinder and $`|U|\le M`$ almost everywhere globally for some $`M\ge0`$. Then there is a globally continuous $`V:\mathbb R^n\times\mathbb R\to\mathbb R`$ equal to $`U`$ almost everywhere and satisfying $`|V|\le M`$ everywhere.
 
@@ -389,7 +389,7 @@ theorem PParabolic.exists_continuous_forced_global_representative
 
 **Docstring**
 
-B1 helper: one representative on an entire open whole-space slab.
+A continuous representative on an entire open whole-space slab.
 
 Let $`n\ge2`$, $`p\gt 2`$, $`b\lt T`$, and $`M\ge0`$. Suppose $`U,f,G`$ have finite local energy on $`\mathbb R^n\times(b,T)`$, satisfy the forced weak equation there, $`f\in L^\infty`$ on that cylinder, and $`|U|\le M`$ almost everywhere. Then there is $`V`$, continuous on $`\mathbb R^n\times(b,T)`$, equal to $`U`$ almost everywhere there and satisfying $`|V|\le M`$ at every point of the open slab.
 
@@ -420,7 +420,7 @@ theorem PParabolic.exists_continuous_forced_slab_representative
 
 **Docstring**
 
-lem:forced-waiting, interpreted on the continuous representative it constructs.
+lem:forced-waiting (in the forthcoming revision of arXiv:2610.26466), interpreted on the continuous representative it constructs.
 
 Let $`n\ge2`$ and $`p\gt 2`$. There are $`C,\varepsilon_0\gt 0`$, depending only on $`n,p`$, such that for $`0\lt \varepsilon\le\varepsilon_0`$ the following holds. Suppose $`U,f,G`$ have local energy and satisfy the forced weak equation on every finite time interval over $`\mathbb R^n`$; $`f\in L^\infty(\mathbb R^n\times\mathbb R)`$ is nonnegative and vanishes almost everywhere outside a compact set; $`0\le U\le M`$ almost everywhere; and $`U=0`$ almost everywhere before some time $`\tau`$. If, for every $`R\gt 0`$ and $`j\in\mathbb Z`$,
 
@@ -521,10 +521,6 @@ theorem exists_plateau_loss {n : ℕ} (_hn : 2 ≤ n)
 
 **Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(ii), energy-trace case.
 
-**Docstring**
-
-Source (manuscript, `suff:persistence`).
-
 Let $`n\ge2`$ and $`1\lt p\lt2`$. There is $`C=C(n,p)\gt0`$ such that for every center $`x_0`$, $`R,b\gt0`$, and $`s\lt S`$, a bounded nonnegative weak supersolution $`v`$ with gradient $`G`$ on $`B_R(x_0)\times(s,S)`$ satisfies
 
 ```math
@@ -552,7 +548,7 @@ theorem exists_plateau_loss_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
         0 ≤ v y ∧ v y ≤ M) →
       Regularity.Internal.LocalEnergy.HasPlateauSourceEnergy hn p R s S
         (fun y => v (x0+y.1,y.2)) (fun y => G (x0+y.1,y.2)) →
-      -- Deficit-trace premise (manuscript, `suff:persistence`).
+      -- Deficit-trace premise for the decay estimate.
       Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S (fun y => v (x0+y.1,y.2)) →
       ∀ z : spaceTimeCylinder (FunctionSpaces.quantitativePhysicalBall x0 R) s S,
         spatialLength (z.val.1-x0) ≤ R/2 →
@@ -565,15 +561,16 @@ theorem exists_plateau_loss_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
 
 **Audit status:** Comparator group: `Plateau`; included in the release axiom audit.
 
-**Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean#L28)
+**Source:** [`PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean`](../../PParabolic/Regularity/Degenerate/Plateau/ExistsPlateauPersistence.lean#L29)
 
 **Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.4(i).
 
 **Docstring**
 
 The two degenerate clauses share the same dimensional intrinsic constant.
-The bounded-weak clause uses its canonical representative; the comparison
-clause allows +infinity and has no height bound.
+The bounded-weak clause (the forthcoming revision of arXiv:2610.26466, `lem:persistence`) uses its canonical
+representative; the comparison clause (the superparabolic clause of
+arXiv:2610.26466v1, `lem:persistence`) allows +infinity and has no height bound.
 
 Let $`n\ge2`$. For each $`p\gt 2`$ there is $`\kappa=\kappa(n,p)\gt 0`$ with both conclusions below. A bounded nonnegative weak supersolution on $`B_R(x_0)\times(s,S)`$ whose initial trace is at least $`b\gt 0`$ satisfies $`\mathrm{ess\,liminf}_{\mathrm{loc}}v(x,t)\ge b`$ whenever $`|x-x_0|\lt R/2`$ and $`t\lt s+\kappa b^{2-p}R^p`$. Also, a nonnegative extended-real-valued superparabolic function on that cylinder whose truncation $`\min\{v,b\}`$ has initial trace at least $`b`$ in the sense of `HasInitialTraceAtLeast` satisfies $`v(x,t)\ge b`$ at every such point, with no upper bound assumed on $`v`$.
 
@@ -618,8 +615,8 @@ theorem exists_plateau_persistence {n : ℕ} (_hn : 2 ≤ n)
 **Docstring**
 
 The persistence estimate in the explicitly stated energy class, with a
-centre and raw initial traces (manuscript, `suff:persistence`). The general
-persistence lemma (manuscript, `lem:persistence`) also covers bounded weak
+centre and raw initial traces. The general
+persistence lemma (the forthcoming revision of arXiv:2610.26466, `lem:persistence`) also covers bounded weak
 supersolutions with an L² or almost-everywhere initial trace.
 
 Let $`n\ge2`$. For each $`p\gt2`$ there is $`\kappa=\kappa(n,p)\gt0`$ such that a bounded nonnegative weak supersolution $`v`$ with gradient $`G`$ on $`B_R(x_0)\times(s,S)`$ satisfies
@@ -649,7 +646,7 @@ theorem exists_plateau_persistence_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
         0 ≤ v y ∧ v y ≤ M) →
       Regularity.Internal.LocalEnergy.HasPlateauSourceEnergy hn p R s S
         (fun y => v (x0+y.1,y.2)) (fun y => G (x0+y.1,y.2)) →
-      -- Deficit-trace premise (manuscript, `suff:persistence`).
+      -- Deficit-trace premise for the persistence estimate.
       Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S (fun y => v (x0+y.1,y.2)) →
       ∀ z : spaceTimeCylinder (FunctionSpaces.quantitativePhysicalBall x0 R) s S,
         spatialLength (z.val.1-x0) < R/2 →
@@ -669,7 +666,7 @@ theorem exists_plateau_persistence_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
 
 **Docstring**
 
-lem:growth, stated on the supplied finite-mass continuous L1 path.
+lem:growth (in the forthcoming revision of arXiv:2610.26466), stated on the supplied finite-mass continuous L1 path.
 
 Let $`n\ge2`$ and $`p\gt 2`$. There are $`c_0,C_0\gt 0`$, depending only on $`n,p`$, with the following property. For $`T\gt 0`$, suppose $`U`$ and its gradient $`G`$ have $`p`$-energy on every ball cylinder $`B_R(0)\times(b,b+T)`$ and satisfy the forced equation with right-hand side $`f`$ on $`\mathbb R^n\times(b,b+T)`$. Assume $`f\in L^\infty`$ on this cylinder, $`f\ge0`$ almost everywhere, and $`f`$ vanishes almost everywhere outside a compact space-time set, and there is $`M\in\mathbb R`$ with $`0\le U\le M`$ almost everywhere. Let $`Q:[b,b+T)\to L^1(\mathbb R^n)`$ be continuous and agree almost everywhere with $`U(\cdot,t)`$ for every $`t\in(b,b+T)`$; put $`\nu=n+p/(p-2)`$,
 

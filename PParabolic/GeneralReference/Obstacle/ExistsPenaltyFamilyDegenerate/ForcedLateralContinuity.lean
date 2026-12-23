@@ -155,9 +155,10 @@ theorem forced_rep_zero_initial_strip {n : ℕ}
     ((hVcont j).mono hCsubset) continuousOn_const
   exact hzero hz
 
-/-- For the already selected energy family,
-interior representatives, and certified stationary Poisson cap, promote the
-AE cap estimate pointwise and build the zero extension for those same data. (manuscript, `lem:penalty`) (manuscript, `full:thm:degenerate-continuity`) -/
+/-- In dimension at least two and the degenerate range, for the continuous nonnegative bounded
+obstacle and the selected measurable bounded penalty family with continuous interior
+representatives, the stationary Poisson caps with zero lateral boundary values give pointwise
+bounds and zero lateral limits. -/
 theorem forced_lateral_continuity {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (_hpW : PParabolic.IsWienerExponent n p)
     (_hp2 : 2 < p.val) (D : PParabolic.GeneralReference.ReferenceDomain n)

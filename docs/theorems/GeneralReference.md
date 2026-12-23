@@ -181,7 +181,7 @@ theorem capacitaryPotential_characterization {n : ℕ} (hn : 2 ≤ n) (p : Expon
 
 **Docstring**
 
-C6: a general finite-reference potential lies below every nonnegative local majorant.
+The finite-reference potential lies below each nonnegative local superparabolic majorant that dominates the obstacle on the compact set.
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, and capacity data $`d=(D,b,T,h,K)`$ (where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$), let $`w`$ be an extended-real superparabolic function on $`D\times(b,T)`$. If $`w\ge0`$ throughout this cylinder and $`w\ge h`$ on $`K`$, then the capacitary potential of $`d`$ is at most $`w`$ at every point of the cylinder.
 
@@ -249,7 +249,7 @@ theorem capacitaryPotential_restriction_and_continuation {n : ℕ} (hn : 2 ≤ n
 
 **Docstring**
 
-For the capacity of an added time slice (manuscript, `lem:capacity-time-slice`),
+For the capacity of an added time slice (arXiv:2610.26466v1, `lem:capacity-time-slice`),
 the value at `T` is the canonical past value.
 
 For $`n\ge2`$, $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, let $`d=(D,b,T_0,h,K)`$ be capacity data, where $`D`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T_0`$, $`h\gt0`$, and $`K`$ is compact in $`D\times(b,T_0)`$, and choose $`T\in(b,T_0)`$ such that $`K\subset D\times(b,T)`$. Let $`F`$ be the closed Euclidean ball in $`\mathbb R^n`$ with center $`x_0`$ and radius $`\rho`$, assumed to lie in $`D`$. Form new capacity data $`e`$ by adding the time slice $`F\times\{T\}`$ to $`K`$, keeping the same domain, time endpoints, and height. Then $`\mathrm{Cap}(e)-\mathrm{Cap}(d)=\int_F\bigl(h-u_d(x,T)\bigr)\,dx`$, where $`u_d`$ is the real-valued capacitary potential, `parabolicCapacity` supplies $`\mathrm{Cap}`$, and the integral is with respect to spatial Lebesgue measure.
@@ -529,7 +529,7 @@ theorem existsUnique_obstaclePotential {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 **Docstring**
 
 The product-capacity lower bound applies to arbitrary compact spatial sets
-as in (manuscript, `lem:g-rough-product`).
+as in (the forthcoming revision of arXiv:2610.26466, `lem:g-rough-product`).
 
 For $`n\ge2`$ and $`2 \lt p \lt n`$, there is a constant $`c_0=c_0(n,p)\gt0`$ such that the following holds. Let $`Q=D\times(b,T)`$ be a reference cylinder, where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, and $`b\lt T`$. Let $`H\subset D`$ be compact, let $`a\gt0`$, and let $`[s,t]\subset(b,T)`$. Form capacity data $`d`$ with height $`a`$ and compact set $`H\times[s,t]`$. Then $`c_0a^{p-1}|[s,t]|\,\mathrm{cap}_p(H;D)\le\mathrm{Cap}(d)`$, where $`\mathrm{cap}_p(H;D)`$ is the elliptic $`p`$-capacity of $`H`$ relative to $`D`$.
 
@@ -579,7 +579,7 @@ theorem exists_eq_ofBall {n : ℕ} (d : CapacityDatum n) (R : ℝ) (hR : 0 < R)
 
 **Docstring**
 
-Same-set height comparison on every finite reference, for p > 2 (manuscript, `lem:height-capacity`).
+Same-set height comparison on every finite reference, for p > 2 (the forthcoming revision of arXiv:2610.26466, `lem:height-capacity`).
 
 For $`n\ge2`$ and $`p\gt2`$, there is a constant $`C=C(n,p)\gt0`$ such that, for every capacity datum $`d`$ of height $`H`$ (with bounded, connected, open spatial domain with Lipschitz boundary, bottom time $`b`$, top time $`T`$ with $`b\lt T`$, and compact set $`K\subset D\times(b,T)`$) and every $`h`$ with $`0\lt h\le H`$, the datum $`d_h`$ obtained by changing the height to $`h`$ satisfies both inequalities: $`\mathrm{Cap}(d_h)\le C\bigl((h/H)^{p-1}+(h/H)^{1/(p-1)}\bigr)\mathrm{Cap}(d)`$ and $`\mathrm{Cap}(d_h)\le C(h/H)^{1/(p-1)}\mathrm{Cap}(d)`$, where capacities are interpreted as nonnegative real numbers via `parabolicCapacity`.
 
@@ -608,8 +608,7 @@ theorem exists_parabolicCapacity_height_comparison
 
 **Docstring**
 
-C4: lem:penalty and s:penalty share this complete p > 2 general-domain family.
-The index j denotes the positive integer N = j+1.
+Bounded penalization on a general reference cylinder for p > 2. The index j denotes the positive integer N = j+1.
 
 Let $`n\ge2`$, $`p\gt2`$, and let $`Q=D\times(b,T)`$ be a reference cylinder, where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, and $`b\lt T`$. Let $`a\ge0`$, and let $`\psi`$ be a continuous, nonnegative, bounded, compactly supported obstacle whose topological support is contained in $`Q`$ and with $`\psi\le a`$ everywhere. Put $`\Omega=D\times(b,\infty)`$. For each integer $`j\ge0`$ and each horizon $`T'\gt b`$ there is an energy-class path $`w_{j,T'}`$ on $`D\times(b,T')`$ that solves $`\partial_t w-\mathrm{div}(|\nabla w|^{p-2}\nabla w)=(j+1)(\psi-w)_+`$ weakly with zero lateral (Dirichlet energy space) and initial data; it is the only such path in that class. There are continuous representatives $`u_j`$ on each $`\overline D\times[b,T']`$ and spatial gradients $`G_j`$ such that $`u_j`$ agrees with the path for almost every time and almost every spatial point, vanishes on the initial and lateral boundary, has zero reference values, and satisfies $`0\le u_j\le a`$ on $`\Omega`$. For every point of $`\Omega`$, $`u_j`$ is nondecreasing in $`j`$. Their limit $`U`$ is continuous on $`\overline D\times[b,\infty)`$, has zero reference values, agrees with the balayage of $`\psi`$ on $`\Omega`$, and $`u_j\to U`$ uniformly on every compact subset of $`\Omega`$. Each $`u_j`$ has coherent spatial gradient $`G_j`$, both $`u_j`$ and $`G_j`$ belong to $`L^p(\Omega)`$, and $`u_j,G_j\in L^p(D\times(b,T'))`$ for every $`T'\gt b`$, with $`G_j(\cdot,t)`$ the weak spatial gradient of $`u_j(\cdot,t)`$ for a.e. $`t`$. The limit $`U`$ is a weak supersolution with spatial gradient representative $`H`$; its weak integrand against every smooth compactly supported test function is integrable and has integral equal to that test function integrated against a finite regular measure $`\mu`$ on $`\Omega`$. The measures $`\nu_j`$, obtained by weighting space-time volume on $`\Omega`$ by $`f_j=(j+1)(\psi-u_j)_+`$, are finite and regular, supported in the topological support of $`\psi`$; each is the weak Riesz measure of $`u_j`$, and $`\mu`$ is also supported there. The measures $`\nu_j`$ converge to $`\mu`$ against every continuous compactly supported function on $`\Omega`$, and their total masses converge to $`\mu(\Omega)`$. If $`M_j=\int_\Omega f_j`$, then $`f_j`$ is integrable, $`M_j=\nu_j(\Omega)`$, and $`\int_\Omega|G_j|^p\le aM_j`$. There is a bound $`B\ge0`$ with $`M_j\le B`$ and $`\int_\Omega|G_j|^p\le aB`$ for every $`j`$. Finally, if $`a\gt0`$, let $`d`$ be the capacity datum on $`Q`$ with height $`a`$ and compact set the topological support of $`\psi`$; then for every $`j`$, $`M_j\le\mathrm{Cap}(d)`$ and $`\int_\Omega|G_j|^p\le a\,\mathrm{Cap}(d)`$, where $`\mathrm{Cap}(d)`$ is the parabolic capacity.
 
@@ -711,7 +710,7 @@ For $`n\ge2`$ and $`p\gt2`$, there is a constant $`C=C(n,p)\gt0`$ that works in 
 theorem exists_potential_union_sub_le
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧
-    -- C8 compact obstacles, continued beyond the displayed finite top.
+    -- Compact obstacles, continued beyond the displayed finite top.
     (∀ (d : CapacityDatum n) (F : Set (Space n × ℝ))
       (hF : IsCompact F) (hFQ : F ⊆ cylinder d.toReferenceCylinder)
       (tstar : ℝ), (∀ z ∈ F, z.2 ≤ tstar) →
@@ -734,7 +733,7 @@ theorem exists_potential_union_sub_le
         Integrable w (volume.comap (Subtype.val : d.domain.carrier → Space n)) ∧
         (∫ x, w x ∂(volume.comap (Subtype.val : d.domain.carrier → Space n))) ≤
           (parabolicCapacity hn p (Or.inr hp) dF).toReal)) ∧
-    -- C8 continuous obstacles. The retained support need not lie below Q.top or tstar.
+    -- Continuous obstacles. The retained support need not lie below Q.top or tstar.
     (∀ (Q : ReferenceCylinder n) (h : ℝ) (hh : 0 < h)
       (ψ φ : ObstacleDatum Q.domain Q.bottom),
       Continuous ψ.function → Continuous φ.function →
@@ -904,7 +903,7 @@ theorem parabolicCapacity_top_independent {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 
 **Docstring**
 
-C5: restriction of a bounded nonnegative source between arbitrary reference cylinders.
+Restricting a bounded nonnegative source to the compact set gives a mass at most its capacity in the smaller reference cylinder.
 
 For $`n\ge2`$ and $`p`$ in the range $`\frac{2n}{n+1}\lt p\lt2`$ or $`p\gt2`$, let $`A=D_A\times(b_A,T_A)`$ be a reference cylinder, where $`D_A\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary and $`b_A\lt T_A`$. Let $`d=(D,b,T,h,K)`$ be capacity data, where $`D\subset\mathbb R^n`$ is bounded, connected, open, and has Lipschitz boundary, $`b\lt T`$, $`h\gt0`$, and $`K`$ is compact with $`K\subset D\times(b,T)`$, and suppose $`D\times(b,T)\subset A`$. Suppose $`u,f`$ are real-valued, $`G`$ is vector-valued, with $`u,G\in L^p(A)`$ and $`G(\cdot,t)`$ the weak spatial gradient of $`u(\cdot,t)`$ on $`D_A`$ for almost every $`t\in(b_A,T_A)`$. Assume $`f\in L^\infty(A)`$ and, almost everywhere on $`A`$, $`f\ge0`$ and $`0\le u\le h`$. If for every smooth $`\varphi`$ compactly supported in $`A`$, the integral over $`A`$ of the weak integrand of $`(u,G)`$ against $`\varphi`$ equals $`\int_A f\varphi`$, then $`\int_K f\le\mathrm{Cap}(d)`$, the real-valued parabolic capacity of $`d`$.
 

@@ -48,10 +48,9 @@ namespace PParabolic.Internal.TierD.WeakHarnackDegenerateAeWithEnergyConstants
 
 section
 open Set MeasureTheory
-/-- (manuscript, `full:normalized-harnack-assembly`). On each inner cylinder from the shared
+/-- On each inner cylinder from the shared
 geometry, a nonnegative weak supersolution shifted by a nonnegative constant has one coherent
-raw witness, full spatial energy on that cylinder, and remains nonnegative almost everywhere.
--/
+raw witness, full spatial energy on that cylinder, and remains nonnegative almost everywhere. -/
 theorem isWeakSupersolution_add_const_on_inner_cylinder {n : ℕ} (p : PParabolic.Exponent) {R b c : ℝ}
     (geometry : InnerCylinderExhaustion n R b c)
     (u : PParabolic.Space n × ℝ → ℝ)
@@ -128,12 +127,11 @@ open Set MeasureTheory
 open scoped Topology ContDiff
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
-/-- (manuscript, `full:normalized-harnack-assembly`). For the fixed selected zero-initial penalty
-paths on an inner cylinder, compare their physical representatives with the original weak
-supersolution shifted by the prescribed smooth-obstacle error. The obstacle order uses the one
-ambient canonical essential lower representative, and the shifted supersolution's full spatial
-energy comes
--/
+/-- In dimension at least two and for p > 2, take the selected zero-initial inner-cylinder penalty
+paths for smooth nonnegative bounded obstacles supported compactly in the cylinder and lying
+below the shifted canonical representative. Their continuous physical representatives are almost
+everywhere at most the original nonnegative weak supersolution plus the prescribed obstacle
+error. -/
 theorem selected_penalty_paths_le_shifted_supersolution {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) {R b c : ℝ}
     (hR : 0 < R) (_hbc : b < c)
@@ -288,7 +286,7 @@ open Filter MeasureTheory Set
 open scoped Topology ContDiff
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
-/-- (manuscript, `full:normalized-harnack-assembly`). For the fixed continuous minorants, smooth
+/-- For the fixed continuous minorants, smooth
 obstacles, and selected penalty family on an inner cylinder, the actual continuous
 representatives are trapped between the minorants with vanishing error and the ambient canonical
 lower representative with vanishing error. This gives pointwise EReal convergence without
@@ -507,9 +505,9 @@ end
 section
 open Set MeasureTheory Filter
 open scoped Topology ContDiff
-/-- (manuscript, `full:normalized-harnack-assembly`). Keep the gradient produced by the selected
-evolution witness while transferring its raw value to the continuous representative sharing the
-same path. -/
+/-- In dimension at least two and for p > 2, for a smooth nonnegative bounded obstacle and the
+selected bounded nonnegative penalty value continuous on the closed cylinder, the same evolution
+gradient supplies the energy and raw positive-part forcing equation of the continuous value. -/
 theorem selected_penalty_paths_satisfy_positive_part_forcing {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val)
     (r b c a : ℝ) (_hr : 0 < r) (hbc : b < c) (ha : 0 ≤ a)
@@ -730,7 +728,7 @@ open Set MeasureTheory Filter
 open scoped Topology ContDiff
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
-/-- (manuscript, `full:normalized-harnack-assembly`): select one actual penalty position for each
+/-- Select one actual penalty position for each
 smooth obstacle and retain its coherent evolution data and its continuous closed-cylinder
 representative. -/
 theorem exists_selected_penalty_paths {n : ℕ} (hn : 2 ≤ n)
@@ -932,9 +930,10 @@ open Set MeasureTheory Filter
 open scoped Topology ContDiff ENNReal
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
-/-- (manuscript, `full:normalized-harnack-assembly`). For each already selected penalty, retain its
-witness profile and derivative while packaging the bounded interior Harnack data for the same
-continuous value and gradient. -/
+/-- In dimension at least two and for p > 2, package the bounded interior Harnack data for each
+selected penalty with a smooth nonnegative bounded obstacle and bounded nonnegative value
+continuous on the closed cylinder. The energy profile and derivative identify the same value and
+gradient. -/
 theorem selected_penalty_paths_energy {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val)
     (r b c : ℝ) (hr : 0 < r) (hbc : b < c)

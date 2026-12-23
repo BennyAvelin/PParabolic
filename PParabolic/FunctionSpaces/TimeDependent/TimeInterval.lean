@@ -109,8 +109,7 @@ end
 noncomputable section
 namespace PParabolic.FunctionSpaces.Evolution
 
-/-- A single time endpoint is null for the actual open-interval time measure;
-see (manuscript, `lem:e5-superposition`). -/
+/-- A single time endpoint is null for the actual open-interval time measure. -/
 theorem timeMeasure_preimage_singleton {b T a : ℝ} :
     PParabolic.FunctionSpaces.Evolution.timeMeasure b T {t | t.val = a} = 0 := by
   have hmeas : MeasurableSet {t : PParabolic.FunctionSpaces.Evolution.Time b T | t.val = a} :=

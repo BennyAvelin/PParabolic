@@ -315,8 +315,7 @@ private theorem backward_producer_test_spatial_gradient_zero
     (fun hy => hq (tsupport_fderiv_apply_subset ℝ
       (PParabolic.FunctionSpaces.Internal.basisVec i, 0) hy))
 
--- This export combines the normalized supremum transport and all short-horizon
--- clauses in one dependent package; 800000 heartbeats are needed for that target.
+-- The estimate gives normalized supremum transport and the short-horizon bounds.
 set_option maxHeartbeats 800000 in
 
 /-- Source-driven terminal dual-flux producer.

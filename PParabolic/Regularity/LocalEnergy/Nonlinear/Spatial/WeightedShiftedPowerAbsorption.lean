@@ -32,9 +32,10 @@ namespace PParabolic.Regularity.Internal.LocalEnergy.Nonlinear.Spatial
 
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `bridge:localized-chain-rule`): choose a constant from `p` and `β` alone, absorb
-the cutoff flux by pointwise Young, and retain the lower endpoint primitive after dropping the
-nonnegative upper endpoint primitive. -/
+/-- For p > 2 and 0 < β < 1 in dimension at least one, on a slab with bounded open base use the
+nonnegative bounded p-Laplace energy data with measurable values and gradients, a dual
+derivative and smooth cutoff. The weighted estimate retains the lower endpoint primitive after
+absorbing the cutoff flux by Young's inequality. -/
 theorem exists_weighted_power_bound_of_balance
     (p : Exponent) (hp2 : 2 < p.val) (β : ℝ) (hβ : 0 < β) (hβ1 : β < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (γ : ℝ) (hγ : 0 < γ)

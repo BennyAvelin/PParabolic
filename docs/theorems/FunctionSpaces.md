@@ -13,10 +13,6 @@
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:cell-testing`).
-
 Let $`E`$ be a complete normed real vector space, $`r\gt1`$, $`b\lt T`$, and $`N\ge1`$. Suppose $`v,v'\in L^r((b,T);E)`$ and $`v'`$ is the distributional time derivative of $`v`$, meaning that $`\int_b^T\phi'(t)v(t)\,dt=-\int_b^T\phi(t)v'(t)\,dt`$ for every $`\phi\in C_c^\infty((b,T))`$. If $`\bar v_N`$ is the profile equal on each of the $`N`$ equal subintervals to the time average of $`v`$ there, then $`\|\bar v_N-v\|_{L^r((b,T);E)}\le (T-b)N^{-1}\|v'\|_{L^r((b,T);E)}`$.
 
 ```lean
@@ -43,10 +39,6 @@ theorem eLpNorm_uniformTimeAverageProfile_sub_le
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/IntegralInnerIntervalAverageProduct.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/IntegralInnerIntervalAverageProduct.lean#L25)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:averaging-pairing`).
 
 Let $`p\gt1`$, let $`D\subset\mathbb R^n`$ be bounded, and let $`b\lt T`$. For a partition $`b=c_0\lt c_1\lt\cdots\lt c_N=T`$ with $`N\ge1`$, define $`I_k=(c_k,c_{k+1}]`$ and $`(\mathcal E f)(x,t)=\sum_{k=0}^{N-1}\mathbf 1_{I_k}(t)(c_{k+1}-c_k)^{-1}\int_{c_k}^{c_{k+1}}f(x,s)\,ds`$. For $`F\in L^{p'}(D\times(b,T);\mathbb R^n)`$ and $`\Phi\in L^p(D\times(b,T);\mathbb R^n)`$, where $`p'=p/(p-1)`$, both averages belong to their respective spaces, both pairings are integrable, and $`\int_{D\times(b,T)}\langle\mathcal EF,\Phi\rangle=\int_{D\times(b,T)}\langle F,\mathcal E\Phi\rangle`$.
 
@@ -81,10 +73,6 @@ theorem integral_inner_interval_average_product
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/IntervalAverageProductPairingErrorAndWeakLimitIff.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/IntervalAverageProductPairingErrorAndWeakLimitIff.lean#L25)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:averaging-pairing`).
 
 Let $`p\gt1`$, let $`D\subset\mathbb R^n`$ be bounded, and let $`b\lt T`$. Let $`\ell`$ be a filter on an index set $`\iota`$. For each $`j\in\iota`$, suppose $`b=c_{j,0}\lt\cdots\lt c_{j,N_j}=T`$ with $`N_j\ge1`$, and the largest cell length tends to zero along $`\ell`$; let $`\mathcal E_j`$ denote the spatially applied time-cell averaging operator for this partition, with each cell $`(c_{j,k},c_{j,k+1}]`$. If $`F_j\in L^{p\prime}(D\times(b,T);\mathbb R^n)`$ and $`\|F_j\|_{L^{p\prime}}\le M`$ for every $`j`$, then $`\mathcal E_jF_j\in L^{p\prime}`$ for every $`j`$, and for every $`\Phi\in L^p(D\times(b,T);\mathbb R^n)`$ the pairings $`\int\langle\mathcal E_jF_j-F_j,\Phi\rangle`$ tend to zero along $`\ell`$. Moreover, for every $`f\in L^{p\prime}(D\times(b,T);\mathbb R^n)`$, the averages $`\mathcal E_jF_j`$ converge weakly to $`f`$ along $`\ell`$ if and only if $`F_j`$ converge weakly to $`f`$ along $`\ell`$.
 
@@ -129,10 +117,6 @@ theorem interval_average_product_pairing_error_and_weak_limit_iff
 **Source:** [`PParabolic/FunctionSpaces/TimeDependent/Averaging/TendstoIntervalAverageProfile.lean`](../../PParabolic/FunctionSpaces/TimeDependent/Averaging/TendstoIntervalAverageProfile.lean#L25)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:averaging-pairing`).
 
 Let $`X`$ be a complete normed real vector space, $`1\le q\lt\infty`$, and $`b\lt T`$. Along a filter-indexed family of partitions of $`[b,T]`$ with strictly increasing nodes, endpoints $`b,T`$, and mesh tending to zero, let $`\mathcal E_jg`$ be the profile of time-cell averages of $`g`$. For each $`g\in L^q((b,T);X)`$, every $`\mathcal E_jg`$ belongs to $`L^q`$ with $`\|\mathcal E_jg\|_{L^q}\le\|g\|_{L^q}`$, and $`\|\mathcal E_jg-g\|_{L^q((b,T);X)}\to0`$.
 

@@ -38,8 +38,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_radius_e
   field_simp [hne]
   ring
 
-/-- At the intrinsic time, the flux scale is a structural power times mass.
-The statement keeps every radius and mass factor; no constant absorbs data. -/
+/-- At the intrinsic time, the powers of the radius cancel and the flux scale equals
+`c ^ (1 / (2 - p.val))` times the mass. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_intrinsic_scale_identity (n : ℕ) (p : PParabolic.Exponent) (hp : p.val < 2)
     {R m c : ℝ} (hR : 0 < R) (hm : 0 < m) (hc : 0 ≤ c) :
     (c * R^(p.val-(n:ℝ)*(2-p.val)) * m^(2-p.val))^(1/(2-p.val)) *

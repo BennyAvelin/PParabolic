@@ -366,7 +366,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.affine_ae_cylinde
   have h := PParabolic.Equation.Internal.LocalEnergy.Scaling.ae_affineSpaceTime_iff y s hr hτ D I P
   simpa only [Measure.prod_restrict, ← Measure.volume_eq_prod] using h
 
-/-- The source donor fraction survives a positive affine map and height normalization. -/
+/-- The source fraction of the initial region above the level survives a positive affine map and height normalization. -/
 private theorem affine_donor_fraction {n : ℕ} (y : PParabolic.Space n) (r M α : ℝ)
     (hr : 0 < r) (hM : 0 < M) (D : Set (PParabolic.Space n)) (u0 : PParabolic.Space n → ℝ)
     (hseed : ENNReal.ofReal α * volume D ≤ volume {x | x ∈ D ∧ M ≤ u0 x}) :
@@ -548,7 +548,7 @@ private theorem affine_l1_error_time_integrable {n : ℕ} (y : PParabolic.Space 
   filter_upwards [] with t
   exact (hspace t).symm
 
-/-- Intrinsic scaling, literal coordinate-cube traces, donor fractions and a.e. transport. -/
+/-- Intrinsic scaling, literal coordinate-cube traces, fraction of the initial region above the levels and a.e. transport. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.intrinsic_affine_carrier_trace {n : ℕ} (p : PParabolic.Exponent)
     (U : Set (PParabolic.Space n × ℝ)) (u : PParabolic.Space n × ℝ → ℝ)
     (hu : PParabolic.IsWeakSupersolution p U u) (y : PParabolic.Space n) (s M r : ℝ)

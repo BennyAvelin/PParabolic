@@ -45,6 +45,84 @@ private theorem lipschitz_intrinsic_time_tendsto_zero_singular :
     (by norm_num : (0 : ℝ) ≤ (2 : ℝ)⁻¹)
     (by norm_num : (2 : ℝ)⁻¹ < 1)
 
+/-- For `1 / p ≤ γ` the graph-displacement ratio `M (4 s_j)^γ / r_j(q)` is bounded by
+`4^γ M q^((2 - p) / p)`, uniformly in `j`, because `s_j ≤ 1`; proof of
+`prop:g-lipschitz-singular` (forthcoming revision of arXiv:2610.26466). -/
+private theorem lipschitz_singular_displacement_ratio_le {n : ℕ}
+    (p : PParabolic.Exponent)
+    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)
+    (M γ q : ℝ) (hM : 0 ≤ M) (hγ : 1 / p.val ≤ γ)
+    (j : ℕ) (hj : 1 ≤ j) (hq : 0 < q) :
+    M * (4 * PParabolic.intrinsicTime j) ^ γ / PParabolic.intrinsicRadius p j q hq ≤
+      4 ^ γ * M * q ^ ((2 - p.val) / p.val) := by
+  have hγpos : 0 < γ := (one_div_pos.mpr p.pos).trans_le hγ
+  have hspos := (PParabolic.Equation.Internal.Sufficiency.intrinsic_radius_identity p j q hq).1
+  have hsle : PParabolic.intrinsicTime j ≤ 1 := by
+    change (2 : ℝ)⁻¹ ^ j ≤ 1
+    exact pow_le_one₀ (by norm_num) (by norm_num)
+  have htimePow : PParabolic.intrinsicTime j ^ (γ - 1 / p.val) ≤ 1 :=
+    Real.rpow_le_one hspos.le hsle (sub_nonneg.mpr hγ)
+  have hfactor : 0 ≤ 4 ^ γ * M * q ^ ((2 - p.val) / p.val) :=
+    mul_nonneg (mul_nonneg (Real.rpow_nonneg (by norm_num) γ) hM) (Real.rpow_nonneg hq.le _)
+  rw [PParabolic.Examples.Internal.Examples.lipschitz_displacement_ratio p (Or.inl hp)
+    M γ q hM hγpos j hj hq, show -(p.val - 2) / p.val = (2 - p.val) / p.val by ring]
+  exact mul_le_of_le_one_right hfactor htimePow
+
+/-- For a fixed increment `q` with `4^γ M q^((2 - p) / p) ≤ 1 / 4`, every sufficiently late test
+cylinder of a singular Lipschitz graph domain has its closure in the intrinsic test set
+`K_{j,q}`; proof of `prop:g-lipschitz-singular` (forthcoming revision of arXiv:2610.26466). -/
+theorem _root_.PParabolic.Examples.Internal.Lipschitz.lipschitz_singular_tail_conductor {n : ℕ}
+    (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)
+    (Θ : Set (PParabolic.Space n × ℝ)) (O : PParabolic.Space n ≃ₗ[ℝ] PParabolic.Space n)
+    (hO : ∀ x, PParabolic.spatialLength (O x) = PParabolic.spatialLength x)
+    (ρ duration M γ : ℝ) (hρ : 0 < ρ) (hDuration : 0 < duration)
+    (hM : 0 ≤ M) (hγ : 1 / p.val ≤ γ) (hγ1 : γ ≤ 1)
+    (f : PParabolic.Space (n - 1) → ℝ → ℝ) (hf0 : f 0 0 = 0)
+    (hmod : PParabolic.Examples.Internal.Examples.lipschitzGraphModulus ρ duration M γ f)
+    (hgraph : PParabolic.Examples.Internal.Examples.lipschitzGraphRepresentation hn Θ O ρ duration f)
+    (q : ℝ) (hq : 0 < q)
+    (hsmall : 4 ^ γ * M * q ^ ((2 - p.val) / p.val) ≤ 1 / 4) :
+    ∃ j₀ : ℕ, 1 ≤ j₀ ∧
+      ∀ data : PParabolic.IntrinsicData n p, data.theta = Θ →
+      ∀ j : ℕ, j₀ ≤ j → ∃ y : PParabolic.Space n,
+        closure (PParabolic.Examples.euclideanBallAt y
+            ((1 / (8 * (1 + M))) * PParabolic.intrinsicRadius p j q hq)) ⊆
+          PParabolic.euclideanBall (PParabolic.intrinsicRadius p j q hq) ∧
+        closure (PParabolic.Examples.euclideanBallAt y
+            ((1 / (8 * (1 + M))) * PParabolic.intrinsicRadius p j q hq)) ×ˢ
+          Icc (-4 * PParabolic.intrinsicTime j) (-2 * PParabolic.intrinsicTime j) ⊆
+            PParabolic.intrinsicTestSet data j q hq := by
+  have hradiusLimit :=
+    (PParabolic.Examples.Internal.Examples.power_domain_radius_monotonicity hn p (Or.inl hp)).1 q hq
+  have hradiusEventually : ∀ᶠ j : ℕ in atTop,
+      PParabolic.intrinsicRadius p j q hq < ρ :=
+    hradiusLimit.eventually (Iio_mem_nhds hρ)
+  have htimeEventually : ∀ᶠ j : ℕ in atTop, 4 * PParabolic.intrinsicTime j < duration := by
+    filter_upwards [lipschitz_intrinsic_time_tendsto_zero_singular.eventually
+      (Iio_mem_nhds (show 0 < duration / 4 from div_pos hDuration (by norm_num)))] with j hj
+    change PParabolic.intrinsicTime j < duration / 4 at hj
+    exact (lt_div_iff₀' (by norm_num : (0 : ℝ) < 4)).1 hj
+  obtain ⟨jbase, hjbase⟩ :=
+    Filter.eventually_atTop.1 (hradiusEventually.and htimeEventually)
+  refine ⟨max jbase 1, le_max_right _ _, ?_⟩
+  intro data hdata j hj
+  obtain ⟨hradius, htime⟩ := hjbase j ((le_max_left jbase 1).trans hj)
+  have hjpositive : 1 ≤ j := (le_max_right jbase 1).trans hj
+  have hratio :=
+    (lipschitz_singular_displacement_ratio_le p hp M γ q hM hγ j hjpositive hq).trans hsmall
+  have hradiusPos :=
+    (PParabolic.Equation.Internal.Sufficiency.intrinsic_radius_identity p j q hq).2.1
+  have hdisplacement : M * (4 * PParabolic.intrinsicTime j) ^ γ ≤
+      PParabolic.intrinsicRadius p j q hq / 4 := by
+    simpa only [div_mul_eq_mul_div₀, one_mul] using (div_le_iff₀ hradiusPos).mp hratio
+  have hgraph' : PParabolic.Examples.Internal.Examples.lipschitzGraphRepresentation
+      hn data.theta O ρ duration f := hdata.symm ▸ hgraph
+  refine ⟨(-(PParabolic.intrinsicRadius p j q hq / 2)) •
+    O (PParabolic.Examples.Internal.Examples.graphLastUnit hn), ?_⟩
+  exact PParabolic.Examples.Internal.Examples.lipschitz_graph_conductor hn p (Or.inl hp) data O hO
+    ρ duration M γ hρ hDuration hM hγ hγ1 f hf0 hmod hgraph' j q hq hradius htime hdisplacement
+
 /-- In the singular range, a fixed multiple q = eta_sigma a gives the
 rotated closed ball below every graph with gamma > 1/p, on a tail that works
 for every intrinsic datum on the graph domain.
@@ -170,6 +248,38 @@ theorem _root_.PParabolic.Examples.Internal.Examples.lipschitz_singular_q_superc
     j q hq hradius' htime' hdisplacement
   dsimp only at hconductor ⊢
   exact ⟨hratio'.le, hradius', htime', hconductor.1, hconductor.2⟩
+
+/-- One fixed increment `0 < q ≤ c` with `4^γ M q^((2 - p) / p) ≤ 1 / 4`, chosen independently of
+`j` and of whether `γ = 1 / p`; proof of `prop:g-lipschitz-singular` (forthcoming revision of
+arXiv:2610.26466). -/
+theorem _root_.PParabolic.Examples.Internal.Lipschitz.lipschitz_singular_exists_fixed_q
+    (p : PParabolic.Exponent) (hp2 : p.val < 2) (M γ c : ℝ) (hM : 0 ≤ M) (hc : 0 < c) :
+    ∃ q : ℝ, 0 < q ∧ q ≤ c ∧ 4 ^ γ * M * q ^ ((2 - p.val) / p.val) ≤ 1 / 4 := by
+  let κ : ℝ := 4 ^ γ * M
+  have hκ : 0 ≤ κ := mul_nonneg (Real.rpow_nonneg (by norm_num) γ) hM
+  have hgap : 0 < 2 - p.val := sub_pos.mpr hp2
+  have hδ : 0 < (2 - p.val) / p.val := div_pos hgap p.pos
+  let b : ℝ := 1 / (4 * (1 + κ))
+  have hden : 0 < 4 * (1 + κ) := by positivity
+  have hb : 0 < b := one_div_pos.mpr hden
+  let q₀ : ℝ := b ^ (p.val / (2 - p.val))
+  have hq₀ : 0 < q₀ := Real.rpow_pos_of_pos hb _
+  have hexp : p.val / (2 - p.val) * ((2 - p.val) / p.val) = 1 := by
+    field_simp [hgap.ne', p.pos.ne']
+  have hq₀pow : q₀ ^ ((2 - p.val) / p.val) = b := by
+    dsimp only [q₀]
+    rw [← Real.rpow_mul hb.le, hexp, Real.rpow_one]
+  let q := min c q₀
+  have hq : 0 < q := lt_min hc hq₀
+  have hqpow : q ^ ((2 - p.val) / p.val) ≤ b := by
+    rw [← hq₀pow]
+    exact Real.rpow_le_rpow hq.le (min_le_right c q₀) hδ.le
+  have hκb : κ * b ≤ 1 / 4 := by
+    change κ * (1 / (4 * (1 + κ))) ≤ 1 / 4
+    rw [mul_one_div]
+    apply (div_le_iff₀ hden).2
+    linarith
+  exact ⟨q, hq, min_le_left c q₀, (mul_le_mul_of_nonneg_left hqpow hκ).trans hκb⟩
 
 /-- At the critical singular exponent, choose q using only a, n, p, M, and
 C_*. For every graph with those parameters, the corresponding closed balls lie

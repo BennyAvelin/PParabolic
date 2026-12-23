@@ -17,7 +17,7 @@
 
 Proposition 2.4 of Avelin and Parviainen.
 
-Source arXiv:2610.06497v1, `prop:comparison`, main.tex:498-509.
+Source arXiv:2610.06497v1, `prop:comparison`.
 
 For a bounded, nonempty open domain and a comparison time $`T`$, if the upper boundary limit of a subparabolic function is finite from above and lies below the lower boundary limit of a superparabolic function at every boundary point before $`T`$, and the latter is finite from below, then the subparabolic function lies below the superparabolic function throughout the domain before $`T`$.
 
@@ -42,10 +42,6 @@ theorem comparison_before {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
 **Source:** [`PParabolic/Comparison/Weak/NegativePart/ExistsNegativePartTest.lean`](../../PParabolic/Comparison/Weak/NegativePart/ExistsNegativePartTest.lean#L26)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:negative-part-membership`).
 
 Let $`n\ge2`$, $`p\gt2`$, $`D\subset\mathbb R^n`$ open and bounded, $`b\lt T`$, $`V`$ the Dirichlet space on $`D`$, and $`H=L^2(D)`$. Let $`U,Z`$ be continuous $`H`$-valued paths on $`[b,T]`$. Let $`u\in L^p((b,T);W^{1,p}(D))`$ and $`z\in L^p((b,T);V)`$. Suppose that for a.e. $`t\in(b,T)`$: $`u(t)=U(t)`$ a.e. in $`D`$, $`z(t)=Z(t)`$ in $`H`$, and $`U(t)\ge0`$ a.e. in $`D`$. Suppose also that $`Z(b)=0`$.
 
@@ -98,10 +94,6 @@ theorem exists_negative_part_test
 **Source:** [`PParabolic/Comparison/Weak/NegativePart/NonnegOfHomogeneousAndNonnegativeLift.lean`](../../PParabolic/Comparison/Weak/NegativePart/NonnegOfHomogeneousAndNonnegativeLift.lean#L26)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:negative-part-membership`).
 
 Let $`n\ge2`$, $`p\gt2`$, $`D\subset\mathbb R^n`$ open and bounded, and $`b\lt T`$. Write $`V=W^{1,p}_0(D)`$ with the gradient norm and $`H=L^2(D)`$. Let $`U,Z\in C([b,T];H)`$, $`u\in L^p((b,T);W^{1,p}(D))`$, and $`z\in L^p((b,T);V)`$. Suppose that for a.e. $`t\in(b,T)`$, $`u(t)=U(t)`$ a.e. in $`D`$, $`z(t)=Z(t)`$ in $`H`$, and $`U(t)\ge0`$ a.e. in $`D`$, and that $`Z(b)=0`$. Let $`d\in L^{p'}((b,T);V^*)`$. Suppose that for every $`\phi\in V`$ and every smooth $`\psi`$ compactly supported in $`(b,T)`$,
 

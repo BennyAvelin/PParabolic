@@ -277,8 +277,9 @@ namespace Wiener.LocalEnergy.Degenerate
     ∫⁻ a in Ioo 0 h, eLpNorm (fun x => u (x,t+direction*a)-u (x,t)) 2
       (volume.restrict D)) (𝓝[>] 0) (𝓝 0)
 
-/-- A nonnegative donor slice loses the donor's entire quadratic deficit.
-The estimate uses genuine finite integrals and preserves the strict donor. -/
+/-- For a nonnegative almost-everywhere strongly measurable slice on a finite measure space, the
+deficit from a positive level vanishes on the strict superlevel set, giving integrability and
+the stated quadratic deficit bound from the superlevel measure. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_level_donor_quadratic_bound {α : Type*} [MeasurableSpace α]
     (mu : Measure α) [IsFiniteMeasure mu] (f : α → ℝ) (A : ℝ≥0∞) (hA : A ≠ ∞) {gamma k : ℝ}
     (hk : 0 < k) (hg : 0 ≤ gamma)
@@ -342,8 +343,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.nonneg_righ
   exact Wiener.LocalEnergy.Degenerate.nonneg_of_averaged_l2_trace (volume.restrict D) (fun x => u (x,s))
     (fun z => u (z.1,s+z.2)) (top-s) (sub_pos.mpr hst) hm.1 hgood ht
 
-/-- The donor and exact Euclidean shell give the source initial energy budget.
-No cutoff or PDE inequality is assumed here. -/
+/-- In dimension at least two, a nonnegative value on the buffered region with a right L² initial
+slice and the prescribed superlevel fraction has an integrable squared deficit on the enlarged
+ball, bounded by the superlevel measure and Euclidean shell volume. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_level_initial_shell_energy {n : ℕ} (hn : 2 ≤ n)
     (r k gamma s top : ℝ) (y : PParabolic.Space n) (hr : 0 < r) (hk : 0 < k)
     (hg : 0 < gamma) (hg1 : gamma ≤ 1) (hst : s < top)

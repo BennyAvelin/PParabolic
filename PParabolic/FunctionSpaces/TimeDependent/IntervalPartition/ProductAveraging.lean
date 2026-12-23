@@ -28,7 +28,7 @@ open MeasureTheory Set
 
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
 
-/-- (manuscript, `lem:e5-superposition`): Average a Bochner-valued product
+/-- Average a Bochner-valued product
 function over the time cell containing the outer time. -/
 def averageProduct
     {α : Type*} [MeasurableSpace α] {b T : ℝ}
@@ -87,7 +87,7 @@ theorem integrable_averageProduct
   unfold averageProduct
   exact integrable_finsetSum Finset.univ (fun k _ => integrable_partitionCellAverage μ P hF k)
 
-/-- (manuscript, `lem:e5-superposition`): Arbitrary positive finite-cell
+/-- Arbitrary positive finite-cell
 time averaging contracts the product L¹ norm. -/
 theorem integral_norm_averageProduct_le
     {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ]
@@ -645,7 +645,7 @@ private theorem tendsto_integral_norm_partitionAverageTime_sub
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg]
   exact lt_of_le_of_lt hbound hlt
 
-/-- (manuscript, `lem:e5-superposition`): Arbitrary finite positive
+/-- Arbitrary finite positive
 time cells with maximal length bounded by a vanishing real sequence give strong
 product (L^1) convergence of the frozen cell mean for every Bochner integrable
 product function. No nesting or equal cell lengths are assumed. -/

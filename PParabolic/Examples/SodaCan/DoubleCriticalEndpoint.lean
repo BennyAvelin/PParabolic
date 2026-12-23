@@ -11,73 +11,7 @@ public import PParabolic.Examples.SodaCan.Irregularity
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-! Double-critical scalar calculus and estimates for arXiv:2610.06497v1.
-
-The following proof blocks are adapted declaration by declaration from
-Soda-can commit `e0a0e55b3934b70929110985784dc407477af8d3`:
-* `formal/SodaCan/Singular/DoubleCriticalCalculus.lean`: `L`, `s`, `f`,
-  `g`, `linear`, `s_derivative`, `f_derivative`, `f_second`, `g_derivative`,
-  `g_second`, `critical_cancellation`, `f_smooth`, `g_smooth`, `linear_product`.
-* `formal/SodaCan/Singular/DoubleCriticalEstimates.lean`: `U`, `T`, `V`,
-  `M`, `epsilon`, `exp_power_uniform`, `quadratic_exp_bound`, `V_bounds`,
-  `U_bounds`, `positive_bracket`, `V_uniform_top`.
-* `formal/SodaCan/Singular/DoubleCriticalCoefficients.lean`: `B`,
-  `f_second_bounds`, `f_linear_bound`, `g_derivative_bound`,
-  `product_error_bound`.
-* `formal/SodaCan/Singular/DoubleCriticalProfile.lean`: `W`, `W_bounds`,
-  `U_y_derivative`, `V_y_derivative`, `W_time`, `sqrt_log_derivative`,
-  `V_rho_derivative`, `W_derivative`.
-* `formal/SodaCan/Singular/DoubleCriticalFirstBounds.lean`: `ct`, `cr`,
-  `slope_bounds`, `first_derivative_bounds`, `Rd`, `Rd_bounds`,
-  `W_derivative_signs`.
-* `formal/SodaCan/Singular/DoubleCriticalSpatial.lean`: `linear_congr`,
-  `linear_add`, `linear_mul`, `f_shifts`, `critical_expansion`, `lower`,
-  `upper`, `lower_smooth`, `product_smooth`, `upper_smooth`, `W_linear`,
-  `error`, `totalError`, `Ce`, `upper_linear`, `totalError_bound`, `J`,
-  `Jnext`, `lower_derivative`, `J_derivative`, `lower_second`, `J_bounds`,
-  `Cu`, `lower_linear_bound`, `Cf`, `upper_linear_bound`, `Cs`,
-  `spatial_bound`.
-* `formal/SodaCan/Singular/DoubleCriticalRatios.lean`: `quotient`,
-  `quotient_le`, `quotient_lower`, `quotient_base`,
-  `quotient_base_le_lower`, `quotient_critical`, `V_power`, `Wfactor_one`,
-  `lower_log_bound`, `critical_log_bound`, `U_square`, `base_small_bound`,
-  `base_large_bound`, `lower_power_bound`.
-* `formal/SodaCan/Singular/DoubleCriticalDecay.lean`: `majorant`,
-  `majorant_logarithmic`, `majorant_tendsto`, `majorant_uniform`.
-* `formal/SodaCan/Singular/DoubleCriticalRegions.lean`:
-  `logarithmic_region`, `region_constant`, `lower_regions`, `base_regions`,
-  `majorant_factored`, `three_region_bound`.
-* `formal/SodaCan/Singular/DoubleCriticalResidual.lean`: `K`,
-  `critical_term`, `W_ratio_bound`.
-* `formal/SodaCan/Singular/DoubleCriticalBoundary.lean`: the actual profile,
-  its closed-domain extension, radial slice calculus, and endpoint barrier
-  family, adapted here to the native profile, local radial factorization,
-  and SC2 cap/paste interfaces.
-
-The scalar arguments follow the cited source blocks at v1:1624–2481. Shared
-logarithmic-coordinate calculus and the residual-amplification identity are
-consumed from the landed SC4 module. The barrier family uses SC2's native
-constant-minimum paste and height interfaces.
-
-
-**Complete declaration-level donor map (pinned commit `e0a0e55b3934b70929110985784dc407477af8d3`).** The source sweep enumerated all 135 named declaration commands in `PParabolic/Examples/SodaCan/DoubleCriticalEndpoint.lean`. It records same-name body matches and near-identical bodies after comments and whitespace are removed, plus same-name native adaptations. Each entry gives donor path and line, donor declaration, and receiving declaration and line. The new `quotient_lower_common` implements v1 `eq:lower-contribution` by instantiating `quotient_le` with `X = Z = u + v`; `quotient_lower` consumes it in both denominator branches.
-- `formal/SodaCan/PowerProfile.lean`: `14 power_derivative_quotient → power_derivative_quotient` (recv. `90`)
-- `formal/SodaCan/Singular/DoubleCriticalBoundary.lean`: `12 profile → profile` (recv. `1550`); `16 V_zero → V_zero` (recv. `1555`); `20 V_continuousWithinAt → V_continuousWithinAt` (recv. `1560`); `47 W_bounds_closed → W_bounds_closed` (recv. `1593`); `89 profile_zero → profile_zero` (recv. `1681`)
-- `formal/SodaCan/Singular/DoubleCriticalCalculus.lean`: `11 L → L` (recv. `111`); `13 s → s` (recv. `113`); `15 f → f` (recv. `115`); `17 g → g` (recv. `117`); `19 linear → linear` (recv. `119`); `23 s_derivative → s_derivative` (recv. `123`); `29 f_derivative → f_derivative` (recv. `129`); `38 f_second → f_second` (recv. `138`); `56 g_derivative → g_derivative` (recv. `156`); `66 g_second → g_second` (recv. `166`); `82 critical_cancellation → critical_cancellation` (recv. `182`); `92 f_smooth → f_smooth` (recv. `192`); `97 g_smooth → g_smooth` (recv. `197`); `104 linear_product → linear_product` (recv. `204`)
-- `formal/SodaCan/Singular/DoubleCriticalCoefficients.lean`: `8 B → B` (recv. `362`); `11 f_second_bounds → f_second_bounds` (recv. `365`); `33 f_linear_bound → f_linear_bound` (recv. `387`); `51 g_derivative_bound → g_derivative_bound` (recv. `405`); `67 product_error_bound → product_error_bound` (recv. `421`)
-- `formal/SodaCan/Singular/DoubleCriticalDecay.lean`: `10 majorant → majorant` (recv. `1288`); `16 majorant_logarithmic → majorant_logarithmic` (recv. `1294`); `36 majorant_tendsto → majorant_tendsto` (recv. `1314`); `59 majorant_uniform → majorant_uniform` (recv. `1337`)
-- `formal/SodaCan/Singular/DoubleCriticalEstimates.lean`: `11 U → U` (recv. `229`); `13 T → T` (recv. `231`); `15 V → V` (recv. `233`); `17 M → M` (recv. `235`); `19 epsilon → epsilon` (recv. `237`); `22 exp_power_uniform → exp_power_uniform` (recv. `240`); `29 quadratic_exp_bound → quadratic_exp_bound` (recv. `247`); `43 V_bounds → V_bounds` (recv. `261`); `77 U_bounds → U_bounds` (recv. `295`); `87 positive_bracket → positive_bracket` (recv. `305`); `104 V_uniform_top → V_uniform_top` (recv. `322`)
-- `formal/SodaCan/Singular/DoubleCriticalFirstBounds.lean`: `8 ct → ct` (recv. `556`); `10 cr → cr` (recv. `558`); `13 slope_bounds → slope_bounds` (recv. `561`); `47 first_derivative_bounds → first_derivative_bounds` (recv. `595`); `104 Rd → Rd` (recv. `652`); `108 Rd_bounds → Rd_bounds` (recv. `656`); `122 W_derivative_signs → W_derivative_signs` (recv. `670`)
-- `formal/SodaCan/Singular/DoubleCriticalProfile.lean`: `8 W → W` (recv. `452`); `12 W_bounds → W_bounds` (recv. `456`); `23 U_y_derivative → U_y_derivative` (recv. `467`); `30 V_y_derivative → V_y_derivative` (recv. `474`); `43 W_time → W_time` (recv. `487`); `57 sqrt_log_derivative → sqrt_log_derivative` (recv. `501`); `65 V_rho_derivative → V_rho_derivative` (recv. `509`); `90 W_derivative → W_derivative` (recv. `534`)
-- `formal/SodaCan/Singular/DoubleCriticalRatios.lean`: `10 quotient → quotient` (recv. `1055`); `13 quotient_le → quotient_le` (recv. `1058`); `21 quotient_lower → quotient_lower` (recv. `1077`) [adapted]; `35 quotient_base → quotient_base` (recv. `1114`); `44 quotient_base_le_lower → quotient_base_le_lower` (recv. `1123`); `49 quotient_critical → quotient_critical` (recv. `1128`); `57 V_power → V_power` (recv. `1136`); `67 Wfactor_one → Wfactor_one` (recv. `1146`); `74 lower_log_bound → lower_log_bound` (recv. `1153`); `92 critical_log_bound → critical_log_bound` (recv. `1171`); `116 U_square → U_square` (recv. `1195`); `125 base_small_bound → base_small_bound` (recv. `1204`); `149 base_large_bound → base_large_bound` (recv. `1228`); `170 lower_power_bound → lower_power_bound` (recv. `1249`)
-- `formal/SodaCan/Singular/DoubleCriticalRegions.lean`: `8 logarithmic_region → logarithmic_region` (recv. `1352`); `33 region_constant → region_constant` (recv. `1377`); `42 lower_regions → lower_regions` (recv. `1386`); `69 base_regions → base_regions` (recv. `1413`); `83 majorant_factored → majorant_factored` (recv. `1427`); `101 three_region_bound → three_region_bound` (recv. `1445`)
-- `formal/SodaCan/Singular/DoubleCriticalResidual.lean`: `8 K → K` (recv. `1465`); `11 critical_term → critical_term` (recv. `1468`); `19 W_ratio_bound → W_ratio_bound` (recv. `1476`)
-- `formal/SodaCan/Singular/DoubleCriticalSpatial.lean`: `10 linear_congr → linear_congr` (recv. `691`); `15 linear_add → linear_add` (recv. `696`); `31 linear_mul → linear_mul` (recv. `712`); `37 f_shifts → f_shifts` (recv. `718`); `49 critical_expansion → critical_expansion` (recv. `730`); `63 lower → lower` (recv. `744`); `65 upper → upper` (recv. `746`); `69 lower_smooth → lower_smooth` (recv. `750`); `75 product_smooth → product_smooth` (recv. `756`); `81 upper_smooth → upper_smooth` (recv. `762`); `89 W_linear → W_linear` (recv. `770`); `109 error → error` (recv. `790`); `114 totalError → totalError` (recv. `795`); `118 Ce → Ce` (recv. `799`); `124 upper_linear → upper_linear` (recv. `805`); `158 totalError_bound → totalError_bound` (recv. `839`); `190 J → J` (recv. `871`); `192 Jnext → Jnext` (recv. `873`); `195 lower_derivative → lower_derivative` (recv. `876`); `203 J_derivative → J_derivative` (recv. `884`); `219 lower_second → lower_second` (recv. `900`); `230 J_bounds → J_bounds` (recv. `911`); `253 Cu → Cu` (recv. `934`); `256 lower_linear_bound → lower_linear_bound` (recv. `937`); `284 Cf → Cf` (recv. `965`); `287 upper_linear_bound → upper_linear_bound` (recv. `968`); `320 Cs → Cs` (recv. `1001`); `324 spatial_bound → spatial_bound` (recv. `1005`)
-- `formal/SodaCan/Singular/Parameters.lean`: `11 critical_bounds → critical_bounds` (recv. `96`)
-- `formal/SodaCan/Singular/Strict.lean`: `35 log_radius_cutoff → log_radius_cutoff` (recv. `1685`)
-- Same-name lookalike excluded after body comparison: donor `formal/SodaCan/Singular/Strict.lean:177` `profile_continuous_nonzero`; the receiving declaration has a different statement and proof and is not copied.
-- Inlined/renamed donor step: `formal/SodaCan/Singular/DoubleCriticalBoundary.lean:80` `W_smooth` → `W_contDiffAt_two` (recv. `1861`).
--/
+/-! The double-critical endpoint barrier follows arXiv:2610.06497v1, §5.2 and Appendices A.2–A.3. The scalar estimates control the time derivative, the radial derivative, and the ratio of diffusion to time derivative in three regions. The quotient bound with both denominator factors equal to `u + v` handles the common-term contribution. -/
 
 @[expose] public section
 
@@ -104,7 +38,7 @@ private theorem critical_bounds {n : ℕ} (hn : 2 ≤ n) :
     (div_lt_iff₀ hden).mpr (by linarith), ?_, ?_⟩ <;> field_simp <;> ring
 
 
-/-! Adapted scalar block from DoubleCriticalCalculus.lean. -/
+/-! Radial differentiation and the critical cancellation. -/
 /-! Actual derivatives and critical cancellation in the double-critical profile. -/
 
 /-- The logarithm of logarithmic radius. -/
@@ -222,7 +156,7 @@ theorem linear_product (N p : ℝ) {u v : ℝ → ℝ} {ρ : ℝ}
   dsimp [linear]
   ring
 
-/-! Adapted scalar block from DoubleCriticalEstimates.lean. -/
+/-! Scalar bounds for the two profile factors. -/
 /-! Uniform size and decay estimates for the double-critical correction. -/
 
 /-- The lower correction. -/
@@ -355,7 +289,7 @@ theorem V_uniform_top {β δ : ℝ} (hβ : 0 < β) (hδ : 0 < δ) :
   rw [he]
   exact (mul_le_mul_of_nonneg_left hsq (Real.exp_pos _).le).trans hR'.le
 
-/-! Adapted scalar block from DoubleCriticalCoefficients.lean. -/
+/-! Bounds for the radial operator coefficients and product error. -/
 /-! Coefficient errors in the double-critical spatial expression. -/
 
 /-- Uniform coefficient bound in the double-critical appendix. -/
@@ -445,7 +379,7 @@ theorem product_error_bound {N p κ β k ρ t : ℝ} (hp : 1 < p) (hNp : p ≤ N
       rw [abs_mul, abs_of_pos hg, abs_mul, abs_mul, hf', abs_of_pos (by positivity : 0 < 2 * (p - 1))]
     _ ≤ _ := by dsimp [B]; dsimp [B] at h₁; linear_combination h₁ + h₂
 
-/-! Adapted scalar block from DoubleCriticalProfile.lean. -/
+/-! The scalar barrier profile and its derivatives. -/
 /-! The double-critical scalar profile and its first derivatives. -/
 
 /-- The actual double-critical scalar profile in logarithmic radius and time. -/
@@ -549,7 +483,7 @@ theorem W_derivative (p β : ℝ) {ρ t : ℝ} (hρ : 1 < ρ) (ht : 0 < -t)
   simp only [modeSlope, Pi.sub_apply]
   ring
 
-/-! Adapted scalar block from DoubleCriticalFirstBounds.lean. -/
+/-! First derivative bounds and signs. -/
 /-! Uniform lower bounds for both first derivatives of the double-critical profile. -/
 
 /-- Lower coefficient for the positive time derivative. -/
@@ -684,7 +618,7 @@ theorem W_derivative_signs {p β ρ t : ℝ} (hp : 0 < p) (hβ : 0 < β)
   · have hh : 0 < cr p β * f (1 / 4) ρ * (1 / (ρ * L ρ) + U ρ (Y p ρ t) + V β (L ρ) (Y p ρ t)) := by positivity
     linarith only [hh, hrbound]
 
-/-! Adapted scalar block from DoubleCriticalSpatial.lean. -/
+/-! The spatial operator and its radial bounds. -/
 /-! The full double-critical linear spatial estimate. -/
 
 /-- Local equality transports the actual second-order expression. -/
@@ -1048,7 +982,7 @@ theorem spatial_bound {N p β ρ t : ℝ} (hp : 1 < p) (hNp : p ≤ N) (hβ : 0 
   rw [he] at hlom
   linear_combination h₂ + h₁ + hbase + hlom + hhim + hb₀ + hb₁ + hb₂
 
-/-! Adapted scalar block from DoubleCriticalRatios.lean. -/
+/-! Bounds for the normalized quotient. -/
 /-! Scalar quotient estimates for the double-critical profile. -/
 
 /-- The common normalized quotient. -/
@@ -1281,7 +1215,7 @@ theorem lower_power_bound {β q ρ y : ℝ} (hq : 0 < q) (hβq : β * q = 1)
         Real.rpow_sub hy, Real.rpow_add_one hy.ne']
       ring
 
-/-! Adapted scalar block from DoubleCriticalDecay.lean. -/
+/-! A decaying majorant uniform in the profile variable. -/
 /-! Decay of the single double-critical majorant, independent of time. -/
 
 /-- The majorant obtained after the three scalar regions are combined. -/
@@ -1345,7 +1279,7 @@ theorem majorant_uniform (n : ℕ) {p q K δ R₀ : ℝ} (hp : 1 < p) (hq : 0 < 
   · intro ρ hρ
     exact (hR ρ (((le_max_right _ _).trans (le_max_right _ _)).trans hρ)).le
 
-/-! Adapted scalar block from DoubleCriticalRegions.lean. -/
+/-! Quotient bounds in three regions. -/
 /-! The three scalar regions and their common majorant. -/
 
 /-- Small y forces the logarithmic factor to grow at least as sqrt(log rho). -/
@@ -1458,7 +1392,7 @@ theorem three_region_bound {n : ℕ} (hn : 2 ≤ n) {p ρ y : ℝ} (hp2 : p < 2)
   apply mul_le_mul_of_nonneg_left _ (Real.rpow_nonneg (Real.log_pos hρ).le _)
   linarith only [h₀, h₁, h₂]
 
-/-! Adapted scalar block from DoubleCriticalResidual.lean. -/
+/-! The scalar residual bound. -/
 /-! The scalar double-critical estimates imply a uniform PDE residual cutoff. -/
 
 /-- Coefficient in the normalized spatial/time ratio. -/
@@ -1538,13 +1472,7 @@ theorem W_ratio_bound {n : ℕ} (hn : 2 ≤ n) {p ρ t : ℝ}
   convert! hm using 1
   ring
 
-/-! The space-time profile and its closed-cusp extension. These profile
-blocks follow donor commit `e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Singular/DoubleCriticalBoundary.lean`: `profile`, `V_zero`,
-`V_continuousWithinAt`, `W_bounds_closed`, `profile_smooth`, `profile_zero`,
-`profile_continuous`, and `W_smooth` (adapted as `W_contDiffAt_two` below).
-The native profile retains the donor's closed-cusp argument and replaces its
-smoothness statement by the corresponding ambient `ContDiffAt` result. -/
+/-! Extend the double-critical profile continuously to the closed cusp and show its ambient smoothness at positive radius and negative time (arXiv:2610.06497v1, §5.2). -/
 
 /-- The double-critical profile on the space-time cusp. -/
 noncomputable def profile {n : ℕ} (p β : ℝ)

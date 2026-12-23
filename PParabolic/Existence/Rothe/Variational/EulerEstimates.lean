@@ -175,7 +175,11 @@ private theorem exists_reaction_work_constant_of_nonneg :
   intro hp M hM f hf u
   simpa only [abs_of_nonneg hM] using hR hp M f hf u
 
-/-- Source api:eq:euler-estimate, with its literal M power and exact weights. -/
+/-- In dimension at least two, on a bounded open domain and for p > 2*n/(n+2), take Dirichlet Euler
+steps of size h > 0 with bounded nonincreasing reactions of bound M ≥ 0. The squared terminal L²
+norm and sum of squared L² increments each carry weight 1/2, and the sum of Dirichlet norms to
+the power p carries weight h/2. Their total is bounded by half the squared initial L² norm plus
+`C * K * h * M ^ p.conjugate`. -/
 theorem _root_.PParabolic.Existence.Internal.exists_dirichlet_euler_prefix_estimate_constant_of_nonneg :
     ∃ C : ℝ, 0 ≤ C ∧
       ∀ (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val)

@@ -82,10 +82,10 @@ private theorem exists_shiftedPower_cutoff {n : ℕ} (p : Exponent)
     change FunctionSpaces.smoothSpatialGradient q x = _
     exact FunctionSpaces.Internal.LocalEnergy.Spatial.gradient_powerCutoff p hη x
 
-/-- ((manuscript, `bridge:localized-chain-rule`)): construct the shifted-power primitive, the
-physical `W^{1,\infty}` spatial cutoff, the zero-origin collar with horizon `τ+1` and width
-`δ/4`, and its separated time/spatial cutoff. The returned cutoff and primitive data contain no
-nonlinear test or balance premise. -/
+/-- In dimension at least one, for p > 2 and on a bounded open base, a smooth compactly supported
+spatial cutoff valued in [0, 1] gives the shifted-power primitive, the W^{1,∞} powered spatial
+cutoff, the time cutoff with horizon τ+1 and zero collar through δ/4, and their separated
+product cutoff. -/
 theorem exists_shiftedPower_cutoff_test
     (p : Exponent) (_hp2 : 2 < p.val)
     (β ε M γ δ τ : ℝ)
@@ -186,7 +186,7 @@ theorem exists_shiftedPower_cutoff_test
   · refine ⟨a, ha, hzero', hbound', heq', haderiv', hclosed, ?_⟩
     exact ⟨q, dq, hqt, hdqc, hqv, hdqv, hqc, hcq, hsq, hdq, hq0⟩
 
-/-- ((manuscript, `bridge:weighted-power-test`; `bridge:localized-chain-rule`)): the four literal
+/-- The four literal
 shifted-power densities are integrable for the supplied joint representatives, and each actual
 closed-time H endpoint primitive is finite, nonnegative, and bounded. -/
 theorem integrable_weighted_shiftedPower_densities
@@ -529,7 +529,7 @@ theorem integrable_weighted_shiftedPower_densities
       hnonneg.and hupper⟩
   exact ⟨hL,hX,hY,hR,hEndpoint⟩
 
-/-- ((manuscript, `bridge:localized-chain-rule`)): the canonical common-time equation and the
+/-- The canonical common-time equation and the
 weighted scalar chain identity give the exact shifted-power balance in every positive dimension.
 The four raw densities are integrable, and both actual closed-H endpoint powers are retained. -/
 theorem weighted_shiftedPower_balance

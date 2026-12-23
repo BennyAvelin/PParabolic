@@ -152,7 +152,7 @@ end Wiener
 
 namespace Wiener
 
-/-- For nonnegative weak supersolutions satisfying the stated donor-fraction
+/-- For nonnegative weak supersolutions satisfying the stated positive-level fraction
 bound, the band estimate holds with its structural constant fixed before the
 solution data and one raw gradient in every conclusion. -/
 theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n : ℕ} (hn : 1 ≤ n)

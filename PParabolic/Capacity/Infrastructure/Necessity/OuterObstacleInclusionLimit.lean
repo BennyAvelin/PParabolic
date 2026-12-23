@@ -151,7 +151,7 @@ private theorem superparabolic_add_const_mmu1 {n : ℕ} {p : PParabolic.Exponent
       rw [hsum]
       exact EReal.coe_le_coe_iff.mpr (by linarith)
 
-/-- The `ext:outer-limit` argument combines obstacle inclusion with the
+/-- The outer-obstacle approximation argument combines obstacle inclusion with the
 raw-reduction limit. The potential at each index is the canonical pointwise
 balayage, identified from the continuous-obstacle theorem at that same index. -/
 theorem _root_.PParabolic.Capacity.Internal.Necessity.continuous_obstacle_outer_limit_raw_source {n : ℕ} (hn : 2 ≤ n)

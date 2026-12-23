@@ -4,7 +4,7 @@
 [![Build and axiom audit](https://github.com/BennyAvelin/PParabolic/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/BennyAvelin/PParabolic/actions/workflows/build.yml)
 [![Lean](https://img.shields.io/badge/Lean-v4.33.1-blue)](lean-toolchain)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![arXiv](https://img.shields.io/badge/arXiv-2610.26466-b31b1b.svg)](https://arxiv.org/abs/2610.26466)
+[![arXiv](https://img.shields.io/badge/arXiv-2610.26466v1-b31b1b.svg)](https://arxiv.org/abs/2610.26466v1)
 [![arXiv](https://img.shields.io/badge/arXiv-2610.06497-b31b1b.svg)](https://arxiv.org/abs/2610.06497)
 
 PParabolic is a Lean 4 library for the evolutionary p-Laplace equation
@@ -13,15 +13,22 @@ PParabolic is a Lean 4 library for the evolutionary p-Laplace equation
 u_t = \nabla\cdot(|\nabla u|^{p-2}\nabla u).
 ```
 
-It develops weak space-time formulations and function spaces, Cauchy–Dirichlet
-evolution, comparison and regularity estimates, superparabolic functions and
-their Riesz measures, obstacle potentials and capacities, and the Perron method
-on open space-time domains. The Wiener criterion is a headline result.
+It also treats equations with measurable coefficients of the form
+
+```math
+u_t = \nabla\cdot\mathcal A(x,t,\nabla u).
+```
+
+The library develops weak space-time formulations and function spaces,
+Cauchy–Dirichlet evolution, comparison and regularity estimates, superparabolic
+functions and their Riesz measures, obstacle potentials and capacities, and the
+Perron method on open space-time domains.
 
 Start with `import PParabolic`. Smaller imports are available through topic
 modules such as `PParabolic.Equation`, `PParabolic.Existence`,
-`PParabolic.Regularity`, `PParabolic.Capacity`, and `PParabolic.Perron`. The
-[library root](PParabolic.lean) lists the public module organization.
+`PParabolic.Regularity`, `PParabolic.Capacity`, `PParabolic.Perron`, and
+`PParabolic.Coefficient`. See the [library root](PParabolic.lean) for the public
+module organization.
 
 ## Authors
 
@@ -33,14 +40,20 @@ modules such as `PParabolic.Equation`, `PParabolic.Existence`,
 
 The [package overview](docs/OVERVIEW.md) introduces the mathematical areas and
 their connections. The [main results](docs/THEOREMS.md) collect the Wiener
-criteria, Perron resolutivity, geometric applications, soda-can results, and foundations. The
+criteria, Perron resolutivity, geometric applications, soda-can results, and
+foundations. The measurable-coefficient results are also summarized below. The
 [theorem and definition catalogue by area](docs/theorems/README.md) lists
 the public API statements and their release audit status. The
 [references](docs/REFERENCES.md) list the manuscript and works cited in the catalogue.
 
+## Citation
+
 The library formalizes results from B. Avelin and M. Parviainen,
-[*Wiener’s criterion and resolutivity for the p-parabolic equation*](https://arxiv.org/abs/2610.26466),
+[*Wiener’s criterion and resolutivity for the p-parabolic equation*](https://arxiv.org/abs/2610.26466v1) (arXiv:2610.26466v1),
 and [*Regularity of soda-can domains for the p-parabolic equation*](https://arxiv.org/abs/2610.06497).
+
+The measurable-coefficient results below belong to the forthcoming revision of
+arXiv:2610.26466. A record of deviations will accompany the revised manuscript.
 
 ## Wiener criterion
 
@@ -77,12 +90,162 @@ example, see `PParabolic.isResolutive` in
 `PParabolic.Examples.logTube_regular` in
 [LogTube.lean](PParabolic/Examples/API/LogTube.lean).
 
-The [theorem index](Audit/Release/theorems.json) lists 118 statements: 107
-frozen theorem exports and six headline or API statements in the comparator,
-plus five statements included only in the axiom audit. Each entry gives its
-source module and audit category. [Comparator coverage](Audit/COVERAGE.md)
-lists the 16 comparator groups and records their reviewed trust and visibility
-edges.
+## Measurable coefficients
+
+The results use a Carathéodory field $`\mathcal A(x,t,\xi)`$ with coercivity,
+$`p`$-growth, strict monotonicity, and oddness in the gradient variable. The
+Wiener results also require quantitative monotonicity for $`p\gt 2`$.
+Resolutivity assumes a uniform continuity bound in the gradient variable.
+
+### Wiener criteria with measurable coefficients
+
+Theorem 1.3 of the forthcoming revision treats $`n\ge 2`$ and
+$`p\in(2n/(n+1),2)\cup(2,\infty)`$. It characterizes Perron regularity at the
+origin of a bounded open space-time domain whose boundary contains the origin.
+Each form tests divergence at every positive obstacle height. The intrinsic
+and capacity-difference forms also admit a reciprocal-integer height test.
+
+`PParabolic.Coefficient.wienerCriterion` uses normalized values of the compact potential on prescribed cylinders. [WienerCriterion.lean](PParabolic/Coefficient/Wiener/Criterion/WienerCriterion.lean#L28)
+
+```lean
+theorem wienerCriterion (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A]
+    (Θ : PerronDomain n) (hzero : (0 : Space n × ℝ) ∈ frontier Θ.carrier) :
+    IsRegularBoundaryPoint p A Θ ⟨0, hzero⟩ ↔
+      ∀ (a : ℝ) (ha : 0 < a),
+        DivergesWienerSeries (potentialWienerTerm hn p hp ν Λ ν₁ A Θ.carrier Θ.isOpen a ha)
+```
+
+`PParabolic.Coefficient.wienerCriterion_intrinsic` uses capacities at height-dependent scales, with constants uniform over fields with the same structural bounds. [WienerCriterionIntrinsic.lean](PParabolic/Coefficient/Wiener/Criterion/WienerCriterionIntrinsic.lean#L29)
+
+```lean
+theorem wienerCriterion_intrinsic (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) :
+    ∃ (L Cstar : ℝ) (hL : 4 < L) (hC : 0 < Cstar),
+      ∀ (A : StructureOperator n) [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A]
+        (Θ : PerronDomain n) (hzero : (0 : Space n × ℝ) ∈ frontier Θ.carrier),
+        (IsRegularBoundaryPoint p A Θ ⟨0, hzero⟩ ↔
+          ∀ (a : ℝ) (ha : 0 < a), DivergesWienerSeries
+            (intrinsicWienerTerm hn p hp ν Λ ν₁ A Θ.carrier Θ.isOpen L Cstar hL hC a ha)) ∧
+        (IsRegularBoundaryPoint p A Θ ⟨0, hzero⟩ ↔
+          ∀ (k : ℕ) (hk : 0 < k), DivergesWienerSeries
+            (intrinsicWienerTerm hn p hp ν Λ ν₁ A Θ.carrier Θ.isOpen L Cstar hL hC
+              (1 / (k : ℝ)) (by positivity)))
+```
+
+`PParabolic.Coefficient.wienerCriterion_capacityDifference` uses normalized capacity differences obtained by adding a receiving time slice. [WienerCriterionCapacityDifference.lean](PParabolic/Coefficient/Wiener/Criterion/WienerCriterionCapacityDifference.lean#L28)
+
+```lean
+theorem wienerCriterion_capacityDifference (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A]
+    (Θ : PerronDomain n) (hzero : (0 : Space n × ℝ) ∈ frontier Θ.carrier) :
+    (IsRegularBoundaryPoint p A Θ ⟨0, hzero⟩ ↔
+      ∀ (a : ℝ) (ha : 0 < a), DivergesWienerSeries
+        (capacityDifferenceWienerTerm hn p hp ν Λ ν₁ A Θ.carrier Θ.isOpen a ha)) ∧
+    (IsRegularBoundaryPoint p A Θ ⟨0, hzero⟩ ↔
+      ∀ (k : ℕ) (hk : 0 < k), DivergesWienerSeries
+        (capacityDifferenceWienerTerm hn p hp ν Λ ν₁ A Θ.carrier Θ.isOpen
+          (1 / (k : ℝ)) (by positivity)))
+```
+
+### Perron resolutivity with measurable coefficients
+
+Theorem 1.5 of the forthcoming revision gives equality of the upper and lower
+Perron envelopes for every continuous datum on the full boundary of a nonempty
+bounded open domain, for $`n\ge 1`$ and $`p\gt 1`$.
+
+`PParabolic.Coefficient.isResolutive` takes a field with the global resolutivity structure. [IsResolutive.lean](PParabolic/Coefficient/Resolutivity/IsResolutive.lean#L22)
+
+```lean
+theorem isResolutive (hn : 1 ≤ n) (p : Exponent) (ν Λ : ℝ) (A : StructureOperator n)
+    [IsResolutivityStructure p ν Λ A]
+    (Θ : PerronDomain n) (f : C(frontier Θ.carrier, ℝ)) :
+    IsResolutive p A Θ f
+```
+
+`PParabolic.Coefficient.isResolutive_of_local` requires the structure only on the open domain. [IsResolutiveOfLocal.lean](PParabolic/Coefficient/Resolutivity/IsResolutiveOfLocal.lean#L21)
+
+```lean
+theorem isResolutive_of_local (hn : 1 ≤ n) (p : Exponent) (ν Λ : ℝ) (A : StructureOperator n)
+    (Θ : PerronDomain n) (hA : IsLocalResolutivityStructure p ν Λ Θ.carrier A)
+    (f : C(frontier Θ.carrier, ℝ)) : IsResolutive p A Θ f
+```
+
+### Compact potentials and parabolic capacity
+
+Under the Wiener structure assumptions, the compact-obstacle balayage has a
+unique height-bounded real representative on the continuation cylinder. The
+parabolic capacity is a unique finite mass. It is both the Riesz mass of the
+potential on the compact set and the supremum of admissible source masses.
+These constructions support the coefficient Wiener criteria in Section 7 of
+the forthcoming revision.
+
+`PParabolic.Coefficient.existsUnique_compactPotential` establishes existence and uniqueness of the representative. [ExistsUniqueCompactPotential.lean](PParabolic/Coefficient/Capacity/ExistsUniqueCompactPotential.lean#L26)
+
+```lean
+theorem existsUnique_compactPotential (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A] (d : CapacityDatum n) :
+    ∃! v : continuation d.domain d.bottom → ℝ,
+      ∀ z, (v z : EReal) = Internal.continuationReduction p A d z ∧ v z ∈ Icc 0 d.height
+```
+
+`PParabolic.Coefficient.compactPotential_characterization` identifies the chosen compact potential by that property. [CompactPotentialCharacterization.lean](PParabolic/Coefficient/Capacity/CompactPotentialCharacterization.lean#L26)
+
+```lean
+theorem compactPotential_characterization (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A] (d : CapacityDatum n)
+    (v : continuation d.domain d.bottom → ℝ) :
+    (∀ z, (v z : EReal) = Internal.continuationReduction p A d z ∧ v z ∈ Icc 0 d.height) ↔
+      v = compactPotential hn p hp ν Λ ν₁ A d
+```
+
+`PParabolic.Coefficient.existsUnique_parabolicCapacity` establishes existence and uniqueness of the capacity with both mass descriptions. [ExistsUniqueParabolicCapacity.lean](PParabolic/Coefficient/Capacity/ExistsUniqueParabolicCapacity.lean#L26)
+
+```lean
+theorem existsUnique_parabolicCapacity (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A] (d : CapacityDatum n) :
+    ∃! m : ℝ, IsRealCapacity p A d m ∧
+      ENNReal.ofReal m = sSup (admissibleCapacityMasses p A d) ∧
+      ∃ (μ : Measure (continuation d.domain d.bottom)) (u : Space n × ℝ → ℝ),
+        (∀ z : continuation d.domain d.bottom,
+          (u z.val : EReal) = Internal.continuationReduction p A d z ∧ u z.val ∈ Icc 0 d.height) ∧
+        IsRieszMeasure p A (continuation d.domain d.bottom) u μ ∧
+        HasZeroReferenceValues p d.domain d.bottom u ∧
+        μ.support ⊆ Subtype.val ⁻¹' d.compactSet ∧
+        ENNReal.ofReal m = μ (Subtype.val ⁻¹' d.compactSet)
+```
+
+`PParabolic.Coefficient.parabolicCapacity_characterization` identifies the chosen parabolic capacity by those descriptions. [ParabolicCapacityCharacterization.lean](PParabolic/Coefficient/Capacity/ParabolicCapacityCharacterization.lean#L26)
+
+```lean
+theorem parabolicCapacity_characterization (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
+    (ν Λ : ℝ) (ν₁ : 2 < p.val → ℝ) (A : StructureOperator n)
+    [IsWienerStructure p ν Λ (wienerMonotonicityConstant p ν₁) A] (d : CapacityDatum n) (m : ℝ) :
+    (IsRealCapacity p A d m ∧
+      ENNReal.ofReal m = sSup (admissibleCapacityMasses p A d) ∧
+      ∃ (μ : Measure (continuation d.domain d.bottom)) (u : Space n × ℝ → ℝ),
+        (∀ z : continuation d.domain d.bottom,
+          (u z.val : EReal) = Internal.continuationReduction p A d z ∧ u z.val ∈ Icc 0 d.height) ∧
+        IsRieszMeasure p A (continuation d.domain d.bottom) u μ ∧
+        HasZeroReferenceValues p d.domain d.bottom u ∧
+        μ.support ⊆ Subtype.val ⁻¹' d.compactSet ∧
+        ENNReal.ofReal m = μ (Subtype.val ⁻¹' d.compactSet)) ↔
+      m = parabolicCapacity hn p hp ν Λ ν₁ A d
+```
+
+## Release audit
+
+The [theorem index](Audit/Release/theorems.json) lists 127 statements. The
+comparator covers 114 frozen theorem exports and six headline or API statements.
+Seven further statements are included only in the axiom audit. The index gives each
+statement's source module and audit category. [Comparator coverage](Audit/COVERAGE.md)
+lists all 120 targets across 21 groups and records their reviewed trust and
+visibility edges.
 
 ## Build and verify
 
@@ -104,7 +267,7 @@ release metadata checks run with:
 python3 scripts/ci/check_release.py
 ```
 
-The dedicated axiom audit checks all 118 indexed results:
+The dedicated axiom audit checks all 127 indexed results:
 
 ```sh
 lake -v build Audit.Release.Axioms
@@ -127,19 +290,23 @@ across two Challenge groups also include their target theorem's own source modul
 `PParabolic.Supersolutions.WeakFormulation.IsWeakSupersolutionOfLocallyBounded`,
 and
 `PParabolic.Supersolutions.WeakFormulation.ExistsUniqueRieszMeasureOfIsSuperparabolic`.
-These modules are explicit trusted inputs. Their presence does not bypass exact statement comparison,
-Lean kernel replay of each Solution, or the permitted-axiom check.
+These modules are explicit trusted inputs. The coefficient Wiener groups also
+use the compact-potential and parabolic-capacity existence theorems through the
+respective term definitions. The comparator still checks exact statements,
+replays each Solution, and checks its axioms.
 
-The 37 frozen definitions used by the comparator statements have been
+The 37 original frozen definitions used by the comparator statements have been
 statement-audited. The classification and barrier challenges also use the
 public example-domain definition `PParabolic.Examples.cuspDomain`; the barrier
 challenges use the separately sealed definition anchor
-`PParabolic.IsTraditionalBarrier`. Several definitions used by the Wiener
-headline statements are outside the frozen set:
-`IsRegularBoundaryPoint`, `upperPerronEnvelope`, `potentialWienerTerm`,
-`intrinsicWienerTerm`, and `IsWienerExponent`. They have not been separately
-audited as definitions for this release. A Mathlib-only potential-criterion
-showcase is not included in the comparator surface.
+`PParabolic.IsTraditionalBarrier`. The five additional p-Laplace Wiener
+headline definitions, `IsRegularBoundaryPoint`, `upperPerronEnvelope`,
+`potentialWienerTerm`, `intrinsicWienerTerm`, and `IsWienerExponent`, have also
+been checked against arXiv v1 on the manuscript inputs. They remain outside the
+frozen comparator definition set. The coefficient challenges use separately
+frozen vocabulary for the Wiener series and the compact potential and capacity.
+A Mathlib-only potential-criterion showcase is not included in the comparator
+surface.
 
 Run the comparator on Linux as a non-root user with a working systemd user
 session. The runner starts each group through `systemd-run --user` with Unix
@@ -185,6 +352,17 @@ and the checked-in `Audit/landrun-argv-shim.sh`, then run:
 ```sh
 scripts/ci/run_comparator.sh ./comparator-receipts
 ```
+
+The pinned comparator parses each Solution export from an in-memory string.
+The largest observed Solution export was about 2.65 GB, and the highest
+expression-record count was about 47 million. The isolated buffered
+parse-and-match peaked at 15.3 GiB for `StationaryCylinder`, and several groups
+exceeded a 12 GiB limit in that step. With export, streaming statement match,
+and kernel replays run separately for the larger groups, both Lean and NanoDa
+passed under 12 GiB for all 21 groups. The highest measured peak for
+streaming statement matching was about 7.0 GiB. To run the largest groups with
+the pinned comparator as is, plan for about 20 GB of memory; this figure is an
+estimate, not a measurement.
 
 ## License and credits
 

@@ -385,11 +385,10 @@ private theorem compact_smooth_plateau {E : Type*} [NormedAddCommGroup E]
     simp [φ,hprod]
   exact ⟨φ,hφsmooth,hφcompact,htsupport.trans hCsub,hφK⟩
 
-/-- `C.shared.compact_box_outer_cover`, from `HeightComparisonGeneralParagraph.lean:24-112`.
-For a compact subset of an open finite space-time cylinder, this produces one nested sequence
-of finite unions of nondegenerate closed coordinate boxes, one compact enclosure, and one
-smooth plateau equal to one on that enclosure. Empty and lower-dimensional compact sets are
-included. -/
+/-- For a compact subset of an open finite space-time cylinder, choose a nested sequence of finite
+unions of nondegenerate closed coordinate boxes, a common compact enclosure and a smooth plateau
+equal to one on that enclosure. The construction permits empty and lower-dimensional compact
+sets. -/
 theorem exists_nested_box_cover_with_smooth_plateau {n : ℕ}
     (D : Set (PParabolic.Space n)) (b top : ℝ) (hD : IsOpen D) (_hbt : b < top)
     (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K)

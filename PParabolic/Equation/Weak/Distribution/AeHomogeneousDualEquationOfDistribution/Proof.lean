@@ -13,7 +13,7 @@ public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Equation.Evolution.CommonTimeEquation
 import PParabolic.Equation.Evolution.ResidualRepresentation
 
-/-! Proof of theorem `PParabolic.ae_homogeneous_dual_equation_of_distribution` (manuscript, `nproof:homogeneous-replacement`).-/
+/-! Proof of theorem `PParabolic.ae_homogeneous_dual_equation_of_distribution`. -/
 
 public section
 set_option autoImplicit false
@@ -29,9 +29,8 @@ open FunctionSpaces FunctionSpaces.Evolution
 
 namespace Internal.TierA
 
-/-- (manuscript, `nproof:homogeneous-replacement`): Assemble the residual,
-integrated-density, and common-time lemmas into the theorem.
--/
+/-- Assemble the residual,
+integrated-density, and common-time lemmas into the theorem. -/
 theorem ae_homogeneous_dual_equation_of_distribution
     (p : Exponent) (hp2 : 2 < p.val)
     {n : ℕ} (hn : 2 ≤ n)

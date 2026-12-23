@@ -787,6 +787,55 @@
       "anchor_id": "soda_can_comparison_before_v1"
     },
     {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.wienerCriterion",
+      "module": "PParabolic.Coefficient.Wiener.Criterion.WienerCriterion",
+      "comparator_group": "CoefficientPotentialCriterion",
+      "anchor_id": "coef_wienerCriterion_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.wienerCriterion_intrinsic",
+      "module": "PParabolic.Coefficient.Wiener.Criterion.WienerCriterionIntrinsic",
+      "comparator_group": "CoefficientIntrinsicCriterion",
+      "anchor_id": "coef_wienerCriterion_intrinsic_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.wienerCriterion_capacityDifference",
+      "module": "PParabolic.Coefficient.Wiener.Criterion.WienerCriterionCapacityDifference",
+      "comparator_group": "CoefficientCapacityDifferenceCriterion",
+      "anchor_id": "coef_wienerCriterion_capacityDifference_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.isResolutive",
+      "module": "PParabolic.Coefficient.Resolutivity.IsResolutive",
+      "comparator_group": "CoefficientResolutivity",
+      "anchor_id": "coef_isResolutive_v2"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.isResolutive_of_local",
+      "module": "PParabolic.Coefficient.Resolutivity.IsResolutiveOfLocal",
+      "comparator_group": "CoefficientResolutivity",
+      "anchor_id": "coef_isResolutive_of_local_v2"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.existsUnique_compactPotential",
+      "module": "PParabolic.Coefficient.Capacity.ExistsUniqueCompactPotential",
+      "comparator_group": "CoefficientCompactCapacity",
+      "anchor_id": "coef_existsUnique_compactPotential_v1"
+    },
+    {
+      "kind": "frozen_theorem",
+      "lean_name": "PParabolic.Coefficient.existsUnique_parabolicCapacity",
+      "module": "PParabolic.Coefficient.Capacity.ExistsUniqueParabolicCapacity",
+      "comparator_group": "CoefficientCompactCapacity",
+      "anchor_id": "coef_existsUnique_parabolicCapacity_v1"
+    },
+    {
       "kind": "axiom_audit_only",
       "lean_name": "PParabolic.isResolutive",
       "module": "PParabolic.Perron.API.Resolutivity"
@@ -810,6 +859,16 @@
       "kind": "axiom_audit_only",
       "lean_name": "PParabolic.Examples.logTube_regular",
       "module": "PParabolic.Examples.API.LogTube"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Coefficient.compactPotential_characterization",
+      "module": "PParabolic.Coefficient.Capacity.CompactPotentialCharacterization"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Coefficient.parabolicCapacity_characterization",
+      "module": "PParabolic.Coefficient.Capacity.ParabolicCapacityCharacterization"
     }
   ]
 }

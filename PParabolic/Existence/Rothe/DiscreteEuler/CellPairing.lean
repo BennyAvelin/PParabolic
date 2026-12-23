@@ -107,7 +107,7 @@ private theorem cell_pairing_integrable
   exact PParabolic.FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time p
     (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hbt hK a p.dual.q) hv
 
-/-- (manuscript, `supp:sec:discrete`): the three cell-constant spatial coefficients pair integrably
+/-- The three cell-constant spatial coefficients pair integrably
 with every Bochner `L^p(V)` test, and each time pairing is unchanged when the test is replaced
 cell by cell by its Bochner average. -/
 theorem integral_cell_pairings_eq_sum
@@ -182,7 +182,7 @@ variable {n : ℕ} {D : Set (Space n)} (hn : 2 ≤ n)
 local notation "V" => DirichletSpace hn p ho hb
 local notation "Vstar" => StrongDual ℝ V
 
-/-- (manuscript, `supp:sec:discrete`): sum the supplied finite Euler equations at the Bochner cell
+/-- Sum the supplied finite Euler equations at the Bochner cell
 means to obtain the exact tested identity for every `Lp V` test, with no quadrature remainder. -/
 theorem integral_euler_equation_of_cell_equations
     {b T : ℝ} (hbt : b < T) {N : ℕ} (hN : 0 < N)

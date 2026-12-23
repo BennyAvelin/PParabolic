@@ -78,9 +78,11 @@ private theorem dr7_countable_open_subcover {α : Type*}
   obtain ⟨hxs,hCx⟩ := mem_iUnion.mp hx
   exact ⟨⟨x,hxs⟩,hCx⟩
 
+set_option linter.dupNamespace false in
 @[expose] def _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr7_receiver_radius (n : ℕ) (S : ℝ) : ℝ :=
   min (1/(4*Real.sqrt n)) (Real.sqrt S/8)
 
+set_option linter.dupNamespace false in
 @[expose] def _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr7_receiver_time (h t S : ℝ) : ℝ := min (t+h^2/4) S
 
 private theorem dr7_positive_scalar_supersolution {n : ℕ}
@@ -509,9 +511,10 @@ private theorem dr7_normalized_receiver_bound {n : ℕ} (hn : 1 ≤ n)
   refine ⟨hweakScaled, hlocalExplicit,?_⟩
   simpa [A] using hglobal
 
-/-- The normalized `p = 2` persistence estimate for the original data. The
-affine pullback transfers the weak supersolution, trace, and donor fraction to
-the unit cylinder. -/
+/-- In dimension at least one, for a nonnegative p = 2 weak supersolution on an open domain
+containing the closed buffered cylinder, the affine pullback transfers the weak supersolution,
+raw right trace of the integrable initial slice, and positive initial fraction to the
+unit-cylinder persistence estimate. -/
 private theorem dr7_step1_claim1 {n : ℕ} (hn : 1 ≤ n) (alpha : ℝ)
     (halpha : 0 < alpha) (halpha1 : alpha < 1) :
     ∃ S L beta : ℝ, 0 < S ∧ S < 1 ∧ 0 < L ∧ 0 < beta ∧ beta ≤ 1/2 ∧
@@ -3527,8 +3530,11 @@ private theorem dr7_step2_claim1 {n : ℕ} (hn : 1 ≤ n) (alpha : ℝ)
       rw [htimeEq] at hphysical'
       simpa only [eta,Kphys2] using hphysical'
 
-/-- The linear p=2 DR-POS receiver bound, with constants fixed before the
-source data and the normalized estimate transported back to the source cube. -/
+set_option linter.dupNamespace false in
+/-- In dimension at least one, a nonnegative p = 2 weak supersolution on an open domain containing
+the closed buffered cylinder has an almost-everywhere lower bound on the terminal part of the
+radius-2ρ cube, given an integrable initial slice with a raw right trace and the prescribed
+positive initial fraction. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr7_parent {n : ℕ} (hn : 1 ≤ n) (alpha : ℝ)
     (halpha : 0 < alpha) (halpha1 : alpha < 1) :
     ∃ eta delta epsilon b : ℝ,

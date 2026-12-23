@@ -30,7 +30,7 @@ open MeasureTheory Set
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
 set_option linter.style.haveILetI false in
-/-- (manuscript, `full:normalized-harnack-assembly`). Choose one co-null set of times, before any
+/-- Choose one co-null set of times, before any
 obstacle or penalty index, on which all shared enlarged-ball slices are integrable, nonnegative,
 and equal to the fixed canonical lower representative almost everywhere in space. The same set
 also gives integrability and nonnegativity on the full ball by restriction. -/
@@ -220,7 +220,7 @@ open MeasureTheory Set Filter
 open scoped ENNReal Topology
 set_option autoImplicit false in
 set_option relaxedAutoImplicit false in
-/-- (manuscript, `full:normalized-harnack-assembly`). For the fixed exhaustion and the same original
+/-- For the fixed exhaustion and the same original
 slice, the normalized averages converge to the full-ball average. The full-ball nonnegativity
 gives the zero or positive mass split, and positive limiting mass makes all sufficiently late
 inner masses positive. -/

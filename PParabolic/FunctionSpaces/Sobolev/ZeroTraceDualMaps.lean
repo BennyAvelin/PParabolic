@@ -28,8 +28,7 @@ namespace PParabolic.SobolevZero
 private def spatialMeasure {n : ℕ} (D : Set (PParabolic.Space n)) :=
   PParabolic.FunctionSpaces.spatialMeasure D
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The finite-measure exponent inclusion used to view an Lᵖ value class in L². Its
+/-- The finite-measure exponent inclusion used to view an Lᵖ value class in L². Its
 geometry-dependent operator bound establishes membership only. -/
 noncomputable def lpToValueLp {n : ℕ} (p : PParabolic.Exponent)
     (hp2 : 2 < p.val) {D : Set (PParabolic.Space n)} (hDb : Bornology.IsBounded D) :
@@ -100,8 +99,7 @@ noncomputable def lpToValueLp {n : ℕ} (p : PParabolic.Exponent)
       rw [ENNReal.toReal_mul]
     _ = factor * (eLpNorm (f : PParabolic.Space n → ℝ) p.q μ).toReal := by ring
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The continuous inclusion of a zero-trace Sobolev value into the L² value carrier. -/
+/-- The continuous inclusion of a zero-trace Sobolev value into the L² value carrier. -/
 noncomputable def toValueLp {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) (hDb : Bornology.IsBounded D)
     (hp2 : 2 < p.val) :
@@ -111,8 +109,7 @@ noncomputable def toValueLp {n : ℕ} (p : PParabolic.Exponent)
       (PParabolic.FunctionSpaces.GradientLp p D)).comp
       (Submodule.subtypeL (PParabolic.FunctionSpaces.zeroTraceGraph p ho)))
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The value inclusion represents each zero-trace Sobolev element by its literal value class. -/
+/-- The value inclusion represents each zero-trace Sobolev element by its literal value class. -/
 theorem coe_toValueLp_ae_eq {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) (hDb : Bornology.IsBounded D)
     (hp2 : 2 < p.val) (φ : PParabolic.SobolevZero p ho) :
@@ -133,23 +130,21 @@ theorem coe_toValueLp_ae_eq {n : ℕ} (p : PParabolic.Exponent)
     exact hmem.coeFn_toLp
   exact hvalue
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The literal gradient projection from the zero-trace class, inherited from the full Sobolev gradient. -/
+/-- The literal gradient projection from the zero-trace class, inherited from the full Sobolev
+gradient. -/
 noncomputable def gradientContinuousLinearMap {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) :
     PParabolic.SobolevZero p ho →L[ℝ] PParabolic.FunctionSpaces.GradientLp p D :=
   (PParabolic.Sobolev.gradientContinuousLinearMap (p := p) (ho := ho)).comp
     (PParabolic.FunctionSpaces.ZeroTraceClass.toSobolev p ho).toContinuousLinearMap
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The gradient projection is literal on the second Sobolev coordinate. -/
+/-- The gradient projection is literal on the second Sobolev coordinate. -/
 theorem gradientContinuousLinearMap_apply {n : ℕ}
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (ho : IsOpen D)
     (φ : PParabolic.SobolevZero p ho) :
     PParabolic.SobolevZero.gradientContinuousLinearMap p ho φ = φ.val.snd := rfl
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The literal gradient projection has operator norm at most one in the inherited Sobolev norm. -/
+/-- The literal gradient projection has operator norm at most one in the inherited Sobolev norm. -/
 theorem norm_gradientContinuousLinearMap_le {n : ℕ}
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (ho : IsOpen D) :
     ‖PParabolic.SobolevZero.gradientContinuousLinearMap (D := D) p ho‖ ≤ 1 := by
@@ -160,8 +155,7 @@ theorem norm_gradientContinuousLinearMap_le {n : ℕ}
   rw [one_mul]
   exact WithLp.norm_snd_le (α := Lp ℝ p.q (PParabolic.FunctionSpaces.spatialMeasure D)) φ.val
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The L² pairing with the value inclusion, bundled as a continuous map into the strong dual. -/
+/-- The L² pairing with the value inclusion, bundled as a continuous map into the strong dual. -/
 noncomputable def valueLpToDual {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) (hDb : Bornology.IsBounded D)
     (hp2 : 2 < p.val) :
@@ -182,8 +176,7 @@ noncomputable def valueLpToDual {n : ℕ} (p : PParabolic.Exponent)
           _ ≤ ‖h‖ * (‖i‖ * ‖φ‖) := mul_le_mul_of_nonneg_left (i.le_opNorm φ) (norm_nonneg h)
           _ = ‖i‖ * ‖h‖ * ‖φ‖ := by ring))
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The dual map evaluates by the L² inner product with the value class. -/
+/-- The dual map evaluates by the L² inner product with the value class. -/
 theorem valueLpToDual_apply_inner {n : ℕ}
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (ho : IsOpen D)
     (hDb : Bornology.IsBounded D) (hp2 : 2 < p.val)
@@ -192,8 +185,7 @@ theorem valueLpToDual_apply_inner {n : ℕ}
       inner ℝ h (PParabolic.SobolevZero.toValueLp p ho hDb hp2 φ) := by
   simp [PParabolic.SobolevZero.valueLpToDual]
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The dual map is the literal integral pairing against the Sobolev value. -/
+/-- The dual map is the literal integral pairing against the Sobolev value. -/
 theorem valueLpToDual_apply_integral {n : ℕ}
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (ho : IsOpen D)
     (hDb : Bornology.IsBounded D) (hp2 : 2 < p.val)

@@ -50,7 +50,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_growth_neighborh
         (p.val.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
             (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p.val cd ⟨(x,t),hz⟩)) ∧
-    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       ∀ (T : PParabolic.IntrinsicData n p.val), T.scale = L → T.threshold = Cstar →
       ∀ (a R₀ : ℝ) (ha : 0 < a) (_hR₀ : 0 < R₀) (j : ℕ), 1 ≤ j →
       ∀ (q : ℝ) (hq : 0 < q), q < a →
@@ -69,7 +69,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_growth_neighborh
               ENNReal.ofReal (C * B₀ * R^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * s^(-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val)) := by
   obtain ⟨L,Cstar,c₀,η,hL,hCs,hc,hcle,hη,hη4,hL8,hrecv,B₀,hB₀,hrem⟩ :=
     PParabolic.Boundary.Internal.Necessity.necessity_remainder_capacity_display hn p.val (Or.inr p.property)
-  refine ⟨L,Cstar,c₀,η,hL,⟨hCs,hc,hcle,hη,hη4,hL8,hrecv⟩,B₀,hB₀,2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val),rfl,by positivity,?_⟩
+  refine ⟨L,Cstar,c₀,η,hL,⟨hCs,hc,hcle,hη,hη4,hL8,hrecv⟩,B₀,hB₀,(2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1),rfl,by positivity,?_⟩
   intro T hTL hTC a R₀ ha hR₀ j hj q hq hqa hω
   let s := PParabolic.intrinsicTime j
   let ρ := PParabolic.intrinsicRadius p.val j q hq
@@ -126,62 +126,31 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_growth_neighborh
         neg_div, mul_assoc] using hreal
     exact (ENNReal.ofReal_toReal (ne_of_lt hfinite')).symm.le.trans
       (ENNReal.ofReal_le_ofReal hreal')
-  let U : Set ℝ := Ioo (-9*s/2) (-3*s/2)
-  have htime : Icc (-4*s) (-2*s) ⊆ U := by
-    intro t ht
-    constructor <;> linarith [ht.1,ht.2]
-  obtain ⟨C,hC,hCpos,G,hG,hFG,hGU,hGcap⟩ :=
-    PParabolic.Boundary.Internal.Necessity.growth_neighborhood_source hn p a ha F hF ρ R₀ (-4*s) (-2*s) B₀ s
-      hρ hB₀ hs hFbox hcap U isOpen_Ioo htime
-  let H : Set (PParabolic.Space n × ℝ) := G ∩ (closure (PParabolic.euclideanBall (2*R₀)) ×ˢ univ)
-  have hH : IsCompact H := hG.inter_right (isClosed_closure.prod isClosed_univ)
-  have hFball : F ⊆ PParabolic.euclideanBall (2*R₀) ×ˢ univ := by
+  let W : Set (PParabolic.Space n × ℝ) := PParabolic.euclideanBall (3*R₀) ×ˢ Ioo (-9*s/2) (-3*s/2)
+  have hW : IsOpen W := (PParabolic.Analysis.isOpen_euclideanBall (n := n) _).prod isOpen_Ioo
+  have hFW : F ⊆ W := by
     intro z hz
     have hzR := (hFbox hz).1.1
     rw [PParabolic.Capacity.Internal.Capacity.closure_euclideanBall_source R₀ hR₀] at hzR
     change PParabolic.spatialLength z.1 ≤ R₀ at hzR
-    refine ⟨?_,mem_univ _⟩
-    change PParabolic.spatialLength z.1 < 2*R₀
-    linarith
-  have hopenball : IsOpen (PParabolic.euclideanBall (n := n) (2*R₀) ×ˢ (univ : Set ℝ)) :=
-    (PParabolic.Analysis.isOpen_euclideanBall (n := n) _).prod isOpen_univ
-  have hFinner : F ⊆ interior (closure (PParabolic.euclideanBall (2*R₀)) ×ˢ (univ : Set ℝ)) :=
-    hFball.trans (interior_maximal (prod_mono subset_closure Subset.rfl) hopenball)
-  have hFH : F ⊆ interior H := by
-    rw [show H = G ∩ (closure (PParabolic.euclideanBall (2*R₀)) ×ˢ univ) from rfl, interior_inter]
-    exact subset_inter hFG hFinner
-  have hHbox : H ⊆ PParabolic.euclideanBall (3*R₀) ×ˢ Icc (-9*s/2) (-3*s/2) := by
-    intro z hz
-    have hzR := hz.2.1
-    rw [PParabolic.Capacity.Internal.Capacity.closure_euclideanBall_source (2*R₀) (by positivity)] at hzR
-    change PParabolic.spatialLength z.1 ≤ 2*R₀ at hzR
-    have hzt := (hGU hz.1).2
-    refine ⟨?_,hzt.1.le,hzt.2.le⟩
-    change PParabolic.spatialLength z.1 < 3*R₀
-    linarith
-  have hHfar : ∀ z ∈ H, ρ/2 ≤ PParabolic.spatialLength z.1 := by
-    intro z hz
-    have hnball := (hGU hz.1).1
-    change ¬ PParabolic.spatialLength z.1 < ρ/2 at hnball
-    exact le_of_not_gt hnball
-  refine ⟨H,hH,hFH,hHbox,hHfar,by positivity,?_⟩
-  intro R hR
-  have hGR : IsCompact (G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ)) :=
-    hG.inter_right (isClosed_closure.prod isClosed_univ)
-  have hGRtime : G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ) ⊆
-      univ ×ˢ Ioo (-9*s/2) (-3*s/2) := by
-    intro z hz
-    exact ⟨mem_univ _,(hGU hz.1).2⟩
-  have hsub : H ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ) ⊆
-      G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ) := by
-    intro z hz
-    exact ⟨hz.1.1,hz.2⟩
-  have hmono := PParabolic.Capacity.Internal.Necessity.wholeSpaceCompactCapacity_subset_from_outer hn p a ha (-9*s/2) (-3*s/2)
-    (H ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ))
-    (G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ))
-    (hH.inter_right (isClosed_closure.prod isClosed_univ)) hGR hGRtime hsub
-  rw [hC] at hGcap
-  exact hmono.trans (hGcap R hR)
+    have ht := (hFbox hz).2
+    refine ⟨?_, ?_, ?_⟩
+    · change PParabolic.spatialLength z.1 < 3*R₀
+      linarith
+    · linarith [ht.1]
+    · linarith [ht.2]
+  have hWbc : W ⊆ univ ×ˢ Ioo (-9*s/2) (-3*s/2) := fun z hz => ⟨mem_univ _, hz.2⟩
+  have hFbox' : F ⊆ (closure (PParabolic.euclideanBall R₀) \ PParabolic.euclideanBall ρ) ×ˢ univ :=
+    fun z hz => ⟨(hFbox hz).1, mem_univ _⟩
+  obtain ⟨ε, _hε, hG, hFG, hGW, hfar, hcapG⟩ :=
+    PParabolic.Boundary.Internal.Necessity.growth_neighborhood_thickening hn p a ha F hF ρ R₀ B₀ s
+      (-9*s/2) (-3*s/2) hρ hB₀ hs hFbox' (fun i => hcap _ (by positivity)) W hW hFW hWbc
+  refine ⟨Metric.cthickening ε F, hG, hFG, ?_, ?_, by positivity, hcapG⟩
+  · intro z hz
+    obtain ⟨h1, h2⟩ := hGW hz
+    exact ⟨h1, h2.1.le, h2.2.le⟩
+  · intro z hz
+    exact (hfar z hz).le
 
 end Wiener.Necessity
 end

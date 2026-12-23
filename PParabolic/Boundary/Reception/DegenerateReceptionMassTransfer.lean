@@ -223,92 +223,85 @@ private theorem original_degenerate_local_average_bound
     (hucont : ContinuousOn u (PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1))
     (hubound : ∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1,
       0 ≤ u y ∧ u y ≤ a)
-    (hglobal : ∀ t ∈ Icc (-9/2:ℝ) (-3/2),
-      (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L)).toReal⁻¹ *
-        ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L, u (x,t) ≤ A)
+    (hglobal : ∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+      (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2)).toReal⁻¹ *
+        ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, u (x,t) ≤ A)
     (xi : PParabolic.Space n) (hxi : 19/16 ≤ PParabolic.spatialLength xi ∧ PParabolic.spatialLength xi ≤ 29/16)
-    (t0 τ : ℝ) (hwindow : Icc t0 (t0+τ) ⊆ Icc (-9/2:ℝ) (-3/2))
+    (t0 τ : ℝ) (hwindow : Icc t0 (t0+τ) ⊆ Icc (-17/4:ℝ) (-7/4))
     (hτ : 0 < τ) (w : PParabolic.Space n × ℝ → ℝ)
     (hwu : w =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure
       (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256))) t0 (t0+τ)] u) :
     (∀ᵐ t ∂volume.restrict (Ioo t0 (t0+τ)),
       (volume (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)))).toReal⁻¹ *
-        ∫ x in PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)), w (x,t) ≤ A*(L/(2*(1/256)))^n) ∧
+        ∫ x in PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)), w (x,t) ≤ A*(2/(2*(1/256)))^n) ∧
     (∀ᵐ t ∂volume.restrict (Ioo t0 (t0+τ)),
       0 ≤ (volume (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)))).toReal⁻¹ *
         ∫ x in PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)), w (x,t)) ∧
     essSup (fun t => (volume (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)))).toReal⁻¹ *
       ∫ x in PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)), w (x,t))
-      (volume.restrict (Ioo t0 (t0+τ))) ≤ A*(L/(2*(1/256)))^n := by
+      (volume.restrict (Ioo t0 (t0+τ))) ≤ A*(2/(2*(1/256)))^n := by
   let B : Set (PParabolic.Space n) := PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256))
-  let D : Set (PParabolic.Space n) := PParabolic.euclideanBall L
+  let D : Set (PParabolic.Space n) := PParabolic.euclideanBall 2
   have hBsubset : B ⊆ D := by
     intro x hx
-    change PParabolic.spatialLength x < L
+    change PParabolic.spatialLength x < 2
     have htri := spatialLength_sub_triangle x xi
     calc
       PParabolic.spatialLength x ≤ PParabolic.spatialLength (x-xi)+PParabolic.spatialLength xi := htri
       _ < 2*(1/256)+29/16 := add_lt_add_of_lt_of_le hx hxi.2
       _ < 2 := by norm_num
-      _ < L := by linarith [hL]
-  have hLpos : 0 < L := by linarith [hL]
+  have hDsubset : D ⊆ PParabolic.euclideanBall (8*L) := by
+    intro x hx
+    change PParabolic.spatialLength x < 2 at hx
+    change PParabolic.spatialLength x < 8*L
+    exact hx.trans (by linarith only [hL])
   have hVglobal : 0 < (volume D).toReal := by
-    change 0 < (volume (PParabolic.euclideanBall (n := n) L)).toReal
-    rw [← PParabolic.FunctionSpaces.Internal.quantitativePhysicalBall_zero (n := n) L]
-    exact PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Degenerate.physicalBall_volume_pos (0 : PParabolic.Space n) hLpos
+    change 0 < (volume (PParabolic.euclideanBall (n := n) 2)).toReal
+    rw [← PParabolic.FunctionSpaces.Internal.quantitativePhysicalBall_zero (n := n) 2]
+    exact PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Degenerate.physicalBall_volume_pos (0 : PParabolic.Space n) (by norm_num : (0:ℝ)<2)
   have hVsmall : 0 < (volume B).toReal := by
     change 0 < (volume (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256)))).toReal
     exact PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Degenerate.physicalBall_volume_pos xi (by norm_num : (0:ℝ)<2*(1/256))
-  have hratio := physicalBall_toReal_ratio xi hLpos (by norm_num : (0:ℝ)<1/256)
+  have hratio := physicalBall_toReal_ratio xi (by norm_num : (0:ℝ)<2) (by norm_num : (0:ℝ)<1/256)
   have hmeasure : volume.restrict B ≤ volume.restrict D :=
     Measure.restrict_mono hBsubset le_rfl
   have hsections := PParabolic.FunctionSpaces.Internal.LocalEnergy.Caccioppoli.ae_spatial_sections hwu
   have htimeMass (t : ℝ) (ht : t ∈ Ioo t0 (t0+τ)) :
-      t ∈ Icc (-9/2:ℝ) (-3/2) := by
-    have h := hwindow ⟨ht.1.le,ht.2.le⟩
-    exact ⟨h.1,h.2⟩
-  have hglobalInt (t : ℝ) (ht : t ∈ Icc (-9/2:ℝ) (-3/2)) :
+      t ∈ Icc (-17/4:ℝ) (-7/4) := hwindow ⟨ht.1.le,ht.2.le⟩
+  have hglobalInt (t : ℝ) (ht : t ∈ Icc (-17/4:ℝ) (-7/4)) :
       Integrable (fun x => u (x,t)) (volume.restrict D) := by
     let : IsFiniteMeasure (volume.restrict D) :=
-      isFiniteMeasure_restrict.mpr (PParabolic.Analysis.isBounded_euclideanBall L).measure_lt_top.ne
+      isFiniteMeasure_restrict.mpr (PParabolic.Analysis.isBounded_euclideanBall 2).measure_lt_top.ne
     have hcontSlice : ContinuousOn (fun x => u (x,t)) D := by
       apply hucont.comp (continuousOn_id.prodMk continuousOn_const)
       intro x hx
-      have hx8 : x ∈ PParabolic.euclideanBall (8*L) := by
-        change PParabolic.spatialLength x < 8*L
-        exact hx.trans (by linarith [hL] : L < 8*L)
       have ht5 : t ∈ Icc (-5:ℝ) 1 := by constructor <;> linarith [ht.1,ht.2]
-      exact ⟨hx8,ht5⟩
+      exact ⟨hDsubset hx,ht5⟩
     have hsm : AEStronglyMeasurable (fun x => u (x,t)) (volume.restrict D) :=
-      hcontSlice.aestronglyMeasurable (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet
+      hcontSlice.aestronglyMeasurable (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet
     have hboundAE : ∀ᵐ x ∂volume.restrict D, ‖u (x,t)‖ ≤ a := by
-      filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet] with x hx
-      have hu := hubound (x,t) ⟨by
-        change PParabolic.spatialLength x < 8*L
-        exact hx.trans (by linarith [hL] : L < 8*L), by
+      filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet] with x hx
+      have hu := hubound (x,t) ⟨hDsubset hx, by
         constructor <;> linarith [ht.1,ht.2]⟩
       rw [Real.norm_eq_abs]
       exact abs_le.mpr ⟨by linarith [ha,hu.1],hu.2⟩
     exact Integrable.of_bound hsm a hboundAE
-  have hmassSmall (t : ℝ) (ht : t ∈ Icc (-9/2:ℝ) (-3/2)) :
+  have hmassSmall (t : ℝ) (ht : t ∈ Icc (-17/4:ℝ) (-7/4)) :
       ∫ x in B, u (x,t) ≤ A*(volume D).toReal := by
     have hmass0 := hglobal t ht
     have hmassD : (volume D).toReal⁻¹ * ∫ x in D, u (x,t) ≤ A := by
       dsimp only [D]
-      rw [show PParabolic.euclideanBall (n := n) L = PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L from
-        (PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq (n := n) L).symm]
+      rw [show PParabolic.euclideanBall (n := n) 2 = PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2 from
+        (PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq (n := n) 2).symm]
       exact hmass0
     have hnonneg : ∀ᵐ x ∂volume.restrict D, 0 ≤ u (x,t) := by
-      filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet] with x hx
-      have hx8 : x ∈ PParabolic.euclideanBall (8*L) := by
-        change PParabolic.spatialLength x < 8*L
-        exact hx.trans (by linarith [hL] : L < 8*L)
-      exact (hubound (x,t) ⟨hx8,by constructor <;> linarith [ht.1,ht.2]⟩).1
+      filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet] with x hx
+      exact (hubound (x,t) ⟨hDsubset hx,by constructor <;> linarith [ht.1,ht.2]⟩).1
     have hIsmall := integral_mono_measure hmeasure hnonneg (hglobalInt t ht)
     have hId := (inv_mul_le_iff₀ hVglobal).mp hmassD
     exact hIsmall.trans (by simpa only [mul_comm A] using hId)
   have hAvgBound : ∀ᵐ t ∂volume.restrict (Ioo t0 (t0+τ)),
-      (volume B).toReal⁻¹ * ∫ x in B, w (x,t) ≤ A*(L/(2*(1/256)))^n := by
+      (volume B).toReal⁻¹ * ∫ x in B, w (x,t) ≤ A*(2/(2*(1/256)))^n := by
     filter_upwards [hsections,ae_restrict_mem measurableSet_Ioo] with t hsection ht
     have htglobal := htimeMass t ht
     have hEq : (∫ x in B, w (x,t)) = ∫ x in B, u (x,t) :=
@@ -319,16 +312,14 @@ private theorem original_degenerate_local_average_bound
           (volume B).toReal⁻¹ * (A*(volume D).toReal) :=
         mul_le_mul_of_nonneg_left (hmassSmall t htglobal) (inv_nonneg.mpr hVsmall.le)
       _ = A*((volume D).toReal/(volume B).toReal) := by rw [div_eq_mul_inv]; ring
-      _ = A*(L/(2*(1/256)))^n := by rw [hratio]
+      _ = A*(2/(2*(1/256)))^n := by rw [hratio]
   have hAvgNonneg : ∀ᵐ t ∂volume.restrict (Ioo t0 (t0+τ)),
       0 ≤ (volume B).toReal⁻¹ * ∫ x in B, w (x,t) := by
     filter_upwards [hsections,ae_restrict_mem measurableSet_Ioo] with t hsection ht
     have htglobal := htimeMass t ht
     have hu0 : ∀ᵐ x ∂volume.restrict B, 0 ≤ u (x,t) := by
       filter_upwards [ae_restrict_mem (PParabolic.FunctionSpaces.Internal.isOpen_quantitativePhysicalBall xi (2*(1/256))).measurableSet] with x hx
-      have hxD : x ∈ PParabolic.euclideanBall (8*L) := (hBsubset hx).trans
-        (by linarith [hL] : L < 8*L)
-      exact (hubound (x,t) ⟨hxD,by constructor <;> linarith [htglobal.1,htglobal.2]⟩).1
+      exact (hubound (x,t) ⟨hDsubset (hBsubset hx),by constructor <;> linarith [htglobal.1,htglobal.2]⟩).1
     have hwi := integral_congr_ae hsection
     rw [hwi]
     exact mul_nonneg (inv_nonneg.mpr hVsmall.le)
@@ -368,27 +359,31 @@ theorem _root_.PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.rec
             (P t : PParabolic.Space n → ℝ)) →
         (∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1,
           0 ≤ u y ∧ u y ≤ a) →
-        (∀ t ∈ Icc (-9/2:ℝ) (-3/2),
-          (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L)).toReal⁻¹ *
-            ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L, u (x,t) ≤ A) →
+        (∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+          (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2)).toReal⁻¹ *
+            ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, u (x,t) ≤ A) →
         ∀ (xi : PParabolic.Space n), 19/16 ≤ PParabolic.spatialLength xi → PParabolic.spatialLength xi ≤ 29/16 →
-        ∀ (t0 τ : ℝ), Icc t0 (t0+τ) ⊆ Icc (-9/2:ℝ) (-3/2) → 0 < τ →
+        ∀ (t0 τ : ℝ), Icc t0 (t0+τ) ⊆ Icc (-17/4:ℝ) (-7/4) → 0 < τ →
         essSup u (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.FunctionSpaces.quantitativePhysicalBall xi (1/256))
           (t0+τ/2) (t0+τ)) ≤
           C0*((1/256)^p.val/τ)^(1/(p.val-2)) +
             C0*τ/(1/256)^p.val*K^(p.val-1) := by
   obtain ⟨C0,hC0,hE13⟩ :=
     PParabolic.IsWeakSubsolution.localUpperBound_degenerate n hn p hp2
-  let K : ℝ := A*(L/(2*(1/256)))^n
+  let K : ℝ := A*(2/(2*(1/256)))^n
   have hK : 0 ≤ K := by dsimp only [K]; positivity
   refine ⟨C0,K,hC0,hK,?_⟩
   intro a ha N _hN ψ hψ hcψ hψsupport hψbound P hP u hucont hushare hubound hglobal
     xi hxiLower hxiUpper t0 τ hwindow hτ
   have hxi : 19/16 ≤ PParabolic.spatialLength xi ∧ PParabolic.spatialLength xi ≤ 29/16 :=
     ⟨hxiLower,hxiUpper⟩
+  have hwideWindow : Icc t0 (t0+τ) ⊆ Icc (-9/2:ℝ) (-3/2) := by
+    intro s hs
+    have hsI := hwindow hs
+    exact ⟨by linarith only [hsI.1], by linarith only [hsI.2]⟩
   obtain ⟨w,G,hsol,hsourceShare⟩ :=
     Wiener.LocalEnergy.Degenerate.Reception.original_penalty_source_free_annular_cylinder n hn p hp2 L hL a ha N ψ hψ
-      hcψ hψsupport hψbound P hP u hushare hubound xi hxi t0 τ hwindow hτ
+      hcψ hψsupport hψbound P hP u hushare hubound xi hxi t0 τ hwideWindow hτ
   let U : Set (PParabolic.Space n) := PParabolic.FunctionSpaces.quantitativePhysicalBall xi (2*(1/256))
   have hUopen : IsOpen U := PParabolic.FunctionSpaces.Internal.isOpen_quantitativePhysicalBall xi (2*(1/256))
   have hUD : U ⊆ PParabolic.euclideanBall (8*L) := by
@@ -401,7 +396,7 @@ theorem _root_.PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.rec
       _ < 2 := by norm_num
       _ < 8*L := by nlinarith [hL]
   have hwu := Wiener.LocalEnergy.Degenerate.Reception.sourcefree_value_eq_original_ae hsol hsourceShare hushare hucont
-    hUopen hUD hwindow
+    hUopen hUD hwideWindow
   have hmu : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure U t0 (t0+τ) =
       volume.restrict (U ×ˢ Ioo t0 (t0+τ)) := by
     rw [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod]
@@ -527,9 +522,9 @@ theorem _root_.PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.rec
             (P t : PParabolic.Space n → ℝ)) →
         (∀ y ∈ PParabolic.euclideanBall (8*L) ×ˢ Icc (-5:ℝ) 1,
           0 ≤ u y ∧ u y ≤ a) →
-        (∀ t ∈ Icc (-9/2:ℝ) (-3/2),
-          (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L)).toReal⁻¹ *
-            ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L, u (x,t) ≤ A) →
+        (∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+          (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2)).toReal⁻¹ *
+            ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, u (x,t) ≤ A) →
         ∀ y ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n ×ˢ
             PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime, u y ≤ C := by
   obtain ⟨C0,K,hC0,hK,hCylinder⟩ :=
@@ -580,18 +575,12 @@ theorem _root_.PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.rec
   have htSet : z.val.2 ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime := z.property.2
   let xi : PParabolic.Space n := z.val.1
   let t : ℝ := z.val.2
-  have hwindow : Icc (t-3*h) (t+h) ⊆ Icc (-9/2:ℝ) (-3/2) := by
+  have htBounds : (-67/16:ℝ) ≤ t ∧ t ≤ -57/32 := htSet
+  have hwindow : Icc (t-3*h) (t+h) ⊆ Icc (-17/4:ℝ) (-7/4) := by
     intro s hs
-    have hlow : -9/2 ≤ t-3*h := by
-      dsimp only [t]
-      have h3 : 3*h ≤ 5/16 := by nlinarith [hhsmall]
-      linarith [htSet.1,h3]
-    have hhigh : t+h ≤ -3/2 := by
-      dsimp only [t]
-      have h1 : h ≤ 1/16 := by nlinarith [hhsmall]
-      linarith [htSet.2,h1]
-    exact ⟨hlow.trans hs.1,hs.2.trans hhigh⟩
-  have hwindow' : Icc (t-3*h) ((t-3*h)+4*h) ⊆ Icc (-9/2:ℝ) (-3/2) := by
+    exact ⟨by linarith only [htBounds.1, hhsmall, hs.1],
+      by linarith only [htBounds.2, hhsmall, hs.2]⟩
+  have hwindow' : Icc (t-3*h) ((t-3*h)+4*h) ⊆ Icc (-17/4:ℝ) (-7/4) := by
     simpa only [show (t-3*h)+4*h=t+h by ring] using hwindow
   have hE13 : essSup u
       (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.FunctionSpaces.quantitativePhysicalBall xi ρ) (t-h) (t+h)) ≤ C := by
@@ -634,13 +623,8 @@ theorem _root_.PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.rec
       _ < 8*L := by nlinarith [hL]
   have htime : Ioo (t-h) (t+h) ⊆ Icc (-5:ℝ) 1 := by
     intro s hs
-    rcases hs with ⟨hslo,hshi⟩
-    constructor
-    ·
-      have h1 : h ≤ 1/16 := by nlinarith [hhsmall]
-      linarith [htSet.1,h1,hslo]
-    ·
-      linarith [htSet.2,hh,hshi]
+    have hsI := hwindow ⟨by linarith only [hs.1, hh], hs.2.le⟩
+    exact ⟨by linarith only [hsI.1], by linarith only [hsI.2]⟩
   have hpoint := Wiener.LocalEnergy.Degenerate.Reception.pointwise_bound_of_receiver_essSup u L a hucont hubound
     xi ρ (t-h) (t+h) C hball htime hE13
   exact hpoint y hyV
@@ -658,13 +642,13 @@ private theorem reception_degenerate_temporal_mass_bound {n : ℕ} (L : ℝ) (hL
       (fun x => U (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))] u.interior t)
     (hnonneg : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)), 0 ≤ u t x)
-    (hmass : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-9/2:ℝ) (-3/2) →
-      (∫ x in PParabolic.euclideanBall L, u t x) ≤ B)
+    (hmass : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4:ℝ) (-7/4) →
+      (∫ x in PParabolic.euclideanBall 2, u t x) ≤ B)
     (φ : PParabolic.Space n → ℝ) (ζ : ℝ → ℝ)
     (hφ : Continuous φ) (hφ01 : ∀ x, 0 ≤ φ x ∧ φ x ≤ 1)
     (hsφ : tsupport φ ⊆ PParabolic.euclideanBall (7/4))
     (hd : ∀ t, |deriv ζ t| ≤ Kt)
-    (hdloc : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-9/2:ℝ) (-3/2))
+    (hdloc : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-17/4:ℝ) (-7/4))
     (htemp : Integrable (fun y => U y * φ y.1 * deriv ζ y.2.val)
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (8*L)) (-5) 1)) :
     -(∫ y, U y * φ y.1 * deriv ζ y.2.val
@@ -691,31 +675,31 @@ private theorem reception_degenerate_temporal_mass_bound {n : ℕ} (L : ℝ) (hL
       exact mul_nonneg hu0 (hφ01 x).1
     have hA : (∫ x, U (x,t)*φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))) ≤ B := by
       calc
-        _ = ∫ x in PParabolic.euclideanBall L, U (x,t)*φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)) := by
+        _ = ∫ x in PParabolic.euclideanBall 2, U (x,t)*φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)) := by
           symm
           apply setIntegral_eq_integral_of_forall_compl_eq_zero
           intro x hx
           have hφ0 : φ x = 0 := image_eq_zero_of_notMem_tsupport (fun hmem => by
             apply hx
             have h := hsφ hmem
-            change PParabolic.spatialLength x < L
+            change PParabolic.spatialLength x < 2
             change PParabolic.spatialLength x < 7/4 at h
-            linarith only [h, hL])
+            linarith only [h])
           rw [hφ0,mul_zero]
-        _ ≤ ∫ x in PParabolic.euclideanBall L, u.interior t x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)) := by
+        _ ≤ ∫ x in PParabolic.euclideanBall 2, u.interior t x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)) := by
           apply integral_mono_ae hiφ.integrableOn hw.integrableOn
           filter_upwards [ae_restrict_of_ae ht,ae_restrict_of_ae (hnonneg (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))]
             with x hx hu0
           rw [hx]
           exact mul_le_of_le_one_right hu0 (hφ01 x).2
-        _ = ∫ x in PParabolic.euclideanBall L, u (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) x := by
+        _ = ∫ x in PParabolic.euclideanBall 2, u (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) x := by
           change (∫ x, u (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) x
-            ∂(volume.restrict (PParabolic.euclideanBall (8*L))).restrict (PParabolic.euclideanBall L)) = _
-          rw [Measure.restrict_restrict (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet,
+            ∂(volume.restrict (PParabolic.euclideanBall (8*L))).restrict (PParabolic.euclideanBall 2)) = _
+          rw [Measure.restrict_restrict (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet,
             inter_eq_left.mpr (by
               intro x hx
               change PParabolic.spatialLength x < 8*L
-              change PParabolic.spatialLength x < L at hx
+              change PParabolic.spatialLength x < 2 at hx
               nlinarith only [hx, hL])]
         _ ≤ B := hmass (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) htI
     rw [integral_mul_const]
@@ -743,7 +727,7 @@ private theorem reception_degenerate_annular_flux_bound {n : ℕ} (L : ℝ) (p :
     {φ : PParabolic.Space n → ℝ} {ζ : ℝ → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (hζ : Continuous ζ)
     (hζ01 : ∀ t, 0 ≤ ζ t ∧ ζ t ≤ 1)
-    (hsζ : tsupport ζ ⊆ Ioo (-9/2) (-13/8))
+    (hsζ : tsupport ζ ⊆ Ioo (-17/4) (-29/16))
     (hgradloc : ∀ x, PParabolic.FunctionSpaces.smoothSpatialGradient φ x ≠ 0 → x ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.innerAnnulus n)
     {Kx E : ℝ} (hKx : 0 ≤ Kx)
     (hgrad : ∀ x, ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖ ≤ Kx)
@@ -845,8 +829,8 @@ private theorem reception_forcing_mass_from_earlier_and_annular
       AEStronglyMeasurable U (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall (8*L)) (-5) 1) →
       (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1,
         (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))] u.interior t) →
-      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-9/2:ℝ) (-3/2) →
-        (∫ x in PParabolic.euclideanBall L, u t x) ≤ B) →
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4:ℝ) (-7/4) →
+        (∫ x in PParabolic.euclideanBall 2, u t x) ≤ B) →
       (∀ y ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n ×ˢ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime, |U y| ≤ M) →
       (∫ y, f y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall (8*L)) (-5) 1) ≤ Cmass := by
 
@@ -947,7 +931,7 @@ private theorem reception_forcing_mass_from_earlier_and_annular
         ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (8*L)) (-5) 1 := by
     rw [← PParabolic.Equation.Internal.LocalEnergy.Weak.integral_spaceTimeMeasure (PParabolic.euclideanBall (8*L)) (-5) 1 f]
     exact hweighted.symm.trans hid
-  have hderivI : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-9/2:ℝ) (-3/2) := by
+  have hderivI : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-17/4:ℝ) (-7/4) := by
     intro t ht
     rcases hderivloc t ht with ht | ht
     · constructor <;> linarith only [ht.1,ht.2]
@@ -1164,8 +1148,8 @@ private theorem reception_fixed_support_interior {n : ℕ} :
   rw [dist_zero_right,PParabolic.Analysis.spatialLength_eq_norm]
   rfl
 
-/-- The actual half-line penalty source has uniformly bounded mass whenever
-its earlier spatial masses are bounded, at the same chosen radius. -/
+/-- In Step 2 of `lem:reception`, a bound on the earlier masses on the ball of
+radius two gives a uniform mass bound for the actual half-line penalty source. -/
 theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_degenerate_source_mass_transfer
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     (L C : ℝ) (hL : 4 < L) (hC : 0 < C) :
@@ -1184,11 +1168,11 @@ theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_degen
       (∀ T hT (t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) T),
         (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L))]
           (P T hT t : PParabolic.Space n → ℝ)) →
-      (∀ t ∈ Icc (-9/2:ℝ) (-3/2),
-        (∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L, U (x,t)) ≤ C) →
+      (∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+        (∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, U (x,t)) ≤ C) →
       (∫ y, (N:ℝ)*max (ψ y-U y) 0
         ∂volume.restrict (PParabolic.euclideanBall (8*L) ×ˢ Ioi (-5:ℝ))) ≤ Cmass := by
-  let A : ℝ := (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L)).toReal⁻¹ * C
+  let A : ℝ := (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2)).toReal⁻¹ * C
   have hA : 0 ≤ A := mul_nonneg (inv_nonneg.mpr ENNReal.toReal_nonneg) hC.le
   obtain ⟨M,hM,hheight⟩ :=
     PParabolic.Boundary.Internal.LocalEnergy.Degenerate.Reception.reception_annular_height_from_earlier_mass n hn p hp2 L A hL hA
@@ -1243,9 +1227,9 @@ theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_degen
     constructor
     · rw [h0]; exact le_max_right _ _
     · rw [h1]; exact min_le_right _ _
-  have hglobal : ∀ t ∈ Icc (-9/2:ℝ) (-3/2),
-      (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L)).toReal⁻¹ *
-        ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) L, U (x,t) ≤ A := by
+  have hglobal : ∀ t ∈ Icc (-17/4:ℝ) (-7/4),
+      (volume (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2)).toReal⁻¹ *
+        ∫ x in PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) 2, U (x,t) ≤ A := by
     intro t ht
     exact mul_le_mul_of_nonneg_left (hmass t ht) (inv_nonneg.mpr ENNReal.toReal_nonneg)
   have hheightU := hheight a ha N hN ψ hψ hcψ hopenψ hψbounds P1 hP1 U hcont1 hshare1 hUbound hglobal
@@ -1268,15 +1252,15 @@ theorem _root_.PParabolic.Boundary.Internal.Reception.Degenerate.reception_degen
       (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] P1.interior t := by
     filter_upwards [] with t
     exact hshare1 (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
-  have hsub : PParabolic.euclideanBall (n := n) L ⊆ D := by
+  have hsub : PParabolic.euclideanBall (n := n) 2 ⊆ D := by
     intro x hx
     change PParabolic.spatialLength x < 8*L
-    change PParabolic.spatialLength x < L at hx
+    change PParabolic.spatialLength x < 2 at hx
     nlinarith only [hx,hL]
-  have hmassP : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-9/2:ℝ) (-3/2) →
-      (∫ x in PParabolic.euclideanBall L, P1 t x) ≤ C := by
+  have hmassP : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4:ℝ) (-7/4) →
+      (∫ x in PParabolic.euclideanBall 2, P1 t x) ≤ C := by
     intro t ht
-    have heq : (∫ x in PParabolic.euclideanBall L, P1 t x) = ∫ x in PParabolic.euclideanBall L, U (x,t.val) := by
+    have heq : (∫ x in PParabolic.euclideanBall 2, P1 t x) = ∫ x in PParabolic.euclideanBall 2, U (x,t.val) := by
       apply integral_congr_ae
       filter_upwards [ae_mono (Measure.restrict_mono hsub le_rfl) (hshare1 t)] with x hx
       exact hx.symm
@@ -1394,7 +1378,40 @@ private theorem reception_degenerate_step4_outer_family
     · intro T hT
       exact hcont.mono (fun y hy => ⟨subset_closure hy.1,hy.2.1⟩)
     · exact hshare
-    · exact hsmallmass hsmall
+    · intro t ht
+      have htOld : t ∈ Icc (-9/2:ℝ) (-3/2) :=
+        ⟨by linarith only [ht.1], by linarith only [ht.2]⟩
+      have htSlab : t ∈ Icc (-5:ℝ) 1 :=
+        ⟨by linarith only [ht.1], by linarith only [ht.2]⟩
+      have hball : PParabolic.euclideanBall (n := n) L ⊆ PParabolic.euclideanBall (8*L) := by
+        intro x hx
+        change PParabolic.spatialLength x < 8*L
+        exact hx.trans (by linarith only [hL] : L < 8*L)
+      have hopen := PParabolic.Analysis.isOpen_euclideanBall (n := n) L
+      have hslice : ContinuousOn (fun x => U (x,t)) (PParabolic.euclideanBall L) :=
+        hcont1.comp (continuousOn_id.prodMk continuousOn_const)
+          (fun x hx => ⟨hball hx,htSlab⟩)
+      let : IsFiniteMeasure (volume.restrict (PParabolic.euclideanBall (n := n) L)) :=
+        isFiniteMeasure_restrict.mpr (PParabolic.Analysis.isBounded_euclideanBall L).measure_lt_top.ne
+      have hbound : ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall L), 0 ≤ U (x,t) ∧ U (x,t) ≤ a := by
+        filter_upwards [ae_restrict_mem hopen.measurableSet] with x hx
+        exact hUbound (x,t) ⟨hball hx,htSlab⟩
+      have hInt : IntegrableOn (fun x => U (x,t)) (PParabolic.euclideanBall L) := by
+        apply Integrable.of_bound (hslice.aestronglyMeasurable hopen.measurableSet) a
+        filter_upwards [hbound] with x hx
+        simpa only [Real.norm_eq_abs,abs_of_nonneg hx.1] using hx.2
+      have hsub : PParabolic.euclideanBall (n := n) 2 ⊆ PParabolic.euclideanBall L := by
+        intro x hx
+        change PParabolic.spatialLength x < L
+        exact hx.trans (by linarith only [hL] : (2:ℝ) < L)
+      rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
+      calc
+        _ ≤ ∫ x in PParabolic.euclideanBall L, U (x,t) :=
+          setIntegral_mono_set hInt (hbound.mono fun _ hx => hx.1)
+            (Eventually.of_forall fun _ hx => hsub hx)
+        _ ≤ C := by
+          rw [← PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
+          exact hsmallmass hsmall t htOld
   have hnotSmall : ¬ (sInf ((fun x : PParabolic.Space n => U (x,-1)) '' PParabolic.euclideanBall (2*L)) ≤ 1) := by
     intro hsmall
     have hmassle := hreceiverSmallImpliesMass hsmall

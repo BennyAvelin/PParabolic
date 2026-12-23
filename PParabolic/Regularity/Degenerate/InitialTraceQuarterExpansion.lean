@@ -166,7 +166,7 @@ end Wiener.LocalEnergy.Scaling
 namespace Wiener.LocalEnergy.Degenerate
 /-- Assuming the weak supersolution (`hu`), nonnegative bounded data (`hnon`,
 `hbound`), source energy paths (`hpaths`), the initial L² trace (`htrace`), and
-the donor mass bound (`hdonor`), the solution has the stated positive lower
+the mass bound for the initial slice (`hdonor`), the solution has the stated positive lower
 bound on a later cylinder. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_initial_trace_quarter_expansion {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :

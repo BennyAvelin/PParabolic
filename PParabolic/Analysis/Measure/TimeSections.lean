@@ -22,33 +22,32 @@ open MeasureTheory Set
 
 namespace PParabolic.Analysis
 
-/-- The product-measure and section interface for space-time cylinders; see
-(manuscript, `full:thm:weak-harnack`). -/
+/-- The product-measure and section interface for space-time cylinders. -/
 structure RestrictedTimeSectionFacts {n : ℕ}
     (D : Set (PParabolic.Space n)) (a d : ℝ) : Prop where
   /-- The raw restricted volume is the product of the spatial and time
-  restrictions (manuscript, `full:thm:weak-harnack`). -/
+  restrictions. -/
   measure_eq_product :
     volume.restrict (PParabolic.spaceTimeCylinder D a d) =
       (volume.restrict D).prod (volume.restrict (Ioo a d))
-  /-- Raw product-a.e. statements have time-first spatial sections (manuscript,
-  `full:thm:weak-harnack`). -/
+  /-- Raw product-a.e. statements have time-first spatial sections. -/
   raw_ae_sections :
     ∀ {P : PParabolic.Space n × ℝ → Prop},
       (∀ᵐ y ∂volume.restrict (PParabolic.spaceTimeCylinder D a d), P y) →
       ∀ᵐ t ∂volume.restrict (Ioo a d),
         ∀ᵐ x ∂volume.restrict D, P (x, t)
   /-- Product-integrable values have integrable spatial sections for almost
-  every time (manuscript, `full:thm:weak-harnack`). -/
+  every time. -/
   integrable_sections :
     ∀ {E : Type} [NormedAddCommGroup E]
       (f : PParabolic.Space n × ℝ → E),
       Integrable f (volume.restrict (PParabolic.spaceTimeCylinder D a d)) →
       ∀ᵐ t ∂volume.restrict (Ioo a d),
         Integrable (fun x : PParabolic.Space n => f (x, t)) (volume.restrict D)
-  /-- For real- or Hilbert-valued representatives, spatial section equality and
-  joint AEStronglyMeasurability imply product-a.e. equality (manuscript,
-  `full:thm:weak-harnack`). -/
+  /-- On a restricted space-time cylinder, product almost-everywhere properties and integrability pass
+to spatial sections at almost every time. For almost-everywhere strongly measurable functions
+valued in a second-countable normed group with its Borel structure, equality on almost every
+spatial section gives equality for the restricted product measure. -/
   ae_eq_of_sections :
     ∀ {E : Type} [NormedAddCommGroup E]
       [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
@@ -60,8 +59,7 @@ structure RestrictedTimeSectionFacts {n : ℕ}
       f =ᵐ[volume.restrict (PParabolic.spaceTimeCylinder D a d)] g
 
 /-- Assemble the restricted-product identity, Fubini section statements, and
-the converse from sectionwise equality; see (manuscript,
-`full:thm:weak-harnack`). -/
+the converse from sectionwise equality. -/
 theorem restricted_time_sections {n : ℕ}
     (D : Set (PParabolic.Space n)) (_hD : IsOpen D) (a d : ℝ) (_had : a < d) :
     RestrictedTimeSectionFacts D a d := by

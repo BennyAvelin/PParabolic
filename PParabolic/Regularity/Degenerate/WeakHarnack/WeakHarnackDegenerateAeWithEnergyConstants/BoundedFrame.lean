@@ -20,7 +20,7 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Internal.TierD.WeakHarnackDegenerateAeWithEnergyConstants
 
-/-- The source cylinder used by the fixed, (manuscript, `full:thm:bounded-energy-harnack`). -/
+/-- The source cylinder for the bounded-energy weak Harnack estimates. -/
 abbrev boundedHarnackCylinder {n : ℕ} (x : PParabolic.Space n) (R b T : ℝ) :
     Set (PParabolic.Space n × ℝ) :=
   PParabolic.Regularity.LocalEnergy.Hot.spatialBall x (8 * R) ×ˢ Ioo b (b + T)
@@ -30,8 +30,7 @@ abbrev boundedHarnackBall {n : ℕ} (x : PParabolic.Space n) (r : ℝ) :
     Set (PParabolic.Space n) :=
   PParabolic.Regularity.LocalEnergy.Hot.spatialBall x r
 
-/-- The exact estimate shared by the two projections, (manuscript,
-`full:thm:bounded-energy-harnack`). -/
+/-- The weak Harnack inequality shared by the interior and initial-trace estimates. -/
 abbrev bounded_harnack_estimate {n : ℕ} (p : PParabolic.Exponent) (C1 C2 : ℝ)
     (x : PParabolic.Space n) (R b T t : ℝ) (u : PParabolic.Space n × ℝ → ℝ)
     (f : PParabolic.Space n → ℝ) : Prop :=
@@ -44,8 +43,8 @@ abbrev bounded_harnack_estimate {n : ℕ} (p : PParabolic.Exponent) (C1 C2 : ℝ
       (C2 : EReal) * essInf (fun z => (u z : EReal))
         (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x (4 * R) ×ˢ Ioo (t + θ / 2) (t + θ))))
 
-/-- The complete selected output of the source bounded-energy construction, (manuscript,
-`full:lem:normalized-harnack-receiver`; `full:thm:bounded-energy-harnack`). -/
+/-- In dimension at least two and for p > 2, one set of constants gives the bounded-energy interior
+and initial-trace weak Harnack estimates. -/
 abbrev bounded_harnack_source (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 < p.val) : Prop :=
   ∃ Mc H ϑ C1 C2 : ℝ, 0 < Mc ∧ 0 < H ∧ 0 < ϑ ∧
@@ -175,46 +174,41 @@ abbrev bounded_harnack_source (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
                     (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x0 (4 * R) ×ˢ
                       Ioo (t + Θ / 2) (t + Θ))))))
 
-/-- One fixed source witness. Its named projections below select all constants and both estimates
-from this same witness, (manuscript, `full:lem:normalized-harnack-receiver`;
-`full:thm:bounded-energy-harnack`). -/
+/-- In dimension at least two and for p > 2, one choice of bounded-energy output fixes the constants
+of both weak Harnack estimates. -/
 structure BoundedHarnackFrame (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 < p.val) : Type where
-  /-- The selected output used by every frame projection, (manuscript,
-`full:lem:normalized-harnack-receiver`; `full:thm:bounded-energy-harnack`). -/
+  /-- The selected bounded-energy output used by each frame projection. -/
   selected : bounded_harnack_source n hn p hp
 
-/-- The normalized mass parameter selected by, (manuscript, `full:lem:normalized-harnack-receiver`). -/
+/-- The normalized mass parameter. -/
 noncomputable abbrev BoundedHarnackFrame.Mc {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) : ℝ :=
   Classical.choose frame.selected
 
-/-- The normalized horizon selected by, (manuscript, `full:lem:normalized-harnack-receiver`). -/
+/-- The normalized time horizon. -/
 noncomputable abbrev BoundedHarnackFrame.H {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) : ℝ :=
   Classical.choose (Classical.choose_spec frame.selected)
 
-/-- The normalized receiver level selected by, (manuscript, `full:lem:normalized-harnack-receiver`). -/
+/-- The normalized receiver level. -/
 noncomputable abbrev BoundedHarnackFrame.ϑ {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) : ℝ :=
   Classical.choose (Classical.choose_spec (Classical.choose_spec frame.selected))
 
-/-- The common correction and waiting-time constant selected by, (manuscript,
-`full:thm:bounded-energy-harnack`). -/
+/-- The common correction and waiting-time constant. -/
 noncomputable abbrev BoundedHarnackFrame.C1 {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) : ℝ :=
   Classical.choose (Classical.choose_spec (Classical.choose_spec
     (Classical.choose_spec frame.selected)))
 
-/-- The common essential-infimum coefficient selected by, (manuscript,
-`full:thm:bounded-energy-harnack`). -/
+/-- The common essential-infimum coefficient. -/
 noncomputable abbrev BoundedHarnackFrame.C2 {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) : ℝ :=
   Classical.choose (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec
     (Classical.choose_spec frame.selected))))
 
-/-- Positivity and the defining identities for every projection, (manuscript,
-`full:lem:normalized-harnack-receiver`; `full:thm:bounded-energy-harnack`). -/
+/-- Positivity and the defining identities for every projection. -/
 theorem BoundedHarnackFrame.constants_spec {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) :
     0 < frame.Mc ∧ 0 < frame.H ∧ 0 < frame.ϑ ∧
@@ -225,8 +219,7 @@ theorem BoundedHarnackFrame.constants_spec {n : ℕ} {hn : 2 ≤ n} {p : PParabo
     ⟨hMc, hH, hϑ, hC1, hC2, hC1pos, hC2pos, _, _⟩
   exact ⟨hMc, hH, hϑ, hC1, hC2, hC1pos, hC2pos⟩
 
-/-- Interior estimate with its source-path and section-trace hypotheses, (manuscript,
-`full:thm:bounded-energy-harnack`). -/
+/-- Interior estimate with its source-path and section-trace hypotheses. -/
 theorem BoundedHarnackFrame.interior {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) :
     ∀ (x : PParabolic.Space n) (R b T : ℝ), 0 < R → 0 < T →
@@ -259,8 +252,7 @@ theorem BoundedHarnackFrame.interior {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Ex
   · exact Or.inl hzero
   · exact Or.inr ⟨hpos, hEstimate⟩
 
-/-- Essential initial-trace estimate using the prescribed `initialTraceFilter`, (manuscript,
-`full:thm:bounded-energy-harnack`). -/
+/-- Essential initial-trace estimate using the prescribed `initialTraceFilter`. -/
 theorem BoundedHarnackFrame.initial {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 < p.val} (frame : BoundedHarnackFrame n hn p hp) :
     ∀ (x : PParabolic.Space n) (R b T : ℝ), 0 < R → 0 < T →
@@ -298,9 +290,8 @@ theorem BoundedHarnackFrame.initial {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exp
   · exact Or.inl hzero
   · exact Or.inr ⟨hpos, hEstimate⟩
 
-/-- (manuscript, `full:lem:normalized-harnack-receiver`; `full:thm:bounded-energy-harnack`): make
-one call to the bounded-energy construction and retain that fixed witness for its common
-constants and two estimate projections. -/
+/-- In dimension at least two and for p > 2, select one bounded-energy construction to obtain common
+constants and both weak Harnack estimates. -/
 def boundedHarnackFrame (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 < p.val) : BoundedHarnackFrame n hn p hp :=
   ⟨PParabolic.Regularity.Internal.LocalEnergy.Hot.exists_bounded_energy_harnack_construction

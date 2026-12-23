@@ -30,12 +30,9 @@ open scoped ENNReal Topology
 
 namespace PParabolic.GeneralReference
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): retain the fixed obstacle,
-gradient, and regularizations from
-`PParabolic.GeneralReference.obstacle_energy_test_regularization`, then pass their common source
-bound to the terminal-energy limit. For each positive truncation level and almost every terminal
-time after b, the terminal energy is bounded by the product of a and the Riesz mass of the
-obstacle support. -/
+/-- In dimension at least two and the Wiener exponent range, for the canonical obstacle potential
+and its coherent gradient, the terminal energy of each positive truncation is bounded at almost
+every terminal time by the obstacle bound times the Riesz mass of its support. -/
 theorem obstacle_truncated_energy
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)

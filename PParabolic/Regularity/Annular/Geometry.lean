@@ -29,18 +29,18 @@ def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus
   {x | (19 / 16 : ℝ) ≤ PParabolic.spatialLength x ∧ PParabolic.spatialLength x ≤ (29 / 16 : ℝ)}
 
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.innerAnnulus (n : ℕ) : Set (PParabolic.Space n) :=
-  {x | (5 / 4 : ℝ) < PParabolic.spatialLength x ∧ PParabolic.spatialLength x < (7 / 4 : ℝ)}
+  {x | (3 / 2 : ℝ) < PParabolic.spatialLength x ∧ PParabolic.spatialLength x < (7 / 4 : ℝ)}
 
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedInnerAnnulus (n : ℕ) : Set (PParabolic.Space n) :=
-  {x | (5 / 4 : ℝ) ≤ PParabolic.spatialLength x ∧ PParabolic.spatialLength x ≤ (7 / 4 : ℝ)}
+  {x | (3 / 2 : ℝ) ≤ PParabolic.spatialLength x ∧ PParabolic.spatialLength x ≤ (7 / 4 : ℝ)}
 
-def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.outerTime : Set ℝ := Ioo (-67 / 16) (-25 / 16)
+def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.outerTime : Set ℝ := Ioo (-67 / 16) (-57 / 32)
 
-def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime : Set ℝ := Icc (-67 / 16) (-25 / 16)
+def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime : Set ℝ := Icc (-67 / 16) (-57 / 32)
 
-def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.innerTime : Set ℝ := Ioo (-33 / 8) (-13 / 8)
+def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.innerTime : Set ℝ := Ioo (-33 / 8) (-29 / 16)
 
-def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedInnerTime : Set ℝ := Icc (-33 / 8) (-13 / 8)
+def _root_.PParabolic.Regularity.Internal.LocalEnergy.Annular.closedInnerTime : Set ℝ := Icc (-33 / 8) (-29 / 16)
 
 theorem _root_.PParabolic.Regularity.LocalEnergy.Annular.continuous_spatialLength (n : ℕ) : Continuous (PParabolic.spatialLength (n := n)) := by
   change Continuous (fun x : PParabolic.Space n => PParabolic.spatialLength x)

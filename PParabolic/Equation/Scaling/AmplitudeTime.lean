@@ -60,10 +60,8 @@ def amplitudeSpaceTimeHomeomorph {n : ℕ} (p : Exponent) (a b : ℝ) (ha : 0 < 
     (amplitudeSpaceTimeHomeomorph p a b ha).symm z =
       (z.1, z.2 / amplitudeTimeScale p a + b) := rfl
 
-/-- For the positive time change (manuscript, `lem:height-capacity`), the open interval
-`(b, c)` maps to `(0, amplitudeTimeScale p a * (c - b))` (manuscript,
-`ext:height`).
--/
+/-- For the positive time change, the open interval
+`(b, c)` maps to `(0, amplitudeTimeScale p a * (c - b))`. -/
 theorem amplitudeTimeHomeomorph_image_Ioo (p : Exponent) (a b c : ℝ)
     (ha : 0 < a) :
     amplitudeTimeHomeomorph p a b ha '' Ioo b c =
@@ -90,9 +88,8 @@ theorem amplitudeTimeHomeomorph_image_Ioo (p : Exponent) (a b c : ℝ)
         (div_lt_iff₀ hs).2 htop
       linarith
 
-/-- For the positive time change (manuscript, `lem:height-capacity`), the open
-half-line `(b, ∞)` maps to `(0, ∞)` (manuscript, `ext:height`).
--/
+/-- For the positive time change, the open
+half-line `(b, ∞)` maps to `(0, ∞)`. -/
 theorem amplitudeTimeHomeomorph_image_Ioi (p : Exponent) (a b : ℝ)
     (ha : 0 < a) :
     amplitudeTimeHomeomorph p a b ha '' Ioi b = Ioi 0 := by
@@ -108,10 +105,9 @@ theorem amplitudeTimeHomeomorph_image_Ioi (p : Exponent) (a b : ℝ)
     change b < t / amplitudeTimeScale p a + b
     linarith [div_pos ht hs]
 
-/-- The inverse amplitude change of variables (manuscript, `lem:height-capacity`) is
+/-- The inverse amplitude change of variables is
 the affine space-time map with zero spatial translation, time translation `b`, and
-time scale `a^(2-p.val) * 1^p.val` (manuscript, `ext:height`).
--/
+time scale `a^(2-p.val) * 1^p.val`. -/
 theorem amplitudeSpaceTimeHomeomorph_symm_eq_affineSpaceTime {n : ℕ}
     (p : Exponent) (a b : ℝ) (ha : 0 < a) :
     ((amplitudeSpaceTimeHomeomorph p a b ha).symm : Space n × ℝ → Space n × ℝ) =

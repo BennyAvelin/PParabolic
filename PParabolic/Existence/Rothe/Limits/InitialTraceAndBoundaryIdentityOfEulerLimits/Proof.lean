@@ -28,7 +28,10 @@ local notation "H" => ValueLp D
 
 namespace PParabolic.Internal.TierA
 
-/-- initial_trace_and_boundary_identity_of_euler_limits`, (manuscript, `supp:lem:initial-boundary`). -/
+/-- In dimension at least two, with bounded open base and p > 2*n/(n+2), Euler arrays with
+converging initial and step data, vanishing affine-step gaps, and the prescribed weak dual
+derivative limit identify the initial trace and yield the boundary integration-by-parts identity
+for C¹ time tests vanishing near the top. -/
 theorem initial_trace_and_boundary_identity_of_euler_limits
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val)
     {b T : ℝ} (hbt : b < T) (K : ℕ → ℕ) (hK : ∀ j, 0 < K j)

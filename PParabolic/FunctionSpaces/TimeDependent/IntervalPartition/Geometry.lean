@@ -468,7 +468,7 @@ noncomputable section
 
 namespace PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.Partition
 
-/-- (manuscript, `bridge:averaging-pairing`): The interval
+/-- The interval
 partition associated with strictly increasing finite endpoints. -/
 def ofEndpoints {b T : ℝ} (hbt : b < T) (N : ℕ)
     (c : Fin (N + 1) → FunctionSpaces.Evolution.ClosedTime b T)
@@ -526,7 +526,7 @@ end PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.Partition
 
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
 
-/-- Distinct Ioc cells are disjoint (manuscript, `lem:e5-superposition`). -/
+/-- Distinct Ioc cells are disjoint. -/
 theorem pairwise_disjoint_partitionCell {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T) :
     Pairwise fun k l : Fin P.count => Disjoint (PParabolic.FunctionSpaces.TimeIntervalPartition.cell P k) (PParabolic.FunctionSpaces.TimeIntervalPartition.cell P l) := by
@@ -544,7 +544,7 @@ theorem pairwise_disjoint_partitionCell {b T : ℝ}
     exact (not_lt_of_ge (htl.2.trans hp')) htk.1
 
 /-- Changing a positive Ioc cell to its open Ioo version does not change the
-restricted time measure (manuscript, `lem:e5-superposition`). -/
+restricted time measure. -/
 theorem restrict_partitionCell_eq_restrict_preimage_Ioo {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T)
     (k : Fin P.count) :

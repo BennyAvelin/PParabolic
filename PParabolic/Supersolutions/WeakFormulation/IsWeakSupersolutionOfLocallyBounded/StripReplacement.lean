@@ -739,10 +739,9 @@ public theorem isWeakSupersolution_strip_patch_of_weak_on_halves {n : ℕ} (hn :
   exact ⟨hweakLeft, hweakRight, hwhole⟩
 
 
-/-- (manuscript, `full:dirichlet-lifting`): Pass the fixed shrinking strip patches to
+/-- Pass the fixed shrinking strip patches to
 the bounded weak supersolution limit to glue weak membership across one coordinate
-plane.
--/
+plane. -/
 public theorem isWeakSupersolution_of_weak_off_coordinate_plane {n : ℕ} (hn : 1 ≤ n)
     (p : Exponent) {U : Set (Space n × ℝ)} {v : Space n × ℝ → ℝ}
     {z₀ : Space n × ℝ} (B : LocalBoxFrame U v z₀)

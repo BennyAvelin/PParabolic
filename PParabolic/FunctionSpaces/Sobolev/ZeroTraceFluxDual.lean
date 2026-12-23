@@ -17,8 +17,7 @@ open scoped ENNReal Topology
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 namespace PParabolic.SobolevZero
 /-- The flux pairing followed by the literal Sobolev-zero gradient projection
-defines the canonical dual map (manuscript, `bridge:weighted-power-test` and
-`nproof:homogeneous-replacement`). -/
+defines the canonical dual map. -/
 def fluxDensityToDual {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) :
     Lp (PParabolic.HilbertVec n) p.dual.q
@@ -42,8 +41,7 @@ open scoped ENNReal Topology
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 namespace PParabolic.SobolevZero
 /-- The canonical flux dual evaluates by the spatial integral against the actual
-zero-trace gradient class (manuscript, `bridge:weighted-power-test` and
-`nproof:homogeneous-replacement`). -/
+zero-trace gradient class. -/
 theorem fluxDensityToDual_apply {n : ℕ}
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}
     (ho : IsOpen D)

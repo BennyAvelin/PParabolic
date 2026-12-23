@@ -767,9 +767,10 @@ private theorem global_energy_of_active_truncations {n : ℕ}
       _ = A := ENNReal.toReal_ofReal hA
   exact ⟨hInt, by simpa [μ, U] using hreal, hzero⟩
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): the terminal estimates for
-the positive truncations imply one global gradient-energy bound for the same coherent
-representative, after the zero-level gradient is removed. -/
+/-- For a nonnegative almost-everywhere strongly measurable value with a coherent gradient, an
+initial zero strip, and an open spatial collar for each positive truncation, a common bound for
+each positive truncation at almost every terminal time controls the total gradient energy. The
+gradient vanishes almost everywhere on the zero level. -/
 theorem obstacle_zero_trace_global_energy {n : ℕ}
     (p : Exponent) (D : GeneralReference.ReferenceDomain n) (b A : ℝ)
     (u : Space n × ℝ → ℝ) (G : Space n × ℝ → HilbertVec n)
@@ -945,10 +946,11 @@ private theorem source_truncations_uniform_profiles {n : ℕ} [NeZero n]
       (fun k => (henergy k).2)
   exact ⟨R, hTR, w, hw, hwvalue, hwgradient, hwnorm⟩
 
-/-- (manuscript, `subsec:capacity-foundations`; `subsec:penalization`): retain the fixed balayage,
-weak supersolution, Riesz, and the same coherent gradient from the truncated-energy producer;
-prove its all-future gradient bound, on every finite horizon, one zero-trace profile whose two
-sections are the original value and that same gradient. -/
+/-- In dimension at least two and the Wiener exponent range, choose a canonical balayage
+representative with its weak supersolution gradient and Riesz measure. The total gradient energy
+is at most the obstacle bound times the Riesz mass of its support. On each finite horizon one
+zero-trace Sobolev profile represents the value and the gradient almost everywhere in space at
+almost every time. -/
 theorem obstacle_zero_trace_limit
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b : ℝ)

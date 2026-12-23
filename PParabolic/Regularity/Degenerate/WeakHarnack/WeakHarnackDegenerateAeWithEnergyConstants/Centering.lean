@@ -38,7 +38,7 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Internal.TierD.WeakHarnackDegenerateAeWithEnergyConstants
 
-/-- (manuscript, `full:thm:weak-harnack`; `full:normalized-harnack-assembly`). Recenter a
+/-- Recenter a
 nonnegative a.e. weak supersolution using one coherent gradient. The returned raw predicate and
 weak predicate use the same translated value and gradient, and the same original value is used
 for the a.e. order transfer. -/
@@ -129,7 +129,7 @@ theorem centered_cylinder_transport_data {n : ℕ} (p : PParabolic.Exponent)
   · intro D I
     exact PParabolic.Analysis.Comparison.map_volume_restrict_prod_add_left x0 D I
 
-/-- (manuscript, `full:normalized-harnack-assembly`). For the fixed bounded-energy frame, the
+/-- For the fixed bounded-energy frame, the
 centered original weak supersolution has integrable full-ball slices and the zero-mass or
 positive-mass weak Harnack conclusion for almost every time. -/
 theorem weak_harnack_of_centered_estimate {n : ℕ} (hn : 2 ≤ n)
@@ -324,7 +324,7 @@ theorem weak_harnack_of_centered_estimate {n : ℕ} (hn : 2 ≤ n)
         intrinsicClock] using hlimit
     exact Or.inr ⟨hMpos, by simpa only [M, S] using hlimit'⟩
 
-/-- (manuscript, `full:thm:weak-harnack`; `full:normalized-harnack-assembly`). Transport the
+/-- Transport the
 centered weak estimate to the original center, preserving the fixed bounded frame and leaving
 time unchanged. -/
 theorem weak_harnack_of_inner_cylinder_exhaustion {n : ℕ} (hn : 2 ≤ n)
@@ -469,7 +469,7 @@ theorem weak_harnack_of_inner_cylinder_exhaustion {n : ℕ} (hn : 2 ≤ n)
     · dsimp only
       simpa only [← hM, hInfEq] using hest
 
-/-- (manuscript, `full:thm:weak-harnack`; `full:normalized-harnack-assembly`). Choose the constants
+/-- Choose the constants
 from one bounded frame, use that frame for both bounded clauses, and use its same constants in
 the transported weak a.e. estimate. -/
 theorem weak_harnack_with_shared_energy_constants

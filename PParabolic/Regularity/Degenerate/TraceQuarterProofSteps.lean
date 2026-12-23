@@ -1288,8 +1288,9 @@ private theorem exists_physical_hpath_negative_truncation_endpoint_constant (p :
 end Wiener.LocalEnergy.Degenerate
 
 namespace Wiener.LocalEnergy.Degenerate
-/-- A fixed reduction of the donor fraction aligns the band clock with any
-structural persistence threshold, uniformly in the actual donor fraction. -/
+/-- For p > 2 and positive clock and threshold constants, a fixed reduction of the initial
+superlevel fraction aligns the band clock with the persistence threshold uniformly in the
+nonnegative initial fraction. -/
 private theorem exists_band_fraction_with_small_initial_clock (p : PParabolic.Exponent) (hp : 2 < p.val)
     (cpB A : ℝ) (hB : 0 < cpB) (hA : 0 < A) :
     ∃ β cp : ℝ, β ∈ Ioo 0 1 ∧ 0 < cp ∧ cp*A ≤ 1 ∧

@@ -698,6 +698,116 @@ structure _root_.PParabolic.CapacityDatum (n : ℕ) where
   subset : compactSet ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall radius) bottom top
 ```
 
+<a id="theorem-pparabolic-coefficient-capacitydatum-7bed87dd"></a>
+### `PParabolic.Coefficient.CapacityDatum`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Reference.lean`](../../PParabolic/Capacity/Coefficient/Reference.lean#L110)
+
+**Docstring**
+
+A finite reference cylinder, a positive height and a compact subset of that cylinder in `def:parabolic-capacity` (in the forthcoming revision of arXiv:2610.26466).
+
+A capacity datum consists of a smooth reference base, finite times $`b\lt c`$, a height $`a\gt0`$, and a compact subset of the open cylinder between $`b`$ and $`c`$.
+
+```lean
+structure CapacityDatum (n : ℕ) extends ReferenceCylinder n where
+  height : ℝ
+  compactSet : Set (Space n × ℝ)
+  height_pos : 0 < height
+  isCompact : IsCompact compactSet
+  subset : compactSet ⊆ cylinder toReferenceCylinder
+```
+
+<a id="theorem-pparabolic-coefficient-haszeroreferencevalues-cee4d357"></a>
+### `PParabolic.Coefficient.HasZeroReferenceValues`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Reference.lean`](../../PParabolic/Capacity/Coefficient/Reference.lean#L155)
+
+**Docstring**
+
+Zero reference data consist of a full-ray zero-lateral profile and the right averaged initial trace in `def:parabolic-capacity` (in the forthcoming revision of arXiv:2610.26466).
+
+On $`D\times(b,\infty)`$ the function is almost everywhere strongly measurable and has an $`L^p`$ time profile in the zero-trace spatial Sobolev space representing its slices almost everywhere. Its right averaged initial square integral tends to zero.
+
+```lean
+def HasZeroReferenceValues (p : Exponent) (D : ReferenceDomain n) (b : ℝ)
+    (u : Space n × ℝ → ℝ) : Prop
+```
+
+<a id="theorem-pparabolic-coefficient-isrealcapacity-fca14f5b"></a>
+### `PParabolic.Coefficient.IsRealCapacity`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Definitions.lean`](../../PParabolic/Capacity/Coefficient/Definitions.lean#L229)
+
+**Docstring**
+
+A nonnegative real mass satisfies the graph through its exact extended nonnegative value in `def:parabolic-capacity` (in the forthcoming revision of arXiv:2610.26466).
+
+The real number $`c`$ is nonnegative, and its exact extended nonnegative value equals the mass on the compact set of a capacitary measure for the finite-cylinder reduction.
+
+```lean
+def IsRealCapacity (p : Exponent) (A : StructureOperator n) (d : CapacityDatum n) (c : ℝ) : Prop
+```
+
+<a id="theorem-pparabolic-coefficient-isrieszmeasure-613cec71"></a>
+### `PParabolic.Coefficient.IsRieszMeasure`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Measure.lean`](../../PParabolic/Capacity/Coefficient/Measure.lean#L101)
+
+**Docstring**
+
+The Riesz relation with the coherent gradient quantified existentially in `eq:riesz` (in the forthcoming revision of arXiv:2610.26466).
+
+There is one coherent weak gradient such that the regular locally finite measure $`\mu`$ represents the weak residual of $`u`$ on every signed smooth test supported in $`U`$.
+
+```lean
+def IsRieszMeasure (p : Exponent) (A : StructureOperator n) (U : Set (Space n × ℝ))
+    (u : Space n × ℝ → ℝ) (μ : Measure U) : Prop
+```
+
+<a id="theorem-pparabolic-coefficient-admissiblecapacitymasses-cb7b97ce"></a>
+### `PParabolic.Coefficient.admissibleCapacityMasses`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Definitions.lean`](../../PParabolic/Capacity/Coefficient/Definitions.lean#L241)
+
+**Docstring**
+
+The compact masses of admissible sources in `def:parabolic-capacity` (in the forthcoming revision of arXiv:2610.26466).
+
+The set of masses $`\mu(K)`$, for measures on the reference continuation supported in $`K`$ that are Riesz measures of functions with values in $`[0,a]`$ and zero reference data.
+
+```lean
+def admissibleCapacityMasses (p : Exponent) (A : StructureOperator n) (d : CapacityDatum n) :
+    Set ℝ≥0∞
+```
+
+<a id="theorem-pparabolic-coefficient-continuation-d2e0eb5e"></a>
+### `PParabolic.Coefficient.continuation`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Capacity/Coefficient/Reference.lean`](../../PParabolic/Capacity/Coefficient/Reference.lean#L95)
+
+**Docstring**
+
+The continuation is the spatial base times the open ray from the bottom time in `def:reduction` (in the forthcoming revision of arXiv:2610.26466).
+
+For a reference base $`D`$ and bottom time $`b`$, the continuation is $`D\times(b,\infty)`$.
+
+```lean
+def continuation (D : ReferenceDomain n) (b : ℝ) : Set (Space n × ℝ)
+```
+
 <a id="theorem-pparabolic-capacitarymeasure-b247c5ac"></a>
 ### `PParabolic.capacitaryMeasure`
 

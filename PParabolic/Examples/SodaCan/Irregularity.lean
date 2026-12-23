@@ -15,57 +15,7 @@ public import PParabolic.Perron.Perron.SodaCanInterfaces
 public import PParabolic.Boundary.Regular.BarrierCharacterization
 import Mathlib.Tactic
 
-/-!
-SC4 providers for the source proof in arXiv:2610.06497v1, §§4–5.
-
-The scalar parameter argument is adapted from the authorized donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`, path
-`formal/SodaCan/Irregularity/Parameters.lean`, declarations
-`SodaCan.Irregularity.polynomial_bound` and
-`SodaCan.Irregularity.parameters`. The donor argument is checked against
-v1:544–567 and 611–628 at the same positive coefficient, superlinear power,
-balancing identity and residual polynomial consumed below.
-
-The power identity is adapted from donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`, path
-`formal/SodaCan/Irregularity/Profile.lean`, declaration
-`SodaCan.Irregularity.phi_power_identity`, and checked against v1:599–622.
-The positive-radius first and second radial derivatives and time derivative
-are adapted from the same donor path, declarations `radial_derivative`,
-`radial_second` and `radial_time`, and checked against v1:597–603.
-
-The continuous boundary datum and its past-boundary trace are adapted from
-donor commit `e0a0e55b3934b70929110985784dc407477af8d3`, path
-`formal/SodaCan/Irregularity/Boundary.lean`, declarations `datum`,
-`SodaCan.Irregularity.datum_continuous`, `datum_zero`, `datum_eq_profile`
-and `past_boundary_limit`. The copied ambient formula is the local `datum`
-definition at line 921; the adapted lower-envelope comparison at line 1216
-also follows donor declaration `lowerPerron_le_profile`. The consumed
-unit-height faces and trace are checked against v1:629–667.
-
-The interior path and its profile limit are adapted from donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`, path
-`formal/SodaCan/Irregularity.lean`, declarations `curve_mem`,
-`curve_tendsto`, `profile_on_curve` and `profile_curve_limit`. The path
-formula and its strictly interior use are checked against v1:658–675.
-
-Declaration map for the copied scalar and profile blocks at the same donor
-commit: `formal/SodaCan/Irregularity/Parameters.lean` declarations `A`,
-`nu`, `Parameters`, `polynomial_bound`, and `parameters`; `Profile.lean`
-declarations `phi`, `radial`, `profile`, `radial_derivative`,
-`radial_second`, `radial_time`, `profile_laplacian`, `phi_power_identity`,
-and `profile_residual`; `Boundary.lean` declarations `datum`,
-`datum_continuous`, `datum_zero`, `datum_eq_profile`,
-`past_boundary_limit`, `lowerPerron_le_profile`, `phi_bounds`, and
-`profile_bounds`; and `formal/SodaCan/Irregularity.lean` declarations `curve`,
-`curve_radius`, `curve_mem`, `curve_tendsto`, `profile_on_curve`,
-`profile_curve_limit`, and `origin_irregular_of_lt_p`. These correspond to
-the adapted `radial_profile_divergence`, `profile_residual_formula`,
-`profile_bounds`, `curve_mem`, `curve_tendsto`, `profile_on_approachCurve`,
-and `origin_irregular_all_heights` blocks below. The native weak, potential,
-comparison, and height interfaces consume these v1 arguments rather than
-introducing donor assumptions.
--/
+/-! Irregularity for power soda-can domains (arXiv:2610.06497v1, §3.1). The radial profile uses the coefficient and exponent choices from the residual in (3.1). A continuous boundary datum agrees with the profile on the past boundary. Comparison bounds the lower Perron solution by the profile, and an interior path gives a strict deficit at the origin. -/
 
 @[expose] public section
 
@@ -121,7 +71,7 @@ theorem polynomial_bound {a b v : ℝ} (ha : 0 < a) (hb : 0 < b) (hv : 1 < v) :
     have hmul := (div_le_iff₀ hb).mp hm
     have hp : y ^ v = y ^ (v - 1) * y := by
       calc
-        _ = y ^ ((v - 1) + 1) := by congr 1 <;> ring
+        _ = y ^ ((v - 1) + 1) := by congr 1; ring
         _ = _ := by rw [Real.rpow_add hy0, Real.rpow_one]
     rw [hp]
     nlinarith [mul_le_mul_of_nonneg_right hmul hy, mul_pos ha hY]
@@ -334,12 +284,12 @@ theorem radial_profile_divergence {n : ℕ} (p : PParabolic.Exponent)
       calc
         _ = P.gamma ^ (p.val - 2) * P.gamma ^ (1 : ℝ) := by rw [Real.rpow_one]
         _ = P.gamma ^ ((p.val - 2) + 1) := by rw [← Real.rpow_add P.gamma_pos]
-        _ = _ := by congr 1 <;> ring
+        _ = _ := by congr 1; ring
     have hPhiPow : Phi ^ (p.val - 2) * Phi = Phi ^ (p.val - 1) := by
       calc
         _ = Phi ^ (p.val - 2) * Phi ^ (1 : ℝ) := by rw [Real.rpow_one]
         _ = Phi ^ ((p.val - 2) + 1) := by rw [← Real.rpow_add hPhi]
-        _ = _ := by congr 1 <;> ring
+        _ = _ := by congr 1; ring
     have hrPow : PParabolic.spatialLength x ^ (p.val - 2) *
         PParabolic.spatialLength x ^ (2 : ℝ) =
           PParabolic.spatialLength x ^ p.val := by
@@ -528,6 +478,7 @@ private theorem pFlux_contDiffAt_nonzero {n : ℕ} (p : PParabolic.Exponent)
   rw [← heq]
   exact hsmul
 
+set_option linter.unusedVariables false in
 private theorem profile_flux_divergence_eq_radial {n : ℕ}
     (p : PParabolic.Exponent) {x : PParabolic.Space n} {t : ℝ}
     (gamma l delta L : ℝ) (hgamma : 0 < gamma) (hl : 0 < l)
@@ -663,9 +614,9 @@ theorem profile_residual_formula {n : ℕ} (p : PParabolic.Exponent) {l : ℝ}
         ← Real.rpow_mul ht.le, ← Real.rpow_mul hr.le, ← mul_assoc,
         ← Real.rpow_add ht]
       have he : -p.val / l + P.gamma / l * (p.val / P.gamma) = 0 := by
-        field_simp [P.gamma_pos.ne', hl.ne'] <;> ring
+        field_simp [P.gamma_pos.ne', hl.ne']; ring
       have he' : -P.gamma * (p.val / P.gamma) = -p.val := by
-        field_simp [P.gamma_pos.ne'] <;> ring
+        field_simp [P.gamma_pos.ne']
       rw [he, he', Real.rpow_zero, one_mul]
     rw [nu, Real.rpow_add hPhi]
     calc
@@ -686,7 +637,7 @@ theorem profile_residual_formula {n : ℕ} (p : PParabolic.Exponent) {l : ℝ}
         rw [← Real.rpow_mul hs.le]
       _ = Phi ^ nu p.val P.gamma * s ^ (-P.delta * nu p.val P.gamma) := by
         rw [div_eq_mul_inv, ← Real.rpow_neg hs.le]
-        congr 2 <;> ring
+        congr 2; ring
   have hlinear : s ^ (P.delta - 1) * y = Phi / s := by
     dsimp [y]
     have hs : 0 < s := by dsimp [s]; linarith
@@ -790,6 +741,7 @@ private theorem profile_gradient_ne_zero {n : ℕ} (gamma l delta L : ℝ)
     exact hr.ne' hzero
   exact smul_ne_zero hcoef hvec
 
+set_option linter.unusedVariables false in
 /-- Convert the pointwise source residual into the native continuous weak
 supersolution, including the very-low and singular exponents. -/
 theorem profile_weak_supersolution {n : ℕ} (hn : 2 ≤ n)
@@ -1215,8 +1167,9 @@ theorem profile_approachCurve_limit {n : ℕ} {p l : ℝ}
     exact hsum'.congr' hformula.symm
   exact continuous_coe_real_ereal.continuousAt.tendsto.comp hreal
 
-/-- The sealed source comparison at `T = 0` bounds every member of the
-lower Perron class by the constructed supersolution in the past. -/
+/-- In dimension at least two, for 0 < l < p and the prescribed profile parameters, the lower Perron
+envelope for the profile datum on the unit-height cusp is bounded by the profile at interior
+points with negative time. -/
 theorem lowerPerron_le_profile {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) {l : ℝ} (P : Parameters n p.val l)
     (hl : 0 < l) (hlp : l < p.val)
@@ -1251,7 +1204,7 @@ theorem lowerPerron_le_profile {n : ℕ} (hn : 2 ≤ n)
     intro ξ hξ hξt
     have hdatum : Filter.limsup (fun w => v.1 w) (𝓝[U] ξ) ≤ (f ⟨ξ, hξ⟩ : EReal) := by
       simpa [f] using hmem.2.2 ⟨ξ, hξ⟩
-    letI : NeBot (𝓝[U] ξ) :=
+    let : NeBot (𝓝[U] ξ) :=
       mem_closure_iff_nhdsWithin_neBot.mp (frontier_subset_closure hξ)
     have hprofile := past_boundary_limit hn P hl hξ hξt
     have hprofile' : Filter.liminf
@@ -1269,6 +1222,7 @@ theorem lowerPerron_le_profile {n : ℕ} (hn : 2 ≤ n)
     v.1 hsuper hmem.1 hboundary
   exact hcompare z hz ht
 
+set_option linter.unusedVariables false in
 /-- The origin is irregular for the unit-height cusp whenever `l < p`. -/
 theorem origin_irregular_unit {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp2 : p.val ≠ 2) (hpn : p.val < n)

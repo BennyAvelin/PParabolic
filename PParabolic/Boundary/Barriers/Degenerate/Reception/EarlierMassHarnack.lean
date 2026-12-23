@@ -41,9 +41,10 @@ private theorem sourceRawExtension_aestronglyMeasurable {n : ℕ} {b T : ℝ}
     simp [PParabolic.Boundary.Internal.sourceRawExtension, PParabolic.Equation.Internal.LocalEnergy.Weak.includeTime]]
   exact hF
 
-/-- The actual penalty output supplies raw energy for its continuous value
-representative and the source gradient representative. -/
-private theorem penalized_continuous_representative_has_energy
+/-- For `p > 2`, the penalized approximation with source `N (ψ - s)⁺` has a continuous representative `V`,
+with `0 ≤ V ≤ a`, that is a weak supersolution with local source energy on all of `B_{8L} × (-5, 1)`;
+Step 3 of the proof of `lem:reception`. -/
+private theorem penalized_continuous_representative_horizon_data
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     (L : ℝ) (hL : 4 < L) (a : ℝ) (ha : 0 ≤ a) (N : ℕ) (hN : 1 ≤ N)
     (ψ : PParabolic.Space n × ℝ → ℝ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ)
@@ -61,20 +62,11 @@ private theorem penalized_continuous_representative_has_energy
           ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ 8*L} ×ˢ Icc (-5:ℝ) 1) ∧
         (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
           ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)), V (x,t.val) = P t x) ∧
-        PParabolic.IsWeakSupersolutionWith p
-          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)) V G ∧
-        (∀ᵐ y ∂volume.restrict
-          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)), 0 ≤ V y) ∧
-        MemLp V ∞ (volume.restrict
-          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ))) ∧
-        PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
-          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L)) (-5) (-1) V G ∧
-        ∀ r : ℝ, 0 < r → r < 8*L → ∀ t ∈ Ioo (-5:ℝ) (-1:ℝ),
-          MemLp (fun x => V (x,t)) 2
-            (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)) ∧
-          Tendsto (fun s => eLpNorm (fun x => V (x,s)-V (x,t)) 2
-            (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)))
-            (𝓝[Ioo (-5:ℝ) (-1:ℝ)] t) (𝓝 0) := by
+        (∀ t ∈ Icc (-5:ℝ) 1, ∀ x, 0 ≤ V (x,t) ∧ V (x,t) ≤ a) ∧
+        PParabolic.IsWeakSupersolutionWith p (PParabolic.euclideanBall (8*L) ×ˢ Ioo (-5:ℝ) 1) V G ∧
+        PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p
+          (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+          (PParabolic.euclideanBall (8*L)) (-5) 1 V G := by
   let D : Set (PParabolic.Space n) := PParabolic.euclideanBall (8*L)
   let ho : IsOpen D := PParabolic.Analysis.isOpen_euclideanBall (8*L)
   let hb : Bornology.IsBounded D := PParabolic.Analysis.isBounded_euclideanBall (8*L)
@@ -261,11 +253,6 @@ private theorem penalized_continuous_representative_has_energy
               (y.1,y.2.val) (Pi.single i 1,0))) ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D (-5) 1 := hIdentity.2.2.symm
       _ = ∫ y, PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p V G (φ : PParabolic.Space n × ℝ → ℝ) y
           ∂volume.restrict (D ×ˢ Ioo (-5) 1) := hleft.symm
-  have hclosedShare : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
-      (P t : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => V (x,t.val) := by
-    intro t
-    filter_upwards [hVshare t] with x hx
-    exact hx.symm
   have hpathsShare : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5:ℝ) 1,
       (fun x => V (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
         (P.interior t : PParabolic.Space n → ℝ) ∧
@@ -276,112 +263,112 @@ private theorem penalized_continuous_representative_has_energy
     · filter_upwards [hVshare (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)] with x hx
       simpa [PParabolic.FunctionSpaces.Evolution.HPath.interior,PParabolic.FunctionSpaces.Evolution.Time.toClosed] using hx
     · simpa [G,PParabolic.Boundary.Internal.sourceRawExtension,PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap_snd] using ht.2
-  have hpathsD := PParabolic.Regularity.Internal.LocalEnergy.localSourceEnergyPaths_of_fullEnergyWitness
-    hfull subset_rfl le_rfl (by norm_num : (-1:ℝ) ≤ 1) V G hpathsShare
-  have hpaths : PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
-      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L)) (-5) (-1) V G := by
-    simpa [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq] using hpathsD
+  have hpaths := PParabolic.Regularity.Internal.LocalEnergy.localSourceEnergyPaths_of_fullEnergyWitness
+    hfull subset_rfl le_rfl le_rfl V G hpathsShare
+  exact ⟨P,V,G,hEvolSource,hVcont,hVshare,hVbounds,hRaw,hpaths⟩
+
+/-- The actual penalty output supplies raw energy for its continuous value
+representative and the source gradient representative. -/
+private theorem penalized_continuous_representative_has_energy
+    {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)
+    (L : ℝ) (hL : 4 < L) (a : ℝ) (ha : 0 ≤ a) (N : ℕ) (hN : 1 ≤ N)
+    (ψ : PParabolic.Space n × ℝ → ℝ) (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ)
+    (hcψ : HasCompactSupport ψ)
+    (hψsupport : tsupport ψ ⊆ PParabolic.euclideanBall (9/8) ×ˢ Icc (-33/8) (-15/8))
+    (hψbound : ∀ y, 0 ≤ ψ y ∧ ψ y ≤ a) :
+    ∃ P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (8*L)) (-5) 1,
+      ∃ V : PParabolic.Space n × ℝ → ℝ,
+      ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
+        PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall (8*L))
+          (PParabolic.Analysis.isBounded_euclideanBall (8*L)) (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+          (by norm_num : (-5:ℝ) < 1) 0
+          (fun x t s => (N:ℝ)*max (ψ (x,t.val)-s) 0) P ∧
+        ContinuousOn V
+          ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ 8*L} ×ˢ Icc (-5:ℝ) 1) ∧
+        (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+          ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)), V (x,t.val) = P t x) ∧
+        PParabolic.IsWeakSupersolutionWith p
+          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)) V G ∧
+        (∀ᵐ y ∂volume.restrict
+          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)), 0 ≤ V y) ∧
+        MemLp V ∞ (volume.restrict
+          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ))) ∧
+        PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+          (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L)) (-5) (-1) V G ∧
+        ∀ r : ℝ, 0 < r → r < 8*L → ∀ t ∈ Ioo (-5:ℝ) (-1:ℝ),
+          MemLp (fun x => V (x,t)) 2
+            (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)) ∧
+          Tendsto (fun s => eLpNorm (fun x => V (x,s)-V (x,t)) 2
+            (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)))
+            (𝓝[Ioo (-5:ℝ) (-1:ℝ)] t) (𝓝 0) := by
+  obtain ⟨P,V,G,hEvolSource,hVcont,hVshare,hVbounds,hRaw,hpathsFull⟩ :=
+    penalized_continuous_representative_horizon_data
+      hn p hp2 L hL a ha N hN ψ hψ hcψ hψsupport hψbound
+  let D : Set (PParabolic.Space n) := PParabolic.euclideanBall (8*L)
+  have hball : PParabolic.Regularity.LocalEnergy.Hot.spatialBall
+      (0 : PParabolic.Space n) (8*L) = D :=
+    PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq (8*L)
+  have hend : (-1:ℝ) ≤ 1 := by norm_num
+  have hwindow : Ioo (-5:ℝ) (-1) ⊆ Ioo (-5:ℝ) 1 := Ioo_subset_Ioo le_rfl hend
+  have hopen : IsOpen (D ×ˢ Ioo (-5:ℝ) (-1)) :=
+    (PParabolic.Analysis.isOpen_euclideanBall (8*L)).prod isOpen_Ioo
+  have hRawH := hRaw.restrict_open (Set.prod_mono subset_rfl hwindow) hopen
+  have hpaths : PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p
+      (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2) D (-5) (-1) V G := by
+    intro E hEopen hEb hEc hED s c hs hsc hc
+    exact hpathsFull E hEopen hEb hEc hED s c hs hsc (hc.trans_le hend)
+  have hVmeas : AEStronglyMeasurable V (volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1))) := by
+    refine (hVcont.mono ?_).aestronglyMeasurable hopen.measurableSet
+    rintro ⟨x,t⟩ ⟨hx,ht⟩
+    change PParabolic.spatialLength x < 8*L at hx
+    exact ⟨hx.le,⟨ht.1.le,ht.2.le.trans hend⟩⟩
+  have hboundsAE : ∀ᵐ y ∂volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1)), 0 ≤ V y ∧ V y ≤ a := by
+    filter_upwards [ae_restrict_mem hopen.measurableSet] with y hy
+    exact hVbounds y.2 ⟨hy.2.1.le,hy.2.2.le.trans hend⟩ y.1
+  have hVmem : MemLp V ∞ (volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1))) := by
+    refine memLp_top_of_bound hVmeas a ?_
+    filter_upwards [hboundsAE] with y hy
+    simpa only [Real.norm_eq_abs, abs_of_nonneg hy.1] using hy.2
   have hL2data := PParabolic.Regularity.Internal.LocalEnergy.localL2Path_of_shared_hpath P V
-    subset_rfl le_rfl (by norm_num : (-1:ℝ) ≤ 1) hclosedShare
+    (A := D) subset_rfl le_rfl hend (fun t => (hVshare t).mono fun _ hx => hx.symm)
   have hspatialLengthContinuous : Continuous (fun x : PParabolic.Space n => PParabolic.spatialLength x) := by
     simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVecL_apply] using
       (PParabolic.HilbertVec.ofVecL n).continuous.norm
-  have hRclosed : IsClosed {x : PParabolic.Space n | PParabolic.spatialLength x ≤ 8*L} :=
-    isClosed_le hspatialLengthContinuous continuous_const
-  have hHopen : IsOpen
-      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)) := by
+  refine ⟨P,V,G,hEvolSource,hVcont,hVshare,?_,?_,?_,?_,?_⟩
+  · simpa only [hball] using hRawH
+  · rw [hball]
+    exact hboundsAE.mono fun _ hy => hy.1
+  · simpa only [hball] using hVmem
+  · simpa only [hball] using hpaths
+  intro r hr hr8 t ht
+  have htco : t ∈ Ico (-5:ℝ) (-1:ℝ) := ⟨ht.1.le,ht.2⟩
+  have hclosedSubset : closure (PParabolic.euclideanBall (n := n) r) ⊆ PParabolic.euclideanBall (n := n) (8*L) := by
+    have hballClosed : closure (PParabolic.euclideanBall (n := n) r) ⊆
+        {x : PParabolic.Space n | PParabolic.spatialLength x ≤ r} :=
+      closure_minimal (by intro x hx; exact (show PParabolic.spatialLength x < r from hx).le)
+        (isClosed_le hspatialLengthContinuous continuous_const)
+    intro x hx
+    change PParabolic.spatialLength x < 8*L
+    exact lt_of_le_of_lt (hballClosed hx) hr8
+  obtain ⟨hm,hl⟩ := hL2data (PParabolic.euclideanBall (n := n) r) (PParabolic.Analysis.isOpen_euclideanBall r)
+    (PParabolic.Analysis.isBounded_euclideanBall r).isCompact_closure hclosedSubset t htco
+  have hm' : MemLp (fun x => V (x,t)) 2
+      (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)) := by
     rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-    exact (PParabolic.Analysis.isOpen_euclideanBall (8*L)).prod isOpen_Ioo
-  have hdomain : PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ) ⊆
-      D ×ˢ Ioo (-5) 1 := by
+    exact hm
+  have hIcoN : Ico (-5:ℝ) (-1:ℝ) ∈ 𝓝 t :=
+    Filter.mem_of_superset (isOpen_Ioo.mem_nhds ht) (fun s hs => ⟨hs.1.le,hs.2⟩)
+  have hFilterCo : 𝓝[Ico (-5:ℝ) (-1:ℝ)] t = 𝓝 t := nhdsWithin_eq_nhds.mpr hIcoN
+  have hFilterOo : 𝓝[Ioo (-5:ℝ) (-1:ℝ)] t = 𝓝 t :=
+    nhdsWithin_eq_nhds.mpr (isOpen_Ioo.mem_nhds ht)
+  have hl' : Tendsto (fun s => eLpNorm (fun x => V (x,s)-V (x,t)) 2
+      (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)))
+      (𝓝[Ioo (-5:ℝ) (-1:ℝ)] t) (𝓝 0) := by
     rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-    exact Set.prod_mono subset_rfl (Ioo_subset_Ioo le_rfl (by norm_num))
-  have hRawH := hRaw.restrict_open hdomain hHopen
-  have hμH : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D (-5) (-1) =
-      volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1:ℝ)) := by
-    rw [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod]
-  have hVmeasH : AEStronglyMeasurable V
-      (volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1:ℝ))) := by
-    have hsubV : D ×ˢ Ioo (-5:ℝ) (-1:ℝ) ⊆
-        {x : PParabolic.Space n | PParabolic.spatialLength x ≤ 8*L} ×ˢ Icc (-5) 1 := by
-      rintro ⟨x,t⟩ ⟨hx,ht⟩
-      change PParabolic.spatialLength x < 8*L at hx
-      exact ⟨hx.le,⟨ht.1.le,ht.2.le.trans (by norm_num)⟩⟩
-    exact (hVcont.mono hsubV).aestronglyMeasurable
-      ((ho.prod isOpen_Ioo).measurableSet)
-  have hpointBound : ∀ y ∈ D ×ˢ Ioo (-5:ℝ) (-1:ℝ), 0 ≤ V y ∧ V y ≤ a := by
-    rintro ⟨x,t⟩ ⟨hx,ht⟩
-    exact hVbounds t ⟨ht.1.le,ht.2.le.trans (by norm_num)⟩ x
-  have hboundAE : ∀ᵐ y ∂volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1:ℝ)), ‖V y‖ ≤ a := by
-    filter_upwards [ae_restrict_mem ((ho.prod isOpen_Ioo).measurableSet)] with y hy
-    obtain ⟨hlo,hhi⟩ := hpointBound y hy
-    rw [Real.norm_eq_abs,abs_of_nonneg hlo]
-    exact hhi
-  let : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
-  let : IsFiniteMeasure (volume.restrict (Ioo (-5:ℝ) (-1:ℝ))) :=
-    isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
-  let : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D (-5) (-1)) := by
-    dsimp [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure]
-    infer_instance
-  let : IsFiniteMeasure (volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1:ℝ))) :=
-    hμH.symm ▸ (inferInstance : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D (-5) (-1)))
-  have hVmemH : MemLp V ∞ (volume.restrict (D ×ˢ Ioo (-5:ℝ) (-1:ℝ))) :=
-    MemLp.of_bound hVmeasH a hboundAE
-  have hnonnegH : ∀ᵐ y ∂volume.restrict
-      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)), 0 ≤ V y := by
-    rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-    filter_upwards [ae_restrict_mem ((ho.prod isOpen_Ioo).measurableSet)] with y hy
-    exact (hpointBound y hy).1
-  have hVmemH' : MemLp V ∞ (volume.restrict
-      (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ))) := by
-    rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-    exact hVmemH
-  have hHdata :
-      (PParabolic.IsWeakSupersolutionWith p
-        (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)) V G ∧
-       (∀ᵐ y ∂volume.restrict
-        (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ)), 0 ≤ V y) ∧
-       MemLp V ∞ (volume.restrict
-        (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L) ×ˢ Ioo (-5:ℝ) (-1:ℝ))) ∧
-       PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
-        (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) (8*L)) (-5) (-1) V G ∧
-       ∀ r : ℝ, 0 < r → r < 8*L → ∀ t ∈ Ioo (-5:ℝ) (-1:ℝ),
-        MemLp (fun x => V (x,t)) 2 (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)) ∧
-        Tendsto (fun s => eLpNorm (fun x => V (x,s)-V (x,t)) 2
-          (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)))
-          (𝓝[Ioo (-5:ℝ) (-1:ℝ)] t) (𝓝 0)) := by
-    refine ⟨hRawH,hnonnegH,hVmemH',hpaths,?_⟩
-    intro r hr hr8 t ht
-    have htco : t ∈ Ico (-5:ℝ) (-1:ℝ) := ⟨ht.1.le,ht.2⟩
-    have hclosedSubset : closure (PParabolic.euclideanBall (n := n) r) ⊆ PParabolic.euclideanBall (n := n) (8*L) := by
-      have hballClosed : closure (PParabolic.euclideanBall (n := n) r) ⊆
-          {x : PParabolic.Space n | PParabolic.spatialLength x ≤ r} :=
-        closure_minimal (by intro x hx; exact (show PParabolic.spatialLength x < r from hx).le)
-          (isClosed_le hspatialLengthContinuous continuous_const)
-      intro x hx
-      change PParabolic.spatialLength x < 8*L
-      exact lt_of_le_of_lt (hballClosed hx) hr8
-    obtain ⟨hm,hl⟩ := hL2data (PParabolic.euclideanBall (n := n) r) (PParabolic.Analysis.isOpen_euclideanBall r)
-      (PParabolic.Analysis.isBounded_euclideanBall r).isCompact_closure hclosedSubset t htco
-    have hm' : MemLp (fun x => V (x,t)) 2
-        (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)) := by
-      rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-      exact hm
-    have hIcoN : Ico (-5:ℝ) (-1:ℝ) ∈ 𝓝 t :=
-      Filter.mem_of_superset (isOpen_Ioo.mem_nhds ht) (fun s hs => ⟨hs.1.le,hs.2⟩)
-    have hFilterCo : 𝓝[Ico (-5:ℝ) (-1:ℝ)] t = 𝓝 t := nhdsWithin_eq_nhds.mpr hIcoN
-    have hFilterOo : 𝓝[Ioo (-5:ℝ) (-1:ℝ)] t = 𝓝 t :=
-      nhdsWithin_eq_nhds.mpr (isOpen_Ioo.mem_nhds ht)
-    have hl' : Tendsto (fun s => eLpNorm (fun x => V (x,s)-V (x,t)) 2
-        (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (0 : PParabolic.Space n) r)))
-        (𝓝[Ioo (-5:ℝ) (-1:ℝ)] t) (𝓝 0) := by
-      rw [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq]
-      rw [hFilterCo] at hl
-      rw [hFilterOo]
-      exact hl
-    exact ⟨hm',hl'⟩
-  exact ⟨P,V,G,hEvolSource,hVcont,hVshare,hHdata⟩
+    rw [hFilterCo] at hl
+    rw [hFilterOo]
+    exact hl
+  exact ⟨hm',hl'⟩
 
 /-- Apply the interior weak Harnack estimate to the continuous
 representative of the prescribed literal-penalty solution. Structural constants
@@ -500,3 +487,53 @@ theorem _root_.PParabolic.Boundary.Internal.original_penalty_weak_harnack_applic
     refine ⟨hpositive,?_⟩
     rcases hpositiveData with ⟨_,_,_,_,_,_,_,_,hbound⟩
     simpa only [show (-5:ℝ)+4=(-1) by norm_num] using hbound
+
+/-- For `p > 2`, every penalized evolution solution with source `N (ψ - s)⁺` on `B_{8L} × (-5, 1)` has a
+continuous representative `V`, with `0 ≤ V ≤ a`, that is a weak supersolution with local source energy
+through the whole time horizon. This is the supersolution input of Step 3 of the proof of `lem:reception`. -/
+theorem _root_.PParabolic.Boundary.Internal.original_penalty_supersolution_through_horizon
+    {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val) :
+    ∀ L : ℝ, 4 < L → ∀ a : ℝ, 0 ≤ a → ∀ N : ℕ, 1 ≤ N →
+    ∀ ψ : PParabolic.Space n × ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ →
+      HasCompactSupport ψ →
+      tsupport ψ ⊆ PParabolic.euclideanBall (9/8) ×ˢ Icc (-33/8) (-15/8) →
+      (∀ y, 0 ≤ ψ y ∧ ψ y ≤ a) →
+      ∀ P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (8*L)) (-5) 1,
+      PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall (8*L))
+        (PParabolic.Analysis.isBounded_euclideanBall (8*L)) (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+        (by norm_num : (-5:ℝ) < 1) 0
+        (fun x t s => (N:ℝ)*max (ψ (x,t.val)-s) 0) P →
+      ∃ V : PParabolic.Space n × ℝ → ℝ, ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
+        ContinuousOn V ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ 8*L} ×ˢ Icc (-5:ℝ) 1) ∧
+        (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+          ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)), V (x,t.val) = P t x) ∧
+        (∀ t ∈ Icc (-5:ℝ) 1, ∀ x, 0 ≤ V (x,t) ∧ V (x,t) ≤ a) ∧
+        PParabolic.IsWeakSupersolutionWith p (PParabolic.euclideanBall (8*L) ×ˢ Ioo (-5:ℝ) 1) V G ∧
+        PParabolic.Regularity.Internal.Legacy.LocalEnergy.Degenerate.HasLocalSourceEnergyPaths hn p
+          (PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2)
+          (PParabolic.euclideanBall (8*L)) (-5) 1 V G := by
+  intro L hL a ha N hN ψ hψ hcψ hψsupport hψbound P hP
+  obtain ⟨P0,V,G,hP0,hVcont,hVshare0,hVbounds,hRaw,hpaths⟩ :=
+    penalized_continuous_representative_horizon_data
+      hn p hp2 L hL a ha N hN ψ hψ hcψ hψsupport hψbound
+  let D : Set (PParabolic.Space n) := PParabolic.euclideanBall (8*L)
+  let ho : IsOpen D := PParabolic.Analysis.isOpen_euclideanBall (8*L)
+  let hb : Bornology.IsBounded D := PParabolic.Analysis.isBounded_euclideanBall (8*L)
+  have hp : 2*(n:ℝ)/((n:ℝ)+2) < p.val :=
+    PParabolic.Analysis.Internal.Legacy.embedding_threshold_of_two_lt hn hp2
+  have hreaction : PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction D (-5) 1 ((N:ℝ)*a)
+      (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty N ψ) :=
+    PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty_bounded_reaction N a ha ψ hψ.continuous hψbound
+  have hP0clip := PParabolic.Obstacle.Internal.Evolution.Penalty.literal_penalty_nonneg_and_clipped
+    hn p D ho hb hp (-5) 1 (by norm_num) N ψ P0 hP0
+  have hPclip := PParabolic.Obstacle.Internal.Evolution.Penalty.literal_penalty_nonneg_and_clipped
+    hn p D ho hb hp (-5) 1 (by norm_num) N ψ P hP
+  have hP0eq : P0 = P :=
+    PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution.eq hp (by norm_num) hreaction hP0clip.2 hPclip.2
+  have hVshare : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+      ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (8*L)), V (x,t.val) = P t x := by
+    intro t
+    filter_upwards [hVshare0 t] with x hx
+    have hpEq : P0 t x = P t x := by rw [hP0eq]
+    exact hx.trans hpEq
+  exact ⟨V,G,hVcont,hVshare,hVbounds,hRaw,hpaths⟩

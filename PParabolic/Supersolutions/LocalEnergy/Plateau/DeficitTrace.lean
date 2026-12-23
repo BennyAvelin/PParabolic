@@ -163,10 +163,9 @@ private theorem has_plateau_deficit_trace_of_initial_trace_filter {n : ℕ} {R b
   · intro t
     exact eLpNorm_mono_measure _ hmeasure
 
-/-- (manuscript, `lem:persistence`), (manuscript, `suff:persistence`): Convert the
-local `L²` initial trace into one common full-measure time set for the source
-deficit trace.
--/
+/-- For a weak supersolution nonnegative almost everywhere on the ball cylinder, a local L²
+initial trace at or above the floor on each smaller centered ball gives one common full-measure
+time set for the deficit trace. -/
 theorem HasPlateauDeficitTrace.of_l2_initial_trace {n : ℕ} (p : PParabolic.Exponent)
     (R b s S : ℝ) (hR : 0 < R) (_hb : 0 < b) (_hsS : s < S)
     (v : PParabolic.Space n × ℝ → ℝ)

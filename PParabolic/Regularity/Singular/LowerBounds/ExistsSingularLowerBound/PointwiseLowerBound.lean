@@ -22,9 +22,11 @@ noncomputable section
 
 namespace PParabolic.Internal.TierA.ExistsSingularLowerBound
 
-/-- (manuscript, `full:singular-lower`): combine the energy essential lower bound with the
-continuous ball representative to obtain the pointwise bound, using the same data-independent
-constants. -/
+/-- In dimension at least two and the singular Wiener range, the homogeneous Cauchy–Dirichlet
+solution on the radius-6R ball for nonnegative bounded initial data supported in the radius-R
+ball with positive mass has a continuous positive-time representative with the short-time
+pointwise lower bound on the inner radius-R ball, using the energy estimate's constants
+(`s:BIV-lower`). -/
 theorem pointwise_singular_lower_bound_of_slice_bound
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hpLow : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hpHigh : p.val < 2) :

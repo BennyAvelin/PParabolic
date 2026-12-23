@@ -126,10 +126,9 @@ open scoped ENNReal Topology
 namespace PParabolic.Equation.Internal.Evolution
 open PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `supp:lem:cell-averages`): Choose one measurable spatial full set
+/-- Choose one measurable spatial full set
 whose time sections work simultaneously for every scalar, using the supplied
-product-measurable full set and its reaction agreement.
--/
+product-measurable full set and its reaction agreement. -/
 theorem exists_ae_reaction_sections_of_prod_full
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     {b T : ℝ}
@@ -175,10 +174,9 @@ theorem exists_ae_reaction_sections_of_prod_full
     intro r
     exact (heq (x, t) ht r).1
 
-/-- (manuscript, `supp:lem:cell-averages`): On every positive cell, the repaired
+/-- On every positive cell, the repaired
 reaction average is jointly measurable, continuous and antitone, with the global
-repaired bound and the sharper bound on the common set.
--/
+repaired bound and the sharper bound on the common set. -/
 theorem measurable_antitone_cellAverage
     {X : Type*} [MeasurableSpace X]
     {b T : ℝ}
@@ -275,10 +273,9 @@ theorem measurable_antitone_cellAverage
   · intro x hx r
     exact hsharp x hx r
 
-/-- (manuscript, `supp:lem:cell-averages`): Signed Fubini for the repaired time-cell
+/-- Signed Fubini for the repaired time-cell
 average identifies it with the original primitive on the single supplied full
-spatial set.
--/
+spatial set. -/
 theorem scalarPrimitive_cellAverage_eq
     {X : Type*} [MeasurableSpace X]
     {b T : ℝ}

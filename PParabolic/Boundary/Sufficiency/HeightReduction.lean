@@ -96,11 +96,10 @@ private theorem divergence_of_pointwise_le {f g : ℕ → ℝ}
   rintro _ ⟨N, rfl⟩
   exact (Finset.sum_le_sum (fun j _ => hle j)).trans (hB ⟨N, rfl⟩)
 
-/-- (manuscript, `suff:lem:height-reduction`): Each intrinsic Wiener term is
+/-- Each intrinsic Wiener term is
 nondecreasing in the obstacle height, and positive-index partial-sum divergence at
 every positive height is equivalent to divergence at each reciprocal positive
-integer height.
--/
+integer height (forthcoming revision of arXiv:2610.26466, `rem:countable-height`). -/
 theorem intrinsic_height_reduction {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (T : IntrinsicData n p) :
     (∀ (a₁ a₂ : ℝ) (ha₁ : 0 < a₁) (ha₁₂ : a₁ ≤ a₂), ∀ j : ℕ, 1 ≤ j →

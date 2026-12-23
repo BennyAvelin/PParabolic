@@ -59,7 +59,7 @@ end PParabolic.Equation.Internal
 
 namespace PParabolic.Equation.LocalEnergy.Weak
 
-/-- (manuscript, `subsec:capacity-foundations`, `lem:penalty`): A coherent
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `lem:penalty`): A coherent
 local Sobolev gradient vanishes almost everywhere on every scalar level of its
 value. The result is globalized from compact cylinders by a countable cover of
 the open set.
@@ -198,7 +198,7 @@ private theorem compact_open_neighborhood {n : ℕ}
     exact hK.cthickening
   exact ⟨V, C, Metric.isOpen_thickening, hVK, hC, hVC, hCU⟩
 
-/-- (manuscript, `subsec:capacity-foundations`, `lem:penalty`): For one
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `lem:penalty`): For one
 precompact open neighborhood, the local bounded-limit argument retains the actual
 common lower and upper bounds on that neighborhood.
 -/
@@ -682,7 +682,7 @@ private theorem global_gradient_with_q {n : ℕ} {p : PParabolic.Exponent}
         hdiffSM hdiffBound hL1
   exact ⟨hH, hvalue, hL1, hmeasure, hq⟩
 
-/-- (manuscript, `subsec:capacity-foundations`, `lem:penalty`): Glue one
+/-- (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `lem:penalty`): Glue one
 coherent limiting gradient on the full open set and use it for every compact-local
 convergence conclusion.
 -/

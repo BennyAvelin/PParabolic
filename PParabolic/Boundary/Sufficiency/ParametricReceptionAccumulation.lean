@@ -228,8 +228,10 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_saturation_accumu
     have h := hchain i j hij
     have hh := h.2.2.2 (hqpos i) (hqpos j)
     by_cases hp2 : 2 < p.val
-    · have ht := hh.1 hp2 hz
-      simpa [G, data, hp2, PParabolic.Capacity.Sufficiency.intrinsicCapacityData, PParabolic.Capacity.cylinder, PParabolic.intrinsicTestCylinder, PParabolic.spaceTimeCylinder, PParabolic.intrinsicRadius, T] using ht
+    · have hz' : z ∈ closure (PParabolic.intrinsicTestCylinder T (indices j) (q (indices j)) (hqpos j)) :=
+        subset_closure (by simpa [data, PParabolic.Capacity.Sufficiency.intrinsicCapacityData, PParabolic.Capacity.cylinder, PParabolic.intrinsicTestCylinder] using hz)
+      have ht := Set.prod_mono subset_rfl Set.Ioo_subset_Icc_self (hh.1 hp2 hz')
+      simpa [G, hp2, PParabolic.intrinsicRadius, T] using ht
     · have hp2' : p.val < 2 := by rcases hp with h | h <;> linarith
       have hz' : z ∈ closure (PParabolic.intrinsicTestCylinder T (indices j) (q (indices j)) (hqpos j)) :=
         subset_closure (by simpa [data, PParabolic.Capacity.Sufficiency.intrinsicCapacityData, PParabolic.Capacity.cylinder, PParabolic.intrinsicTestCylinder] using hz)

@@ -17,50 +17,7 @@ public import PParabolic.Boundary.Regular.SodaCanBarrierFamily
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
-/-!
-SC4 providers for the strict singular endpoint in arXiv:2610.06497v1, §5.
-
-Scalar calculus, five-exponent selection, the two-region profile estimates,
-and the ratio decay are adapted from donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`: `formal/SodaCan/Singular/Calculus.lean`,
-`Parameters.lean`, `StrictProfile.lean`, `StrictEstimates.lean`,
-`StrictRatios.lean`, and `StrictDecay.lean`. The proof blocks implement
-v1:1337–1468 and 1496–1518. The PDE, continuity, local weak-supersolution and
-barrier-family steps below use PParabolic's native interfaces and are checked
-against v1:1520–1615; no donor background assumption is introduced.
-
-Declaration map at that donor commit: `Calculus.lean` contributes `Y`,
-`mode`, `modeSlope`, `Y_pos`, `Y_derivative`, `mode_derivative`,
-`modeSlope_derivative`, `mode_second`, `mode_time`, `mode_smooth`, and
-`pLaplacian_logarithmic`. `Parameters.lean` contributes `critical`,
-`critical_bounds`, `Parameters`, and `parameters_exist`. `StrictProfile.lean`
-contributes `W`, `radial`, `leading`, `error₁`, `error₂`, `coefficient`,
-`spatial`, `mode_factor`, `W_factor`, `W_derivative`, `W_smooth`,
-`W_second`, `W_linear`, `W_time`, and `leading_signs`. `StrictEstimates.lean`
-contributes `Z`, `K`, `cr`, `cs`, `Cs`, `R₁`, `constants_positive`,
-`coefficient_error`, `slope_lower`, and `spatial_bounds`. `StrictRatios.lean`
-contributes `flux_bound`, `positive_spatial_controls_second`,
-`normalized_flux_bound`, `small_region_flux`, `large_region_comparison`, and
-`large_region_flux`. `StrictDecay.lean` contributes `monomial_quotient`,
-`time`, `ratio`, `m₁`, `m₂`, `A₁`, `A₂`, `ratio_le_first`, `radial_positive`,
-`small_ratio`, `large_region_y`, `large_ratio`, and `uniform_ratio`.
-The adaptations of the donor consumer `formal/SodaCan/Singular/Strict.lean`
-are `profile`, `closed_coordinates`, `profile_zero`, `profile_contDiffAt_two`,
-`profile_gradient_ne_zero`, `profile_timeDerivative`, `profile_cutoff`,
-`profile_residual_nonneg`, `profile_continuous_nonzero`,
-`profile_continuous_on_cutoff`, `strict_profile_barrierFamily`, and
-`origin_regular_singular_strict_unit`. The source declarations `profile_smooth`,
-`profile_gradient_ne`, `profile_time`, `cutoff`, `profile_residual`,
-`profile_continuous`, and `regular` are adapted respectively to
-`profile_contDiffAt_two`, `profile_gradient_ne_zero`, `profile_timeDerivative`,
-`profile_cutoff`, `profile_residual_nonneg`, `profile_continuous_nonzero`, and
-`origin_regular_singular_strict_unit`. Its `log_radius_cutoff` and `W_bounds`
-are adapted to the local `log_radius_cutoff` and `strict_W_bounds` used in the
-blocks corresponding to donor lines 2094 and 2099. The source argument is
-checked at the same positive-radius, fixed-cutoff scope; the native
-weak-supersolution, superparabolic, paste, and Perron interfaces discharge its
-donor background calls.
--/
+/-! The strict singular endpoint barrier follows arXiv:2610.06497v1, §5.1 and Appendix A.1. The proof selects five exponents, estimates the radial profile in two regions, and shows uniform decay of the diffusion-to-time-derivative ratio. The resulting local supersolutions give a barrier family by capping and pasting. -/
 
 @[expose] public section
 
@@ -297,7 +254,7 @@ private theorem twoPower_second (C D a b : ℝ) {r : ℝ} (hr : 0 < r) :
   simp only [id_eq]
   field_simp
 
-/- Donor: formal/SodaCan/Singular/Calculus.lean at e0a0e55b3934b70929110985784dc407477af8d3 (numeric logarithmic-mode calculus). -/
+/- Scalar calculus for the logarithmic modes in arXiv:2610.06497v1, §5.1 and Appendix A.1. -/
 
 /-- Dimensionless time as a function of logarithmic radius. -/
 noncomputable def Y (p ρ t : ℝ) : ℝ := (-t) * Real.exp (p * ρ)
@@ -312,8 +269,8 @@ noncomputable def modeSlope (p e β ρ : ℝ) : ℝ := p * β - e / ρ
 theorem Y_pos (p ρ : ℝ) {t : ℝ} (ht : 0 < -t) : 0 < Y p ρ t :=
   mul_pos ht (Real.exp_pos _)
 
-/-- Dimensionless time in the logarithmic radial coordinate is the SC2
-space-time ratio. -/
+/-- At positive radius, dimensionless time in the logarithmic radial coordinate is the space-time
+ratio. -/
 theorem Y_eq_spaceTimeRatio {p r t : ℝ} (hr : 0 < r) :
     Y p (-Real.log r) t = PParabolic.Perron.SodaCan.spaceTimeRatio p r t := by
   rw [Y, PParabolic.Perron.SodaCan.spaceTimeRatio]
@@ -367,8 +324,7 @@ theorem logarithmicRadius_eq_neg_log {r : ℝ} (_hr : 0 < r) :
     PParabolic.Perron.SodaCan.logarithmicRadius r = -Real.log r := by
   rw [PParabolic.Perron.SodaCan.logarithmicRadius, one_div, Real.log_inv]
 
-/-- Derive the negative-log derivative from the SC2 logarithmic-radius
-interface. -/
+/-- At positive radius r, the negative logarithm has derivative -1/r. -/
 theorem negLog_hasDerivAt {r : ℝ} (hr : 0 < r) :
     HasDerivAt (fun s : ℝ => -Real.log s) (-1 / r) r := by
   have heq : (fun s : ℝ => -Real.log s) =ᶠ[𝓝 r]
@@ -445,7 +401,7 @@ theorem mode_smooth (p e β t : ℝ) {ρ : ℝ} (hρ : 0 < ρ) (ht : 0 < -t) :
   exact (contDiffAt_id.rpow_const_of_ne hρ.ne').mul
     (hy.rpow_const_of_ne (Y_pos p ρ ht).ne')
 
-/- General-dimensional logarithmic radial identity from the donor calculus. -/
+/- The logarithmic mode is smooth in the radial coordinate at positive logarithmic radius and negative time. -/
 
 namespace Strict
 
@@ -1008,7 +964,7 @@ noncomputable def profile {n : ℕ} {p : ℝ} (P : Parameters n p)
   Strict.W p P.a P.d₁ P.d₂ P.β₁ P.β₂
     (-Real.log (PParabolic.spatialLength z.1)) z.2
 
-/-- The strict profile in the logarithmic-radius coordinate supplied by SC2. -/
+/-- The strict profile in logarithmic-radius coordinates. -/
 theorem profile_eq_logarithmicRadius {n : ℕ} {p : ℝ} (P : Parameters n p)
     {z : PParabolic.Space n × ℝ} (hr : 0 < PParabolic.spatialLength z.1) :
     profile P z = Strict.W p P.a P.d₁ P.d₂ P.β₁ P.β₂
@@ -1558,7 +1514,7 @@ private theorem strict_rpow_flux_normalize {a p r ρ R S : ℝ}
     ring
   calc
     _ = (ρ ^ (-a * (p - 2)) * ρ ^ (-a)) * R ^ (p - 2) * S *
-        (r ^ (-(p - 2)) * r ^ (-2 : ℝ)) := by ring
+        (r ^ (-(p - 2)) * r ^ (-2 : ℝ)) := by ring_nf
     _ = ρ ^ (-a + a * (2 - p)) * R ^ (p - 2) * S * r ^ (-p) := by
       rw [hρleft, hsumr]
     _ = r ^ (-p) * (ρ ^ (-a) * ρ ^ (a * (2 - p))) * R ^ (p - 2) * S := by
@@ -2775,39 +2731,11 @@ theorem origin_regular_singular_strict {n : ℕ} (hn : 2 ≤ n)
   have hpreRegular := htransport.mpr hunitAtMap
   exact (strict_perronRegular_congr hn q hpre ξθ ⟨0, hfrontθ⟩ rfl).mp hpreRegular
 
-/-! ### The BB26 singular-above input
+/-! ### Singular regularity above the cusp endpoint
 
-The following direct cusp-profile proof adapts the source proof in
-`formal/SodaCan/Background/Providers/KnownSingularAbove.lean` at donor commit
-`e0a0e55b3934b70929110985784dc407477af8d3`. The profile and radial residual
-are checked here against the native weak-supersolution and barrier-family
-interfaces; no source background class is assumed.
-
-Declaration map for this port at that commit and path: donor definitions
-`alpha`, `delta`, `profile`, `radial`, and `member` supply local
-`bb26Alpha`, `bb26Delta`, `bb26Profile`, `bb26Radial`, and `bb26Member`.
-Donor `alpha_bounds`, `delta_pos`, `exists_nat_power_bound`, and
-`profile_continuous` supply local `bb26_alpha_bounds`, `bb26_delta_pos`,
-`bb26_exists_nat_power_bound`, and `bb26_profile_continuous`. Donor
-`profile_smooth` and `member_smooth` are adapted to
-`bb26_profile_contDiffAt_two`. Donor `radial_smooth` supplies the smoothness
-field in `bb26_radial_divergence`; `radial_derivative` and `radial_second`
-are adapted to `bb26_radial_first` and `bb26_radial_second`. The donor radial
-time calculation is `member_timeDerivative`, adapted to
-`bb26_radial_timeDerivative`. Donor `member_eq_radial` and
-`member_eq_amplification` are represented by `bb26Member` and
-`bb26_member_eq_scaled_profile`. Donor `radial_gradient_pos`,
-`radial_power_shape`, and `radial_laplacian` are adapted to
-`bb26_profile_testGradient_eq_radial`, `bb26_flux_divergence_eq_radial`, and
-`bb26_radial_divergence`. Donor `mixed_exponent` and `mixed_factor_le_one`
-feed `bb26_mixed_factor_le_one`; donor `amplified_residual` is
-`bb26_amplified_residual_nonneg`; donor `regular_half` is `bb26_regular_half`;
-and `knownSingularAbove_proof` is the pair
-`bb26_origin_regular_above_unit` / `origin_regular_singular_above`. The
-correspondence keeps the same positive-radius, half-height, and common
-amplitude scopes while replacing donor background-class inputs with the
-native PParabolic interfaces.
--/
+A direct power profile gives a barrier family for cusp exponent `l > p`.
+See Björn and Björn (arXiv:2604.27516v1, Proposition 1.2), cited in the proof of
+Theorem 1.1 of arXiv:2610.06497v1. -/
 
 private noncomputable def bb26Alpha (p l : ℝ) : ℝ := 1 - p / l
 
@@ -3737,10 +3665,8 @@ private theorem bb26_origin_regular_above_unit {n : ℕ} (hn : 2 ≤ n)
     (PParabolic.Equation.Analysis.bb26TimeDilationFrontierHomeomorph
       2 hb U₁ ξhalf) ⟨0, hfront₁⟩ (congrArg Subtype.val himage)).mp hunitAtMap
 
-/-- The cited BB26 singular-above regularity statement, proved by its cusp
-profile and transported to each positive height through the SC0 interface.
-The profile adapts `KnownSingularAbove.lean` from Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`. -/
+/-- In dimension at least two, for p < 2 and l > p, the cusp-profile barrier family and time
+dilation give Perron regularity at the origin for each positive height. -/
 theorem origin_regular_singular_above {n : ℕ} (hn : 2 ≤ n)
     (q : PParabolic.Exponent) {l θ : ℝ} (hp2 : q.val < 2)
     (hl : q.val < l) (hθ : 0 < θ) :

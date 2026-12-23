@@ -18,6 +18,18 @@ namespace Wiener.Necessity
 open Set Filter MeasureTheory Wiener Wiener.Capacity
 open scoped ENNReal Topology
 
+/-- For `0 < r` some dyadic radius `2 ^ N * r / 2` exceeds `2 * R`. This fixes the finitely many dyadic radii
+in the proof of `lem:growth-neighborhood`. -/
+private theorem exists_dyadic_radius_gt (r R : ℝ) (hr : 0 < r) :
+    ∃ N : ℕ, 2*R < (2 : ℝ)^N*r/2 := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (4 * R / r)
+  have hpow : (N : ℝ) + 1 ≤ (2 : ℝ) ^ N := by
+    exact_mod_cast Nat.succ_le_of_lt (Nat.lt_two_pow_self (n := N))
+  have hratio : 4 * R / r < (2 : ℝ) ^ N :=
+    hN.trans ((lt_add_one (N : ℝ)).trans_le hpow)
+  have hmul := (div_lt_iff₀ hr).mp hratio
+  exact ⟨N, by linarith only [hmul]⟩
+
 /-- The finite intersection retains every single-radius neighborhood. -/
 private theorem finite_dyadic_neighborhood_geometry {n : ℕ}
     (F U : Set (PParabolic.Space n × ℝ)) (hF : IsCompact F) (hU : IsOpen U) (hFU : F ⊆ U)
@@ -129,6 +141,230 @@ private theorem dyadic_growth_budget_bound (B s ν δ ρ R : ℝ)
   have hfac : 0 ≤ 2*B*s^(-δ) := by positivity
   have h := mul_le_mul_of_nonneg_left hpow hfac
   nlinarith only [h]
+
+
+/-- If the capacity of a compact `F` in the balls `closure (euclideanBall (ρ i))` is at most `A i` for every `i ≤ N`,
+then one thickening `Metric.cthickening ε F` with `0 < ε ≤ ε₀` has capacity at most `2 * A i` in the same balls,
+for all `i ≤ N` at once. This is the continuity of capacity on decreasing compact sets, applied at finitely many
+radii, in the proof of `lem:growth-neighborhood`. -/
+private theorem exists_cthickening_capacity_le_two_mul {n : ℕ} (hn : 2 ≤ n)
+    (p : {p : PParabolic.Exponent // 2 < p.val}) (a : ℝ) (ha : 0 < a)
+    (F : Set (PParabolic.Space n × ℝ)) (hF : IsCompact F) (ε₀ : ℝ) (hε₀ : 0 < ε₀)
+    (N : ℕ) (ρ A : ℕ → ℝ) (hρ : ∀ i, 0 < ρ i) (hA : ∀ i, 0 < A i)
+    (hcap : ∀ i ≤ N,
+      PParabolic.wholeSpaceCapacity hn p (F ∩ (closure (PParabolic.euclideanBall (ρ i)) ×ˢ univ)) a
+        (hF.inter_right (isClosed_closure.prod isClosed_univ)) ha ≤ ENNReal.ofReal (A i)) :
+    ∃ ε : ℝ, 0 < ε ∧ ε ≤ ε₀ ∧ ∀ i ≤ N,
+      PParabolic.wholeSpaceCapacity hn p
+        (Metric.cthickening ε F ∩ (closure (PParabolic.euclideanBall (ρ i)) ×ˢ univ)) a
+        ((hF.cthickening).inter_right (isClosed_closure.prod isClosed_univ)) ha ≤
+        ENNReal.ofReal (2 * A i) := by
+  let radii : ℕ → ℝ := fun k => ε₀ / ((k : ℝ) + 1)
+  have hden (k : ℕ) : 1 ≤ (k : ℝ) + 1 :=
+    le_add_of_nonneg_left (Nat.cast_nonneg k)
+  have hpos (k : ℕ) : 0 < radii k :=
+    div_pos hε₀ (zero_lt_one.trans_le (hden k))
+  have hle (k : ℕ) : radii k ≤ ε₀ := div_le_self hε₀.le (hden k)
+  have hanti : Antitone radii := by
+    intro j k hjk
+    exact div_le_div_of_nonneg_left hε₀.le (zero_lt_one.trans_le (hden j))
+      (add_le_add (Nat.cast_le.mpr hjk) le_rfl)
+  have hsmall (δ : ℝ) (hδ : 0 < δ) : (range radii ∩ Ioc 0 δ).Nonempty := by
+    obtain ⟨k, hk⟩ := exists_nat_gt (ε₀ / δ)
+    have hk' : ε₀ / δ ≤ (k : ℝ) + 1 :=
+      hk.le.trans (le_add_of_nonneg_right zero_le_one)
+    have hmul := (div_le_iff₀ hδ).mp hk'
+    have hrad : radii k ≤ δ := by
+      apply (div_le_iff₀ (zero_lt_one.trans_le (hden k))).mpr
+      rwa [mul_comm]
+    exact ⟨radii k, mem_range_self k, hpos k, hrad⟩
+  have hinterF : (⋂ k, Metric.cthickening (radii k) F) = F := by
+    have h := Metric.closure_eq_iInter_cthickening' F (range radii) hsmall
+    rw [hF.isClosed.closure_eq, biInter_range] at h
+    exact h.symm
+  let C : ℕ → Set (PParabolic.Space n × ℝ) :=
+    fun i => closure (PParabolic.euclideanBall (ρ i)) ×ˢ univ
+  let K : ℕ → ℕ → Set (PParabolic.Space n × ℝ) :=
+    fun i k => Metric.cthickening (radii k) F ∩ C i
+  have hC (i : ℕ) : IsClosed (C i) := by
+    change IsClosed (closure (PParabolic.euclideanBall (ρ i)) ×ˢ (univ : Set ℝ))
+    rw [PParabolic.Capacity.Internal.Capacity.closure_euclideanBall_source (ρ i) (hρ i)]
+    exact (isClosed_le PParabolic.Analysis.continuous_spatialLength continuous_const).prod
+      isClosed_univ
+  have hK (i k : ℕ) : IsCompact (K i k) := hF.cthickening.inter_right (hC i)
+  have hevent (i : ℕ) (hi : i ≤ N) : ∀ᶠ k in atTop,
+      PParabolic.wholeSpaceCapacity hn p (K i k) a (hK i k) ha <
+        ENNReal.ofReal (2 * A i) := by
+    have hsub (k : ℕ) : K i k ⊆ Metric.cthickening ε₀ F :=
+      inter_subset_left.trans (Metric.cthickening_mono (hle k) F)
+    have hdec : Antitone (K i) := fun j k hjk =>
+      inter_subset_inter_left (C i) (Metric.cthickening_mono (hanti hjk) F)
+    have hinter : (⋂ k, K i k) = F ∩ C i := by
+      change (⋂ k, Metric.cthickening (radii k) F ∩ C i) = F ∩ C i
+      rw [← iInter_inter, hinterF]
+    have hlim := (PParabolic.Capacity.Internal.Necessity.wholeSpace_decreasing_compact_capacity
+      hn p a ha (Metric.cthickening ε₀ F) (F ∩ C i) hF.cthickening
+      (hF.inter_right (hC i)) (K i) (hK i) hsub hdec hinter).2
+    have hstrict : ENNReal.ofReal (A i) < ENNReal.ofReal (2 * A i) :=
+      (ENNReal.ofReal_lt_ofReal_iff (mul_pos two_pos (hA i))).mpr (lt_two_mul_self (hA i))
+    exact hlim.eventually_lt_const ((hcap i hi).trans_lt hstrict)
+  have hall : ∀ᶠ k in atTop, ∀ i ∈ Finset.range (N + 1),
+      PParabolic.wholeSpaceCapacity hn p (K i k) a (hK i k) ha <
+        ENNReal.ofReal (2 * A i) :=
+    (Filter.eventually_all_finset (Finset.range (N + 1))).mpr fun i hi =>
+      hevent i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
+  obtain ⟨k, hk⟩ := hall.exists
+  exact ⟨radii k, hpos k, hle k, fun i hi =>
+    (hk i (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))).le⟩
+
+
+/-- For `ρ ≤ 2 * R` and `0 ≤ ν`, the bound `2 * (B * ρ ^ ν * s ^ (-δ))` at the next dyadic radius is at most
+`2 ^ (ν + 1) * B * R ^ ν * s ^ (-δ)`. This is the extension to every radius in the proof of
+`lem:growth-neighborhood`. -/
+private theorem two_mul_growth_budget_le (B s ν δ ρ R : ℝ)
+    (hB : 0 ≤ B) (hs : 0 < s) (hν : 0 ≤ ν) (hρ : 0 < ρ) (hR : 0 < R)
+    (hρR : ρ ≤ 2*R) :
+    2*(B*ρ^ν*s^(-δ)) ≤ (2 : ℝ)^(ν+1)*B*R^ν*s^(-δ) := by
+  have hpow : ρ ^ ν ≤ (2 * R) ^ ν :=
+    Real.rpow_le_rpow hρ.le hρR hν
+  calc
+    2 * (B * ρ ^ ν * s ^ (-δ)) ≤ 2 * (B * (2 * R) ^ ν * s ^ (-δ)) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hB) (by positivity))
+        zero_le_two
+    _ = (2 : ℝ) ^ (ν + 1) * B * R ^ ν * s ^ (-δ) := by
+      rw [Real.mul_rpow zero_le_two hR.le, Real.rpow_add_one (by norm_num : (2 : ℝ) ≠ 0)]
+      ac_rfl
+
+
+/-- A compact set `F` in the annulus `closure (euclideanBall R₀) \ euclideanBall r`, whose capacity in the dyadic
+balls of radius `2 ^ i * r / 2` is at most `B * ρ ^ ν * s ^ (-δ)`, has a compact thickening
+`Metric.cthickening ε F` inside the open set `W` that contains `F` in its interior, stays outside the ball of
+radius `r / 2`, and has capacity at most `2 ^ (ν + 1) * B * R ^ ν * s ^ (-δ)` in every ball of radius `R`.
+This is `lem:growth-neighborhood` for a general compact set, with the paper's constant `2 ^ (ν + 1)`. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.growth_neighborhood_thickening {n : ℕ} (hn : 2 ≤ n)
+    (p : {p : PParabolic.Exponent // 2 < p.val}) (a : ℝ) (ha : 0 < a)
+    (F : Set (PParabolic.Space n × ℝ)) (hF : IsCompact F)
+    (r R₀ B s b c : ℝ) (hr : 0 < r) (hB : 0 < B) (hs : 0 < s)
+    (hFbox : F ⊆ (closure (PParabolic.euclideanBall R₀) \ PParabolic.euclideanBall r) ×ˢ univ)
+    (hcap : ∀ i : ℕ,
+      PParabolic.wholeSpaceCapacity hn p (F ∩ (closure (PParabolic.euclideanBall ((2 : ℝ)^i*r/2)) ×ˢ univ)) a
+        (hF.inter_right (isClosed_closure.prod isClosed_univ)) ha ≤
+        ENNReal.ofReal (B * ((2 : ℝ)^i*r/2)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * s^(-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val)))
+    (W : Set (PParabolic.Space n × ℝ)) (hW : IsOpen W) (hFW : F ⊆ W) (hWbc : W ⊆ univ ×ˢ Ioo b c) :
+    ∃ ε : ℝ, 0 < ε ∧ ∃ hG : IsCompact (Metric.cthickening ε F),
+      F ⊆ interior (Metric.cthickening ε F) ∧ Metric.cthickening ε F ⊆ W ∧
+      (∀ z ∈ Metric.cthickening ε F, r/2 < PParabolic.spatialLength z.1) ∧
+      ∀ R : ℝ, 0 < R →
+        PParabolic.wholeSpaceCapacity hn p (Metric.cthickening ε F ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ)) a
+          (hG.inter_right (isClosed_closure.prod isClosed_univ)) ha ≤
+          ENNReal.ofReal ((2 : ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) * B * R^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * s^(-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val)) := by
+  let ρ : ℕ → ℝ := fun i => (2 : ℝ) ^ i * r / 2
+  have hρ (i : ℕ) : 0 < ρ i := by
+    dsimp [ρ]
+    positivity
+  obtain ⟨N, hN⟩ : ∃ N, 2 * R₀ < ρ N := exists_dyadic_radius_gt r R₀ hr
+  let W' : Set (PParabolic.Space n × ℝ) :=
+    W ∩ {z | r / 2 < PParabolic.spatialLength z.1} ∩ {z | PParabolic.spatialLength z.1 < ρ N}
+  have hx : Continuous (fun x : PParabolic.Space n => PParabolic.spatialLength x) := by
+    simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVecL_apply] using
+      (PParabolic.HilbertVec.ofVecL n).continuous.norm
+  have hz : Continuous (fun z : PParabolic.Space n × ℝ => PParabolic.spatialLength z.1) :=
+    hx.comp continuous_fst
+  have hW' : IsOpen W' :=
+    (hW.inter (isOpen_lt continuous_const hz)).inter (isOpen_lt hz continuous_const)
+  have hclosure : closure (PParabolic.euclideanBall R₀) ⊆
+      {x : PParabolic.Space n | PParabolic.spatialLength x ≤ R₀} :=
+    closure_minimal (fun _ hball => (show PParabolic.spatialLength _ < R₀ from hball).le)
+      (isClosed_le hx continuous_const)
+  have hFW' : F ⊆ W' := by
+    intro z hzF
+    have hzbox := (hFbox hzF).1
+    have hzr : r ≤ PParabolic.spatialLength z.1 := le_of_not_gt hzbox.2
+    have hzR₀ : PParabolic.spatialLength z.1 ≤ R₀ := hclosure hzbox.1
+    have hR₀ : 0 ≤ R₀ := hr.le.trans (hzr.trans hzR₀)
+    exact ⟨⟨hFW hzF, (half_lt_self hr).trans_le hzr⟩,
+      hzR₀.trans_lt ((by linarith only [hR₀] : R₀ ≤ 2 * R₀).trans_lt hN)⟩
+  obtain ⟨ε₀, hε₀, hε₀W'⟩ := hF.exists_cthickening_subset_open hW' hFW'
+  let ν := PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val
+  let δ := PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val
+  have hν : 0 ≤ ν := by
+    dsimp [ν]
+    rw [(PParabolic.Capacity.Internal.Necessity.growth_parameters_and_norm n p.val.val p.property).1]
+    have hp : 2 < p.val.val := p.property
+    exact add_nonneg (Nat.cast_nonneg n) (div_nonneg (by linarith only [hp]) (sub_nonneg.mpr hp.le))
+  let A : ℕ → ℝ := fun i => B * ρ i ^ ν * s ^ (-δ)
+  have hA (i : ℕ) : 0 < A i := by
+    dsimp [A]
+    have hi := hρ i
+    positivity
+  obtain ⟨ε, hε, hεle, hgrid⟩ :=
+    exists_cthickening_capacity_le_two_mul hn p a ha F hF ε₀ hε₀ N ρ A hρ hA (fun i _ => hcap i)
+  let G := Metric.cthickening ε F
+  have hG : IsCompact G := hF.cthickening
+  have hGW' : G ⊆ W' := (Metric.cthickening_mono hεle F).trans hε₀W'
+  have hGW : G ⊆ W := hGW'.trans (inter_subset_left.trans inter_subset_left)
+  have hGbc : G ⊆ univ ×ˢ Ioo b c := hGW.trans hWbc
+  have hFar (z : PParabolic.Space n × ℝ) (hzG : z ∈ G) :
+      r / 2 < PParabolic.spatialLength z.1 :=
+    (hGW' hzG).1.2
+  have hFG : F ⊆ interior G :=
+    (Metric.self_subset_thickening hε F).trans (Metric.thickening_subset_interior_cthickening ε F)
+  refine ⟨ε, hε, hG, hFG, hGW, hFar, ?_⟩
+  let K (R : ℝ) := G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ)
+  have hK (R : ℝ) : IsCompact (K R) := hG.inter_right (isClosed_closure.prod isClosed_univ)
+  have hcap_grid (R : ℝ) (i : ℕ) (hi : i ≤ N) (hsub : K R ⊆ K (ρ i)) :
+      PParabolic.wholeSpaceCapacity hn p (K R) a (hK R) ha ≤ ENNReal.ofReal (2 * A i) :=
+    (PParabolic.Capacity.Internal.Necessity.wholeSpaceCompactCapacity_subset_from_outer
+      hn p a ha b c (K R) (K (ρ i)) (hK R) (hK (ρ i))
+      (inter_subset_left.trans hGbc) hsub).trans (hgrid i hi)
+  intro R hR
+  change PParabolic.wholeSpaceCapacity hn p (K R) a (hK R) ha ≤
+    ENNReal.ofReal ((2 : ℝ) ^ (ν + 1) * B * R ^ ν * s ^ (-δ))
+  by_cases hsmall : R < r / 2
+  · have hempty : K R = ∅ := by
+      apply eq_empty_iff_forall_notMem.mpr
+      intro z hzK
+      have hzR := hzK.2.1
+      rw [PParabolic.Capacity.Internal.Capacity.closure_euclideanBall_source R hR] at hzR
+      exact (hFar z hzK.1).not_ge (hzR.trans hsmall.le)
+    have hzero : PParabolic.wholeSpaceCapacity hn p (K R) a (hK R) ha = 0 := by
+      simpa only [hempty] using
+        PParabolic.Capacity.Internal.Necessity.wholeSpaceCompactCapacity_empty hn p a ha
+    rw [hzero]
+    exact zero_le
+  by_cases hlast : R ≤ ρ N
+  · obtain ⟨i, hi, hRi, hiR⟩ := dyadic_radius_next r R hr N (le_of_not_gt hsmall) hlast
+    have hsub : K R ⊆ K (ρ i) := by
+      have hball : PParabolic.euclideanBall (n := n) R ⊆ PParabolic.euclideanBall (ρ i) :=
+        fun _ hx => (show PParabolic.spatialLength _ < R from hx).trans_le hRi
+      intro z hzK
+      exact ⟨hzK.1, closure_mono hball hzK.2.1, hzK.2.2⟩
+    exact (hcap_grid R i hi hsub).trans (ENNReal.ofReal_le_ofReal
+      (two_mul_growth_budget_le B s ν δ (ρ i) R hB.le hs hν (hρ i) hR hiR))
+  · have hGlast : G ⊆ K (ρ N) := by
+      intro z hzG
+      refine ⟨hzG, ?_, mem_univ _⟩
+      rw [PParabolic.Capacity.Internal.Capacity.closure_euclideanBall_source (ρ N) (hρ N)]
+      have hlen : PParabolic.spatialLength z.1 < ρ N := (hGW' hzG).2
+      exact hlen.le
+    have hpow : ρ N ^ ν ≤ R ^ ν := Real.rpow_le_rpow (hρ N).le (le_of_not_ge hlast) hν
+    have hfactor : (2 : ℝ) ≤ (2 : ℝ) ^ (ν + 1) := by
+      rw [Real.rpow_add_one (by norm_num : (2 : ℝ) ≠ 0)]
+      simpa only [one_mul] using
+        mul_le_mul_of_nonneg_right (Real.one_le_rpow (by norm_num : (1 : ℝ) ≤ 2) hν) zero_le_two
+    apply (hcap_grid R N le_rfl (inter_subset_left.trans hGlast)).trans
+    apply ENNReal.ofReal_le_ofReal
+    calc
+      2 * A N ≤ 2 * (B * R ^ ν * s ^ (-δ)) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpow hB.le) (by positivity))
+          zero_le_two
+      _ = 2 * B * R ^ ν * s ^ (-δ) := by ac_rfl
+      _ ≤ (2 : ℝ) ^ (ν + 1) * B * R ^ ν * s ^ (-δ) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hfactor hB.le) (by positivity))
+          (by positivity)
 
 
 /-- The finite intersection construction with every displayed capacity bound. -/
@@ -307,24 +543,31 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.growth_neighborhood_source
         (hF.inter_right (isClosed_closure.prod isClosed_univ)) ha ≤
         ENNReal.ofReal (B * R^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * s^(-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val)))
     (U : Set ℝ) (hU : IsOpen U) (hUT : Icc t₁ t₂ ⊆ U) :
-    ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       ∃ (G : Set (PParabolic.Space n × ℝ)) (hG : IsCompact G),
         F ⊆ interior G ∧ G ⊆ (PParabolic.euclideanBall (r/2))ᶜ ×ˢ U ∧
         ∀ R : ℝ, 0 < R →
           PParabolic.wholeSpaceCapacity hn p (G ∩ (closure (PParabolic.euclideanBall R) ×ˢ univ)) a
             (hG.inter_right (isClosed_closure.prod isClosed_univ)) ha ≤
             ENNReal.ofReal (C * B * R^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * s^(-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val)) := by
-  obtain ⟨_N,_O,G,hG,_hN,_hOopen,_hFO,_hWopen,_hFW,hFG,_hGW,hGU,hGbounds,_hgrid,_hGN,_hFN,
-    _hsmall,_hOcap,_hlarge,_hmid,hall⟩ :=
-    Wiener.Necessity.growth_neighborhood_intersection_step hn p a ha F hF r R₀ t₁ t₂ B s
-      hr hB hs hFbox hcap U hU hUT
-  refine ⟨2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val),rfl,by positivity,G,hG,hFG,?_,hall⟩
+  let W : Set (PParabolic.Space n × ℝ) := univ ×ˢ (U ∩ Ioo (t₁-1) (t₂+1))
+  have hW : IsOpen W := isOpen_univ.prod (hU.inter isOpen_Ioo)
+  have hFW : F ⊆ W := by
+    intro z hz
+    have ht := (hFbox hz).2
+    exact ⟨mem_univ _, hUT ht, by linarith [ht.1], by linarith [ht.2]⟩
+  have hWbc : W ⊆ univ ×ˢ Ioo (t₁-1) (t₂+1) := fun z hz => ⟨mem_univ _, hz.2.2⟩
+  have hFbox' : F ⊆ (closure (PParabolic.euclideanBall R₀) \ PParabolic.euclideanBall r) ×ˢ univ :=
+    fun z hz => ⟨(hFbox hz).1, mem_univ _⟩
+  obtain ⟨ε, _hε, hG, hFG, hGW, hfar, hcapG⟩ :=
+    PParabolic.Boundary.Internal.Necessity.growth_neighborhood_thickening hn p a ha F hF r R₀ B s (t₁-1) (t₂+1)
+      hr hB hs hFbox' (fun i => hcap _ (by positivity)) W hW hFW hWbc
+  refine ⟨(2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1), rfl, by positivity,
+    Metric.cthickening ε F, hG, hFG, ?_, hcapG⟩
   intro z hz
-  have hztime := (hGU hz).2
-  have hzfar := (hGbounds z hz).1
-  refine ⟨?_,hztime⟩
+  refine ⟨?_, (hGW hz).2.1⟩
   change ¬ PParabolic.spatialLength z.1 < r/2
-  linarith
+  exact not_lt.mpr (hfar z hz).le
 
 end Wiener.Necessity
 end

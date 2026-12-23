@@ -16,7 +16,7 @@ namespace Wiener.Existence.Rothe
 end Wiener.Existence.Rothe
 
 
-/-! Uniform source-space bounds for the knots in generic C6 Euler families. -/
+/-! Uniform source-space bounds for Euler knots in shifted-obstacle evolution. -/
 
 @[expose] public section
 noncomputable section

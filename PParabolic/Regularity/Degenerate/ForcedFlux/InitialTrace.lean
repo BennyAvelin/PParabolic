@@ -128,10 +128,10 @@ private theorem forcedDifference_initial_average {n : ℕ}
       with δ hδ
     exact hδ.trans (le_of_lt hthreshold)
 
-/-- [; (manuscript, `app:forced-difference-proof`), (manuscript, `nec:app:forced-difference-proof`)]
-When the original source mass is zero, the contraction estimate forces the value difference to
-vanish. Actual weak-gradient locality then gives equality of the supplied gradients, on bounded
-open domains and on the whole space. -/
+/-- In dimension at least two and for p > 2, take ordered p-Laplace energy pairs on a bounded open
+base or the whole space with a forced difference equation, zero initial difference in L², L²
+slice bounds and zero lateral difference in the bounded case. If the bounded nonnegative source
+has zero mass, their supplied gradients agree almost everywhere. -/
 theorem ae_gradient_eq_of_zero_forcing_mass {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val)
     {D : Set (PParabolic.Space n)} (hD : IsOpen D)

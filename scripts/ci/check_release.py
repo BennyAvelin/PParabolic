@@ -14,6 +14,14 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
+# Source checks must leave a staged tree unchanged.
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "scripts/release"))
+try:
+    from private_locators import private_locator_offset
+finally:
+    sys.path.pop(0)
+
 MAX_LEAN_LINES = 10_500
 MAX_CHALLENGE_LINES = 1_000
 MAX_CHALLENGE_BYTES = 100 * 1024
@@ -56,6 +64,7 @@ FORBIDDEN_REFERENCES = {
         r"\b(?!(?:SHA-\d{3}|UTF-8)\b)(?:[A-Z]{2,5}-\d{1,4}|"
         r"(?!W\d{2}p?\b)[A-Z]\d{2,3}[a-z]?(?:[.-][A-Za-z0-9][\w.-]*)?|"
         r"(?!W\d{2}p?\b)[A-Z]\d{1,2}[a-z]?[.][A-Za-z0-9][\w.-]*|"
+        r"(?:V-)?R\d{1,2}[a-z]?-[A-Z]\w*|V-R\d{1,2}[a-z]?|"
         r"(?:campaign|phase|batch|round)\s+[A-Z0-9-]+|"
         r"(?:plan|release)-[A-Z][\w-]*|(?:sol|opus)-audit(?:[-_]\d+)?|"
         r"(?:[Pp]\d{1,3}[a-z]?[.-][A-Za-z0-9][\w.-]*|plan-[a-z][\w-]*))\b"
@@ -158,6 +167,10 @@ def strip_comments_and_strings(source: str) -> str:
             depth = 1
             out.extend((" ", " "))
             i += 2
+        elif ch == "r" and (end := lean_raw_string_end(source, i)) is not None:
+            # raw string r"…", r#"…"#, …: no escapes inside (`r"\"` is one backslash)
+            out.extend("\n" if char == "\n" else " " for char in source[i:end])
+            i = end
         elif ch == '"':
             in_string = True
             interpolated_string = i >= 2 and source[i - 2 : i] == "s!"
@@ -288,6 +301,27 @@ def lean_interpolation_end(source: str, start: int) -> int | None:
         else:
             i += 1
     return None
+
+
+def lean_raw_string_end(source: str, start: int) -> int | None:
+    """End (exclusive) of a Lean raw string literal `r#…"…"#…` starting at `start`, or None if `start`
+    does not begin one (an `r` that is part of an identifier, or not followed by `#`* and `"`).
+    Raises ValueError on an unterminated raw string, so the masker fails closed."""
+    if start > 0:
+        prev = source[start - 1]
+        if prev.isalnum() or prev in "_'.!?⁰ⁱⁿ" or "₀" <= prev <= "ₜ":
+            return None
+    j = start + 1
+    while j < len(source) and source[j] == "#":
+        j += 1
+    if j >= len(source) or source[j] != '"':
+        return None
+    hashes = j - start - 1
+    close = '"' + "#" * hashes
+    end = source.find(close, j + 1)
+    if end < 0:
+        raise ValueError("unterminated Lean raw string literal")
+    return end + len(close)
 
 
 def lean_char_literal_end(source: str, start: int) -> int | None:
@@ -666,13 +700,13 @@ def validate_theorem_index(
         kind_counts[kind] += 1
 
     if (
-        kind_counts["frozen_theorem"] != 107
+        kind_counts["frozen_theorem"] != 114
         or kind_counts["headline_api"] != 6
-        or kind_counts["axiom_audit_only"] != 5
+        or kind_counts["axiom_audit_only"] != 7
     ):
         errors.append(
-            f"{THEOREM_INDEX.relative_to(ROOT)}: expected 107 frozen theorems, six comparator API statements, "
-            "and five axiom-audit-only statements"
+            f"{THEOREM_INDEX.relative_to(ROOT)}: expected 114 frozen theorems, six comparator API statements, "
+            "and seven axiom-audit-only statements"
         )
     for group, expected_targets in comparator_targets.items():
         actual_targets = indexed_targets.get(group, set())
@@ -685,9 +719,9 @@ def validate_theorem_index(
             )
     for group in sorted(set(indexed_targets) - set(comparator_targets)):
         errors.append(f"{THEOREM_INDEX.relative_to(ROOT)}: indexed group has no validated comparator config: {group}")
-    if len(comparator_targets) != 16:
+    if len(comparator_targets) != 21:
         errors.append(
-            f"Audit comparator surface has {len(comparator_targets)} validated groups; expected 16"
+            f"Audit comparator surface has {len(comparator_targets)} validated groups; expected 21"
         )
 
 
@@ -804,6 +838,9 @@ def scan_release_text(paths: list[Path], errors: list[str]) -> None:
             if is_text_path(absolute):
                 errors.append(f"{relative_text}: invalid UTF-8 release text ({exc})")
             continue
+        if (offset := private_locator_offset(relative_text, source)) is not None:
+            line = source.count("\n", 0, offset) + 1
+            errors.append(f"{relative_text}:{line}: forbidden reference (private-locator)")
         is_lean = absolute.suffix.lower() == ".lean"
         checked_source = retain_lean_comments_and_strings(source) if is_lean else source
         rules = FORBIDDEN_REFERENCES
@@ -831,7 +868,7 @@ def validate_generated_docs(errors: list[str], root: Path) -> None:
         errors.append("release documentation generator is missing: scripts/release/gen_docs.py")
         return
     result = subprocess.run(
-        [sys.executable, str(generator), "--check"],
+        [sys.executable, "-B", str(generator), "--check"],
         cwd=root,
         check=False,
         stdout=subprocess.PIPE,

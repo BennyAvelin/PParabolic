@@ -32,7 +32,7 @@ variable {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
   {D : Set (PParabolic.Space n)} {ho : IsOpen D} {hb : Bornology.IsBounded D}
   {b T : ℝ}
 
-/-- (manuscript, `supp:sec:discrete`): step convergence and the affine-to-step gap give
+/-- Step convergence and the affine-to-step gap give
 affine-to-limit `L¹(time; H)` convergence, and the actual affine boundary identity passes to
 every global smooth test vanishing at the terminal endpoint. -/
 theorem InitialTraceAndBoundaryIdentityOfEulerLimits.initial_endpoint_pairing_of_affine_euler_sequence
@@ -278,7 +278,7 @@ section
 open MeasureTheory Set Filter
 open scoped ENNReal Topology BigOperators
 
-/-- (manuscript, `supp:sec:discrete`): identify the continuous path's initial value with `q0` by
+/-- Identify the continuous path's initial value with `q0` by
 comparing the affine and C¹ boundary identities, then substitute that trace into the
 vanishing-terminal C¹ formula. -/
 theorem InitialTraceAndBoundaryIdentityOfEulerLimits.initial_trace_eq_of_endpoint_pairings

@@ -110,7 +110,7 @@ private theorem partitionCell_scalar_conditions
       rw [partitionCellScalarAverage, abs_div, abs_of_pos hlen]
       exact (div_le_iff₀ hlen).2 hi
 
-/-- (manuscript, `lem:e5-superposition`): the frozen partition average
+/-- The frozen partition average
 is jointly almost everywhere strongly measurable for every measurable state. -/
 theorem aestronglyMeasurable_frozenPartitionAverage
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]
@@ -173,7 +173,7 @@ private theorem frozenPartitionAverage_eq_cellScalarAverage
     · exact (hlk (hu l hmem)).elim
     · simp [hmem]
 
-/-- (manuscript, `lem:e5-superposition`): the frozen partition average obeys
+/-- The frozen partition average obeys
 the original real bound almost everywhere, without a sign condition on M. -/
 theorem ae_norm_frozenPartitionAverage_le
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]
@@ -200,7 +200,7 @@ theorem ae_norm_frozenPartitionAverage_le
   rw [frozenPartitionAverage_eq_cellScalarAverage P f z y k hk hu]
   simpa only [Real.norm_eq_abs] using hy k (z y)
 
-/-- (manuscript, `lem:e5-superposition`): every finite or infinite ENNReal
+/-- Every finite or infinite ENNReal
 exponent gives MemLp membership for each AE strongly measurable state. -/
 theorem memLp_frozenPartitionAverage
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]

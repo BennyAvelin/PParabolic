@@ -10,6 +10,7 @@ public import PParabolic.Regularity.Degenerate.ReplacementFlux.RawReplacement
 public import PParabolic.Regularity.Singular.Lower.PastRepresentative
 public import PParabolic.Regularity.Moser.Cutoff.Dyadic
 public import PParabolic.Comparison.DifferenceEnergy.TimeGraph
+import PParabolic.Boundary.Necessity.DifferenceSmoothing.DeGiorgi
 namespace Wiener
 end Wiener
 namespace Wiener.Necessity
@@ -512,51 +513,15 @@ theorem _root_.PParabolic.difference_smoothing_degenerate
         PParabolic.pastEssLiminf O v z = (v z.val : EReal)) →
         ∀ z : O, v z.val-u z.val ≤
           C*M^(p.val/lam)*(z.val.2-b)^(-(n:ℝ)/lam)) := by
-  obtain ⟨C2,hC2,H2⟩ := PParabolic.Boundary.Internal.Necessity.exists_original_difference_L2_bound hn p hp
-  obtain ⟨Cinf,hCinf,Hinf⟩ := PParabolic.Boundary.Internal.Necessity.exists_original_difference_L2_to_Linfty_constant hn p hp
+  obtain ⟨C,hC,Hae⟩ := PParabolic.Boundary.Internal.Necessity.exists_difference_smoothing_ae_bound_constant hn p hp
   let lam : ℝ := (n:ℝ)*(p.val-2)+p.val
-  let C : ℝ := Cinf*C2^(p.val/((n:ℝ)*(p.val-2)+2*p.val)) *
-    ((16:ℝ)^(-(n:ℝ)/((n:ℝ)*(p.val-2)+2*p.val)))⁻¹ *
-    ((16:ℝ)^(-((n:ℝ)/((n:ℝ)*(p.val-2)+p.val)) *
-      (p.val/((n:ℝ)*(p.val-2)+2*p.val))))⁻¹
-  have hC : 0 < C := by dsimp [C]; positivity
   refine ⟨C,hC,?_⟩
   intro D hD b T hbt u v Gu Gv hu hv hL2 hb htrace hres M hM hmass
-  have hDecay := H2 D hD b T hbt u v Gu Gv hu hv hL2 hb htrace hres M hM hmass
-  have hLinfty := Hinf D hD b T hbt u v Gu Gv hu hv hL2 hb htrace hres
-  obtain ⟨B2,hSlice⟩ := PParabolic.Comparison.Internal.difference_uniform_slice_square_bound D b T u v hL2
-  have hband (k : ℕ) : ∀ᵐ t ∂volume.restrict
-      ((Set.Ioc (PParabolic.Regularity.Internal.LocalEnergy.Moser.dyadicRadius b T (k+1))
-        (PParabolic.Regularity.Internal.LocalEnergy.Moser.dyadicRadius b T k)) ∩ Ioo b T),
-      ∀ᵐ x ∂volume.restrict D,
-        v (x,t)-u (x,t) ≤
-          C*M^(p.val/((n:ℝ)*(p.val-2)+p.val))*
-            (t-b)^(-(n:ℝ)/((n:ℝ)*(p.val-2)+p.val)) := by
-    have hSliceMem : ∀ᵐ s ∂volume.restrict (Ioo b T),
-        MemLp (fun x => v (x,s)-u (x,s)) 2 (volume.restrict D) :=
-      hSlice.mono fun _ hs => hs.1
-    have hh := Wiener.Necessity.ae_difference_smoothing_on_dyadic_band p hn hp D b T hbt
-      u v M C2 Cinf hM hC2 hCinf
-      (by simpa only [lam] using hDecay) hLinfty hSliceMem k
-    simpa only [C,lam,neg_div] using hh
-  have hAEall : ∀ᵐ t ∂volume, ∀ k : ℕ,
-      t ∈ (Set.Ioc (PParabolic.Regularity.Internal.LocalEnergy.Moser.dyadicRadius b T (k+1))
-        (PParabolic.Regularity.Internal.LocalEnergy.Moser.dyadicRadius b T k) ∩ Ioo b T) →
-      ∀ᵐ x ∂volume.restrict D,
-        v (x,t)-u (x,t) ≤
-          C*M^(p.val/((n:ℝ)*(p.val-2)+p.val))*
-            (t-b)^(-(n:ℝ)/((n:ℝ)*(p.val-2)+p.val)) := by
-    apply ae_all_iff.mpr
-    intro k
-    exact (ae_restrict_iff' (measurableSet_Ioc.inter measurableSet_Ioo)).mp (hband k)
   have hAE : ∀ᵐ t ∂volume.restrict (Ioo b T), ∀ᵐ x ∂volume.restrict D,
       v (x,t)-u (x,t) ≤
         C*M^(p.val/((n:ℝ)*(p.val-2)+p.val))*
-          (t-b)^(-(n:ℝ)/((n:ℝ)*(p.val-2)+p.val)) := by
-    filter_upwards [ae_restrict_of_ae hAEall,ae_restrict_mem measurableSet_Ioo]
-      with t ht htime
-    obtain ⟨k,hlo,hhi⟩ := Wiener.Necessity.exists_dyadic_time_band hbt htime.1 htime.2
-    exact ht k ⟨⟨hlo,hhi⟩,htime⟩
+          (t-b)^(-(n:ℝ)/((n:ℝ)*(p.val-2)+p.val)) :=
+    Hae D hD b T hbt u v Gu Gv hu hv hL2 hb htrace hres M hM hmass
   dsimp only
   refine ⟨?_,?_⟩
   · simpa [lam] using hAE

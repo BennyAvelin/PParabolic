@@ -30,8 +30,9 @@ local notation "H" => ValueLp D
 
 namespace PParabolic.Internal.TierA
 
-/-- `exists_initial_euler_approximation_pos`, (manuscript, `supp:lem:initial-approximation`): expose
-the initial approximation statement using the single all-positive-mesh family -/
+/-- In dimension at least two, on a bounded open base and for p > 2*n/(n+2), choose one family of
+Dirichlet initial approximations for all positive Euler mesh sizes, converging in L² as the step
+tends to zero with vanishing step-weighted Dirichlet energy. -/
 theorem exists_initial_euler_approximation_pos
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val) (q0 : H) :
     ∃ w : ℝ → V,

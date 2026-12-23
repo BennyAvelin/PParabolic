@@ -21,8 +21,10 @@ noncomputable section
 
 namespace PParabolic.Internal.TierA
 
-/-- exists_singular_lower_bound`, (manuscript, `full:singular-lower`): reuse the checked pointwise
-estimate. -/
+/-- In dimension at least two and the singular Wiener range, the homogeneous Cauchy–Dirichlet
+solution for nonnegative bounded initial data supported in the inner ball with positive mass has
+the pointwise short-time lower bound for its continuous representative, with the constants of
+the energy estimate. -/
 theorem exists_singular_lower_bound
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hpLow : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hpHigh : p.val < 2) :

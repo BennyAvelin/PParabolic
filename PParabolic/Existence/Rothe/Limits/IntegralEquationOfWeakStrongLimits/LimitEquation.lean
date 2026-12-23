@@ -31,7 +31,7 @@ variable {n : ℕ} {D : Set (Space n)} (hn : 2 ≤ n)
 local notation "V" => DirichletSpace hn p ho hb
 local notation "Vstar" => StrongDual ℝ V
 
-/-- (manuscript, `supp:sec:discrete`): apply the exact-testing provider to each supplied finite
+/-- Apply the exact-testing provider to each supplied finite
 array, then transfer its integrability clauses and integrated identity to the supplied product
 and time representatives. -/
 theorem integral_equation_for_euler_family
@@ -127,7 +127,7 @@ theorem integral_equation_for_euler_family
           ∂spatialMeasure D ∂timeMeasure b T :=
       (integral_congr_ae hRpairAE).symm
 
-/-- (manuscript, `supp:sec:discrete`): pass the supplied weak derivative and flux limits and strong
+/-- Pass the supplied weak derivative and flux limits and strong
 reaction limit through the finite identities to obtain the integrated equation for every Bochner
 `Lp` test. -/
 theorem integral_equation_at_selected_weak_strong_limit

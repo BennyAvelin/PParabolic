@@ -95,5 +95,5 @@ jobs:
           echo "The library build did not finish in this run. Its progress is cached; run the workflow again to continue."
           exit 1
 
-      - name: Audit axioms of the 113 indexed statements
+      - name: Audit axioms of indexed statements
         run: lake -v build Audit.Release.Axioms

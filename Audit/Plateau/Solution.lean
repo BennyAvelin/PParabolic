@@ -223,7 +223,7 @@ theorem _root_.PParabolic.Comparator.Plateau.exists_plateau_persistence_of_energ
         0 ≤ v y ∧ v y ≤ M) →
       Regularity.Internal.LocalEnergy.HasPlateauSourceEnergy hn p R s S
         (fun y => v (x0+y.1,y.2)) (fun y => G (x0+y.1,y.2)) →
-      -- Deficit-trace premise (manuscript, `suff:persistence`).
+      -- Deficit-trace premise for the persistence estimate.
       Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S (fun y => v (x0+y.1,y.2)) →
       ∀ z : spaceTimeCylinder (FunctionSpaces.quantitativePhysicalBall x0 R) s S,
         spatialLength (z.val.1-x0) < R/2 →
@@ -262,7 +262,7 @@ theorem _root_.PParabolic.Comparator.Plateau.exists_plateau_loss_of_energy_trace
         0 ≤ v y ∧ v y ≤ M) →
       Regularity.Internal.LocalEnergy.HasPlateauSourceEnergy hn p R s S
         (fun y => v (x0+y.1,y.2)) (fun y => G (x0+y.1,y.2)) →
-      -- Deficit-trace premise (manuscript, `suff:persistence`).
+      -- Deficit-trace premise for the decay estimate.
       Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S (fun y => v (x0+y.1,y.2)) →
       ∀ z : spaceTimeCylinder (FunctionSpaces.quantitativePhysicalBall x0 R) s S,
         spatialLength (z.val.1-x0) ≤ R/2 →

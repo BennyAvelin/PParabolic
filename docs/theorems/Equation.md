@@ -13,10 +13,6 @@
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:cell-averages`).
-
 Let $`(X,\mu)`$ be a finite measure space, let $`b\lt T`$, and let $`g,\widetilde g:X\times(b,T)\to\mathbb R\to\mathbb R`$ and a measurable full-measure set $`E\subset X\times(b,T)`$ satisfy $`\widetilde g(y,r)=g(y,r)`$ and $`|g(y,r)|\le M`$ on $`E`$, with $`\widetilde g`$ jointly measurable and each reaction profile $`r\mapsto\widetilde g(y,r)`$ continuous, nonincreasing, and bounded in absolute value by $`\max(M,0)`$. There is a measurable full-measure set $`D_0\subset X`$ such that for every $`x\in D_0`$ the time slice outside $`E`$ is null and $`\widetilde g(x,t,\cdot)=g(x,t,\cdot)`$ for almost every $`t`$; moreover, for every $`s\lt t`$ in $`[b,T]`$, the normalized time average of $`\widetilde g`$ over $`(s,t]`$ is jointly measurable in $`(x,r)`$, continuous and nonincreasing in $`r`$, bounded by $`\max(M,0)`$ everywhere and by $`M`$ for $`x\in D_0`$, and its primitive from $`0`$ to any $`q`$ equals the time average of the corresponding primitive of $`\widetilde g`$ for all $`x`$, and of $`g`$ for $`x\in D_0`$.
 
 ```lean
@@ -57,10 +53,6 @@ theorem exists_common_spatial_set_cell_averages
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:reaction-repair`).
-
 Let $`(X,\mu)`$ be a finite measure space, let $`g:X\times\mathbb R\to\mathbb R`$, and let $`M\in\mathbb R`$. Assume that for each $`r\in\mathbb R`$, the section $`x\mapsto g(x,r)`$ is a.e.-strongly measurable, and that for almost every $`x`$, the profile $`g(x,\cdot)`$ is continuous and nonincreasing and satisfies $`|g(x,r)|\le M`$ for every $`r`$. Then there are a measurable set $`E\subset X`$ with $`\mu(X\setminus E)=0`$ and a replacement $`\widetilde g:X\times\mathbb R\to\mathbb R`$ such that $`\widetilde g(x,r)=g(x,r)`$ and $`|\widetilde g(x,r)|\le M`$ for every $`x\in E`$ and $`r\in\mathbb R`$, while $`\widetilde g(x,r)=0`$ for $`x\notin E`$. Every profile $`\widetilde g(x,\cdot)`$ is continuous, nonincreasing, and bounded in absolute value by $`\max(M,0)`$; $`\widetilde g`$ is jointly measurable, each section $`x\mapsto\widetilde g(x,r)`$ is measurable, and $`(x,s)\mapsto\int_0^s\widetilde g(x,r)\,dr`$ is jointly measurable. On $`E`$ the primitive agrees with that of $`g`$ for every $`s`$, and for every function $`w:X\to\mathbb R`$, both $`\widetilde g(x,w(x))=g(x,w(x))`$ and the corresponding primitives up to $`w(x)`$ agree for almost every $`x`$. For all $`x,s,r`$, the primitive is Lipschitz in its endpoint with constant $`\max(M,0)`$, its absolute value at $`s`$ is at most $`\max(M,0)|s|`$, and it is concave as a function of $`s`$.
 
 ```lean
@@ -98,10 +90,6 @@ theorem exists_measurable_reaction_repair
 **Source:** [`PParabolic/Equation/Reaction/PartitionAverageReactionConvergence.lean`](../../PParabolic/Equation/Reaction/PartitionAverageReactionConvergence.lean#L24)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
-
-**Docstring**
-
-Source (manuscript, `lem:e5-superposition`).
 
 Let $`(Y,\mu)`$ be a finite measure space and $`b\lt T`$. For each integer $`j\ge0`$, let $`P_j`$ partition $`[b,T]`$ into strictly ordered cells of mesh at most $`h_j`$, where $`h_j\gt0`$ and $`h_j\to0`$; suppose that for every $`r`$, $`f(y,t,r)`$ is a.e.-strongly measurable in $`(y,t)`$ with respect to $`\mu\otimes dt`$, and that for almost every $`(y,t)`$ its profile in $`r`$ is continuous and satisfies $`|f(y,t,r)|\le M`$ for every $`r`$. If the states $`z_j`$ are a.e.-strongly measurable with respect to $`\mu\otimes dt`$ and converge in measure to an a.e.-strongly measurable state $`z`$, then for every $`q\ge1`$ and each $`j`$, `frozenPartitionAverage` evaluated on $`(P_j,f,z_j)`$ and the limit reaction $`f(y,t,z(y,t))`$ belong to $`L^q(\mu\otimes dt)`$, and the $`L^q`$ norm of their difference tends to zero as $`j\to\infty`$.
 
@@ -340,10 +328,6 @@ theorem iff_neg_raw {n : ℕ} (p : Exponent) (U : Set (Space n × ℝ))
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
 
-**Docstring**
-
-Source (manuscript, `nproof:homogeneous-replacement`).
-
 Let $`p\gt 2`$, $`n\ge 2`$, let $`D\subset\mathbb R^n`$ be open and bounded, and let $`\delta\lt\tau`$. Suppose $`U`$ is a continuous $`L^2(D)`$-valued path, $`u\in L^p((\delta,\tau);W^{1,p}(D))`$, and $`d\in L^{p'}((\delta,\tau);(W^{1,p}_0(D))^*)`$, where $`p'=p/(p-1)`$. Assume $`u(t)=U(t)`$ in value for almost every $`t`$ and, for every $`\zeta\in W^{1,p}_0(D)`$ and every $`\psi\in C_c^\infty((\delta,\tau))`$, $`\int_\delta^\tau\left(\int_D U(t,x)\zeta(x)\,dx\right)\psi'(t)\,dt=-\int_\delta^\tau d(t)(\zeta)\psi(t)\,dt`$. Suppose space-time representatives $`v,G`$ are a.e.-strongly measurable, agree with $`u,\nabla u`$ almost everywhere in time, and satisfy $`\int_{D\times(\delta,\tau)}\left[-v\,\partial_t\phi+|G|^{p-2}G\cdot\nabla_x\phi\right]\,dx\,dt=0`$ for every $`\phi\in C_c^\infty(D\times(\delta,\tau))`$. Then for almost every $`t`$, simultaneously for every zero-boundary Dirichlet test $`\varphi`$, $`d(t)(\varphi)+\int_D|\nabla u(t)|^{p-2}\nabla u(t)\cdot\nabla\varphi\,dx=0`$.
 
 ```lean
@@ -390,10 +374,6 @@ theorem ae_homogeneous_dual_equation_of_distribution
 **Source:** [`PParabolic/Equation/Weak/FluxBounds/ExistsAveragedShiftedFluxBound.lean`](../../PParabolic/Equation/Weak/FluxBounds/ExistsAveragedShiftedFluxBound.lean#L26)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 5.9 (homogeneous replacement). The paper uses [\[KuMiRiesz, Section 2.2, equation (2.5)\]](../REFERENCES.md#ref-kumiriesz) for the construction and [\[Liu, Theorem 1.1 and Remark 1.2(2)\]](../REFERENCES.md#ref-liu) for existence.
-
-**Docstring**
-
-Source (manuscript, `bridge:averaged-flux-bound`).
 
 For each $`p\gt2`$ there is a constant $`C(p)\gt0`$ such that the following holds for every $`n\ge2`$, bounded open $`D\subset\mathbb R^n`$, $`b\lt T`$, and finite partition $`b=c_0\lt c_1\lt\cdots\lt c_N=T`$ with $`N\ge1`$. If $`a\in L^p(D\times(b,T);\mathbb R^n)`$ and each $`z_k\in W^{1,p}_0(D)`$, use the Dirichlet norm $`\|z\|=\|\nabla z\|_{L^p(D)}`$ and define $`Z(t)=z_k`$ on $`(c_k,c_{k+1}]`$, $`F=A_p(a+\nabla Z)-A_p(a)`$, where $`A_p(\xi)=|\xi|^{p-2}\xi`$, and $`R=C(\|a\|_{L^p(D\times(b,T))}^{p-1}+\|\nabla Z\|_{L^p(D\times(b,T))}^{p-1})`$. Then $`Z`$ belongs to $`L^p`$ in time with values in this Dirichlet space and $`F\in L^{p'}(D\times(b,T))`$; there is a strongly measurable spatial $`L^{p'}`$ profile $`F_*`$ whose slices equal $`F`$ almost everywhere and which belongs to $`L^{p'}((b,T);L^{p'}(D))`$. For $`F\in L^{p'}(D;\mathbb R^n)`$, define $`K(F)\in(W^{1,p}_0(D))^*`$ by $`K(F)(\varphi)=\int_D F\cdot\nabla\varphi\,dx`$. On each cell $`(c_k,c_{k+1}]`$, set $`B(t)=\frac{1}{c_{k+1}-c_k}\int_{(c_k,c_{k+1}]}K(F_*(s))\,ds`$ for $`t\in(c_k,c_{k+1}]`$. Then $`B\in L^{p'}((b,T);(W^{1,p}_0(D))^*)`$, and the norms of $`B`$, $`F`$, and $`F_*`$ in their stated spaces are all at most $`R`$.
 
@@ -503,7 +483,7 @@ theorem PParabolic.exists_forcedDifference_gradient_bound
 
 **Docstring**
 
-lem:forced-flux, with energy-class data and no scalar continuity input.
+lem:forced-flux (in the forthcoming revision of arXiv:2610.26466), with energy-class data and no scalar continuity input.
 
 For every $`n\ge 2`$ and $`p\gt 2`$, there are constants $`c(n,p),C(n,p)\gt 0`$ such that the following holds. Let $`R\gt 0`$, $`b\lt T`$, $`D=B_{4R}`$, and let $`u:[b,T]\to L^2(D)`$ be a continuous path with $`0\le u\le M`$ almost everywhere on $`D\times(b,T)`$ for some $`M`$. Let $`f\in L^\infty(D\times(b,T))`$ be nonnegative almost everywhere. Suppose there are profiles $`z\in L^p((b,T);W^{1,p}(D))`$ and $`d\in L^{p'}((b,T);(W^{1,p}_0(D))^*)`$ such that $`z(t)=u(t)`$ in value for almost every $`t`$, $`d`$ is the distributional time derivative of $`u`$, and for almost every $`t`$ and every $`\phi\in W^{1,p}_0(D)`$,
 $`d(t)(\phi)+\int_D |\nabla z(t)|^{p-2}\nabla z(t)\cdot\nabla\phi\,dx=\int_D f(x,t)\phi(x)\,dx`$.
@@ -556,10 +536,6 @@ theorem PParabolic.exists_forced_flux_bound_of_energy
 **Source:** [`PParabolic/Equation/Weak/FluxBounds/ExistsHomogeneousFluxPowerBound.lean`](../../PParabolic/Equation/Weak/FluxBounds/ExistsHomogeneousFluxPowerBound.lean#L28)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
-
-**Docstring**
-
-Source (manuscript, `bridge:weighted-power-test`).
 
 For every $`p\gt2`$ there is $`C(p)\gt0`$ such that the following holds for any $`n\ge1`$, bounded open $`D\subset\mathbb R^n`$, and $`0\lt\delta\lt\tau`$. Suppose $`U`$ is a continuous $`L^2(D)`$-valued path, $`u\in L^p((\delta,\tau);W^{1,p}(D))`$, and $`d\in L^{p'}((\delta,\tau);(W^{1,p}_0(D))^*)`$, where $`p'=p/(p-1)`$; assume $`u(t)=U(t)`$ in value almost everywhere in time and, for every $`\zeta\in W^{1,p}_0(D)`$ and $`\psi\in C_c^\infty((\delta,\tau))`$, $`\int_\delta^\tau(\int_D U(t,x)\zeta(x)\,dx)\psi'(t)\,dt=-\int_\delta^\tau d(t)(\zeta)\psi(t)\,dt`$. Suppose measurable representatives $`v,G`$ agree almost everywhere in time with $`u,\nabla u`$ and satisfy $`\int_{D\times(\delta,\tau)}[-v\,\partial_t\phi+A_p(G)\cdot\nabla_x\phi]\,dx\,dt=0`$ for every $`\phi\in C_c^\infty(D\times(\delta,\tau))`$, where $`A_p(\xi)=|\xi|^{p-2}\xi`$. Assume also $`0\le u\le M`$ almost everywhere for some $`M\ge0`$, and let $`\eta\in C_c^\infty(D)`$ satisfy $`0\le\eta\le1`$ and $`\epsilon\gt0`$. Put $`\beta=(p-2)/(2(p-1))`$, $`\gamma=1/(2(p-1))`$, $`P(s)=\int_D(U(s,x)+\epsilon)^{1+\beta}\eta(x)^p\,dx`$, $`L=t^\gamma(v+\epsilon)^{\beta-1}|G|^p\eta^p`$, $`X=t^\gamma(v+\epsilon)^\beta\eta^{p-1}A_p(G)\cdot\nabla\eta`$, $`Y=t^{\gamma-1}(v+\epsilon)^{1+\beta}\eta^p`$, and $`R_*=t^\gamma(v+\epsilon)^{p-1+\beta}|\nabla\eta|^p`$. These four space-time integrands are integrable on $`D\times(\delta,\tau)`$, and $`\int L\le C(p)\int R_*+C(p)\int Y+C(p)\delta^\gamma P(\delta)`$, with the integrals over that cylinder.
 
@@ -632,10 +608,6 @@ theorem exists_homogeneous_flux_power_bound (p : Exponent) (hp2 : 2 < p.val) :
 **Source:** [`PParabolic/Equation/Weak/Energy/ExistsWeightedShiftedPowerBound.lean`](../../PParabolic/Equation/Weak/Energy/ExistsWeightedShiftedPowerBound.lean#L28)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
-
-**Docstring**
-
-Source (manuscript, `bridge:weighted-power-test`).
 
 For $`p\gt2`$ and $`0\lt\beta\lt1`$, there is $`C(p,\beta)\gt0`$ such that, for every $`\gamma\gt0`$, $`n\ge1`$, bounded open $`D\subset\mathbb R^n`$, and $`0\lt\delta\lt\tau`$, the following estimate holds. Assume a continuous $`L^2(D)`$-valued path $`U`$, $`u\in L^p((\delta,\tau);W^{1,p}(D))`$, and $`d\in L^{p'}((\delta,\tau);(W^{1,p}_0(D))^*)`$, where $`p'=p/(p-1)`$; assume $`u(t)=U(t)`$ in value almost everywhere in time and, for every $`\zeta\in W^{1,p}_0(D)`$ and $`\psi\in C_c^\infty((\delta,\tau))`$, $`\int_\delta^\tau(\int_D U(t,x)\zeta(x)\,dx)\psi'(t)\,dt=-\int_\delta^\tau d(t)(\zeta)\psi(t)\,dt`$. Suppose measurable representatives $`v,G`$ agree almost everywhere in time with $`u,\nabla u`$ and satisfy $`\int_{D\times(\delta,\tau)}[-v\,\partial_t\phi+A_p(G)\cdot\nabla_x\phi]\,dx\,dt=0`$ for every $`\phi\in C_c^\infty(D\times(\delta,\tau))`$, where $`A_p(\xi)=|\xi|^{p-2}\xi`$. Also assume $`0\le u\le M`$ almost everywhere for some $`M\ge0`$, choose $`\eta\in C_c^\infty(D)`$ with $`0\le\eta\le1`$, and take $`\epsilon\gt0`$; define $`P,L,X,Y,R_*`$ by $`P(s)=\int_D(U(s,x)+\epsilon)^{1+\beta}\eta(x)^p\,dx`$, $`L=t^\gamma(v+\epsilon)^{\beta-1}|G|^p\eta^p`$, $`X=t^\gamma(v+\epsilon)^\beta\eta^{p-1}A_p(G)\cdot\nabla\eta`$, $`Y=t^{\gamma-1}(v+\epsilon)^{1+\beta}\eta^p`$, and $`R_*=t^\gamma(v+\epsilon)^{p-1+\beta}|\nabla\eta|^p`$. These integrands are integrable on $`D\times(\delta,\tau)`$ and $`\int L\le C(p,\beta)\int R_*+C(p,\beta)\gamma\int Y+C(p,\beta)\delta^\gamma P(\delta)`$, with the integrals over that cylinder.
 
@@ -812,10 +784,6 @@ theorem sub_with_bridge {n : ℕ} (p : Exponent) (U : Set (Space n × ℝ)) (u :
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsubsection 5.3.1 (homogeneous flux estimate (5.14)). The paper uses the Euclidean form of [\[KP, Theorem 3.1(iii), equation (3.4)\]](../REFERENCES.md#ref-kp).
 
-**Docstring**
-
-Source (manuscript, `bridge:weighted-power-test`).
-
 Let $`p\gt2`$, $`0\lt\beta\lt1`$, $`\gamma\gt0`$, $`n\ge1`$, let $`D\subset\mathbb R^n`$ be open and bounded, and let $`0\lt\delta\lt\tau`$. Suppose $`U`$ is a continuous $`L^2(D)`$-valued path and $`u,d`$ are time-dependent Sobolev and dual profiles with $`u\in L^p((\delta,\tau);W^{1,p}(D))`$, $`d\in L^{p'}((\delta,\tau);(W^{1,p}_0(D))^*)`$, $`u=U`$ almost everywhere in time, and, for every zero-boundary spatial test $`\zeta`$ and compactly supported smooth $`\psi`$ in $`(\delta,\tau)`$, $`\int (\int_D U(t,x)\zeta(x)\,dx)\psi'(t)\,dt=-\int d(t)(\zeta)\psi(t)\,dt`$. Suppose measurable representatives $`v,G`$ agree almost everywhere in time with $`u,\nabla u`$, satisfy $`\int_{D\times(\delta,\tau)}[-v\partial_t\phi+A_p(G)\cdot\nabla_x\phi]\,dx\,dt=0`$ for every $`\phi\in C_c^\infty(D\times(\delta,\tau))`$, and $`0\le u\le M`$ almost everywhere for some $`M\ge0`$; let $`\eta\in C_c^\infty(D)`$ with $`0\le\eta\le1`$ and $`\epsilon\gt0`$. Set $`P(s)=\int_D(U(s,x)+\epsilon)^{1+\beta}\eta(x)^p\,dx`$, $`L=t^\gamma(v+\epsilon)^{\beta-1}|G|^p\eta^p`$, $`X=t^\gamma(v+\epsilon)^\beta\eta^{p-1}A_p(G)\cdot\nabla\eta`$, $`Y=t^{\gamma-1}(v+\epsilon)^{1+\beta}\eta^p`$, and $`R_*=t^\gamma(v+\epsilon)^{p-1+\beta}|\nabla\eta|^p`$. All four integrands are integrable on $`D\times(\delta,\tau)`$, and $`\frac{\tau^\gamma}{1+\beta}P(\tau)+\beta\int L=\frac{\delta^\gamma}{1+\beta}P(\delta)+\frac{\gamma}{1+\beta}\int Y-p\int X`$, with the space-time integrals taken over that cylinder.
 
 ```lean
@@ -880,6 +848,53 @@ theorem weighted_shifted_power_balance
 ```
 
 ## Definitions
+
+<a id="theorem-pparabolic-coefficient-islocalresolutivitystructure-af0498ac"></a>
+### `PParabolic.Coefficient.IsLocalResolutivityStructure`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Equation/Coefficient/Field.lean`](../../PParabolic/Equation/Coefficient/Field.lean#L221)
+
+**Docstring**
+
+The assumptions of `eq:resol-coefficient-growth` and `eq:resol-coefficient-continuity` (in the forthcoming revision of arXiv:2610.26466)
+on the given open set, including completed measurability of each section.
+
+The field has positive coercivity and growth constants. Each gradient section is measurable for the completed measure on $`U`$. For almost every space-time point in $`U`$, the field is continuous in the gradient, coercive with $`p`$-growth, bounded by the stated growth estimate, strictly monotone, and odd. For each $`\varepsilon\gt0`$ there is $`C_\varepsilon`$ such that for almost every $`z`$ and all gradients $`\xi,\eta`$, the norm of the flux difference is bounded by $`\varepsilon(|\xi|+|\eta|)^{p-1}+C_\varepsilon|\xi-\eta|^{p-1}`$.
+
+```lean
+structure IsLocalResolutivityStructure (p : Exponent) (ν Λ : ℝ)
+    (U : Set (Space n × ℝ)) (A : StructureOperator n) : Prop where
+  ν_pos : 0 < ν
+  Λ_pos : 0 < Λ
+  measurable : ∀ ξ, AEMeasurable (fun z => A z ξ) (volume.restrict U)
+  continuous : ∀ᵐ z ∂volume.restrict U, Continuous (A z)
+  coercive : ∀ᵐ z ∂volume.restrict U, ∀ ξ, ν * ‖ξ‖ ^ p.val ≤ inner ℝ (A z ξ) ξ
+  growth : ∀ᵐ z ∂volume.restrict U, ∀ ξ, ‖A z ξ‖ ≤ Λ * ‖ξ‖ ^ (p.val - 1)
+  strictMono : ∀ᵐ z ∂volume.restrict U, ∀ ξ η, ξ ≠ η → 0 < inner ℝ (A z ξ - A z η) (ξ - η)
+  odd : ∀ᵐ z ∂volume.restrict U, ∀ ξ, A z (-ξ) = -A z ξ
+  uniformContinuous : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, ∀ᵐ z ∂volume.restrict U, ∀ ξ η,
+    ‖A z ξ - A z η‖ ≤ ε * (‖ξ‖ + ‖η‖) ^ (p.val - 1) + C * ‖ξ - η‖ ^ (p.val - 1)
+```
+
+<a id="theorem-pparabolic-coefficient-wienermonotonicityconstant-1fc07c71"></a>
+### `PParabolic.Coefficient.wienerMonotonicityConstant`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Equation/Coefficient/Field.lean`](../../PParabolic/Equation/Coefficient/Field.lean#L34)
+
+**Docstring**
+
+The extra constant of `eq:coefficient-monotonicity` (in the forthcoming revision of arXiv:2610.26466) is supplied only when `2 < p.val`.
+At the other exponents, the existing Wiener class uses the positive placeholder `1`.
+
+Use the supplied monotonicity constant when $`p\gt2`$, and the positive value $`1`$ otherwise.
+
+```lean
+def wienerMonotonicityConstant (p : Exponent) (ν₁ : 2 < p.val → ℝ) : ℝ
+```
 
 <a id="theorem-pparabolic-equation-evolution-isboundednonincreasingreaction-53dd1075"></a>
 ### `PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction`

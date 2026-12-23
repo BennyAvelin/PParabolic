@@ -11,7 +11,7 @@ public import PParabolic.Analysis.BoundedSuperposition
 public import PParabolic.Equation.API.FrozenPartitionAverage
 import PParabolic.Equation.Evolution.FrozenReactionConvergence
 
-/-! Proof of theorem `PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub_pos` (manuscript, `lem:e5-superposition`).-/
+/-! Proof of theorem `PParabolic.Equation.Reaction.tendsto_eLpNorm_frozenPartitionAverage_sub_pos`. -/
 
 @[expose] public section
 noncomputable section
@@ -22,7 +22,7 @@ namespace PParabolic.Internal.TierA
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 open PParabolic.Equation.Reaction
 
-/-- (manuscript, `lem:e5-superposition`): Expose the positive-real-mesh conclusion. -/
+/-- Expose the positive-real-mesh conclusion. -/
 theorem tendsto_eLpNorm_frozenPartitionAverage_sub_pos
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]
     {b T : ℝ} (hbt : b < T) (P : ℝ → TimeIntervalPartition b T)

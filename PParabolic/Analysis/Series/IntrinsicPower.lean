@@ -149,4 +149,68 @@ theorem _root_.PParabolic.Analysis.Internal.Selection.singular_assignment_weight
   exact Wiener.Selection.positive_root_decay (2 - p) p Λ qk qi (k - i) (sub_pos.mpr hp2) hΛ hqk hqi
     (Wiener.Selection.singular_assignment_power p Λ qk qi rk ri k i hp hΛ hqk hqi hrk hri hik hk hi hrad)
 
+/-- For `p > 2`, a later index `i ≥ j + m` with `q_i ≤ q_j` on the intrinsic scale has radius `r_i ≤ Λ⁻¹ r_j`
+when `Λ^p ≤ 2^m`: the nesting of the selected cylinders in the proof of `lem:selection`. -/
+theorem _root_.PParabolic.Analysis.Internal.Selection.degenerate_later_radius (p Λ qi qj ri rj : ℝ) (i j m : ℕ)
+    (hp : 2 < p) (hΛ : 0 < Λ) (hqi : 0 < qi) (hqj : 0 < qj) (hri : 0 < ri) (hrj : 0 < rj)
+    (hji : j + m ≤ i) (hqij : qi ≤ qj) (hspace : Λ ^ p ≤ (2 : ℝ) ^ (m : ℝ))
+    (hi : qi ^ (2 - p) * ri ^ p = (2 : ℝ) ^ (-(i : ℝ)))
+    (hj : qj ^ (2 - p) * rj ^ p = (2 : ℝ) ^ (-(j : ℝ))) :
+    ri ≤ Λ⁻¹ * rj := by
+  have htwo : (0 : ℝ) < 2 := by norm_num
+  have hp0 : 0 < p := htwo.trans hp
+  have hqi_pow := Real.rpow_le_rpow hqi.le hqij (sub_nonneg.mpr hp.le)
+  have hji_real : (j : ℝ) + (m : ℝ) ≤ (i : ℝ) := by exact_mod_cast hji
+  have hdyad : (2 : ℝ) ^ (-(i : ℝ)) ≤ (2 : ℝ) ^ (-(m : ℝ)) * (2 : ℝ) ^ (-(j : ℝ)) := by
+    rw [← Real.rpow_add htwo]
+    exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith only [hji_real])
+  have hspace_inv : (2 : ℝ) ^ (-(m : ℝ)) ≤ (Λ ^ p)⁻¹ := by
+    rw [Real.rpow_neg htwo.le]
+    exact inv_anti₀ (Real.rpow_pos_of_pos hΛ _) hspace
+  have hΛ_inv : 0 ≤ Λ⁻¹ := inv_nonneg.mpr hΛ.le
+  apply (Real.rpow_le_rpow_iff hri.le (mul_nonneg hΛ_inv hrj.le) hp0).mp
+  calc
+    ri ^ p = qi ^ (p - 2) * (2 : ℝ) ^ (-(i : ℝ)) :=
+      (intrinsic_degenerate_identity p qi ri i hqi hi).symm
+    _ ≤ qj ^ (p - 2) * ((2 : ℝ) ^ (-(m : ℝ)) * (2 : ℝ) ^ (-(j : ℝ))) :=
+      mul_le_mul hqi_pow hdyad (Real.rpow_nonneg htwo.le _) (Real.rpow_nonneg hqj.le _)
+    _ = (2 : ℝ) ^ (-(m : ℝ)) * rj ^ p := by
+      rw [← intrinsic_degenerate_identity p qj rj j hqj hj]
+      ring
+    _ ≤ (Λ ^ p)⁻¹ * rj ^ p := mul_le_mul_of_nonneg_right hspace_inv (Real.rpow_nonneg hrj.le _)
+    _ = (Λ⁻¹ * rj) ^ p := by rw [Real.mul_rpow hΛ_inv hrj.le, Real.inv_rpow hΛ.le]
+
+/-- For `1 < p < 2`, an earlier index `i ≤ j - m` with `q_i ≤ q_j` on the intrinsic scale gives `r_j ≤ Λ⁻¹ r_i`
+when `Λ^p ≤ 2^m`: the nesting of the selected cylinders in the proof of `lem:selection`. -/
+theorem _root_.PParabolic.Analysis.Internal.Selection.singular_earlier_radius (p Λ qi qj ri rj : ℝ) (i j m : ℕ)
+    (hp : 1 < p) (hp2 : p < 2) (hΛ : 0 < Λ) (hqi : 0 < qi) (hqj : 0 < qj) (hri : 0 < ri) (hrj : 0 < rj)
+    (hij : i + m ≤ j) (hqij : qi ≤ qj) (hspace : Λ ^ p ≤ (2 : ℝ) ^ (m : ℝ))
+    (hi : qi ^ (2 - p) * ri ^ p = (2 : ℝ) ^ (-(i : ℝ)))
+    (hj : qj ^ (2 - p) * rj ^ p = (2 : ℝ) ^ (-(j : ℝ))) :
+    rj ≤ Λ⁻¹ * ri := by
+  have htwo : (0 : ℝ) < 2 := by norm_num
+  have hp0 : 0 < p := zero_lt_one.trans hp
+  have hri_pow := Real.rpow_pos_of_pos hri p
+  have hrj_pow := Real.rpow_pos_of_pos hrj p
+  have hqpow := (Real.rpow_le_rpow_iff hqi.le hqj.le (sub_pos.mpr hp2)).mpr hqij
+  rw [PParabolic.Analysis.Internal.Selection.intrinsic_singular_identity p qi ri i hri hi,
+    PParabolic.Analysis.Internal.Selection.intrinsic_singular_identity p qj rj j hrj hj,
+    Real.rpow_neg hri.le, Real.rpow_neg hrj.le, ← div_eq_mul_inv, ← div_eq_mul_inv] at hqpow
+  have hcross := (div_le_div_iff₀ hri_pow hrj_pow).mp hqpow
+  have hdyad : (2 : ℝ) ^ ((j : ℝ) - (i : ℝ)) * (2 : ℝ) ^ (-(j : ℝ)) =
+      (2 : ℝ) ^ (-(i : ℝ)) := by
+    rw [← Real.rpow_add htwo]
+    congr 1
+    ring
+  have hrad : (2 : ℝ) ^ ((j : ℝ) - (i : ℝ)) * rj ^ p ≤ ri ^ p := by
+    apply (mul_le_mul_iff_right₀ (Real.rpow_pos_of_pos htwo (-(j : ℝ)))).mp
+    rwa [← mul_assoc, mul_comm ((2 : ℝ) ^ (-(j : ℝ))) ((2 : ℝ) ^ ((j : ℝ) - (i : ℝ))), hdyad]
+  have hij_real : (i : ℝ) + (m : ℝ) ≤ (j : ℝ) := by exact_mod_cast hij
+  have hgap : (2 : ℝ) ^ (m : ℝ) ≤ (2 : ℝ) ^ ((j : ℝ) - (i : ℝ)) :=
+    Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith only [hij_real])
+  apply (le_inv_mul_iff₀ hΛ).mpr
+  apply (Real.rpow_le_rpow_iff (mul_nonneg hΛ.le hrj.le) hri.le hp0).mp
+  rw [Real.mul_rpow hΛ.le hrj.le]
+  exact (mul_le_mul_of_nonneg_right (hspace.trans hgap) hrj_pow.le).trans hrad
+
 end Wiener.Selection

@@ -710,5 +710,57 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_sou
     simpa [F] using Wiener.Sufficiency.local_competitor_of_parabolic hn p U hU P hParabolic d.height M f0 ε hPbounds
   exact ⟨hF, hDisjoint⟩
 
+/-- If the compact set lies outside `Θ`, the truncated competitor `min M (f₀ + ε + H - R)` built from its capacitary
+potential `R` is superparabolic on all of `Θ ∩ Q*`, at every time, and `Θ ∩ Q*` misses the compact set
+(proof of `prop:sufficiency`). -/
+theorem _root_.PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_sourcePotential_perronUseSite_cylinder {n : ℕ}
+    (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (Theta : Set (PParabolic.Space n × ℝ)) (hTheta : IsOpen Theta) (d : PParabolic.CapacityDatum n)
+    (hKoutside : d.compactSet ⊆ Thetaᶜ) (M f0 ε : ℝ) :
+    PParabolic.IsSuperparabolic p (Theta ∩ PParabolic.Capacity.cylinder d)
+      (fun z => ((min M (f0 + ε + d.height -
+        (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal) : ℝ) : EReal)) ∧
+    Disjoint (Theta ∩ PParabolic.Capacity.cylinder d) d.compactSet := by
+  let U : Set (PParabolic.Space n × ℝ) := Theta ∩ PParabolic.Capacity.cylinder d
+  let P : PParabolic.Space n × ℝ → ℝ := fun z =>
+    (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal
+  have hQ : IsOpen (PParabolic.Capacity.cylinder d) := by
+    change IsOpen (PParabolic.euclideanBall d.radius ×ˢ Ioo d.bottom d.top)
+    exact (PParabolic.Analysis.isOpen_euclideanBall d.radius).prod isOpen_Ioo
+  have hU : IsOpen U := hTheta.inter hQ
+  have hUΩ : U ⊆ PParabolic.Capacity.continuation d := by
+    intro z hz
+    have h := hz.2
+    change z.1 ∈ PParabolic.euclideanBall d.radius ∧ z.2 ∈ Ioo d.bottom d.top at h
+    change z.1 ∈ PParabolic.euclideanBall d.radius ∧ d.bottom < z.2
+    exact ⟨h.1, h.2.1⟩
+  have hDisjoint : Disjoint U d.compactSet := by
+    rw [Set.disjoint_left]
+    intro z hzU hzK
+    exact (hKoutside hzK) hzU.1
+  have hUoff : U ⊆ PParabolic.Capacity.continuation d \ d.compactSet := by
+    intro z hz
+    exact ⟨hUΩ hz, fun hzK => Set.disjoint_left.mp hDisjoint hz hzK⟩
+  have hParabolic : PParabolic.IsPParabolic p U P :=
+    PParabolic.Boundary.Internal.Sufficiency.compact_reduction_parabolic_off_compact hn p hp d U hU hUoff
+  have hPbounds (z : U) : 0 ≤ P z.val ∧ P z.val ≤ d.height := by
+    have hzQ : z.val ∈ PParabolic.Capacity.cylinder d := z.property.2
+    have hb := (PParabolic.Capacity.Internal.Legacy.Capacity.compact_reduction_bounds p d).2.2.2.2 ⟨z.val, hzQ⟩
+    have hpcast : (P z.val : EReal) = PParabolic.capacitaryPotential p d ⟨z.val, hzQ⟩ := by
+      dsimp [P, PParabolic.capacitaryPotential]
+      exact EReal.coe_toReal
+        (ne_top_of_le_ne_top (EReal.coe_ne_top d.height) hb.2)
+        (ne_of_gt ((EReal.bot_lt_coe 0).trans_le hb.1))
+    constructor
+    · apply EReal.coe_le_coe_iff.mp
+      rw [EReal.coe_zero, hpcast]
+      exact hb.1
+    · apply EReal.coe_le_coe_iff.mp
+      rw [hpcast]
+      exact hb.2
+  exact ⟨Wiener.Sufficiency.local_competitor_of_parabolic hn p U hU P hParabolic
+    d.height M f0 ε hPbounds, hDisjoint⟩
+
 end Wiener.Sufficiency
 end

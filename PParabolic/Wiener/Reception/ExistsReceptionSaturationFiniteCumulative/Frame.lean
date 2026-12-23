@@ -8,14 +8,14 @@ module
 public import PParabolic.Boundary.Necessity.UpperMainRestoreCores
 public import PParabolic.Boundary.Reception.CapacitaryReception
 
-/-! A fixed reception frame for the finite cumulative saturation provider. -/
+/-! A fixed reception frame for the finite cumulative saturation argument. -/
 
 public section
 noncomputable section
 
 namespace PParabolic.Internal.TierC.ExistsReceptionSaturationFiniteCumulative
 
-/-- (manuscript, `subsec:capacitary-series`, `lem:reception`, `sec:discussion`):
+/-- (manuscript, `subsec:capacitary-series`, `lem:reception`, `subsec:intrinsic-necessity`):
 choose one reception frame before all later geometric and obstacle data. -/
 theorem exists_reception_frame {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) :

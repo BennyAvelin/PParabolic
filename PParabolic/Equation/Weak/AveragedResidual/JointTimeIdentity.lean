@@ -282,7 +282,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.memLp_spati
     (PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.backwardTimeAverage_eq_reflected h (fun t => V (z.1,t)) z.2).symm
 
 /-- The actual capped backward test of a bounded jointly measurable original
-coefficient has an integrable joint time derivative and the exact R5DS identity.
+coefficient has an integrable joint time derivative and satisfies time integration by parts.
 The backward average is part of the conclusion's literal function. -/
 theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.capped_backward_test_joint_time_identity_of_bound
     {n : ℕ} {D : Set (PParabolic.Space n)} (hDb : Bornology.IsBounded D)

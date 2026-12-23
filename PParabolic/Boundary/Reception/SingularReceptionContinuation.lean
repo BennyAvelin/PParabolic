@@ -457,5 +457,127 @@ theorem _root_.PParabolic.Boundary.Internal.Reception.Singular.reception_step4_s
     have hh := hdisplay x hx t ht
     linarith only [hloss,hh]
 
+
+/-- Step 4 of the proof of `lem:reception` for `p_c < p < 2`: if the total forcing mass exceeds `C_*`,
+Step 2 gives a large earlier mass, and the comparison solution of `s:BIV-lower` started from it gives
+the lower bound `c₁ ≤ U` on `B_1 × [-1/8, 1/8]`. -/
+theorem _root_.PParabolic.Boundary.Internal.Reception.Singular.reception_step4_singular_direct_source
+    (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hpLow : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hpHigh : p.val < 2) :
+    ∃ m0 c1 Cmass : ℝ, 0 < m0 ∧ 0 < c1 ∧ c1 ≤ 1/2 ∧ 0 < Cmass ∧
+      ∀ (a : ℝ), 0 < a → ∀ (N : ℕ) (ψ U : PParabolic.Space n × ℝ → ℝ),
+      ContDiff ℝ (⊤ : ℕ∞) ψ →
+      tsupport ψ ⊆ {y : PParabolic.Space n × ℝ | PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧
+        y.2 ∈ Icc (-33/8:ℝ) (-15/8)} →
+      (∀ y, 0 ≤ ψ y ∧ ψ y ≤ a) →
+      ∀ (P : (T : ℝ) → (hT : (-5:ℝ)<T) → PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) 64) (-5) T),
+      (∀ T hT, PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall 64)
+        (PParabolic.Analysis.isBounded_euclideanBall 64) (PParabolic.Regularity.LocalEnergy.Singular.Lower.embedding_threshold n hn p hpLow) hT 0
+        (fun x t v => (N:ℝ)*max (ψ (x,t.val)-v) 0) (P T hT)) →
+      (∀ (T : ℝ), (-5:ℝ) < T → ContinuousOn U (PParabolic.euclideanBall 64 ×ˢ Icc (-5:ℝ) T)) →
+      (∀ T hT (t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) T),
+        (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)]
+          (P T hT t : PParabolic.Space n → ℝ)) →
+      ∀ Cstar : ℝ, Cmass < Cstar →
+      Cstar < (∫ y, (N:ℝ)*max (ψ y-U y) 0
+        ∂volume.restrict (PParabolic.euclideanBall 64 ×ˢ Ioi (-5:ℝ))) →
+      ∀ x ∈ PParabolic.euclideanBall 1, ∀ t ∈ Icc (-(1/8:ℝ)) (1/8), c1 ≤ U (x,t) := by
+  let comparison :=
+    PParabolic.Obstacle.Internal.Reception.Singular.reception_step2_singular_literal_source
+      n hn p hpLow hpHigh
+  let m0 := Classical.choose comparison
+  let cL := Classical.choose (Classical.choose_spec comparison)
+  have hm0 : 0 < m0 := (Classical.choose_spec (Classical.choose_spec comparison)).1
+  have hcL : 0 < cL := (Classical.choose_spec (Classical.choose_spec comparison)).2.1
+  let c1 := min cL (1/2)
+  have hc1 : 0 < c1 := lt_min hcL (by norm_num)
+  let earlierMassBound :=
+    PParabolic.Regularity.Internal.Reception.Singular.exists_total_forcing_mass_of_earlier_mass_bound
+      n hn p hpLow hpHigh m0 hm0.le
+  let Cmass := Classical.choose earlierMassBound
+  refine ⟨m0,c1,Cmass,hm0,hc1,min_le_right _ _,(Classical.choose_spec earlierMassBound).1,?_⟩
+  intro a ha N ψ U hψ hsψ hψbounds P hsol hUcont hshare Cstar hCstar hmass
+  let D := PParabolic.euclideanBall (n := n) 64
+  let hpE := PParabolic.Regularity.LocalEnergy.Singular.Lower.embedding_threshold n hn p hpLow
+  have htime : (-5:ℝ) < 1 := by norm_num
+  let P1 := P 1 htime
+  let f : PParabolic.Space n × ℝ → ℝ := fun y => (N:ℝ)*max (ψ y-U y) 0
+  have hcont1 := hUcont 1 htime
+  have hshare1 := hshare 1 htime
+  obtain ⟨hf,hfb,hfs,hforced,hPbound⟩ :=
+    PParabolic.Obstacle.Internal.Reception.Singular.reception_singular_literal_source_inputs
+      n hn p hpLow a ha.le N ψ hψ hsψ hψbounds P1 (hsol 1 htime) U hcont1 hshare1
+  have hUopen : ContinuousOn U (PParabolic.spaceTimeCylinder D (-5) 1) :=
+    hcont1.mono fun _ hy => ⟨hy.1,hy.2.1.le,hy.2.2.le⟩
+  have hUmeas : AEStronglyMeasurable U
+      (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D (-5) 1) := by
+    rw [PParabolic.Regularity.LocalEnergy.Singular.Lower.cylinderMeasure_eq_restrict]
+    exact hUopen.aestronglyMeasurable
+      ((PParabolic.Analysis.isOpen_euclideanBall 64).prod isOpen_Ioo).measurableSet
+  have hshareAE : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1,
+      (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
+        (P1.interior t : PParabolic.Space n → ℝ) :=
+    Eventually.of_forall fun t => hshare1 (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
+  have hmassEq :=
+    reception_source_mass_halfline_eq hn p hpE N ψ U hsψ P hsol hUcont hshare
+  have hmassFinite : Cstar < ∫ y, f y
+      ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D (-5) 1 := by
+    rw [← hmassEq]
+    exact hmass
+  have hearlier : ∃ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+      t.val ∈ Icc (-17/4:ℝ) (-7/4) ∧ m0 < ∫ x in PParabolic.euclideanBall 2, P1 t x := by
+    by_contra! hsmall
+    have hbound := (Classical.choose_spec earlierMassBound).2
+      a ((N:ℝ)*a) f P1 hforced hPbound hf hfb hfs U hUmeas hshareAE hsmall
+    exact (not_lt_of_ge hbound) (hCstar.trans hmassFinite)
+  obtain ⟨t,ht,htMass⟩ := hearlier
+  have hsub : PParabolic.euclideanBall (n := n) 2 ⊆ D :=
+    fun _ hx => hx.trans (by norm_num : (2:ℝ) < 64)
+  have htMassU : m0 < ∫ x in PParabolic.euclideanBall 2, U (x,t.val) := by
+    rw [integral_congr_ae (ae_mono (Measure.restrict_mono hsub le_rfl) (hshare1 t))]
+    exact htMass
+  have htI : t.val ∈ Icc (-9/2:ℝ) (-3/2) :=
+    ⟨by linarith only [ht.1],by linarith only [ht.2]⟩
+  have hcomparison := (Classical.choose_spec (Classical.choose_spec comparison)).2.2.2.2
+    a ha.le N ψ hψ hsψ hψbounds P1 (hsol 1 htime) U hcont1 hshare1
+  obtain ⟨_a0,v,_Z,_hZmeas,_hZshare,_hdatum,_hdatumBound,_hdatumSupport,_hdatumMass,
+    _hdatumIntegrable,_hdatumLp,_hv,_hunique,⟨h1H,_hpathOrder,horder⟩,hlower,_⟩ :=
+    hcomparison.1 t htI
+  intro x hx s hs
+  have hts : t.val ≤ s := by linarith only [ht.2,hs.1]
+  have hs1 : s ≤ 1 := by linarith only [hs.2]
+  let r : PParabolic.FunctionSpaces.Evolution.ClosedTime t.val 1 := ⟨s,hts,hs1⟩
+  let q : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 8 :=
+    PParabolic.Equation.Internal.Reception.TimeTranslation.unshiftClosedTime t.val
+      (PParabolic.Existence.Internal.Evolution.horizonClosedTimeInclusion h1H r)
+  have hqval : q.val = s-t.val := rfl
+  have hqLow : (5/4:ℝ) ≤ q.val := by rw [hqval]; linarith only [ht.2,hs.1]
+  have hqHigh : q.val ≤ 5 := by rw [hqval]; linarith only [ht.1,hs.2]
+  have hshift :
+      ((PParabolic.Equation.Internal.Reception.TimeTranslation.shiftPath t.val v).restrictHorizon
+        h1H) r = v q := rfl
+  have horderB2 := ae_restrict_of_ae_restrict_of_subset hsub (horder r)
+  rw [hshift] at horderB2
+  have hslice : ∀ᵐ z ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 2),
+      2*c1 ≤ U (z,s) := by
+    filter_upwards [hlower htMassU q hqLow hqHigh,horderB2] with z hlow hle
+    exact (mul_le_mul_of_nonneg_left (min_le_left cL (1/2)) (by norm_num)).trans (hlow.trans hle)
+  -- Apply the continuous order lemma to the spatial slice extended constantly in time.
+  let negSlice : PParabolic.Space n × ℝ → ℝ := fun y => -U (y.1,s)
+  have hsliceCont : ContinuousOn negSlice
+      (PParabolic.spaceTimeCylinder (PParabolic.euclideanBall 2) (-5) 1) := by
+    apply hcont1.neg.comp (continuous_fst.prodMk continuous_const).continuousOn
+    intro y hy
+    exact ⟨hsub hy.1,by linarith only [hs.1],hs1⟩
+  have hsliceAE : ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure
+      (PParabolic.euclideanBall 2) (-5) 1, negSlice y ≤ -(2*c1) :=
+    Measure.quasiMeasurePreserving_fst.ae (hslice.mono fun _ hy => neg_le_neg hy)
+  have hx2 : x ∈ PParabolic.euclideanBall (n := n) 2 := hx.trans (by norm_num : (1:ℝ) < 2)
+  have hpoint :=
+    PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Degenerate.pointwise_le_of_ae
+      (PParabolic.Analysis.isOpen_euclideanBall 2) hsliceCont hsliceAE (x,0)
+      ⟨hx2,by norm_num,by norm_num⟩
+  exact (by linarith only [hc1] : c1 ≤ 2*c1).trans (neg_le_neg_iff.mp hpoint)
+
 end Wiener.Reception.Singular
 end

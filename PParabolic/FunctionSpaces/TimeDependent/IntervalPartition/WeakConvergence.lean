@@ -208,7 +208,7 @@ private theorem endpoint_average_eq_raw_average {n : ℕ}
     FunctionSpaces.Evolution.timeSliceMeasure,
     FunctionSpaces.Internal.Evolution.timeSlice]
 
-/-- (manuscript, `bridge:averaging-pairing`): The fixed
+/-- The fixed
 primal tests have strongly convergent product averages, and their pairing
 error against any uniformly bounded conjugate family tends to zero. -/
 theorem tendsto_integral_inner_interval_average_sub

@@ -29,8 +29,9 @@ open scoped Topology
 
 namespace PParabolic.Internal.TierD
 
-/-- `singular_local_smoothing` (manuscript, `prop:external-e14`): derive the open-cylinder
-hypotheses from the closed-cylinder data and apply the common smoothing estimate. -/
+/-- In dimension at least two and the singular Wiener range, a nonnegative local weak solution
+continuous on the closed time cylinder over a ball, with integrable initial slice attained in
+L¹, obeys the local smoothing bound on the smaller ball at the top. -/
 theorem singular_local_smoothing
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hpLow : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val) (hpHigh : p.val < 2)

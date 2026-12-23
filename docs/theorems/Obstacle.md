@@ -72,10 +72,6 @@ theorem ShiftedObstacleSmoothPinCertificate.toLegacy {p : PParabolic.Exponent} {
 A bounded continuous weak subsolution below a superparabolic function can
 approximate the prescribed lower datum on the parabolic boundary.
 
-Source (manuscript, `full:lower-obstacle-seed`) and
-(manuscript, `full:barrier-seed`), in the setting of the subsection
-“An initial subsolution”.
-
 Let $`n\ge2`$, let $`p\gt1`$ satisfy either $`2n/(n+1)\lt p\lt2`$ or $`p\gt2`$, and let $`D\subset\mathbb R^n`$ be open, bounded, connected, and have Lipschitz boundary. If $`a\lt b`$, $`U`$ is an open neighborhood of $`\overline D\times[a,b]`$, $`u:U\to[-\infty,\infty]`$ is superparabolic, and $`h`$ is continuous on $`\overline D\times[a,b]`$ with $`h\le u`$ on the bottom and lateral boundary, then for every $`\delta\gt0`$ there is a continuous function $`v_0`$ on the closed cylinder, bounded there, that is a weak subsolution on $`D\times(a,b)`$, satisfies $`v_0\le u`$ throughout the closed cylinder, and satisfies $`v_0\ge h-\delta`$ on that boundary.
 
 ```lean

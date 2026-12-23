@@ -66,6 +66,61 @@ theorem upperPerronEnvelope_mono {n : ℕ} (p : Exponent) (U : Set (Space n × �
 
 ## Definitions
 
+<a id="theorem-pparabolic-coefficient-isregularboundarypoint-2096705f"></a>
+### `PParabolic.Coefficient.IsRegularBoundaryPoint`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Perron/Coefficient/Vocabulary.lean`](../../PParabolic/Perron/Coefficient/Vocabulary.lean#L430)
+
+**Docstring**
+
+The upper envelope attains every continuous datum at the point in `def:regularity` (in the forthcoming revision of arXiv:2610.26466).
+
+For every continuous real datum on the full boundary, the upper Perron envelope converges to the datum at the point along the domain.
+
+```lean
+def IsRegularBoundaryPoint (ζ : frontier Ω.carrier) : Prop
+```
+
+<a id="theorem-pparabolic-coefficient-isresolutive-fb1c3dec"></a>
+### `PParabolic.Coefficient.IsResolutive`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Perron/Coefficient/Vocabulary.lean`](../../PParabolic/Perron/Coefficient/Vocabulary.lean#L421)
+
+**Docstring**
+
+The two Perron envelopes agree at every interior point in `def:regularity` (in the forthcoming revision of arXiv:2610.26466).
+
+The lower and upper Perron envelopes for the continuous datum agree at each point of the domain.
+
+```lean
+def IsResolutive (f : C(frontier Ω.carrier, ℝ)) : Prop
+```
+
+<a id="theorem-pparabolic-coefficient-perrondomain-0fe04346"></a>
+### `PParabolic.Coefficient.PerronDomain`
+
+**Audit status:** Not listed in the release axiom audit or comparator index.
+
+**Source:** [`PParabolic/Perron/Coefficient/Vocabulary.lean`](../../PParabolic/Perron/Coefficient/Vocabulary.lean#L394)
+
+**Docstring**
+
+The nonempty bounded open domain of the Perron classes in `def:perron` (in the forthcoming revision of arXiv:2610.26466).
+
+A nonempty bounded open subset of $`\mathbb R^n\times\mathbb R`$.
+
+```lean
+structure PerronDomain (n : ℕ) where
+  carrier : Set (Space n × ℝ)
+  isOpen : IsOpen carrier
+  nonempty : carrier.Nonempty
+  isBounded : Bornology.IsBounded carrier
+```
+
 <a id="theorem-pparabolic-isregularboundarypoint-e1a645d8"></a>
 ### `PParabolic.IsRegularBoundaryPoint`
 

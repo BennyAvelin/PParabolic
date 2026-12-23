@@ -28,41 +28,9 @@ namespace PParabolic.Examples.SodaCan
 
 namespace Supercritical
 
-/-! The BB26 Proposition 1.3 construction is ported from
-`formal/SodaCan/Background/Providers/KnownSupercritical.lean` at Soda-can
-commit `e0a0e55b3934b70929110985784dc407477af8d3`. The definitions `alpha`,
-`K`, `B`, `radial`, `member`, and `profile`, and the estimates `alpha_pos`,
-`K_pos`, `p_gt_two`, and `amplitude_bound`, retain the corresponding donor
-declarations. Donor `C` is renamed `amplitude`. Donor `profile_continuous` is
-adapted to the PParabolic `spatialLength` API, and
-`profile_smooth_on_positive_radius` is adapted as `profile_smooth`.
-
-The donor radial calculus is carried into the candidate as follows:
-`profile_radial_smooth` and the smoothness hypothesis supplied by donor
-`radial_smooth` are re-established locally in `member_spatial_divergence`;
-`profile_radial_derivative` and
-the amplified `radial_derivative` give the candidate `radial_derivative`;
-`profile_radial_second` and the amplified `radial_second` give the candidate
-`radial_second`; and `radial_smooth_ambient` is adapted as `member_smooth`.
-The positivity step from `radial_spatialDerivative_pos` is inlined in
-`member_spatial_divergence`, while `radial_timeDerivative` is inlined in
-`member_residual_nonnegative`. Donor `member_eq_amplification` is retained
-under the same name. The power calculation `radial_power_shape`, coefficient
-identity `radial_coefficient_identity`, and exponent estimate
-`radial_exponent_neg` retain their donor arguments.
-
-Donor `member_laplacian` is split between the native bridge
-`member_flux_divergence_eq_radial` and the radial calculation
-`member_spatial_divergence`; `amplified_residual` is adapted as
-`member_residual_nonnegative`. The final
-`knownSupercritical_proof` result is reconstructed as
-`known_supercritical_regular` from the explicit PParabolic family and proved
-bridges; no donor background theorem is assumed. The family-index, boundary
-radius, and barrier-family declarations are the native assembly of that proof.
-The test-gradient, space-time divergence, weak-supersolution, and barrier
-bridges use proved PParabolic inputs. The consumed BB26 Proposition 1.3
-citation is at arXiv:2610.06497v1, main.tex:2024–2025; it is not a v1
-Theorem 4.3 application. -/
+/-! For `p > n`, amplify the radial power profile to obtain a barrier family.
+This is the regularity result of Björn and Björn (arXiv:2604.27516v1, Proposition 1.3),
+cited in the proof of Theorem 1.1 of arXiv:2610.06497v1. -/
 
 private noncomputable def alpha (n : ℕ) (p : ℝ) : ℝ :=
   (p - n) / (2 * (p - 1))
@@ -127,7 +95,7 @@ private theorem amplitude_bound {n : ℕ} {p : PParabolic.Exponent}
     calc
       _ = B n p.val ^ ((-(1 / (p.val - 1))) * (p.val - 1)) :=
         (Real.rpow_mul hB.le _ _).symm
-      _ = B n p.val ^ (-1 : ℝ) := by congr 1 <;> field_simp
+      _ = B n p.val ^ (-1 : ℝ) := by congr 1; field_simp
       _ = (B n p.val)⁻¹ := Real.rpow_neg_one _
   have hmul := mul_le_mul_of_nonneg_right (hroot_eq ▸ hmono) hB.le
   have hinv : (B n p.val)⁻¹ * B n p.val = 1 := by field_simp
@@ -377,8 +345,9 @@ private theorem radial_power_shape {p a c r : ℝ} {j : ℕ}
     _ = (j : ℝ) ^ (p - 1) * c ^ (p - 1) * a ^ (p - 1) *
         r ^ ((a - 1) * (p - 1) - 1) := by
           rw [← Real.rpow_sub hr]
-    _ = _ := by congr 1 <;> ring
+    _ = _ := by congr 1; ring_nf
 
+set_option linter.unusedVariables false in
 private theorem member_spatial_divergence {n : ℕ} (p : PParabolic.Exponent)
     (hp : 2 < p.val) {j : ℕ} {a c : ℝ}
     (hj : 1 ≤ j) (ha : 0 < a) (hc : 0 < c)
@@ -429,7 +398,7 @@ private theorem member_spatial_divergence {n : ℕ} (p : PParabolic.Exponent)
     calc
       _ = r ^ (a - 1) / r ^ (1 : ℝ) := by rw [Real.rpow_one]
       _ = r ^ ((a - 1) - 1) := by rw [← Real.rpow_sub hr]
-      _ = _ := by congr 1 <;> ring
+      _ = _ := by congr 1; ring
   have hsecond' : deriv (deriv f) r = v * (a - 1) / r := by
     rw [hsecond]
     dsimp [v]
@@ -535,10 +504,7 @@ private theorem member_residual_nonnegative {n : ℕ} (hn : 2 ≤ n)
     rw [← htimeSection.deriv]
     change deriv (fun s => radial j (alpha n p.val) (amplitude n p.val)
       (PParabolic.spatialLength z.1) s) z.2 = _
-    simpa [radial, mul_assoc] using
-      (((hasDerivAt_id z.2).const_mul (-(j : ℝ))).const_add
-        (((j : ℝ) * amplitude n p.val) *
-          PParabolic.spatialLength z.1 ^ alpha n p.val)).deriv
+    simp [radial, mul_assoc]
   change 0 ≤ PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative
       (member (n := n) j (alpha n p.val) (amplitude n p.val)) z -
     PParabolic.Equation.Internal.spaceTimeSpatialDivergence
@@ -666,7 +632,7 @@ private theorem boundary_radius_lower {n : ℕ} (hn : 2 ≤ n) {l θ k : ℝ}
   have hq : 0 < q := by dsimp [q]; positivity
   have hsplit : q ≤ r ∨ q ≤ -ξ.2 := by
     by_contra h
-    push_neg at h
+    push Not at h
     have htq : |ξ.2| < q := by
       rw [abs_of_nonpos htneg]
       exact h.2
@@ -701,7 +667,7 @@ private theorem boundary_radius_lower {n : ℕ} (hn : 2 ≤ n) {l θ k : ℝ}
         _ = r := hrootEq
     have hq2eq : q2 = (1 / (2 * k * θ)) ^ (1 / l) := by
       dsimp [q2, q]
-      congr 1 <;> field_simp <;> ring
+      congr 1; field_simp
     rw [← hq2eq]
     change min q q2 ≤ r
     exact (min_le_right q q2).trans hq2le
@@ -813,13 +779,14 @@ private theorem supercritical_barrier_family {n : ℕ} (hn : 2 ≤ n)
     have hliminf : (k : EReal) ≤ Filter.liminf
         (fun z => (member (n := n) (familyIndex i) (alpha n p.val)
           (amplitude n p.val) z : EReal)) (𝓝[D] ξ) := by
-      letI := hneBot
+      let := hneBot
       rw [← Filter.liminf_const (f := 𝓝[D] ξ) (b := (k : EReal))]
       exact Filter.liminf_le_liminf hEevent
     simpa [D] using hliminf
 
 end Supercritical
 
+set_option linter.unusedVariables false in
 /-- BB26 Proposition 1.3: for every positive cusp exponent and height,
 the origin is regular in the supercritical range. -/
 theorem known_supercritical_regular {n : ℕ} (hn : 2 ≤ n)
@@ -835,8 +802,8 @@ theorem known_supercritical_regular {n : ℕ} (hn : 2 ≤ n)
     hn p (PParabolic.Examples.cuspDomain (n := n) l θ)
     hgeom.2.2.1 hgeom.1 hgeom.2.1 0 hgeom.2.2.2.2 _ hfamily
 
-/-- The SC0 time dilation transports Perron regularity at any boundary point;
-this is the height-reduction interface for the cited supercritical case. -/
+/-- For `p ≠ 2` and dimension at least two, a positive time dilation preserves Perron regularity at
+the corresponding frontier point. This also supplies height reduction for the supercritical case. -/
 theorem supercritical_height_transport {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hpne : p.val ≠ 2) {b : ℝ} (hb : 0 < b)
     (D : Set (PParabolic.Space n × ℝ))

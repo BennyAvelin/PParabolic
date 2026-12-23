@@ -95,7 +95,7 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_annular_
       (∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1,
         ¬ (PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧ y.2 ∈ Icc (-33/8) (-15/8)) →
           f y = 0) →
-      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-9/2) (-3/2) →
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4) (-7/4) →
         (∫ x in PParabolic.euclideanBall 2, P t x) ≤ B) →
       (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime →
         ∀ᵐ x ∂volume.restrict (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n),
@@ -154,14 +154,14 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_annular_
     change PParabolic.spatialLength x < 64
     linarith only [hx.2]
   have hsource : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D (-5) 1,
-      y.1 ∈ A → y.2.val ∈ Ioo (-9/2) (-3/2) → F y = 0 := by
+      y.1 ∈ A → y.2.val ∈ Ioo (-17/4) (-7/4) → F y = 0 := by
     have hs : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D (-5) 1,
         ¬ (PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧ y.2.val ∈ Icc (-33/8) (-15/8)) → F y = 0 :=
       PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff.mpr hsupport
     filter_upwards [hs] with y hy hx _
     exact hy (fun h => (not_le_of_gt hx.1) h.1)
-  have hlocal := PParabolic.Regularity.Internal.Reception.Singular.sourceFree_of_forced_joint hAD (by norm_num : (-5:ℝ)≤ -9/2)
-    (by norm_num : (-3/2:ℝ)≤1) u g F hraw hjoint hsource
+  have hlocal := PParabolic.Regularity.Internal.Reception.Singular.sourceFree_of_forced_joint hAD (by norm_num : (-5:ℝ)≤ -17/4)
+    (by norm_num : (-7/4:ℝ)≤1) u g F hraw hjoint hsource
   have hslices : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime →
       ∀ᵐ x ∂volume.restrict (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n),
         |P t x| ≤ (C0*(α+β+1))*(B^(p.val/PParabolic.Regularity.LocalEnergy.Moser.Singular.lambda n p.val)+1) := by
@@ -173,13 +173,13 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_annular_
     have hballD : PParabolic.FunctionSpaces.quantitativePhysicalBall x0 R ⊆ D := hballA.trans hAD
     have hball2 : PParabolic.FunctionSpaces.quantitativePhysicalBall x0 R ⊆ PParabolic.euclideanBall 2 := fun x hx => (hballA hx).2
     let a : ℝ := t.val-δ
-    have haI : a ∈ Icc (-9/2) (-3/2) := by
+    have haI : a ∈ Icc (-17/4) (-7/4) := by
       constructor <;> dsimp only [a,δ] <;> linarith only [ht.1,ht.2]
     have hab : (-5:ℝ) ≤ a := by linarith only [haI.1]
-    have hIba : (-9/2:ℝ) ≤ a := haI.1
+    have hIba : (-17/4:ℝ) ≤ a := haI.1
     have hc : a+δ = t.val := sub_add_cancel _ _
     have hcT : a+δ ≤ (1:ℝ) := by rw [hc]; exact t.property.2
-    have hcI : a+δ ≤ (-3/2:ℝ) := by rw [hc]; linarith only [ht.2]
+    have hcI : a+δ ≤ (-7/4:ℝ) := by rw [hc]; linarith only [ht.2]
     let Q := PParabolic.Equation.LocalEnergy.Weak.Trace.restrictPath P hab hcT
     have hshareQ : ∀ᵐ τ ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a (a+δ),
         (fun x => u (x,τ.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] Q.interior τ := by

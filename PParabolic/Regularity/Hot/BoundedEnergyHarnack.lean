@@ -986,7 +986,7 @@ private theorem exists_bounded_energy_harnack_initial (n : ℕ) (hn : 2 ≤ n)
     hInterior, hInitial⟩ := PParabolic.Regularity.Internal.LocalEnergy.Hot.exists_bounded_energy_harnack_construction n hn p hp
   exact ⟨Mc, H, ϑ, C1, C2, hMc, hH, hϑ, hC1, hC2, hC1pos, hC2pos, hInitial⟩
 
-/-- Initial-time weak Harnack estimate with the original joint normalization constants. This relay preserves the private provider type. -/
+/-- Initial-time weak Harnack estimate with the original joint normalization constants. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.exists_bounded_energy_harnack_initial (n : ℕ) (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ Mc H ϑ C1 C2 : ℝ, 0 < Mc ∧ 0 < H ∧ 0 < ϑ ∧

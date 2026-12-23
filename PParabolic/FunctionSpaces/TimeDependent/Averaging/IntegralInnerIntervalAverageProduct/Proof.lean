@@ -12,8 +12,7 @@ public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.Banach
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.Geometry
 public import PParabolic.FunctionSpaces.TimeDependent.IntervalPartition.ProductPairing
 
-/-! Proof of the interval-average pairing result; see
-(manuscript, `bridge:averaging-pairing`). -/
+/-! Proof of the interval-average pairing result. -/
 
 @[expose] public section
 
@@ -28,8 +27,7 @@ open scoped ENNReal Topology
 namespace PParabolic.Internal.TierA
 
 /-- Specialize the arbitrary-partition product-average and pairing result to
-the fixed endpoint partition; see (manuscript,
-`bridge:averaging-pairing`). -/
+the fixed endpoint partition. -/
 theorem integral_inner_interval_average_product
     {n : ℕ} (p : Exponent) (D : Set (Space n)) (hb : Bornology.IsBounded D)
     {b T : ℝ} (hbt : b < T) (N : ℕ) (hN : 0 < N)

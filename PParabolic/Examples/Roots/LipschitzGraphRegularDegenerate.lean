@@ -22,7 +22,7 @@ open scoped Topology
 
 /-- The paper's Lipschitz-graph example (`eq:g-lipschitz-graph`,
 `eq:g-lipschitz-modulus`, Proposition `prop:g-lipschitz-series`(i) and its
-regularity statement), with `thm:main`.
+regularity statement), with `cor:intrinsic-wiener-intro`.
 A local `Lip(1,γ)` graph with `γ > 1/p` (in particular `Lip(1,1/2)`) gives a regular origin.
 -/
 theorem _root_.PParabolic.Examples.Internal.Legacy.Examples.lipschitz_graph_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)

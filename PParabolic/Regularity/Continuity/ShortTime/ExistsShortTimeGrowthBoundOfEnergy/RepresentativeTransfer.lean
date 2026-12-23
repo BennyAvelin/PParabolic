@@ -29,10 +29,10 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Internal.TierB.ExistsShortTimeGrowthBoundOfEnergy
 
-/-- (manuscript, `lem:growth`): from the non-numerical growth-anchor hypotheses, construct one slab
-representative compatible with the supplied L¹ path and retain the original gradient in all
-energy and equation conclusions.
--/
+/-- In dimension at least two and for p > 2, take a nonnegative bounded whole-space p-Laplace energy
+solution with essentially bounded, nonnegative compactly supported forcing and an identified L¹
+path. A bounded continuous representative identifies that same path and retains the given energy
+gradient and raw forced equation. -/
 theorem exists_bounded_continuous_representative_with_energy {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : 2 < p.val) (b T : ℝ) (hT : 0 < T)
     (U f : PParabolic.Space n × ℝ → ℝ)

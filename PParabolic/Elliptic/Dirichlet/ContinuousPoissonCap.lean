@@ -25,8 +25,7 @@ open scoped Topology ContDiff
 
 namespace PParabolic.Elliptic
 
-/-- (manuscript, `full:thm:degenerate-continuity`):
-Scale the zero-boundary unit Poisson solution once to obtain a coherent
+/-- Scale the zero-boundary unit Poisson solution once to obtain a coherent
 zero-trace Sobolev cap and its continuous representative. -/
 theorem exists_nonneg_continuous_poisson_cap {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)

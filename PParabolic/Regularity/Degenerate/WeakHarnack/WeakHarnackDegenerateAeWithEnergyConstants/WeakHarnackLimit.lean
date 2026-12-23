@@ -32,24 +32,24 @@ open scoped Topology ContDiff ENNReal
 
 namespace PParabolic.Internal.TierD.WeakHarnackDegenerateAeWithEnergyConstants
 
-/-- (manuscript, `full:normalized-harnack-assembly`): the common intrinsic waiting time for positive
+/-- The common intrinsic waiting time for positive
 radius, horizon, and slice mass. -/
 def intrinsicClock (p C₁ r S M : ℝ) : ℝ :=
   min S (C₁ * r ^ p * M ^ (2 - p))
 
-/-- (manuscript, `full:normalized-harnack-assembly`): the common bounded-Harnack correction for
+/-- The common bounded-Harnack correction for
 positive radius and horizon. -/
 def intrinsicCorrection (p C₁ r S : ℝ) : ℝ :=
   (C₁ * r ^ p / S) ^ (1 / (p - 2))
 
-/-- (manuscript, `full:normalized-harnack-assembly`): the open receiver centered at `x₀` with the
+/-- The open receiver centered at `x₀` with the
 given radius and clock. -/
 def intrinsicReceiver {n : ℕ} (x₀ : PParabolic.Space n)
     (t r θ : ℝ) : Set (PParabolic.Space n × ℝ) :=
   PParabolic.Regularity.LocalEnergy.Hot.spatialBall x₀ (4 * r) ×ˢ
     Ioo (t + θ / 2) (t + θ)
 
-/-- (manuscript, `full:normalized-harnack-assembly`). For fixed `p > 2` and `C₁ > 0`, positive
+/-- For fixed `p > 2` and `C₁ > 0`, positive
 limiting data give positive intrinsic clock and correction. The two minimum branches are
 characterized including their equality case. Along any convergent positive-data sequence, the
 clocks and corrections converge, and every point of the limiting open receiver lies in all
@@ -196,7 +196,7 @@ theorem tendsto_intrinsic_clock_and_receiver {n : ℕ} (p C₁ t : ℝ)
   exact ⟨hpGap, hθpos, hθle, hApos, hbranchLeft, hbranchRight, hdataPos,
     hθseq, hAseq, hreceiverTop, hreceiverEventually⟩
 
-/-- (manuscript, `full:normalized-harnack-assembly`). At a fixed good time and on one compactly
+/-- At a fixed good time and on one compactly
 contained inner cylinder, apply the same bounded-energy frame to the selected penalty paths,
 pass their slice averages and intrinsic clocks to the limit, and transfer the essential lower
 bound across the moving receivers. -/

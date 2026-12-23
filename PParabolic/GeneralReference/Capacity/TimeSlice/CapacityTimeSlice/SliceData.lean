@@ -21,7 +21,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Internal.TierC.CapacityTimeSlice
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 the spatial datum `a * 1_F` is an actual `L²` trace class on the reference
 domain, including empty and zero-radius ball images. -/
 theorem pure_zero_old_potential_initial_datum {n : ℕ}
@@ -54,7 +54,7 @@ theorem pure_zero_old_potential_initial_datum {n : ℕ}
   refine ⟨hmem.toLp _, ?_⟩
   exact hmem.coeFn_toLp
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 when `ρ < 0`, the source ball image is empty and the empty-obstacle
 theorem gives zero capacity. -/
 theorem pure_zero_old_potential_negative_radius {n : ℕ}

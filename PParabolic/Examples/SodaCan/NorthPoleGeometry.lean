@@ -11,16 +11,7 @@ public import PParabolic.Examples.SodaCan.Geometry
 public meta import Lean.Elab.Command
 public meta import Lean.Util.CollectAxioms
 
-/-!
-North-pole geometry for the source soda can at `l = 2`, `θ = 1`.
-
-The parameterization in `cuspDomain_two_isPathConnected` is adapted from
-donor commit `e0a0e55b3934b70929110985784dc407477af8d3`, original path
-`formal/SodaCan/NorthPoleGeometry.lean`, declaration
-`SodaCan.isPathConnected_sodaCan`. At the consumed specialization it is the
-annulus/punctured-ball parameterization used for v1, main.tex:743-745.
-The explicit ball calculation follows v1, main.tex:745-752.
--/
+/-! North-pole geometry for the soda-can domain with `l = 2` and `θ = 1`. Parameterization by a punctured ball and a time fraction gives path connectedness. The exterior-ball calculation is the one in the proof of Corollary 1.4 (arXiv:2610.06497v1, §3.2). -/
 
 public section
 
@@ -199,19 +190,19 @@ elab "assert_sc7_northPoleGeometry_axioms" : command => do
   let names := declarations.map Name.toString
   for suffix in ["spatialLength_eq_zero_iff", "spatialLength_pos_of_ne_zero"] do
     unless names.any (fun s => s.endsWith suffix) do
-      throwError m!"SC7 NorthPole geometry axiom scan did not find private helper {suffix}"
+      throwError m!"NorthPole geometry axiom scan did not find private helper {suffix}"
   let required := [
     "PParabolic.Examples.SodaCan.cuspDomain_two_isPathConnected",
     "PParabolic.Examples.SodaCan.northPoleBall_subset_compl"]
   for name in required do
     unless names.contains name do
-      throwError m!"SC7 NorthPole geometry axiom scan did not find {name}"
+      throwError m!"NorthPole geometry axiom scan did not find {name}"
   let permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in declarations do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.toList.filter (fun ax => !permitted.contains ax)
     unless unexpected.isEmpty do
       throwError m!"{name} depends on disallowed axioms: {unexpected}"
-  logInfo m!"SC7 NorthPole geometry allowlist passed for {declarations.length} declarations including its two private helpers"
+  logInfo m!"NorthPole geometry allowlist passed for {declarations.length} declarations including its two private helpers"
 
 assert_sc7_northPoleGeometry_axioms

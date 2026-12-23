@@ -59,9 +59,9 @@ and full-boundary liminf condition. -/
     (z : PParabolic.Space n × ℝ) : EReal :=
   PParabolic.lowerPerronEnvelope p U f z
 
-/-- Assuming a dense Perron witness family (`hDP21`), a replacement operator
-(`hDP1`), and the competitor lower-bound statement (`hUpperCompetitor`), the
-first replacement limit retains these supplied objects in the conclusion. -/
+/-- Replacing a decreasing Perron witness family gives a sequence converging uniformly on
+compact subsets of the box to a parabolic function. The limit agrees with the upper
+Perron envelope at the prescribed dense set. -/
 theorem _root_.PParabolic.Perron.Internal.Resolutivity.Perron.first_replacement_limit_for_given_family
     {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent)
     (U : Set (PParabolic.Space n × ℝ)) (_hU : IsOpen U) (_hUne : U.Nonempty)

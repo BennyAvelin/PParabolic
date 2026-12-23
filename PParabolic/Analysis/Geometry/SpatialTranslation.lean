@@ -20,7 +20,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 namespace PParabolic.Analysis.Comparison
 open Set MeasureTheory
-/-- (manuscript, `full:thm:weak-harnack`). Spatial translation pulls every
+/-- Spatial translation pulls every
 physical ball back to the zero-centered ball of the same radius. -/
 theorem preimage_spatialBall_add_left {n : ℕ} (x0 : PParabolic.Space n)
     (r : ℝ) :
@@ -32,7 +32,7 @@ theorem preimage_spatialBall_add_left {n : ℕ} (x0 : PParabolic.Space n)
     PParabolic.spatialLength (x - 0) < r
   rw [show x0 + x - x0 = x by abel, sub_zero]
 
-/-- (manuscript, `full:thm:weak-harnack`). Spatial translation pulls every
+/-- Spatial translation pulls every
 physical ball cylinder back to its centered counterpart while leaving the time
 interval fixed. -/
 theorem preimage_spatialBall_prod_Ioo_add_left {n : ℕ} (x0 : PParabolic.Space n)
@@ -42,7 +42,7 @@ theorem preimage_spatialBall_prod_Ioo_add_left {n : ℕ} (x0 : PParabolic.Space 
       PParabolic.Regularity.LocalEnergy.Hot.spatialBall 0 r ×ˢ Ioo a b :=
   PParabolic.Regularity.Internal.LocalEnergy.Weak.spatial_translate_preimage_cylinder x0 r a b
 
-/-- (manuscript, `full:thm:weak-harnack`). The scale-one affine spatial
+/-- The scale-one affine spatial
 pushforward transports restricted volume on a zero-centered ball to restricted
 volume on the ball with center `x0`. -/
 theorem map_volume_restrict_spatialBall_add_left {n : ℕ}
@@ -64,8 +64,8 @@ theorem map_volume_restrict_spatialBall_add_left {n : ℕ}
   rw [hpre] at hmap'
   simpa only [one_pow, inv_one, ENNReal.ofReal_one, one_smul] using hmap'
 
-/-- (manuscript, `full:thm:weak-harnack`). Spatial recentering preserves
-restricted volume on every space-time product. -/
+/-- Spatial translation pushes volume restricted to the preimage of a space-time product to volume
+restricted to that product. -/
 theorem map_volume_restrict_prod_add_left {n : ℕ}
     (x0 : PParabolic.Space n) (D : Set (PParabolic.Space n)) (I : Set ℝ) :
     Measure.map (fun z : PParabolic.Space n × ℝ => (x0 + z.1, z.2))

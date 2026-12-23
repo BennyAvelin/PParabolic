@@ -55,8 +55,6 @@ private theorem ae_eq_prod_of_ae_sections
     (MeasureTheory.Measure.ae_prod_iff_ae_ae hm).2 ((MeasureTheory.Measure.ae_ae_comm hm).2 hh)
   exact hf.ae_eq_mk.trans (hmk.trans hg.ae_eq_mk.symm)
 
--- The explicit tuple signature timed out at the default during elaboration;
--- this theorem uses 400,000 heartbeats, within the brief's stated ceiling.
 set_option maxHeartbeats 400000
 /-- Any two forward flux tuples with the same source and initial trace coincide, including their
 actual joint value and gradient representatives almost everywhere. -/

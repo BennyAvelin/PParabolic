@@ -6999,7 +6999,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_waiting_choose_a
         (p.val.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
             (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p.val cd ⟨(x,t),hz⟩)) ∧
-    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       (∀ (T : PParabolic.IntrinsicData n p.val), T.scale = L → T.threshold = Cstar →
       ∀ (a R₀ : ℝ) (ha : 0 < a) (_hR₀ : 0 < R₀) (j : ℕ), 1 ≤ j →
       ∀ (q : ℝ) (hq : 0 < q), q < a →
@@ -7094,6 +7094,13 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.remainder_waiting_choose_a
   exact ⟨L,Cstar,c₀,η,hL,hrec,B₀,hB,C,hC,hCpos,hstruct,
     ε₀,Cwait,hε,hCwait,hwaitCert,A,hA,hcoeff,hratio,hdata⟩
 
+/-- For `0 ≤ ν`, `2 ^ (ν + 1) ≤ 2 * 4 ^ ν`. It turns the constant `2 ^ (ν + 1)` of `lem:growth-neighborhood` into
+the constant `2 * 4 ^ ν` of the packaged waiting-time statement. -/
+private theorem two_rpow_succ_le_two_mul_four_rpow (ν : ℝ) (hν : 0 ≤ ν) :
+    (2 : ℝ)^(ν+1) ≤ 2*(4:ℝ)^ν := by
+  rw [Real.rpow_add (by norm_num : (0:ℝ) < 2), Real.rpow_one, mul_comm]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by norm_num) (by norm_num) hν) (by norm_num)
+
 private theorem remainder_waiting_parent_structural {n : ℕ} (hn : 2 ≤ n)
     (p : {p : PParabolic.Exponent // 2 < p.val})
 
@@ -7174,8 +7181,26 @@ private theorem remainder_waiting_parent_structural {n : ℕ} (hn : 2 ≤ n)
         ∀ z ∈ V, U z = h) := by
   obtain ⟨L,Cstar,c₀,η,hL,hrec,B₀,hB,C,hC,hCpos,hstruct⟩ :=
     PParabolic.Boundary.Internal.Necessity.remainder_growth_capacity_display hn p
-  obtain ⟨A,hA,hdata⟩ := remainder_waiting_parent hn p C B₀ hCpos hB
-  exact ⟨L,Cstar,c₀,η,hL,hrec,B₀,hB,C,hC,hCpos,hstruct,A,hA,hdata⟩
+  have hp : 2 < p.val.val := p.property
+  have hν : 0 ≤ PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val := by
+    unfold PParabolic.Capacity.Internal.Necessity.growthNu PParabolic.Capacity.Internal.Necessity.growthLambda
+    apply div_nonneg _ (by linarith)
+    have : (0:ℝ) ≤ (n:ℝ) := Nat.cast_nonneg n
+    nlinarith
+  have hCle : C ≤ 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) := by
+    rw [hC]; exact two_rpow_succ_le_two_mul_four_rpow _ hν
+  obtain ⟨A,hA,hdata⟩ := remainder_waiting_parent hn p (2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val)) B₀ (by positivity) hB
+  refine ⟨L,Cstar,c₀,η,hL,hrec,B₀,hB,_,rfl,by positivity,?_,A,hA,hdata⟩
+  intro T hTL hTC a R₀ ha hR₀ j hj q hq hqa hω
+  obtain ⟨G,hG,hFG,hGbox,hGrad,hρ,hcap,hcapR⟩ := hstruct T hTL hTC a R₀ ha hR₀ j hj q hq hqa hω
+  have hs := (PParabolic.Equation.Internal.Sufficiency.intrinsic_radius_identity p.val j q hq).1
+  have key : ∀ R : ℝ, 0 < R →
+      C * B₀ * R ^ PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val * PParabolic.intrinsicTime j ^ (-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val) ≤
+        2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) * B₀ * R ^ PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val * PParabolic.intrinsicTime j ^ (-PParabolic.Capacity.Internal.Necessity.growthDelta p.val.val) := fun R hR =>
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCle hB.le)
+      (Real.rpow_nonneg hR.le _)) (Real.rpow_nonneg hs.le _)
+  exact ⟨G,hG,hFG,hGbox,hGrad,hρ,fun R hR => (hcap R hR).trans (ENNReal.ofReal_le_ofReal (key R hR)),
+    fun R hR => (hcapR R hR).trans (key R hR)⟩
 
 end Wiener.Necessity
 

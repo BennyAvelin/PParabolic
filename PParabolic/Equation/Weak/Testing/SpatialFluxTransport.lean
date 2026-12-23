@@ -8,6 +8,7 @@ public import PParabolic.GeneralReference.ReferenceDomain
 public import PParabolic.FunctionSpaces.GelfandTriple.SpatialDualOperators
 public import PParabolic.Equation.Operator.SpatialDivergence
 public import PParabolic.Equation.Weak.Testing.GradientProductDuality
+public import PParabolic.Equation.Operator.ClassicalResidualDefs
 
 /-! Spatial divergence and flux transport on zero-trace slices and spacetime profiles. -/
 
@@ -39,13 +40,6 @@ private theorem spatialTrace_continuous {n : ℕ} :
   exact ((PParabolic.Equation.componentCLM i).comp
     ((ContinuousLinearMap.apply ℝ (E := Space n × ℝ) (Fₗ := HilbertVec n))
       (FunctionSpaces.Internal.basisVec i, (0 : ℝ)))).continuous
-
-/-- The joint ambient formula for the spatial divergence, used to establish
-product-class membership. -/
-def spaceTimeSpatialDivergence {n : ℕ}
-    (F : Space n × ℝ → HilbertVec n) (z : Space n × ℝ) : ℝ :=
-  ∑ i : Fin n, fderiv ℝ (fun w : Space n × ℝ => F w i) z
-    (FunctionSpaces.Internal.basisVec i, 0)
 
 private theorem jointSpatialDivergence_eq_trace {n : ℕ}
     {F : Space n × ℝ → HilbertVec n} (hF : ContDiff ℝ 1 F)

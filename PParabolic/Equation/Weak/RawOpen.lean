@@ -23,8 +23,8 @@ noncomputable section
 open Set MeasureTheory Filter
 open scoped Topology ENNReal ContDiff NNReal
 
-/-! Raw-gradient local energy and weak supersolutions on open space-time sets (external proofs),
-and the scalar truncation profiles used by the difference and lower truncation arguments. -/
+/-! Raw-gradient local energy and weak supersolutions on open space-time sets, and the scalar
+truncation profiles used by the difference and lower truncation arguments. -/
 
 namespace Wiener.LocalEnergy.Weak.Raw
 

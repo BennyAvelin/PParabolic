@@ -156,7 +156,7 @@ private theorem riesz_identity_for_gradient {n : ℕ}
     PParabolic.Analysis.Internal.PotentialTheory.SmoothFunctionalMeasure.integrable_restrictSmoothTest μ φ,
     (integral_congr_ae hAE.symm).trans (hrep φ).2⟩
 
-/--  (manuscript, `subsec:capacity-foundations`, `subsec:penalization`):
+/--  (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`):
 for the original locally bounded weak family and its supplied Radon Riesz
 measures, one fixed limit gradient carries the full signed-test identity and
 the actual measures converge on every compact smooth test. -/
@@ -412,7 +412,7 @@ private theorem cutoff_local_mass_bound {n : ℕ}
   have hBi : (∫ z : U, χ.val z.val ∂ν) ≤ B := hB (Set.mem_range_self i)
   exact (hmass.trans hBi).trans (le_max_right _ _)
 
-/--  (manuscript, `subsec:capacity-foundations`, `subsec:penalization`):
+/--  (arXiv:2610.26466v1, `subsec:capacity-foundations`) (manuscript, `subsec:penalization`):
 for the original weak family, gradients, and supplied Riesz measures, retain the
 signed-test limit, derive uniform local masses from positive smooth plateaus, and
 obtain convergence on every continuous compactly supported test to the same measure. -/

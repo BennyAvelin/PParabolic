@@ -3455,7 +3455,7 @@ private theorem IsL2LebesgueSlice.mono_spatial {n : ℕ} {D E : Set (PParabolic.
 
 /-- The Raw positive-level persistence estimate applies on any carrier
 containing the radius-four cylinder. The resulting good-time slices lie in the
-donor ball. -/
+initial ball. -/
 private theorem raw_positive_level_persistence_unit {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ cp : ℝ, 0 < cp ∧ ∀ δ : ℝ, δ ∈ Ioo 0 1 →

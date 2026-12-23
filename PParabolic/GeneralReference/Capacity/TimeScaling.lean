@@ -462,7 +462,7 @@ private theorem capacitary_potential_scaling {n : ℕ} (hn : 2 ≤ n)
           ⟨S z.val, by rw [← hCyl]; exact ⟨z.val, z.property, rfl⟩⟩ : ℝ) := by
           simp [v, EReal.coe_mul]
 
-/-- (manuscript, `lem:height-capacity`) and (manuscript, `ext:height`): the fixed capacitary potentials
+/-- The fixed capacitary potentials
 transform by the height factor under the common time homeomorphism, both at
 height `a` and at height `h`. -/
 theorem capacitaryPotential_time_change {n : ℕ} (hn : 2 ≤ n)
@@ -1007,9 +1007,12 @@ private theorem time_change_capacitary_measure_scaling {n : ℕ}
   exact ⟨hpush, hcapacity, hcapacityReal,
     ⟨u₀, v₀, hu₀, huzero₀, hv₀, hvzero₀, hrep₀⟩⟩
 
-/-- (manuscript, `lem:height-capacity`) and (manuscript, `ext:height`): under the common normalized time map,
-the fixed capacitary measures push forward with factor `a`, zero-reference
-representatives remain aligned, and both height capacities scale by `a`. -/
+/-- In dimension at least two and the Wiener exponent range, use a positive height scale a with 0 <
+h ≤ a. For both heights, the physical potential is a times the normalized potential composed
+with S. On the normalized cylinder, the pushforward of the physical measure under S equals a
+times the normalized measure. The physical capacities equal a times the normalized capacities
+(forthcoming revision of arXiv:2610.26466, `eq:height-capacity-scaling`). The zero-reference representatives obey the
+same potential scaling. -/
 theorem capacitaryMeasure_mass_time_change {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
     (d : GeneralReference.CapacityDatum n) (a h : ℝ)

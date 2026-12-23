@@ -12,7 +12,7 @@ public import PParabolic.Examples.SodaCan.NorthPoleGeometry
 public import PParabolic.Manuscript.SodaCan.OneBarrier
 public import PParabolic.Perron.API.IsRegularBoundaryPoint
 
-/-! Provider for the frozen statement from arXiv:2610.06497v1, `cor:north-pole`, main.tex:293-298. -/
+/-! Corollary 1.4 in arXiv:2610.06497v1 gives the exterior-ball example at the north pole. -/
 
 public section
 

@@ -15,7 +15,7 @@ namespace Wiener.Existence.Rothe
 end Wiener.Existence.Rothe
 
 
-/-! Uniform affine path bounds and source pairing identities for generic C6 families. -/
+/-! Uniform bounds for affine Euler interpolants and their source pairing identities. -/
 
 @[expose] public section
 noncomputable section

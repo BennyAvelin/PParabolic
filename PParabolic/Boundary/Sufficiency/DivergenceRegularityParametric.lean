@@ -19,6 +19,7 @@ public import PParabolic.Perron.Perron
 import PParabolic.Boundary.Regular.PastRegularity
 public import PParabolic.Boundary.Sufficiency.DivergencePerronOrderUse
 import PParabolic.Boundary.Sufficiency.BoundaryPreparation
+import PParabolic.Perron.PerronInterior
 namespace Wiener
 end Wiener
 namespace Wiener.Sufficiency
@@ -466,6 +467,174 @@ private theorem divergence_regularity_limits_of_reception {n : ℕ} (hn : 2 ≤ 
 
 
 
+/-- The negated upper competitor for `-f` belongs to the lower Perron class of `f` on `Θ`
+and equals `-min M (-f₀ + ε + H - R)` on `Θ ∩ Q*` (proof of `prop:sufficiency`). -/
+private theorem divergence_regularity_lower_competitor {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (Θ : Set (PParabolic.Space n × ℝ)) (hΘne : Θ.Nonempty) (hΘ : IsOpen Θ)
+    (hΘbdd : Bornology.IsBounded Θ)
+    (d : PParabolic.CapacityDatum n) (hKoutside : d.compactSet ⊆ Θᶜ)
+    (f : ContinuousMap (frontier Θ) ℝ) (f0 ε M : ℝ)
+    (hMbound : ∀ ξ, |f ξ| < M)
+    (hLowerMargin : M < -f0 + ε + d.height)
+    (hOsc : ∀ ξ : frontier Θ,
+      (ξ : PParabolic.Space n × ℝ) ∈ closure (PParabolic.Capacity.cylinder d) → |f ξ - f0| < ε) :
+    let G := Θ ∩ PParabolic.Capacity.cylinder d
+    let P : PParabolic.Space n × ℝ → ℝ := fun z =>
+      (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal
+    let V : PParabolic.Space n × ℝ → EReal := fun z =>
+      -PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension Θ d.top
+        (PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal))
+          (fun y => ((min M (-f0 + ε + d.height - P y) : ℝ) : EReal))) M z
+    V ∈ PParabolic.Perron.Internal.PotentialTheory.lowerPerronClass hn p Θ f ∧
+    ∀ z ∈ G, V z = -((min M (-f0 + ε + d.height - P z) : ℝ) : EReal) := by
+  intro G P V
+  have hMneg : ∀ ξ, |(-f) ξ| < M := fun ξ => by
+    simpa only [ContinuousMap.neg_apply, abs_neg] using hMbound ξ
+  have hOscNeg : ∀ ξ : frontier Θ,
+      (ξ : PParabolic.Space n × ℝ) ∈ closure (PParabolic.Capacity.cylinder d) →
+        |(-f) ξ - (-f0)| < ε := by
+    intro ξ hξ
+    rw [ContinuousMap.neg_apply, show -f ξ - -f0 = -(f ξ - f0) by ring, abs_neg]
+    exact hOsc ξ hξ
+  obtain ⟨hU, hUval⟩ :=
+    PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_upperCompetitor_perronClass
+      hn p hp Θ hΘ d hKoutside (-f) (-f0) ε M hMneg hLowerMargin hOscNeg
+  have hneg := (PParabolic.Perron.Internal.PotentialTheory.perron_interior_negation_source
+    hn p hp Θ hΘne hΘ hΘbdd f).1 V
+  refine ⟨hneg.mpr (by simpa only [V, neg_neg] using hU), ?_⟩
+  intro z hz
+  have hu := hUval z hz
+  beta_reduce at hu
+  change -PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension Θ d.top _ M z = _
+  rw [hu]
+
+/-- Under divergence of the Wiener series at every height, for every `ε > 0` there is `0 < a < ε` such that
+`f(0) - ε - a ≤ lower Perron ≤ upper Perron ≤ f(0) + ε + a` on `Θ` near the origin, at all times; the squeeze in
+the proof of `prop:sufficiency`. -/
+private theorem divergence_regularity_domain_squeeze_of_reception {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (L Cstar c₀ η : ℝ) (hL : 4 < L) (hC : 0 < Cstar)
+    (hLs : p.val < 2 → L = 8) (hc : 0 < c₀) (hc1 : c₀ ≤ 1)
+    (hη : 0 < η) (hη4 : η < 1/4)
+    (hrec : ∀ (q R : ℝ) (hq : 0 < q) (hR : 0 < R),
+        let s := q ^ (2-p.val) * R ^ p.val
+        ∀ (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K),
+          K ⊆ closure (PParabolic.euclideanBall R ×ˢ Ioo (-4*s) (-2*s)) →
+        ∀ (a : ℝ) (ha : 0 < a),
+        ∃ hKQ : K ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall (8*L*R)) (-5*s) s,
+        let cd : PParabolic.CapacityDatum n :=
+          { radius := 8*L*R, bottom := -5*s, top := s, height := a, compactSet := K,
+            radius_pos := by
+              have _hLpos : 0 < L := by linarith
+              positivity
+            bottom_lt_top := by
+              have hspos : 0 < s := by dsimp [s]; positivity
+              linarith
+            height_pos := ha, isCompact := hK, subset := hKQ }
+        Cstar * (q*R^n) < (PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp cd).toReal →
+        (2 < p.val → ∀ x ∈ PParabolic.euclideanBall (L*R), ∀ t ∈ Icc (-s) (s/2),
+          ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
+            (q : EReal) ≤ PParabolic.capacitaryPotential p cd ⟨(x,t),hz⟩) ∧
+        (p.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
+          ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
+            (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p cd ⟨(x,t),hz⟩)) :
+    ∀ (Θ : Set (PParabolic.Space n × ℝ)) (hΘ : IsOpen Θ) (hbΘ : Bornology.IsBounded Θ)
+        (hzero : (0 : PParabolic.Space n × ℝ) ∈ frontier Θ),
+      let T : PParabolic.IntrinsicData n p := ⟨Θ,L,Cstar,hΘ,hbΘ,hzero,hL,hC,hLs⟩
+      (∀ k : ℕ, ∀ hk : 0 < k,
+        PParabolic.Analysis.Internal.Selection.DivergesNonnegativeSeries
+          (PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hp T (1/(k:ℝ)) (by positivity))) →
+      ∀ (f : C(frontier Θ, ℝ)) (ε : ℝ), 0 < ε →
+        ∃ a : ℝ, 0 < a ∧ a < ε ∧
+          ∀ᶠ z in 𝓝[Θ] (0 : PParabolic.Space n × ℝ),
+            ((f ⟨0,hzero⟩ - ε - a : ℝ) : EReal) ≤
+                PParabolic.Perron.Internal.PotentialTheory.lowerPerronEnvelope hn p Θ f z ∧
+              PParabolic.Perron.Internal.PotentialTheory.lowerPerronEnvelope hn p Θ f z ≤
+                PParabolic.Perron.Internal.PotentialTheory.upperPerronEnvelope hn p Θ f z ∧
+              PParabolic.Perron.Internal.PotentialTheory.upperPerronEnvelope hn p Θ f z ≤
+                ((f ⟨0,hzero⟩ + ε + a : ℝ) : EReal) := by
+  intro Θ hΘ hbΘ hzero
+  dsimp only
+  intro hdiv f ε hε
+  let : CompactSpace (frontier Θ) := isCompact_iff_compactSpace.mp
+    (hbΘ.isCompact_closure.of_isClosed_subset isClosed_frontier frontier_subset_closure)
+  obtain ⟨_hbound, k, r, τ, _M, _H, hk, hkε, hr, hτ, hOsc, _hM, _hH, _hu, _hl⟩ :=
+    PParabolic.Boundary.Internal.Sufficiency.exists_boundary_preparation Θ hΘ hbΘ hzero f ε hε
+  let a : ℝ := 1 / (k : ℝ)
+  have ha : 0 < a := by
+    dsimp only [a]
+    positivity
+  let f0 : ℝ := f ⟨0, hzero⟩
+  let M : ℝ := ‖f‖ + |f0| + 3
+  let H : ℝ := M + |f0| + ε + a + 3
+  have hMbound (ξ : frontier Θ) : |f ξ| < M := by
+    have hnorm := ContinuousMap.norm_coe_le_norm f ξ
+    rw [Real.norm_eq_abs] at hnorm
+    dsimp only [M]
+    linarith only [hnorm, abs_nonneg f0]
+  have hH : a < H := by
+    dsimp only [H, M]
+    linarith only [norm_nonneg f, abs_nonneg f0, hε]
+  have hUpperMargin : M < f0 + ε + H := by
+    dsimp only [H]
+    linarith only [neg_abs_le f0, ha, hε]
+  have hLowerMargin : M < -f0 + ε + H := by
+    dsimp only [H]
+    linarith only [le_abs_self f0, ha, hε]
+  obtain ⟨_m, _hm, _hm3, _hsmall, hselect⟩ :=
+    PParabolic.Boundary.Internal.Sufficiency.divergence_regularity_small_defect_of_reception
+      hn p hp L Cstar c₀ η hL hC hLs hc hc1 hη hη4 hrec
+  obtain ⟨q, N, indices, hq, nstar, _hmono, _hchoice, _hnpos, _hnle, hKcompact, hKoutside,
+      hKloc, O, hOopen, h0O, hOQ, _hOK, _hLower, _hCont, hDefect⟩ :=
+    hselect Θ hΘ hbΘ hzero a H r τ ha hH hr hτ (hdiv k hk) 0
+  let T : PParabolic.IntrinsicData n p := ⟨Θ, L, Cstar, hΘ, hbΘ, hzero, hL, hC, hLs⟩
+  let data : Fin N → PParabolic.CapacityDatum n := fun i =>
+    PParabolic.Capacity.Sufficiency.intrinsicCapacityData T a ha (indices i) (q (indices i)) (hq i)
+  let K : Set (PParabolic.Space n × ℝ) :=
+    ⋃ i : Fin N, if i.val < nstar then (data i).compactSet else ∅
+  have hKQ : K ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall r) (-τ) τ :=
+    fun z hz => (hKloc hz).1
+  let d : PParabolic.CapacityDatum n :=
+    ⟨r, -τ, τ, H, K, hr, by linarith only [hτ], by linarith only [ha, hH], hKcompact, hKQ⟩
+  have hOscCylinder (ξ : frontier Θ)
+      (hξ : (ξ : PParabolic.Space n × ℝ) ∈ closure (PParabolic.Capacity.cylinder d)) :
+      |f ξ - f0| < ε :=
+    hOsc ξ hξ
+  have hΘne : Θ.Nonempty := closure_nonempty_iff.mp ⟨0, frontier_subset_closure hzero⟩
+  obtain ⟨hU, hUval⟩ :=
+    PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_upperCompetitor_perronClass
+      hn p hp Θ hΘ d hKoutside f f0 ε M hMbound hUpperMargin hOscCylinder
+  obtain ⟨hV, hVval⟩ :=
+    divergence_regularity_lower_competitor
+      hn p hp Θ hΘne hΘ hbΘ d hKoutside f f0 ε M hMbound hLowerMargin hOscCylinder
+  have hOrder :=
+    (PParabolic.Perron.Internal.PotentialTheory.perron_order_source hn p hp Θ hΘne hΘ hbΘ f).2.2.2
+      _ hV _ hU
+  have hNear : ∀ᶠ z in 𝓝[Θ] (0 : PParabolic.Space n × ℝ), z ∈ O :=
+    nhdsWithin_le_nhds (hOopen.mem_nhds h0O)
+  refine ⟨a, ha, hkε, ?_⟩
+  filter_upwards [eventually_mem_nhdsWithin, hNear] with z hzΘ hzO
+  have hzG : z ∈ Θ ∩ PParabolic.Capacity.cylinder d := ⟨hzΘ, hOQ hzO⟩
+  have hDefectLe : d.height -
+      (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal ≤ a :=
+    (hDefect z hzO).2
+  obtain ⟨hLower, hMiddle, hUpper⟩ := hOrder z hzΘ
+  refine ⟨le_trans ?_ hLower, hMiddle, hUpper.trans ?_⟩
+  · have hv := hVval z hzG
+    beta_reduce at hv
+    rw [hv, ← EReal.coe_neg]
+    apply EReal.coe_le_coe_iff.mpr
+    have hMin := min_le_right M (-f0 + ε + d.height -
+      (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal)
+    linarith only [hMin, hDefectLe]
+  · have hu := hUval z hzG
+    beta_reduce at hu
+    rw [hu]
+    apply EReal.coe_le_coe_iff.mpr
+    refine (min_le_right _ _).trans ?_
+    linarith only [hDefectLe]
+
 theorem _root_.PParabolic.Boundary.Internal.Legacy.Sufficiency.divergence_regularity_of_reception {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
     (L Cstar c₀ η : ℝ) (hL : 4 < L) (hC : 0 < Cstar)
@@ -501,16 +670,40 @@ theorem _root_.PParabolic.Boundary.Internal.Legacy.Sufficiency.divergence_regula
       ((∀ k : ℕ, ∀ hk : 0 < k,
         PParabolic.Analysis.Internal.Selection.DivergesNonnegativeSeries
           (PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hp T (1/(k:ℝ)) (by positivity))) → PParabolic.Perron.Internal.Legacy.PotentialTheory.IsPerronRegular hn p Θ ⟨0,hzero⟩) := by
-  obtain ⟨_hlocal,hresult⟩ := Wiener.Sufficiency.divergence_regularity_limits_of_reception hn p hp L Cstar c₀ η hL hC hLs hc hc1 hη hη4 hrec
+  classical
   intro Θ hΘ hbΘ hzero
   dsimp only
+  have hsq := divergence_regularity_domain_squeeze_of_reception hn p hp L Cstar c₀ η
+    hL hC hLs hc hc1 hη hη4 hrec Θ hΘ hbΘ hzero
+  have hreg : (∀ k : ℕ, ∀ hk : 0 < k,
+      PParabolic.Analysis.Internal.Selection.DivergesNonnegativeSeries
+        (PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hp
+          ⟨Θ, L, Cstar, hΘ, hbΘ, hzero, hL, hC, hLs⟩ (1 / (k : ℝ)) (by positivity))) →
+      PParabolic.Perron.Internal.Legacy.PotentialTheory.IsPerronRegular hn p Θ ⟨0, hzero⟩ := by
+    intro hdiv f
+    let f0 : ℝ := f ⟨0, hzero⟩
+    apply tendsto_order.2
+    constructor
+    · intro b hb
+      obtain ⟨r, hbr, hr⟩ := EReal.exists_between_coe_real hb
+      have hr' : r < f0 := EReal.coe_lt_coe_iff.mp hr
+      obtain ⟨a, _, haε, hev⟩ := hsq hdiv f ((f0 - r) / 4) (by linarith)
+      have hgap : r < f0 - (f0 - r) / 4 - a := by linarith only [hr', haε]
+      filter_upwards [hev] with z hz
+      exact (hbr.trans (EReal.coe_lt_coe_iff.mpr hgap)).trans_le (hz.1.trans hz.2.1)
+    · intro b hb
+      obtain ⟨r, hr, hrb⟩ := EReal.exists_between_coe_real hb
+      have hr' : f0 < r := EReal.coe_lt_coe_iff.mp hr
+      obtain ⟨a, _, haε, hev⟩ := hsq hdiv f ((r - f0) / 4) (by linarith)
+      have hgap : f0 + (r - f0) / 4 + a < r := by linarith only [hr', haε]
+      filter_upwards [hev] with z hz
+      exact hz.2.2.trans_lt ((EReal.coe_lt_coe_iff.mpr hgap).trans hrb)
   constructor
   · intro hall
-    apply (hresult Θ hΘ hbΘ hzero ?_).1
+    apply hreg
     intro k hk
-    exact hall (1/(k:ℝ)) (by positivity)
-  · intro hdiv
-    exact (hresult Θ hΘ hbΘ hzero hdiv).1
+    exact hall (1 / (k : ℝ)) (by positivity)
+  · exact hreg
 
 
 

@@ -38,8 +38,8 @@ open scoped Topology
 
 namespace PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Singular
 
-/-- The fixed shrink, its receiver equality, and its compact containment (; (manuscript,
-`full:singular-smoothing`)). -/
+/-- For p < 2 and receiver fraction θ in (0, 1), choose the intermediate radius with the specified
+receiver identity, compact containment and correction factor. -/
 theorem intermediate_radius_and_correction_factor
     (n : ℕ) (p : PParabolic.Exponent) (_hp : p.val < 2)
     (θ : ℝ) (hθ0 : 0 < θ) (hθ1 : θ < 1) :
@@ -103,7 +103,7 @@ theorem intermediate_radius_and_correction_factor
     PParabolic.FunctionSpaces.quantitativePhysicalBall c (θ * R)
   rw [hreceiver]
 
-/-- (manuscript, `full:singular-smoothing`): one bounded-estimate constant controls every restart
+/-- One bounded-estimate constant controls every restart
 from a compact interior window, with the same solution, gradient, and physical top. -/
 theorem pointwise_smoothing_at_terminal_of_restart
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)

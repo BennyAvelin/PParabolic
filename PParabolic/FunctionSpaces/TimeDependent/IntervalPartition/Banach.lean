@@ -910,7 +910,7 @@ end Wiener.Evolution.IntervalPartition
 
 namespace PParabolic.FunctionSpaces.Internal.Evolution
 
-/-- (manuscript, `bridge:averaging-pairing`): Choose the
+/-- Choose the
 contractive finite-cell mean operators on every finite interval partition;
 for every finite exponent at least one, these operators converge strongly
 along every family whose mesh tends to zero. -/
@@ -925,7 +925,7 @@ along every family whose mesh tends to zero. -/
       (X := X) hbt q hqfin).exists
 
 
-/-- (manuscript, `bridge:averaging-pairing`): The chosen
+/-- The chosen
 finite-cell mean family has norm at most one, agrees almost everywhere on
 each cell with the literal Bochner cell mean, and converges strongly for
 every finite partition family whose mesh tends to zero. -/

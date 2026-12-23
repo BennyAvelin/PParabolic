@@ -10,8 +10,7 @@ public import PParabolic.Equation.Analysis.AveragedSuperposition
 public import PParabolic.Analysis.BoundedSuperposition
 
 /-! Proof of the bounded-superposition convergence theorem
-`PParabolic.Analysis.memLp_and_tendsto_eLpNorm_superposition`; see
-(manuscript, `lem:e5-superposition`). -/
+`PParabolic.Analysis.memLp_and_tendsto_eLpNorm_superposition`. -/
 
 @[expose] public section
 noncomputable section
@@ -21,7 +20,7 @@ open scoped ENNReal Topology BigOperators
 namespace PParabolic.Internal.TierA
 
 /-- Assemble the bounded-superposition clauses to obtain the stated
-convergence; see (manuscript, `lem:e5-superposition`). -/
+convergence. -/
 theorem memLp_and_tendsto_eLpNorm_superposition
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     (f : X → ℝ → ℝ) (M : ℝ)

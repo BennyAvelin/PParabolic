@@ -1360,6 +1360,101 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_tail_actual_supre
           exact (congrArg (fun x : ℝ => (x : EReal)) hUm).ge
   
 
+/-- On the common reference cylinder `Q` the finite-maximum balayages `U_m` are superparabolic, increasing in `m` and
+between `0` and `a`, and their pointwise supremum equals `a` on a neighbourhood in `Q` of every complementary point
+with `|x| ≤ R₀` and `-2 s_N < t < 0`. Step 2 of the proof of `prop:necessity` for `p_c < p < 2`. -/
+theorem _root_.PParabolic.Boundary.Internal.Necessity.singular_fixed_tail_supremum_source {n : ℕ} (hn : 2 ≤ n)
+    (p : PParabolic.Exponent) (hpc : 2 * (n : ℝ) / ((n : ℝ)+1) < p.val) (hp2 : p.val < 2)
+    (Θ : Set (PParabolic.Space n × ℝ)) (N : ℕ) (R0 R b c a : ℝ) (hR0 : 0 < R0) (hR : R0 < R) (hbc : b < c) (ha : 0 < a)
+    (ψ : ℕ → PParabolic.Space n × ℝ → ℝ)
+    (hψ : ∀ i, ContDiff ℝ (⊤ : ℕ∞) (ψ i) ∧ HasCompactSupport (ψ i) ∧
+      tsupport (ψ i) ⊆ PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c ∩
+        {z : PParabolic.Space n × ℝ | z.2 < 0} ∧
+      (∀ z, 0 ≤ ψ i z ∧ ψ i z ≤ a) ∧
+      ∃ V : Set (PParabolic.Space n × ℝ), IsOpen V ∧
+        Θᶜ ∩ ({x : PParabolic.Space n | PParabolic.spatialLength x ≤ R0} ×ˢ
+          Icc (-4*PParabolic.Capacity.Necessity.dyadicTime ((N+i:ℕ):ℤ)) (-2*PParabolic.Capacity.Necessity.dyadicTime ((N+i:ℕ):ℤ))) ⊆ V ∧
+        ∀ z ∈ V, ψ i z = a) :
+    let Q := PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b c
+    let U : ℕ → PParabolic.Space n × ℝ → ℝ := fun m z =>
+      (PParabolic.boundedBalayage p Q
+        (fun y => (Finset.Icc 0 m).sup' ⟨0,Finset.mem_Icc.mpr ⟨le_rfl,Nat.zero_le m⟩⟩ (fun i => ψ i y)) a z).toReal
+    let Ulim : PParabolic.Space n × ℝ → EReal := fun z => ⨆ m : ℕ, (U m z : EReal)
+    (∀ m, PParabolic.IsSuperparabolic p Q (fun z => (U m z : EReal))) ∧
+    (∀ m z, z ∈ Q → U m z ≤ U (m+1) z) ∧
+    (∀ m z, z ∈ Q → 0 ≤ U m z ∧ U m z ≤ a) ∧
+    ∀ x, x ∉ Θ → PParabolic.spatialLength x.1 ≤ R0 →
+      -2 * PParabolic.Capacity.Necessity.dyadicTime (N : ℤ) < x.2 → x.2 < 0 →
+      ∃ W : Set (PParabolic.Space n × ℝ), IsOpen W ∧ x ∈ W ∧ W ⊆ Q ∧
+        ∀ y ∈ W, Ulim y = (a : EReal) := by
+  classical
+  intro Q U Ulim
+  have hQ : IsOpen Q := (PParabolic.Analysis.isOpen_euclideanBall R).prod isOpen_Ioo
+  have hbounds (i : ℕ) (z : PParabolic.Space n × ℝ) : 0 ≤ ψ i z ∧ ψ i z ≤ a :=
+    (hψ i).2.2.2.1 z
+  have hstep := generic_bounded_reduction_step2_source hn p (Or.inl ⟨hpc, hp2⟩)
+    Q hQ 0 a ha.le ψ hbounds
+  dsimp only at hstep
+  let ψmax (m : ℕ) (z : PParabolic.Space n × ℝ) :=
+    (Finset.Icc 0 m).sup' ⟨0, Finset.mem_Icc.mpr ⟨le_rfl, Nat.zero_le m⟩⟩ (fun i => ψ i z)
+  have hsuper (m : ℕ) : PParabolic.IsSuperparabolic p Q (fun z => (U m z : EReal)) := by
+    have hmaxBounds (z : PParabolic.Space n × ℝ) : 0 ≤ ψmax m z ∧ ψmax m z ≤ a := by
+      have hzero : 0 ∈ Finset.Icc (0 : ℕ) m :=
+        Finset.mem_Icc.mpr ⟨le_rfl, Nat.zero_le m⟩
+      change 0 ≤ (Finset.Icc 0 m).sup' ⟨0, hzero⟩ (fun i => ψ i z) ∧
+        (Finset.Icc 0 m).sup' ⟨0, hzero⟩ (fun i => ψ i z) ≤ a
+      exact ⟨(hbounds 0 z).1.trans (Finset.le_sup' (fun i => ψ i z) hzero),
+        (Finset.sup'_le_iff ⟨0, hzero⟩ _).2 (fun i _ => (hbounds i z).2)⟩
+    have hbal := (PParabolic.Capacity.Internal.Legacy.Comparison.bounded_reduction_envelope_source
+      hn p (Or.inl ⟨hpc, hp2⟩) Q hQ a ha.le (ψmax m) (fun z _ => hmaxBounds z)).1
+    apply superparabolic_congr_on_source hbal
+    intro z hz
+    simpa only [U, ψmax, Nat.zero_add] using (hstep.2.2.2.2.2.1 m z hz).symm
+  refine ⟨hsuper, ?_, ?_, ?_⟩
+  · simpa only [U, Nat.zero_add] using hstep.2.2.2.1
+  · simpa only [U, Nat.zero_add] using hstep.2.2.2.2.1
+  · intro x hxΘ hxR ht ht0
+    obtain ⟨j, hj, hxj⟩ :=
+      PParabolic.Boundary.Internal.Necessity.necessity_complement_dyadic_tail_cover
+        Θ R0 N x hxΘ hxR ht ht0
+    obtain ⟨V, hV, hbandV, hψV⟩ := (hψ (j - N)).2.2.2.2
+    have hindex : N + (j - N) = j := Nat.add_sub_of_le hj
+    have hxV : x ∈ V := hbandV (by simpa only [hindex] using hxj)
+    have hVQ : V ⊆ Q := by
+      intro y hy
+      have hySupport : y ∈ tsupport (ψ (j - N)) := subset_closure (by
+        change ψ (j - N) y ≠ 0
+        rw [hψV y hy]
+        exact ne_of_gt ha)
+      exact ((hψ (j - N)).2.2.1 hySupport).1
+    have hfamily (i : ℕ) (_ : 0 ≤ i) :
+        ContDiff ℝ (⊤ : ℕ∞) (ψ i) ∧ HasCompactSupport (ψ i) ∧
+          tsupport (ψ i) ⊆ Q ∩ {y : PParabolic.Space n × ℝ | y.2 < 0} ∧
+          ∀ y, 0 ≤ ψ i y ∧ ψ i y ≤ a :=
+      ⟨(hψ i).1, (hψ i).2.1, (hψ i).2.2.1, hbounds i⟩
+    have hidentity :=
+      PParabolic.Boundary.Internal.Necessity.singular_tail_finite_max_ball_source_identity
+        hn p hpc hp2 R b c a (hR0.trans hR) hbc ha 0 ψ hfamily
+    dsimp only at hidentity
+    have hcontact (m : ℕ) (hm : j - N ≤ m) (y : PParabolic.Space n × ℝ) (hy : y ∈ V ∩ Q) :
+        U m y = a := by
+      obtain ⟨v, _, _, hvBounds, _, _, _, _, _, _, _, _, _, _, hvId⟩ :=
+        hidentity ⟨m, Nat.zero_le m⟩
+      have hmem : j - N ∈ Finset.Icc 0 m :=
+        Finset.mem_Icc.mpr ⟨Nat.zero_le _, hm⟩
+      have hmax : a ≤ ψmax m y := by
+        rw [← hψV y hy.1]
+        exact Finset.le_sup' (fun i => ψ i y) hmem
+      have hyClosed : y ∈ closure (PParabolic.euclideanBall R) ×ˢ Icc b c :=
+        ⟨subset_closure hy.2.1, hy.2.2.1.le, hy.2.2.2.le⟩
+      have hv := hvBounds y hyClosed
+      exact (hvId y hy.2).trans (le_antisymm hv.2.1 (hmax.trans hv.2.2))
+    refine ⟨V ∩ Q, hV.inter hQ, ⟨hxV, hVQ hxV⟩, inter_subset_right, ?_⟩
+    intro y hy
+    apply le_antisymm
+    · simpa only [Ulim, U, Nat.zero_add] using (hstep.2.1 y hy.2).2
+    · exact le_iSup_of_le (j - N) (EReal.coe_le_coe_iff.mpr (hcontact (j - N) le_rfl y hy).ge)
+
 /-- The selected finite-max potentials have interior low-value points approaching the origin. -/
 private theorem singular_tail_selected_interior_sequence {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hpc : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (hp2 : p.val < 2) :

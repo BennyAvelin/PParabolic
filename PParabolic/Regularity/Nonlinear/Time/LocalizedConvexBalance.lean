@@ -81,8 +81,9 @@ private theorem primitive_interval_integral {δ τ : ℝ}
         (real_lift_coe g r).symm
     _ = _ := PParabolic.FunctionSpaces.Internal.Evolution.integral_timeSliceMeasure_comp (initialTime hδτ) s s.property.1 _
 
-/-- (manuscript, `bridge:localized-chain-rule`). The weak scalar identity supplied by determines the
-primitive at every closed time. Integration by parts with the actual collar from gives the
+/-- For p > 2 and dimension at least one on a bounded open base, the weak scalar identity for the
+Sobolev profile and dual time derivative determines the localized primitive at every closed time
+for the smooth cutoff and C² primitive. Integration by parts with the C¹ time collar gives the
 weighted identity with both endpoint primitives. -/
 theorem primitiveEnergy_eq_add_integral_and_weighted_balance {n : ℕ} (p : Exponent) (hp2 : 2 < p.val) (hn : 1 ≤ n)
     {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)

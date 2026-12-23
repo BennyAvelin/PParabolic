@@ -29,14 +29,14 @@ open scoped ENNReal Topology
 
 namespace PParabolic.FunctionSpaces.Internal.Evolution
 
-/-- (manuscript, `bridge:averaging-pairing`): The raw product
+/-- The raw product
 mean on one cell, written using the literal time-section integral. -/
 def intervalAverageCellMean {n : ℕ} {b T : ℝ} (s t : FunctionSpaces.Evolution.ClosedTime b T)
     (f : Space n × FunctionSpaces.Evolution.Time b T → HilbertVec n)
     (x : Space n) : HilbertVec n :=
   (t.val - s.val)⁻¹ • ∫ τ, f (x, τ) ∂FunctionSpaces.Evolution.timeSliceMeasure s t
 
-/-- (manuscript, `bridge:averaging-pairing`): The raw product
+/-- The raw product
 mean for a finite arbitrary endpoint partition. -/
 def intervalAverageProductProfile {n : ℕ} {b T : ℝ} (N : ℕ)
     (c : Fin (N + 1) → FunctionSpaces.Evolution.ClosedTime b T)
@@ -576,7 +576,7 @@ private theorem raw_average_identification {n : ℕ} (r : Exponent)
     ‖rawLp - hf.toLp f‖ = ‖e (rawLp - hf.toLp f)‖ := by rw [e.norm_map]
     _ = ‖avgB - e (hf.toLp f)‖ := by rw [map_sub, hclass]
 
-/-- (manuscript, `bridge:averaging-pairing`): Raw arbitrary
+/-- Raw arbitrary
 finite-cell product means belong to both conjugate product-Lp classes, agree
 under product–Bochner isometries with the cell means of the time profiles, and
 preserve both difference norms. The same means satisfy the integrable

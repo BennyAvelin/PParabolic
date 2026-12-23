@@ -72,12 +72,11 @@ private theorem eqOn_zero_of_ae_eq_zero_on_open
   exact Measure.eqOn_open_of_ae_eq (hVP.trans hUzero) hP
     (hV.mono inter_subset_left) continuousOn_const
 
-/-- ((manuscript, `full:degenerate-continuity`) and ` 360-364, 382, 394-398`). Supplied continuous
+/-- Supplied continuous
 representatives of one a.e. function agree pointwise on open overlaps. On an open domain, a
 supplied closed-interval a.e. bound transfers to the same representative pointwise; the same
 principle gives pointwise zero on any open past subset. The theorem is independent of the PDE
-and preserves the supplied representatives.
--/
+and preserves the supplied representatives. -/
 theorem eqOn_overlap_and_bounds_of_continuous_representatives {n : ℕ} :
     (∀ (Oi Oj : Set (PParabolic.Space n × ℝ))
         (U Vi Vj : PParabolic.Space n × ℝ → ℝ),

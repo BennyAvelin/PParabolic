@@ -1856,8 +1856,9 @@ private theorem extended_negative_power_antitone (p : ℝ) (hp : 2 < p) {x y : �
   rw [show 2-p = -(p-2) by ring,ENNReal.rpow_neg,ENNReal.rpow_neg]
   exact ENNReal.inv_le_inv.mpr (ENNReal.rpow_le_rpow hxy (sub_pos.mpr hp).le)
 
-/-- Chebyshev for the literal extended negative moment, restricted to a donor
-set on which the separator is one. No positivity of u is silently assumed. -/
+/-- For p > 2 and almost-everywhere strongly measurable value and separator, Chebyshev bounds the
+sublevel measure on a set where the separator equals one, using the extended negative moment at
+a positive level. -/
 private theorem negative_moment_level_measure_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {u ψ : α → ℝ} {A : Set α} {p l : ℝ}
     (hp : 2 < p) (hl : 0 < l) (hu : AEStronglyMeasurable u μ)
@@ -1886,8 +1887,9 @@ private theorem negative_moment_level_identity (p D m : ℝ) (hp : 2 < p)
   rw [← Real.rpow_mul hb.le,show (-1/(p-2))*(2-p) = 1 by field_simp [(sub_pos.mpr hp).ne']; ring,
     Real.rpow_one]
 
-/-- The negative moment gives at least half the finite donor mass strictly
-above the Chebyshev level. The bound includes zero states via ENNReal powers. -/
+/-- For p > 2, a positive bound on the negative moment with an almost-everywhere strongly measurable
+value and separator gives an explicit level exceeded on at least half the set of positive finite
+measure where the separator equals one. -/
 private theorem negative_moment_half_mass {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {u ψ : α → ℝ} {A : Set α} {p D : ℝ}
     (hp : 2 < p) (hD : 0 < D) (hu : AEStronglyMeasurable u μ)
@@ -1925,7 +1927,7 @@ private theorem negative_moment_half_mass {α : Type*} [MeasurableSpace α]
   exact ENNReal.le_of_add_le_add_right (ENNReal.div_ne_top hAtop (by norm_num)) hh
 
 /-- Deterministic intrinsic decay below the Chebyshev level. The constants
-C,m are chosen before N, the elapsed time, the actual moment, and donor mass. -/
+C,m are chosen before N, the elapsed time, the actual moment, and mass of the initial slice. -/
 private theorem negative_moment_deterministic_threshold (p C m N q D A : ℝ)
     (hp : 2 < p) (hC : 0 < C) (hm : 0 < m) (hN : 0 < N)
     (hq : 0 ≤ q) (hD : 0 < D) (hmA : m ≤ A)
@@ -1962,8 +1964,8 @@ private theorem negative_moment_deterministic_threshold (p C m N q D A : ℝ)
     (div_nonpos_of_nonpos_of_nonneg (by norm_num) (sub_pos.mpr hp).le)
 
 /-- Discarding the favorable spatial term and removing the regularization is
-valid in the extended integral. This lemma keeps the actual moment limit
-instead of converting an infinite inverse moment into a real integral. -/
+valid in the extended integral. The inverse moment is the limit of the regularized moments
+in `ℝ≥0∞`. -/
 private theorem negative_moment_bound_of_regularized_bounds {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {u ψ : α → ℝ} {p : ℝ} {D : ℝ≥0∞}
     (hp : 2 < p) (hu : AEStronglyMeasurable u μ) (hψ : AEStronglyMeasurable ψ μ)
@@ -2034,9 +2036,10 @@ private theorem tendsto_regularized_negative_moment_right {α : Type*} [Measurab
   rw [heq] at ht
   exact ht
 
-/-- Assuming the donor set has measure at least `m` (`hmA`), its negative-moment
-bound `hmoment` holds, and the size bound `hbound` holds, one obtains a uniform
-threshold and a positive-volume lower-level set. -/
+/-- For p > 2 and almost-everywhere strongly measurable value and separator on a finite measure
+space, take a subset of measure at least m > 0 where the separator equals one. The bounded
+negative moment gives a fixed positive fraction of the ambient measure strictly above the
+intrinsic threshold. -/
 private theorem negative_moment_positive_fraction {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsFiniteMeasure μ] {u ψ : α → ℝ} {A : Set α}
     {p C m N q D : ℝ} (hp : 2 < p) (hC : 0 < C) (hm : 0 < m)
@@ -2235,8 +2238,8 @@ private theorem separator_factor_eq_capped (L r : ℝ) (hL : 0 < L) :
     show (2/L)*(L/2) = 1 by field_simp,
     show (2/L)*max (L-r) 0 = 2*max (L-r) 0/L by ring]
 
-/-- Pointwise bounds, donor plateau, and positive-state support of the actual
-source separator; no pointwise positivity of the source state is assumed. -/
+/-- For L > 0, the separator factor lies in the unit interval. It vanishes at levels at most L/2 and
+equals one at levels at least L. -/
 private theorem separator_factor_properties (L r : ℝ) (hL : 0 < L) :
     let f := 1-min 1 (2*max (L-r) 0/L)
     0 ≤ f ∧ f ≤ 1 ∧ (L ≤ r → f=1) ∧ (r ≤ L/2 → f=0) ∧ (f ≠ 0 → L/2 < r) := by
@@ -2983,7 +2986,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.l2_lebesgue
   intro r
   exact eLpNorm_mono_measure _ (Measure.restrict_mono hDE le_rfl)
 
-/-- There are structural constants for the intrinsic time and donor fraction
+/-- There are structural constants for the intrinsic time and fraction of the initial region above the level
 on the unit balls, with `cp` chosen before `δ`. -/
 private theorem exists_unit_positive_level_persistence {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ cp : ℝ, 0 < cp ∧ ∀ δ : ℝ, δ ∈ Ioo 0 1 →

@@ -23,7 +23,8 @@ public import PParabolic.Obstacle.Reduction.GlobalZeroTraceProfile
 public import PParabolic.Obstacle.Reduction.InitialZeroStrip
 public import PParabolic.Obstacle.Reduction.OffSupportReplacement
 
-/-! One real representative of the reference balayage satisfies the stated potential and boundary properties. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-! A single real representative realizes the weak and comparison properties, bounds, zero data,
+and off-support equation of the reference balayage. -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -104,8 +105,10 @@ private theorem c_balayage_pParabolic_congr_on {n : ℕ} (p : Exponent)
   refine ⟨hf.1.congr (fun z hz => (hfg z hz).symm),
     c_balayage_weakSolution_congr_on p U hU f g hf.2 hfg⟩
 
-/-- All the stated
-properties hold for one real representative of the literal balayage. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-- In dimension at least two and the Wiener exponent range, the real representative of the
+reference balayage is a nonnegative superparabolic function and weak supersolution, inherits the
+obstacle's upper bounds, has zero reference values and an initial zero strip, and is parabolic
+away from the support. -/
 theorem balayage_properties {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (D : ReferenceDomain n) (b : ℝ)
     (ψ : ObstacleDatum D b) :

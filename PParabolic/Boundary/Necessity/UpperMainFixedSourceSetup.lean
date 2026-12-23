@@ -275,7 +275,7 @@ private theorem upper_main_outer_neighborhood_family {n : ℕ} (hn : 2 ≤ n)
         (p.val.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
             (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p.val cd ⟨(x,t),hz⟩)) ∧
-    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       ∀ (T : PParabolic.IntrinsicData n p.val), T.scale = L → T.threshold = Cstar →
       ∀ (a R₀ : ℝ) (ha : 0 < a), 0 < R₀ →
       ∀ (q : ℕ → ℝ) (hq : ∀ j, 0 < q j),
@@ -628,7 +628,7 @@ private theorem upper_main_outer_neighborhood_family_allow_saturation {n : ℕ} 
         (p.val.val < 2 → ∀ x ∈ PParabolic.euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ PParabolic.Capacity.cylinder cd,
             (c₀*q : EReal) ≤ PParabolic.capacitaryPotential p.val cd ⟨(x,t),hz⟩)) ∧
-    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = 2*(4:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val) ∧ 0 < C ∧
+    ∃ B₀ : ℝ, 0 < B₀ ∧ ∃ C : ℝ, C = (2:ℝ)^(PParabolic.Capacity.Internal.Necessity.growthNu n p.val.val + 1) ∧ 0 < C ∧
       ∀ (T : PParabolic.IntrinsicData n p.val), T.scale = L → T.threshold = Cstar →
       ∀ (a R₀ : ℝ) (ha : 0 < a), 0 < R₀ →
       ∀ (q : ℕ → ℝ) (hq : ∀ j, 0 < q j),

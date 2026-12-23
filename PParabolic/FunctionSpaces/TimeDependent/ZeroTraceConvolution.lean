@@ -37,10 +37,8 @@ open scoped ENNReal Topology Convolution
 
 namespace PParabolic.FunctionSpaces.Evolution
 
-/-- The zero-trace-class profile convolved with a smooth compactly supported
-kernel is smooth as a Banach-valued function on the full time line. This
-ports the source lemma at `CompactPotentialSymmetricAdmissibility.lean:135` to
-an arbitrary open carrier. -/
+/-- On an open spatial domain, convolving an L^p zero-trace profile on the time ray with a smooth
+compactly supported kernel gives a smooth Banach-valued function on the full time line. -/
 private theorem zero_trace_kernel_profile_contDiff {n : ℕ}
     (p : Exponent) {D : Set (Space n)} (hD : IsOpen D) (b : ℝ)
     (w : ℝ → FunctionSpaces.ZeroTraceClass p hD)

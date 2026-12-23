@@ -109,7 +109,7 @@ def _root_.PParabolic.Existence.Internal.Existence.Rothe.c6JointFixedSource {n :
       ∀ (epsilon : ℝ) (he : 0 < epsilon) (N : ℕ) (hN : 1 ≤ N),
         PParabolic.Existence.Internal.Existence.Rothe.c6JointOutput d Gmap epsilon he N hN C
 
-/-- Turn the raw C6 Euler output into its joint flux representative. -/
+/-- Identify the Euler interpolant's flux as a joint space–time representative. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6JointOutput_of_raw {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
     (Gmap : d.X →L[ℝ] Lp (PParabolic.HilbertVec n) p.q (PParabolic.Existence.Rothe.productMeasure d))
     (hG : ∀ w : d.X,
@@ -168,7 +168,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6JointOutput_of_ra
   exact ⟨u, barX, hatX, bN, dN, flux, err, hu, hbar, hhat, hb, hd, hjoint, herr,
     henergy, hdual, herror, htail⟩
 
-/-- Uniform joint C6 output follows from the fixed datum's production theorem. -/
+/-- The fixed-data Euler construction gives uniform bounds and a joint flux representative. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6JointFixedSource_from_production {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) : PParabolic.Existence.Internal.Existence.Rothe.c6JointFixedSource d := by
   obtain ⟨C, hC, hproduction⟩ := PParabolic.Existence.Internal.Existence.Rothe.c6EulerExistenceAndBounds d

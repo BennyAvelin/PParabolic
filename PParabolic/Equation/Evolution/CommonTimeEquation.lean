@@ -63,11 +63,10 @@ private theorem integral_zero_extend_dual_smul {b T : ℝ} {X : Type*}
   apply integral_congr_ae
   exact Eventually.of_forall fun t =>
     congrArg (fun z => ψ t.val • z) (zero_extend_dual_coe f t)
-/-- (manuscript, `supp:lem:test-limit`): Identify the residual as zero in the
+/-- Identify the residual as zero in the
 Bochner dual and use one full-measure time set for its physical equation against
 every spatial test. The proof uses the integrated identity and the Banach-valued
-fundamental lemma, without separability of the ambient dual.
--/
+fundamental lemma, without separability of the ambient dual. -/
 theorem ae_euler_equation_of_integral_equation
     {b T : ℝ} (_hbt : b < T)
     (d : Lp Vstar p.dual.q (timeMeasure b T))
@@ -609,10 +608,8 @@ private theorem integratedResidual_zero_of_supportedSmooth
     _ = (∫ t, d t w * ψ t.val ∂timeMeasure δ τ) +
         (∫ t, ψ t.val * hQ t ∂timeMeasure δ τ) := integral_add hDint hQmul
     _ = 0 := hPDEtime
-/-- (manuscript, `nproof:homogeneous-replacement`,
-`bridge:negative-part-membership`): The original time derivative and smooth
-spacetime equation annihilate the common integrated residual in the Dirichlet dual.
--/
+/-- The original time derivative and smooth
+spacetime equation annihilate the common integrated residual in the Dirichlet dual. -/
 theorem integral_homogeneous_residual_eq_zero
     (p : Exponent) (hp2 : 2 < p.val)
     {n : ℕ} (hn : 2 ≤ n)
@@ -736,11 +733,9 @@ private theorem integral_zeroExtendDual_smul {n : ℕ} {hn : 2 ≤ n} {p : Expon
   exact Eventually.of_forall fun t =>
     congrArg (fun z => ψ t.val • z) (zeroExtendDual_coe R0 t)
 
-/-- (manuscript, `nproof:homogeneous-replacement`), (manuscript,
-`bridge:weighted-power-test`): The Banach-valued distributional identity gives one
+/-- The Banach-valued distributional identity gives one
 full-measure time set on which the residual vanishes as a Dirichlet dual and hence
-on every Dirichlet test.
--/
+on every Dirichlet test. -/
 theorem ae_homogeneous_equation_of_integral_residual
     (p : Exponent)
     {n : ℕ} (hn : 2 ≤ n)

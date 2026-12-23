@@ -593,7 +593,7 @@ private theorem nonnegative_decomposition {b T : ℝ}
     intro x
     simp [ψ₁, ψ₂]
 
-/-- (manuscript, `bridge:localized-chain-rule`). On the original compactly supported tests, the
+/-- On the original compactly supported tests, the
 localized primitive has the distributional time derivative given by the original dual derivative
 paired with the canonical nonlinear zero-trace test. -/
 theorem integral_primitiveEnergy_mul_deriv_eq_neg {n : ℕ} (p : Exponent) (hp2 : 2 < p.val)

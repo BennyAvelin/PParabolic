@@ -480,7 +480,9 @@ private theorem time_left_into_energy_window (s T t : ℝ) (ht : t ∈ Ioo s T) 
   change 0 < h at hh
   constructor <;> linarith only [ht.2,hh,hsmall]
 
-/-- HX's initial/right trace is the literal source L2 Lebesgue slice. -/
+/-- For the bounded energy trace in dimension at least two, the right L² Lebesgue slice is the
+actual value at each time from the initial time up to the open terminal endpoint, restricted to
+a centered ball of positive radius below eight. -/
 theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.right_lebesgue_slice {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {s T : ℝ} {u : PParabolic.Space n × ℝ → ℝ} {G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n}
     (hu : PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace hn p s T u G) (R t : ℝ) (hR : 0 < R) (hR8 : R < 8)
@@ -493,7 +495,7 @@ theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Inter
     have ha := PParabolic.Regularity.Internal.LocalEnergy.Hot.right_average_of_strong_trace _ hs
     simpa only [PParabolic.FunctionSpaces.quantitativePhysicalBall,sub_zero,one_mul,Function.comp_apply] using ha
 
-/-- HX's interior/left trace is the literal source L2 Lebesgue slice. -/
+/-- The left trace at an interior time is the literal source L2 Lebesgue slice. -/
 theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.left_lebesgue_slice {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {s T : ℝ} {u : PParabolic.Space n × ℝ → ℝ} {G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n}
     (hu : PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace hn p s T u G) (R t : ℝ) (hR : 0 < R) (hR8 : R < 8)
@@ -506,9 +508,9 @@ theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Inter
     have ha := PParabolic.Regularity.Internal.LocalEnergy.Hot.right_average_of_strong_trace _ hs
     simpa only [PParabolic.FunctionSpaces.quantitativePhysicalBall,sub_zero,neg_one_mul,← sub_eq_add_neg,Function.comp_apply] using ha
 
-/-- Assuming a bounded energy trace on the original carrier, positive-level
-persistence holds on a centered unit donor using the prescribed initial trace
-and every later energy slice. -/
+/-- In dimension at least two and for p > 2, for bounded energy data and an initial fraction at
+least δ strictly above N > 0 on the centered unit ball, a fraction at least δ/8 strictly exceeds
+δ*N/8 at every time of the stated intrinsic window fitted in the energy interval. -/
 private theorem exists_centered_positive_level_persistence (n : ℕ) (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s T N δ : ℝ) (u : PParabolic.Space n × ℝ → ℝ)
@@ -567,8 +569,9 @@ private theorem exists_compact_radial_trace_buffer {n : ℕ} (D : Set (PParaboli
     intro z hz
     exact (hne ⟨z,subset_closure hz⟩).elim
 
-/-- The literal raw L2 trace restricts to every compact subregion, including
-translated donor balls. The measure is the actual restricted volume. -/
+/-- For bounded energy data in dimension at least two, the raw L² trace at any energy time before
+the terminal endpoint restricts to each precompact subregion with closure contained in the
+radius-eight ball. -/
 theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.l2_trace_on_compact {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {s T : ℝ} {u : PParabolic.Space n × ℝ → ℝ} {G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n}
     (hu : PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace hn p s T u G) (D : Set (PParabolic.Space n))
@@ -612,9 +615,10 @@ private theorem HasBoundedEnergyTrace.left_lebesgue_slice_on_compact
   simpa only [neg_one_mul,← sub_eq_add_neg,Function.comp_apply] using
     PParabolic.Regularity.Internal.LocalEnergy.Hot.right_average_of_strong_trace _ (hl.comp (time_left_into_energy_window s T t ht))
 
-/-- The positive-level persistence estimate on the original HX carrier:
-arbitrary translated donor ball, positive radius and height, prescribed energy
-time, structural constant, and EVERY later energy slice in the intrinsic window. -/
+/-- In dimension at least two and for p > 2, take bounded energy data on the radius-eight
+carrier and a translated ball whose double lies inside it. A fraction at least δ strictly above
+N > 0 on an admissible initial slice gives a fraction at least δ/8 strictly above δ*N/8 at every
+later time of the prescribed intrinsic window fitted in the energy interval. -/
 private theorem exists_positive_level_persistence_on_hot_carrier (n : ℕ) (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ (s T t r N δ : ℝ) (y : PParabolic.Space n)
@@ -802,7 +806,7 @@ private theorem HasBoundedEnergyTrace.exists_local_original_full_energy_witness
   · filter_upwards [hshare] with t ht
     exact ht.1.trans (hPraw (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)).symm
 
-/-- The literal HX dual derivative and Raw Sobolev data produce the complete
+/-- The literal dual derivative and Raw Sobolev data produce the complete
 source-energy witness. No solution equation, energy identity or strengthened
 regularity assumption is supplied as a premise. -/
 theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.local_source_energy_paths
@@ -944,7 +948,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.exists_negative_po
     · rw [(hNd x).deriv]
       simpa only [sub_neg_eq_add,add_comm ρ x] using h.2.2
 
-/-- The nonlinear primitive chain on the ORIGINAL raw HX values, including
+/-- The nonlinear primitive chain on the original raw values, including
 every closed endpoint. Full energy paths and nonlinear Dirichlet tests are
 constructed internally; neither is an additional source hypothesis. -/
 private theorem HasBoundedEnergyTrace.exists_local_primitive_time_identity
@@ -1013,7 +1017,7 @@ theorem _root_.PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Inter
       (ae_mono (Measure.restrict_mono hsub le_rfl))
   exact (PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.lower_bound_every_slice_on_compact (hu := hu) D hDc hD8 s T 0 Ioo_subset_Ico_self hnon t ht)
 
-/-- The exact regularized negative-power time identity on the ORIGINAL HX
+/-- The exact regularized negative-power time identity on the original
 slices, for a compact C1 weight. Its test and physical gradient are constructed,
 and all endpoint energies and dual pairings are genuinely integrable. -/
 private theorem HasBoundedEnergyTrace.exists_negative_power_time_identity
@@ -1457,7 +1461,7 @@ private theorem HasBoundedEnergyTrace.local_dual_sign_of_original_witness
     d F he.2.1 hF hder hphys ψ hψ hnonneg htemp)
 
 /-- Construct both actual dual profiles and the complete Bochner-test sign
-from the original HX carrier. No derivative profile, flux profile, nonlinear
+from the original carrier. No derivative profile, flux profile, nonlinear
 test membership or supersolution estimate is supplied as an extra hypothesis. -/
 private theorem HasBoundedEnergyTrace.exists_local_dual_supersolution
     {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent} (hp : 2 < p.val) {s T : ℝ}
@@ -1739,7 +1743,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.integrable_negativ
   ring
 
 /-- Both literal physical densities are integrable on every original
-compact interior cylinder; the state and gradient are the raw HX fields. -/
+compact interior cylinder; the state and gradient are the raw fields. -/
 private theorem HasBoundedEnergyTrace.negative_power_physical_integrability
     {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent} {s T : ℝ}
     {u : PParabolic.Space n × ℝ → ℝ} {G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n}
@@ -1789,7 +1793,7 @@ private theorem HasBoundedEnergyTrace.negative_power_physical_integrability
       (ae_of_all _ (fun y => hφ0 y.1)) (ae_of_all _ (fun y => hφ1 y.1))⟩
 
 /-- Uniform-in-rho negative-power energy for actual compact smooth cutoffs
-on the ORIGINAL HX carrier. Constants precede all geometry and solution data.
+on the ORIGINAL carrier. Constants precede all geometry and solution data.
 The primitive is divided by p-2, matching the proved time chain exactly. -/
 private theorem exists_smooth_negative_power_energy_constant (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (hn : 2 ≤ n) (s T : ℝ)

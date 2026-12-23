@@ -146,9 +146,9 @@ theorem singular_translation_uniform_continuity {n : ℕ}
   · linarith
   · linarith
 
-/-- The literal continuation balayage of every continuous
-compactly supported obstacle has one real representative continuous on the
-whole continuation, including its contact set. (manuscript, `subsec:capacity-foundations`) (manuscript, `lem:penalty`) -/
+/-- In dimension at least two and the singular Wiener range, the continuation balayage of a
+continuous compactly supported obstacle has a real representative continuous on the whole
+continuation, including its contact set (forthcoming revision of arXiv:2610.26466, `lem:penalty`). -/
 theorem exists_continuousOn_eq_balayage_of_singular {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent)
     (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)

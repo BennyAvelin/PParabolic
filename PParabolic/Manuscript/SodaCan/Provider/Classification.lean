@@ -26,15 +26,14 @@ import PParabolic.Examples.SodaCan.StrictSingularEndpoint
 import PParabolic.Examples.SodaCan.Supercritical
 import PParabolic.Perron.Perron.SodaCanInterfaces
 
-/-! Provider for the frozen statement from arXiv:2610.06497v1,
-`thm:classification`, main.tex:253-263. -/
+/-! Theorem 1.1 in arXiv:2610.06497v1 classifies regularity for power soda-can domains. -/
 
 public section
 
 namespace PParabolic.Internal.SodaCan
 
-/-- The source's irregularity application for `2 < p < n` and `l < p`.
-This is the SC4 all-height theorem at the use site in v1:2018-2019. -/
+/-- For 2 < p < n and 0 < l < p, the all-height irregularity theorem supplies the irregular origin
+case of the classification on power soda-can domains of positive height. -/
 theorem classification_degenerate_below_application {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) (hpn : p.val < (n : ℝ))
     (l θ : ℝ) (hl : 0 < l) (hlp : l < p.val) (hθ : 0 < θ) :
@@ -50,8 +49,8 @@ theorem classification_degenerate_below_application {n : ℕ} (hn : 2 ≤ n)
     ⟨0, (PParabolic.Examples.sodaCan_geometry_all_parameters
       hn l θ hl hθ).2.2.2.2⟩).mpr hregular)
 
-/-- The exhaustive exponent, dimension and `l/p` partition in the proof of
-Theorem 1.1, with the frontier witness supplied by SC0. -/
+/-- In dimension at least two and for positive cusp exponent and height, the exponent, dimension and
+l/p partition in Theorem 1.1 characterizes regularity at the explicit frontier point. -/
 theorem classification_partition {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
     PParabolic.IsRegularBoundaryPoint p

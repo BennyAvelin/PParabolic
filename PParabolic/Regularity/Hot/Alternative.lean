@@ -144,7 +144,7 @@ private theorem hot_source_has_bounded_energy_trace {n : ℕ} (hn : 2 ≤ n) (p 
     · simpa only [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq, PParabolic.euclideanBall] using hm
     · simpa only [PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq, PParabolic.euclideanBall] using hlim'
 
-/-- Uniform positive-level persistence on the radius-two hot donor cylinder. -/
+/-- Uniform positive-level persistence on the radius-two hot-branch cylinder. -/
 private theorem exists_hot_ball_positive_level_persistence (n : ℕ) (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧

@@ -8,6 +8,7 @@ module
 public import PParabolic.Boundary.Selection.Charging
 public import PParabolic.Boundary.Selection.Greedy
 public import PParabolic.Analysis.Series.IntrinsicPower
+import PParabolic.Boundary.Selection.LargestIncrementSelection
 import Mathlib.Tactic
 namespace Wiener
 end Wiener
@@ -235,6 +236,39 @@ private theorem empty_selection (m : ℕ) (Λ : ℝ) (q r : ℕ → ℝ) :
     exact Fin.elim0 u
   · simp only [Finset.sum_empty, mul_zero, Fin.sum_univ_zero, le_refl]
 
+/-- The largest-increment selection in `lem:selection` uses one spacing above the prescribed
+bound with `Λ ^ p ≤ 2 ^ m` and the dyadic tail bound for the applicable exponent range. -/
+private theorem tail_uniform_spacing (p : ℝ) (hp_two : p ≠ 2) (Λ : ℝ) (hΛ : 1 < Λ) (B : ℤ) :
+    ∃ m : ℕ, 0 < m ∧ B < (m : ℤ) ∧ Λ ^ p ≤ (2 : ℝ) ^ (m : ℝ) ∧
+      (2 < p → Λ ^ (p / (p - 2)) * (∑' ℓ : ℕ, (2 : ℝ) ^ (-((ℓ + m : ℕ) : ℝ) / (p - 2))) ≤ 1) ∧
+      (p < 2 → Λ ^ (p / (2 - p)) * (∑' ℓ : ℕ, (2 : ℝ) ^ (-((ℓ + m : ℕ) : ℝ) / (2 - p))) ≤ 1) := by
+  have hΛpos : 0 < Λ := zero_lt_one.trans hΛ
+  by_cases hp2 : 2 < p
+  · have hd : 0 < p - 2 := sub_pos.mpr hp2
+    obtain ⟨m, hm, hB, _, htail⟩ :=
+      PParabolic.Analysis.Internal.Selection.exists_tail_spacing (p - 2) (Λ ^ (p / (p - 2)))
+        hd (Real.rpow_pos_of_pos hΛpos _) B
+    have hpow := PParabolic.Analysis.Internal.Selection.rpow_le_two_rpow_of_tail_spacing
+      (p - 2) p Λ hd hΛpos m htail
+    exact ⟨m, hm, hB, hpow, fun _ => htail, fun h => (lt_asymm hp2 h).elim⟩
+  · have hplt : p < 2 := lt_of_le_of_ne (le_of_not_gt hp2) hp_two
+    have hd : 0 < 2 - p := sub_pos.mpr hplt
+    obtain ⟨m, hm, hB, _, htail⟩ :=
+      PParabolic.Analysis.Internal.Selection.exists_tail_spacing (2 - p) (Λ ^ (p / (2 - p)))
+        hd (Real.rpow_pos_of_pos hΛpos _) B
+    have hpow := PParabolic.Analysis.Internal.Selection.rpow_le_two_rpow_of_tail_spacing
+      (2 - p) p Λ hd hΛpos m htail
+    exact ⟨m, hm, hB, hpow, fun h => (hp2 h).elim, fun _ => htail⟩
+
+/-- In `lem:selection`, charging the input total by `2m` times the selected total
+gives the retained fraction `1 / (2m)`. -/
+private theorem doubled_spacing_gain (m : ℕ) (hm : 0 < m) (total selected : ℝ)
+    (h : total ≤ 2 * (m : ℝ) * selected) :
+    (1 / (2 * (m : ℝ))) * total ≤ selected := by
+  have hmpos : 0 < (m : ℝ) := Nat.cast_pos.mpr hm
+  rw [one_div_mul_eq_div]
+  exact (div_le_iff₀ (mul_pos zero_lt_two hmpos)).2 (h.trans_eq (mul_comm _ selected))
+
 /-- For `p > 1`, `p ≠ 2`, and `Λ > 1`, one can choose a positive integer
 spacing larger than `lowerBound` that gives the stated selection for every
 finite input satisfying the positivity and scaling conditions, in both exponent
@@ -256,20 +290,21 @@ theorem _root_.PParabolic.exists_sparse_intrinsic_selection
             r (indices v) ≤ Λ⁻¹ * r (indices u)) ∧
           (1 / (2 * (m : ℝ))) * (∑ j ∈ I, q j) ≤
             ∑ k : Fin N, q (indices k) := by
-  obtain ⟨m, hm, hB, hdeg, hsing⟩ := Wiener.Selection.uniform_spacing p hp_two Λ hΛ lowerBound
+  obtain ⟨m, hm, hB, hpow, hdeg, hsing⟩ :=
+    Wiener.Selection.tail_uniform_spacing p hp_two Λ hΛ lowerBound
   refine ⟨m, hm, hB, ?_⟩
   intro a I q r hq hr hint
-  by_cases hI : I = ∅
-  · subst I
-    exact Wiener.Selection.empty_selection m Λ q r
-  · have hInonempty := Finset.nonempty_iff_ne_empty.mpr hI
-    by_cases hp2 : 2 < p
-    · obtain ⟨S, hSI, hnest, hgain⟩ := Wiener.Selection.degenerate_selection p Λ hp2 hΛ m hm (hdeg hp2) I q r
-        hInonempty (fun j hj => (hq j hj).1) hr hint
-      exact Wiener.Selection.enumerate_nested_selection m Λ I S q r hSI hnest hgain
-    · have hplt : p < 2 := lt_of_le_of_ne (le_of_not_gt hp2) hp_two
-      obtain ⟨S, hSI, hnest, hgain⟩ := Wiener.Selection.singular_selection p Λ hp hplt hΛ m hm (hsing hplt) I q r
-        hInonempty (fun j hj => (hq j hj).1) hr hint
-      exact Wiener.Selection.enumerate_nested_selection m Λ I S q r hSI hnest hgain
+  by_cases hp2 : 2 < p
+  · obtain ⟨S, hSI, hnest, hgain⟩ :=
+      PParabolic.Boundary.Internal.Selection.degenerate_largest_selection p Λ hp2 hΛ m hm
+        (hdeg hp2) hpow I q r (fun j hj => (hq j hj).1) hr hint
+    exact Wiener.Selection.enumerate_nested_selection m Λ I S q r hSI hnest
+      (Wiener.Selection.doubled_spacing_gain m hm _ _ hgain)
+  · have hplt : p < 2 := lt_of_le_of_ne (le_of_not_gt hp2) hp_two
+    obtain ⟨S, hSI, hnest, hgain⟩ :=
+      PParabolic.Boundary.Internal.Selection.singular_largest_selection p Λ hp hplt hΛ m hm
+        (hsing hplt) hpow I q r (fun j hj => (hq j hj).1) hr hint
+    exact Wiener.Selection.enumerate_nested_selection m Λ I S q r hSI hnest
+      (Wiener.Selection.doubled_spacing_gain m hm _ _ hgain)
 
 end Wiener.Selection

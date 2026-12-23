@@ -6,9 +6,15 @@ PParabolic formalizes results for the evolutionary $`p`$-Laplace equation
 u_t = \nabla\cdot(|\nabla u|^{p-2}\nabla u).
 ```
 
+The library also treats equations with measurable coefficients of the form
+
+```math
+u_t = \nabla\cdot\mathcal A(x,t,\nabla u).
+```
+
 The library develops weak space-time formulations, function spaces, solution construction, comparison and regularity estimates, superparabolic functions and their Riesz measures, obstacle potentials, capacities, Perron envelopes, and boundary criteria. See the [main results](THEOREMS.md) for the Wiener criteria, Perron resolutivity, geometric applications, the soda-can classification and barriers, and foundations. The [theorem and definition catalogue by area](theorems/README.md) records the public statements together with their source declarations and release audit status.
 
-The [references](REFERENCES.md) list the manuscript and works cited in the catalogue.
+The [references](REFERENCES.md) list the works cited in the catalogue. The p-Laplace results are cited from the posted [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1). The coefficient Wiener criteria and Perron resolutivity belong to the forthcoming revision of arXiv:2610.26466.
 
 ## How the areas fit together
 
@@ -29,6 +35,14 @@ Boundary collects regularity statements and the potential and intrinsic Wiener c
 ### Capacity
 
 Capacity defines finite-cylinder parabolic capacity, capacitary measures, intrinsic Wiener terms, and results about capacitary potentials. Its statements use the exponent range and the reference-domain and potential constructions. See [`PParabolic.parabolicCapacity`](theorems/Capacity.md#theorem-pparabolic-paraboliccapacity-ad8242dd), [`PParabolic.capacitaryPotential_isSuperparabolic`](theorems/Capacity.md#theorem-pparabolic-capacitarypotential-issuperparabolic-58e8726f), and [`PParabolic.capacitaryPotential_finiteUnion_saturation`](theorems/Boundary.md#theorem-pparabolic-capacitarypotential-finiteunion-saturation-5791df7b).
+
+### Coefficient
+
+Coefficient develops the Wiener criteria and Perron resolutivity for measurable coefficients. Under the Wiener structure assumptions, it constructs the unique height-bounded real compact potential and the unique real parabolic capacity. The capacity equals both the Riesz mass on the compact set and the supremum of admissible source masses. The existence and uniqueness theorems and the characterizations of the selected objects are in the [coefficient catalogue](theorems/Coefficient.md).
+
+For $`n\ge 2`$ and $`p\in(2n/(n+1),2)\cup(2,\infty)`$, the coefficient Wiener criteria characterize regularity at the origin by divergence of the potential, intrinsic, or capacity-difference series at every positive height. The last two also have reciprocal-integer height tests. See [`PParabolic.Coefficient.wienerCriterion`](theorems/Coefficient.md#theorem-pparabolic-coefficient-wienercriterion-f9f43b7c), [`PParabolic.Coefficient.wienerCriterion_intrinsic`](theorems/Coefficient.md#theorem-pparabolic-coefficient-wienercriterion-intrinsic-280af29b), and [`PParabolic.Coefficient.wienerCriterion_capacityDifference`](theorems/Coefficient.md#theorem-pparabolic-coefficient-wienercriterion-capacitydifference-f3a70292).
+
+For $`n\ge 1`$ and $`p\gt 1`$, the upper and lower Perron envelopes of continuous full-boundary data agree throughout a nonempty bounded open space-time domain under the resolutivity structure assumptions. The field can satisfy these assumptions globally or just on the domain. See [`PParabolic.Coefficient.isResolutive`](theorems/Coefficient.md#theorem-pparabolic-coefficient-isresolutive-a7c60762) and [`PParabolic.Coefficient.isResolutive_of_local`](theorems/Coefficient.md#theorem-pparabolic-coefficient-isresolutive-of-local-274818f7).
 
 ### Comparison
 
@@ -88,4 +102,4 @@ Wiener-related constructions define the potential and intrinsic series and prove
 
 ## Importing the library
 
-Use `import PParabolic` for the full public module organization. An application can instead import an area root such as `PParabolic.Equation`, `PParabolic.FunctionSpaces`, `PParabolic.Capacity`, `PParabolic.Perron`, or `PParabolic.Boundary`. The root module [`PParabolic.lean`](../PParabolic.lean) lists the assembled imports.
+Use `import PParabolic` for the full public module organization. An application can instead import an area root such as `PParabolic.Equation`, `PParabolic.FunctionSpaces`, `PParabolic.Capacity`, `PParabolic.Perron`, `PParabolic.Boundary`, or `PParabolic.Coefficient`. The root module [`PParabolic.lean`](../PParabolic.lean) lists the assembled imports.

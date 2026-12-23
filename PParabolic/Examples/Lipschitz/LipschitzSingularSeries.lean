@@ -32,8 +32,8 @@ namespace Wiener.Examples
 open Wiener Wiener.PotentialTheory Wiener.Sufficiency Wiener.Selection Set MeasureTheory
 open scoped ENNReal Topology BigOperators
 
-/-- Singular graph barriers in the two exponent cases give a fixed positive
-increment whose Wiener terms have a positive tail lower bound.
+/-- Singular graph barriers give one fixed positive increment `q ≤ η_σ a` for every
+exponent `1 / p ≤ γ ≤ 1`, and its Wiener terms have a positive tail lower bound.
 -/
 private theorem lipschitz_singular_omega
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
@@ -91,68 +91,21 @@ private theorem lipschitz_singular_omega
     cases hthreshold
     rfl
   have hneq2 : p.val ≠ 2 := ne_of_lt hp.2
-  by_cases hsuper : 1 / p.val < gamma
-  · have hcase := PParabolic.Examples.Internal.Examples.lipschitz_singular_q_supercritical hn p hp Θ O hO
-      rho duration M gamma hrho hduration hM hsuper hgamma1 f hf0 hmod hgraph
-      Cstar hCstar a ha
-    dsimp only at hcase
-    obtain ⟨hq, jbase, hgeometry⟩ := hcase
-    let q : ℝ := eta * a
-    let j₀ : ℕ := max jbase 1
-    have hqeta : q ≤ PParabolic.Examples.Internal.Examples.g_ball_band_eta_sigma p.val sigma T.threshold hn hpc
-        hpn hsigma hsigma1 T.threshold_pos * a := by
-      dsimp [q]
-      rw [hetaThreshold]
-    have hgeoTail : ∀ j : ℕ, j₀ ≤ j → ∃ y : PParabolic.Space n,
-        closure (PParabolic.Examples.euclideanBallAt y (sigma * PParabolic.intrinsicRadius p j q hq)) ⊆
-          PParabolic.euclideanBall (PParabolic.intrinsicRadius p j q hq) ∧
-        closure (PParabolic.Examples.euclideanBallAt y (sigma * PParabolic.intrinsicRadius p j q hq)) ×ˢ
-          Icc (-4 * PParabolic.intrinsicTime j) (-2 * PParabolic.intrinsicTime j) ⊆ PParabolic.intrinsicTestSet T j q hq := by
-      intro j hj
-      have hjbase : jbase ≤ j := le_trans (le_max_left _ _) hj
-      have hgeom := hgeometry T hT hthreshold j hjbase
-      let y : PParabolic.Space n := (-(PParabolic.intrinsicRadius p j q hq / 2)) • O (PParabolic.Examples.Internal.Examples.graphLastUnit hn)
-      exact ⟨y, hgeom.2.2.2.1, hgeom.2.2.2.2⟩
-    have hj₀ : 1 ≤ j₀ := le_max_right _ _
-    have hfixed := PParabolic.Examples.Internal.Examples.BallBand.singular_ratio_fixed_q_divergence hn p hp.1 hpn hneq2 sigma hsigma hsigma1 T a ha q hq hqeta
-      j₀ hj₀ hgeoTail
-    refine ⟨q, ?_, ?_, j₀, ?_⟩
-    · dsimp [q]
-      exact mul_pos heta ha
-    · dsimp [q]
-      rfl
-    · simpa only using hfixed
-  · have hgammaEq : gamma = 1 / p.val := by
-      apply le_antisymm
-      · exact le_of_not_gt hsuper
-      · exact hgamma
-    have hmodCritical : PParabolic.Examples.Internal.Examples.lipschitzGraphModulus rho duration M (1 / p.val) f := by
-      simpa [hgammaEq] using hmod
-    have hcase := PParabolic.Examples.Internal.Examples.lipschitz_singular_q_critical hn p hp M hM Cstar hCstar a ha
-    dsimp only at hcase
-    obtain ⟨q, hq, hqetaCstar, _hsmall, hgraphGeometry⟩ := hcase
-    obtain ⟨jbase, hgeometry⟩ := hgraphGeometry Θ O hO rho duration
-      hrho hduration f hf0 hmodCritical hgraph
-    let j₀ : ℕ := max jbase 1
-    have hqeta : q ≤ PParabolic.Examples.Internal.Examples.g_ball_band_eta_sigma p.val sigma T.threshold hn hpc
-        hpn hsigma hsigma1 T.threshold_pos * a := by
-      calc
-        q ≤ eta * a := hqetaCstar
-        _ = _ := by rw [hetaThreshold]
-    have hgeoTail : ∀ j : ℕ, j₀ ≤ j → ∃ y : PParabolic.Space n,
-        closure (PParabolic.Examples.euclideanBallAt y (sigma * PParabolic.intrinsicRadius p j q hq)) ⊆
-          PParabolic.euclideanBall (PParabolic.intrinsicRadius p j q hq) ∧
-        closure (PParabolic.Examples.euclideanBallAt y (sigma * PParabolic.intrinsicRadius p j q hq)) ×ˢ
-          Icc (-4 * PParabolic.intrinsicTime j) (-2 * PParabolic.intrinsicTime j) ⊆ PParabolic.intrinsicTestSet T j q hq := by
-      intro j hj
-      have hjbase : jbase ≤ j := le_trans (le_max_left _ _) hj
-      have hgeom := hgeometry T hT hthreshold j hjbase
-      let y : PParabolic.Space n := (-(PParabolic.intrinsicRadius p j q hq / 2)) • O (PParabolic.Examples.Internal.Examples.graphLastUnit hn)
-      exact ⟨y, hgeom.1, hgeom.2⟩
-    have hj₀ : 1 ≤ j₀ := le_max_right _ _
-    have hfixed := PParabolic.Examples.Internal.Examples.BallBand.singular_ratio_fixed_q_divergence hn p hp.1 hpn hneq2 sigma hsigma hsigma1 T a ha q hq hqeta
-      j₀ hj₀ hgeoTail
-    exact ⟨q, hq, by simpa [eta] using hqetaCstar, j₀, hfixed⟩
+  obtain ⟨q, hq, hqetaCstar, hsmall⟩ :=
+    PParabolic.Examples.Internal.Lipschitz.lipschitz_singular_exists_fixed_q
+      p hp.2 M gamma (eta * a) hM (mul_pos heta ha)
+  obtain ⟨j₀, hj₀, htail⟩ :=
+    PParabolic.Examples.Internal.Lipschitz.lipschitz_singular_tail_conductor
+      hn p hp Θ O hO rho duration M gamma hrho hduration hM hgamma hgamma1
+      f hf0 hmod hgraph q hq hsmall
+  have hqeta : q ≤ PParabolic.Examples.Internal.Examples.g_ball_band_eta_sigma p.val sigma
+      T.threshold hn hpc hpn hsigma hsigma1 T.threshold_pos * a := by
+    rw [← hetaThreshold]
+    exact hqetaCstar
+  have hfixed :=
+    PParabolic.Examples.Internal.Examples.BallBand.singular_ratio_fixed_q_divergence
+      hn p hp.1 hpn hneq2 sigma hsigma hsigma1 T a ha q hq hqeta j₀ hj₀ (htail T hT)
+  exact ⟨q, hq, hqetaCstar, j₀, hfixed⟩
 
 /-- A singular-range graph with intrinsic or better time regularity is Perron
 regular by the intrinsic Wiener criterion and the singular series bound.

@@ -495,14 +495,11 @@ private theorem continuation_time_slice_floor_core
     χB x * (k s.val * χ s.val) = k s.val * (χB x * χ s.val) := by ring
     _ ≤ k s.val * r s x := mul_le_mul_of_nonneg_left hs (timeKernel_nonneg ε _)
 
-/-- Source
-
-For the actual reflected value, its given ray obstacle order and its full-line
-nonnegative value class imply the required order on every fixed box slice.
-The supplied jointly measurable representative, its slice identification,
-and the scalar convolution formula then give the stated floor for every
-smoothing width, box, and time.
--/
+/-- For the reflected value, its given ray obstacle order and its full-line nonnegative value
+class imply the required order on every fixed box slice. The supplied jointly measurable
+representative, its slice identification, and the scalar convolution formula then give the
+stated floor for every supplied smoothing index, every box, every time, and almost every spatial
+point, in that order. -/
 theorem continuation_box_slice_floor_le_time_smoothed_value
     {n m : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b a c : ℝ)

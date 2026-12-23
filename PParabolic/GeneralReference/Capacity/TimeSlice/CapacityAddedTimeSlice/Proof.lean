@@ -59,7 +59,7 @@ private theorem cAddedSliceCapacityDatum_ext {n : ℕ}
           cases hK
           rfl
 
-/-- The mixed mass jump gives the exact added-slice capacity identity. (manuscript, `lem:capacity-time-slice`) -/
+/-- The mixed mass jump gives the exact added-slice capacity identity. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem capacity_added_time_slice {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p) (d : GeneralReference.CapacityDatum n)
     (T : ℝ) (hT : T ∈ Ioo d.bottom d.top)

@@ -22,7 +22,7 @@ open scoped ContDiff Topology
 namespace PParabolic.Internal.TierE
 
 /-- 
-(manuscript, `def:wiener`, `sec:g-examples`, `sec:g-rough-sec`, `def:elliptic-capacity`, `thm:main`):
+(manuscript, `def:wiener`, `sec:g-examples`, `sec:g-rough-sec`, `def:elliptic-capacity`, `cor:intrinsic-wiener-intro`):
 non-summability of the fixed stationary intrinsic series implies
 non-summability of the elliptic Wiener density. -/
 theorem stationary_reverse_transfer

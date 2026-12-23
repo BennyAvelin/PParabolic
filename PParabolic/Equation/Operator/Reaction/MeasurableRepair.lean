@@ -402,11 +402,10 @@ private theorem dyadicInterpolation_joint_measurable {X : Type*} [MeasurableSpac
     · exact (hh _).comp measurable_fst
     · exact hinner
 
-/-- (manuscript, `supp:lem:reaction-repair`): Construct an original-base measurable
+/-- Construct an original-base measurable
 repair from finitely many dyadic interpolants, retaining the common full set,
 simultaneous scalar equality, continuous antitone sections, and the `max M 0` bound
-even when `M` is negative.
--/
+even when `M` is negative. -/
 theorem exists_measurable_antitone_repair {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     (g : X → ℝ → ℝ) (M : ℝ)
     (hm : ∀ r : ℝ, AEStronglyMeasurable (fun x => g x r) μ)

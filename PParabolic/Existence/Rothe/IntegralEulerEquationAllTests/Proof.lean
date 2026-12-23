@@ -26,8 +26,8 @@ local notation "Vstar" => StrongDual ℝ V
 
 namespace PParabolic.Internal.TierA
 
-/-- `integral_euler_equation_all_tests`, (manuscript, `supp:lem:cell-testing`): assemble the exact
-all-tests identity -/
+/-- In dimension at least two on a slab over a bounded open base, the finite Euler identities for
+every spatial Dirichlet test give the exact integrated identity for every Bochner L^p test. -/
 theorem integral_euler_equation_all_tests
     {b T : ℝ} (hbt : b < T) {N : ℕ} (hN : 0 < N)
     (d : Fin N → Vstar)

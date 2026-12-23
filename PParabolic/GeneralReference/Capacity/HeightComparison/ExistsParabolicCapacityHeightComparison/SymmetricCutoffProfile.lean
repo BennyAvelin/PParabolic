@@ -214,8 +214,8 @@ private theorem actual_symmetric_double_bounds {n : ℕ}
   · simpa only [P, PParabolic.GeneralReference.compactBalayageToReal, Cκ, f, Set.indicator_apply,
       mem_Ioi] using hJbound
 
-/-- For the supplied raw potential profile, symmetric time kernel, and compact
-cutoff, construct the complete finite-slab cutoff profile needed by U1. -/
+/-- For the supplied raw potential profile, symmetric time kernel and compact cutoff, construct
+the smoothed value and gradient and identify the time derivative of the cutoff value on the slab. -/
 theorem symmetric_cutoff_profile {n N : ℕ}
     (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val)
     (d : GeneralReference.CapacityDatum n)

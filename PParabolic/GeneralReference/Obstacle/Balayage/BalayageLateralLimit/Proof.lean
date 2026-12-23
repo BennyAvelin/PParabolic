@@ -19,7 +19,8 @@ public import PParabolic.GeneralReference.Balayage
 public import PParabolic.Obstacle.Reduction.ContinuousEnvelope
 public import PParabolic.Obstacle.Reduction.StationaryCapComparison
 
-/-! The real representative of the reference balayage has zero lateral limits on the positive-time boundary. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-! The real representative of the reference balayage tends to zero at positive-time lateral
+boundary points. -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -96,8 +97,8 @@ private theorem c_lateral_stationary_cap_boundary_collar {n : ℕ}
     change ((min a (c * v x) : ℝ) : EReal) < (ε : EReal)
     exact_mod_cast hminSmall
 
-/-- The literal balayage has one real
-representative with zero lateral limits on the positive-time lateral boundary. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-- In dimension at least two and the Wiener exponent range, one real representative of the
+reference balayage tends to zero at every positive-time lateral boundary point. -/
 theorem balayage_lateral_limit {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     (hp : IsWienerExponent n p) (D : ReferenceDomain n) (b : ℝ)
     (ψ : ObstacleDatum D b) :

@@ -911,8 +911,6 @@ private theorem continuation_cutoff_dual_value_memLp
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hdata.2.1 t).1]
   exact mul_le_of_le_one_left (norm_nonneg _) (hdata.2.1 t).2
 
--- The repeated Bochner `Lp` triangle type below exceeds the default heartbeat
--- budget during definitional equality; the proof remains below 400000.
 
 private theorem cutoff_eLpNorm_add_le
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]

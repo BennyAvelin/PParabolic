@@ -30,8 +30,11 @@ noncomputable section
 
 namespace PParabolic.Internal.TierC
 
-/-- Restrict the fixed finite potential and use
-one real representative of the compact-obstacle balayage on the continuation. (manuscript, `def:reduction`) (manuscript, `subsec:capacity-foundations`) -/
+/-- In dimension at least two and the Wiener exponent range, the finite-cylinder potential is the
+restriction of the compact-obstacle balayage on the continuation (forthcoming revision of arXiv:2610.26466,
+`def:reduction`, `subsec:capacity-foundations`). One real representative on the continuation
+takes values between zero and the obstacle height, has zero reference values and solves the
+homogeneous equation off the compact set and after the top time. -/
 theorem capacitaryPotential_restriction_and_continuation {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)
     (d : PParabolic.GeneralReference.CapacityDatum n) :

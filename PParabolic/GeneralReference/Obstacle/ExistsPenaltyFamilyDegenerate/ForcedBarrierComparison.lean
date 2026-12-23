@@ -231,9 +231,10 @@ private theorem actual_solution_to_clipped {n : ℕ} (hn : 2 ≤ n)
   simp [PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty,
     max_eq_left hx]
 
-/-- The fixed general-domain penalty
-paths are bounded above by one stationary Poisson cap for each index on every
-finite horizon, and one common initial strip is zero almost everywhere. (manuscript, `lem:penalty`) (manuscript, `full:thm:degenerate-continuity`) -/
+/-- In dimension at least two and the Wiener exponent range, a measurable nonnegative bounded
+obstacle supported compactly inside the reference continuation admits coherent penalty paths
+with a common initial almost-everywhere zero strip and one stationary Poisson cap per index
+bounding the values almost everywhere on every finite horizon. -/
 theorem forced_barrier_comparison {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hpW : PParabolic.IsWienerExponent n p)
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b a : ℝ) (ha : 0 ≤ a)

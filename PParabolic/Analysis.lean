@@ -68,6 +68,7 @@ public import PParabolic.Analysis.HausdorffSphere.SphereCones
 public import PParabolic.Analysis.HausdorffSphere.SurfaceMeasure
 public import PParabolic.Analysis.HausdorffSphere.Tangency
 public import PParabolic.Analysis.InfimumApproximation
+public import PParabolic.Analysis.Iteration.DeGiorgiRecurrence
 public import PParabolic.Analysis.Iteration.LevelExtinction
 public import PParabolic.Analysis.L1LqCompactness
 public import PParabolic.Analysis.LipschitzBoundary
@@ -119,6 +120,7 @@ public import PParabolic.Analysis.ScalarLpReflexivity
 public import PParabolic.Analysis.ScalarLpWeakSubsequence
 public import PParabolic.Analysis.Series.AdmissibleIncrementChoice
 public import PParabolic.Analysis.Series.DyadicRadius
+public import PParabolic.Analysis.Series.DyadicTail
 public import PParabolic.Analysis.Series.Geometric
 public import PParabolic.Analysis.Series.IntrinsicPower
 public import PParabolic.Analysis.Series.Selection.SeriesFiniteDeletion

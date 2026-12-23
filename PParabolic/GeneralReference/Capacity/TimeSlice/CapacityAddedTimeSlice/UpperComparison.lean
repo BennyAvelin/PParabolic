@@ -42,7 +42,7 @@ local instance instUpperComparisonDecidableCarrierMem {n : ℕ}
   fun _ => Classical.propDecidable _
 
 /-- The mixed old-obstacle and terminal-slice datum for 
-(manuscript, `lem:capacity-time-slice`). -/
+(arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
 
 private def upperMixedDatum {n : ℕ} (D : GeneralReference.ReferenceDomain n)
     (b T a : ℝ) (hbT : b < T) (ha : 0 ≤ a)
@@ -1049,7 +1049,7 @@ private theorem upper_majorant_section_converges {n : ℕ} (hn : 2 ≤ n)
       _ < δ := by linarith
   exact hmajTendsto
 
-/-- (manuscript, `lem:capacity-time-slice`).
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`).
 The lower comparison's fixed paste is the canonical mixed-obstacle potential. -/
 
 theorem upper_comparison {n : ℕ} (hn : 2 ≤ n)

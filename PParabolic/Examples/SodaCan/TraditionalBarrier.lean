@@ -15,16 +15,7 @@ public meta import Lean.Util.CollectAxioms
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic
 
-/-! The traditional power barrier from arXiv:2610.06497v1, main.tex:688-735.
-
-The power differentiation lemmas are adapted from donor commit
-e0a0e55b3934b70929110985784dc407477af8d3,
-formal/SodaCan/PowerProfile.lean: power_derivative_quotient and
-twoPower_second. The exponent and profile blocks, including
-alpha_properties, radial_derivative, radial_second, and
-profile_continuous, are adapted from
-formal/SodaCan/Traditional/Profile.lean. The barrier uses the
-source's exact factor 1-eta(-t)/r^l. -/
+/-! The traditional power barrier follows arXiv:2610.06497v1, §3.2. The radial derivatives of the factor `1 - η(-t)/r^l` give the diffusion bound used to choose the amplitude. -/
 
 @[expose] public section
 
@@ -89,6 +80,7 @@ theorem alpha_gt_two {p l : ℝ} (hp : 2 < p) (hl : 0 < l) :
   have hratio : 0 < p / (p - 2) := div_pos (by linarith) (by linarith)
   linarith
 
+set_option linter.unusedVariables false in
 theorem coefficient_properties {n : ℕ} {p l a : ℝ}
     (hn : 2 ≤ n) (hp : 2 < p) (hl : 0 < l) (ha : (p - l) / (p - 2) < a)
     (h2 : 2 < a - l) :
@@ -230,6 +222,7 @@ theorem profile_contDiffAt_two {n : ℕ} (C a l : ℝ)
   exact (contDiffAt_const.mul hpow1).add
     ((contDiffAt_const.mul contDiffAt_snd).mul hpow2)
 
+set_option linter.unusedVariables false in
 /-- On the unit cusp, the source profile lies strictly between its two
 radial powers. -/
 theorem profile_two_sided {n : ℕ} {C a l : ℝ} (hC : 0 < C)
@@ -582,8 +575,9 @@ theorem profile_residual {n : ℕ} (hn : 2 ≤ n) {p l : ℝ}
     dsimp [H, Q]
     nlinarith
   have hd : HasDerivAt (fun s => radial C a l s z.2) (B / r) r := by
-    convert radial_derivative C a l (r := r) (t := z.2) hr using 1 <;>
-      dsimp [B, R, T] <;> ring
+    convert radial_derivative C a l (r := r) (t := z.2) hr using 1
+    dsimp [B, R, T]
+    ring
   have hdd : deriv (deriv (fun s => radial C a l s z.2)) r = S / r ^ 2 := by
     rw [radial_second C a l (r := r) (t := z.2) hr]
     dsimp [S, R, T]
@@ -888,7 +882,7 @@ theorem unit_barrier {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
       exact EReal.coe_le_coe (le_of_lt (by simpa [c] using hz))
     have hliminfLower : (c : EReal) ≤
         Filter.liminf (fun z => (f z : EReal)) (𝓝[Θ] ξ) := by
-      letI := hnebot
+      let := hnebot
       rw [← Filter.liminf_const (f := 𝓝[Θ] ξ) (b := (c : EReal))]
       exact Filter.liminf_le_liminf hErealLower
     exact lt_of_lt_of_le (EReal.coe_pos.mpr hc) hliminfLower
@@ -916,17 +910,17 @@ elab "assert_sc1_traditional_module_axioms" : command => do
     "PParabolic.Examples.SodaCan.Traditional.unit_barrier"]
   for name in required do
     unless names.contains name do
-      throwError m!"SC1 module axiom scan did not find {name}"
+      throwError m!"module axiom scan did not find {name}"
   let privateNames := names.filter (fun s =>
     s.startsWith "_private" && s.contains "SodaCan" && s.contains "Traditional")
   unless !privateNames.isEmpty do
-    throwError "SC1 module axiom scan found no private helper declarations"
+    throwError "module axiom scan found no private helper declarations"
   let permitted : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   for name in declarations do
     let axioms ← Lean.collectAxioms name
     let unexpected := axioms.toList.filter (fun ax => !permitted.contains ax)
     unless unexpected.isEmpty do
       throwError m!"{name} depends on disallowed axioms: {unexpected}"
-  logInfo m!"SC1 traditional module axiom allowlist passed for {declarations.length} declarations including {privateNames.length} private helpers"
+  logInfo m!"traditional module axiom allowlist passed for {declarations.length} declarations including {privateNames.length} private helpers"
 
 assert_sc1_traditional_module_axioms

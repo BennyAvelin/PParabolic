@@ -80,10 +80,6 @@ theorem exists_weak_derivative_of_bounded_limits
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:weak-derivative`).
-
 Let $`n\ge2`$, let $`D\subset\mathbb R^n`$ be open and bounded, let $`p\gt1`$ with $`\frac{2n}{n+2}\lt p`$, and let $`b\lt T`$. Write $`V`$ for the Dirichlet space on $`D`$ (zero-trace $`W^{1,p}_0(D)`$ with the gradient norm), $`H=L^2(D)`$, $`\iota:V\to H`$ for the value map, and $`\iota^*h`$ for the functional $`v\mapsto\langle h,\iota v\rangle_H`$ in $`V^*`$. For each $`j`$ let $`K_j\ge1`$ and $`a_{j,0},\dots,a_{j,K_j}\in V`$, and let $`z\in L^p((b,T);V)`$. Assume the uniform time steps $`(T-b)/K_j`$ tend to $`0`$. On the uniform partition define:
 - $`V_j`$: the piecewise constant profile with values $`a_{j,k+1}`$, and $`U_j=\iota V_j`$;
 - $`\widehat V_j`$: the piecewise affine interpolant of the $`a_{j,k}`$, and $`\widehat U_j`$: the affine $`H`$-valued path through the $`\iota a_{j,k}`$;
@@ -151,10 +147,6 @@ theorem exists_weak_derivative_of_euler_limits
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:initial-boundary`).
-
 Let $`n\ge2`$, $`D`$ open and bounded, $`p\gt1`$ with $`\frac{2n}{n+2}\lt p`$, and $`b\lt T`$. Let $`V`$ be the Dirichlet space, $`H=L^2(D)`$, $`K_j\ge1`$, $`a_{j,0},\dots,a_{j,K_j}\in H`$, $`u`$ a continuous $`H`$-path on $`[b,T]`$, $`q_0\in H`$, and $`d\in L^{p'}((b,T);V^*)`$. Suppose that:
   - $`a_{j,0}\to q_0`$ in $`H`$;
   - the step profiles with values $`a_{j,k+1}`$ converge to $`u`$ in $`L^p((b,T);H)`$;
@@ -204,10 +196,6 @@ theorem initial_trace_and_boundary_identity_of_euler_limits
 **Source:** [`PParabolic/Existence/Rothe/Limits/IntegralEquationOfWeakStrongLimits.lean`](../../PParabolic/Existence/Rothe/Limits/IntegralEquationOfWeakStrongLimits.lean#L30)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
-
-**Docstring**
-
-Source (manuscript, `supp:lem:test-limit`).
 
 Let $`n\ge2`$, $`D\subset\mathbb R^n`$ open and bounded, $`p\gt1`$, $`b\lt T`$, and $`V`$ the Dirichlet space on $`D`$. For each $`j`$ let $`K_j\ge1`$, and for $`k\lt K_j`$ let $`d_{j,k}\in V^*`$, $`J_{j,k}\in L^{p'}(D;\mathbb R^n)`$ and $`R_{j,k}\in L^{p'}(D)`$ satisfy
 
@@ -279,10 +267,6 @@ theorem integral_equation_of_weak_strong_limits
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
 
-**Docstring**
-
-Source (manuscript, `supp:lem:cell-testing`).
-
 Let $`n\ge2`$, $`D`$ open and bounded, $`p\gt1`$, $`b\lt T`$, $`V`$ the Dirichlet space, and $`N\ge1`$. For $`k\lt N`$ let $`d_k\in V^*`$, $`J_k\in L^{p'}(D;\mathbb R^n)`$ and $`R_k\in L^{p'}(D)`$ satisfy $`d_k(v)+\int_DJ_k\cdot\nabla v\,dx=\int_DR_k\,v\,dx`$ for all $`v\in V`$. Let $`d,J,R`$ be the piecewise constant profiles on the $`N`$ equal subintervals of $`(b,T)`$. Then for every $`v\in L^p((b,T);V)`$, the time integrands are integrable and
 
   ```math
@@ -320,10 +304,6 @@ theorem integral_euler_equation_all_tests
 **Source:** [`PParabolic/Existence/Rothe/Initialization/ExistsInitialEulerApproximationPos.lean`](../../PParabolic/Existence/Rothe/Initialization/ExistsInitialEulerApproximationPos.lean#L31)
 
 **Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (monotone evolution). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu) for the evolution theorem.
-
-**Docstring**
-
-Source (manuscript, `supp:lem:initial-approximation`).
 
 Let $`n\ge2`$, $`D`$ open and bounded, $`p\gt1`$ with $`\frac{2n}{n+2}\lt p`$, and $`q_0\in L^2(D)`$. There is a family $`w(h)`$ in the Dirichlet space $`V`$ such that $`\iota w(h)\to q_0`$ in $`L^2(D)`$ and $`h\|w(h)\|_V^p\to0`$ as $`h\downarrow0`$, and $`\|\iota w(h)\|_{L^2(D)}\le\|q_0\|_{L^2(D)}+1`$ for every $`h\gt0`$.
 

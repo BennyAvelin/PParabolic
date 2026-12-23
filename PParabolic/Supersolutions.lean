@@ -59,6 +59,7 @@ public import PParabolic.Supersolutions.Resolutivity.Perron.DiscrepancyTimeLimit
 public import PParabolic.Supersolutions.Resolutivity.Perron.WeakComparisonInput
 public import PParabolic.Supersolutions.RieszMeasure.CarrierApplication
 public import PParabolic.Supersolutions.RieszMeasure.SourceSupport
+public import PParabolic.Supersolutions.SuperConstantFutureExtension
 public import PParabolic.Supersolutions.TimeTopology.EarliestPerturbedCover
 public import PParabolic.Supersolutions.TimeTopology.EarliestPerturbedCoverComposition
 public import PParabolic.Supersolutions.TimeTopology.EarliestSliceSlab

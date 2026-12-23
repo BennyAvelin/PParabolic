@@ -280,8 +280,7 @@ private theorem symmetric_double_lower_at_box {n N : ℕ}
   rw [hdouble]
   exact hlower
 
-/-- (manuscript, `nproof:height-comparison-ball`):
-for one finite-box family, the same general-domain profiles and canonical
+/-- For one finite-box family, the same general-domain profiles and canonical
 continuation measures satisfy the symmetric height-`λ` lower energy bound and
 the  coefficient-two unit-height upper energy bound. -/
 theorem symmetric_mass_energy {n N : ℕ}

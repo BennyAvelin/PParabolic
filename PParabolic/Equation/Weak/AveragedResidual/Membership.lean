@@ -17,7 +17,7 @@ end Wiener.LocalEnergy.Weak.AveragedResidual
 
 
 /-! Product-carrier Lp membership of the literal forward time averages. The
-probability-Jensen argument follows Analysis/MovingTimeAverages.lean. -/
+probability-Jensen argument follows `PParabolic.Analysis.MovingTimeAverages`. -/
 @[expose] public section
 noncomputable section
 open MeasureTheory Set Filter

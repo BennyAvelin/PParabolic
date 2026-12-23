@@ -27,9 +27,8 @@ noncomputable section
 
 namespace PParabolic.Internal.TierA
 
-/-- (manuscript, `lem:forced-difference`), (manuscript, `nec:lem:forced-difference`):
-Construct a forced difference gradient bound.
--/
+/-- In dimension at least two and for p > 2, the forced difference of the eligible energy solutions
+on a bounded open domain or the whole space has the stated gradient bound. -/
 theorem exists_forcedDifference_gradient_bound
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧

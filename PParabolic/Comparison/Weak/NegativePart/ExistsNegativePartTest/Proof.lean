@@ -12,7 +12,7 @@ public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.Order.NegativePartTests
 public import PParabolic.FunctionSpaces.TimeDependent.EvolutionSpaces
 
-/-! Proof of theorem `PParabolic.exists_negative_part_test` (manuscript, `bridge:negative-part-membership`).-/
+/-! Proof of theorem `PParabolic.exists_negative_part_test`. -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -24,7 +24,9 @@ open scoped ENNReal Topology
 namespace PParabolic.Internal.TierA
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
 
-/-- (manuscript, `bridge:negative-part-membership`). -/
+/-- In dimension at least two and for p > 2, on a slab over a bounded open base, the negative part
+of the sum of the two L^p energy paths has a zero-lateral energy realization. It vanishes
+initially by the initial order hypothesis. -/
 theorem exists_negative_part_test
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     {D : Set (PParabolic.Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)

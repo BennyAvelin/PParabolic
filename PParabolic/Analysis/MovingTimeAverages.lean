@@ -15,8 +15,8 @@ end Wiener
 
 
 /-! Literal forward moving averages for Banach-valued Lebesgue Lp functions.
-The probability Jensen/Tonelli proof below is adapted from the local
-`BanachLpMollification.lean` average_bound, without any continuous-kernel premise. -/
+The probability Jensen/Tonelli proof below is adapted from `average_bound` in
+`PParabolic.Analysis.BanachLpMollification`, without any continuous-kernel premise. -/
 
 @[expose] public section
 noncomputable section

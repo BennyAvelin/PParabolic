@@ -36,9 +36,11 @@ namespace Wiener.Resolutivity.Regularity
 open Set MeasureTheory Filter Wiener.LocalEnergy
 open scoped ENNReal NNReal Topology
 
+set_option linter.dupNamespace false in
 @[expose] def _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr86Cube {n : ℕ} (r : ℝ) (y : PParabolic.Space n) : Set (PParabolic.Space n) :=
   {x | ∀ i, |x i-y i| < r}
 
+set_option linter.dupNamespace false in
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr86Cube_eq_ball {n : ℕ} (_hn : 1 ≤ n) {r : ℝ} (hr : 0 < r)
     (y : PParabolic.Space n) :
     PParabolic.Regularity.Internal.Resolutivity.Regularity.dr86Cube r y = Metric.ball y r := by
@@ -985,6 +987,7 @@ private theorem dr86_step1_data (n : ℕ) (hn : 1 ≤ n) (p : PParabolic.Exponen
 
 
 
+set_option linter.dupNamespace false in
 /-- The endpoint estimate with its named constant, restated so later time-scale
 choices use the same `p`-dependent constant. -/
 def _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.DR86_DR812_endpoint_property_statement (p : PParabolic.Exponent) : Prop :=
@@ -1327,8 +1330,9 @@ private theorem dr86_weighted_initial_energy_limit {n : ℕ} (p : PParabolic.Exp
     simpa only [add_zero] using tendsto_const_nhds.add hdiff
   simpa [mu,A,A0,q,w] using hA
 
-/-- The high trace donor leaves at most `(1-alpha) M^2 |D|` of initial
-capped deficit energy. -/
+/-- On a finite-measure set, for an integrable nonnegative trace and continuous cutoff valued in [0,
+1], an α-fraction at or above M > 0 leaves at most `(1-alpha) M^2 |D|` of initial capped deficit
+energy. -/
 private theorem dr86_initial_budget {n : ℕ} (D : Set (PParabolic.Space n))
     (hDfinite : volume D ≠ ∞) (M alpha : ℝ) (hM : 0 < M)
     (f : PParabolic.Space n → ℝ) (hf : Integrable f (volume.restrict D))
@@ -1832,7 +1836,7 @@ private theorem dr86_reciprocal_square_bound {e : ℝ}
   rw [div_le_iff₀ hden]
   nlinarith [hpoly]
 
-/-- The fixed-time estimate with the trace limit, donor budget, and shell
+/-- The fixed-time estimate with the trace limit, initial energy budget, and shell
 bound. -/
 private theorem dr86_step2_core {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent) :
     let Cp : ℝ := PParabolic.Regularity.Internal.Resolutivity.Regularity.DR812Constant p
@@ -2277,20 +2281,25 @@ private theorem dr86_step2_core {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponen
   · exact hsubsetLowerAll
   · simpa [D,ell,T,delta0,Cn,sigma] using hFinalAE
 
+set_option linter.dupNamespace false in
 /-- The cutoff, source trace, and early-slice conclusions. -/
 alias _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.DR86_step1 := DR86_step1_claim1
 
+set_option linter.dupNamespace false in
 /-- The endpoint estimate, its trace limit, the initial and shell budgets, and
 the final fraction on the original source data. -/
 alias _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.DR86_step2_claim1 := dr86_step2_core
 
+set_option linter.dupNamespace false in
 /-- Passing the selected starting times to the prescribed trace and taking
 complements gives the claimed almost-everywhere persistence estimate. -/
 alias _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.DR86_step2_claim2 := dr86_step2_core
 
+set_option linter.dupNamespace false in
 /-- The fixed-time estimate and its limiting conclusion. -/
 alias _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.DR86_step2 := dr86_step2_core
 
+set_option linter.dupNamespace false in
 /-- Cube persistence from the prescribed right `L¹` trace. The constants are
 selected before the source data, and the conclusion holds at almost every time
 in the source cylinder. -/

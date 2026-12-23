@@ -22,7 +22,7 @@ namespace Wiener.Existence.Rothe
 end Wiener.Existence.Rothe
 
 
-/-! Fixed-data C6 energy and source bounds for the abstract Euler evolution. -/
+/-! Energy and source bounds for abstract Euler evolution with fixed data. -/
 
 @[expose] public section
 open MeasureTheory
@@ -53,7 +53,7 @@ local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.c6FixedDataD
     (d : PParabolic.RotheData n p) : NormedSpace ℝ (StrongDual ℝ d.V) :=
   PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualNormedSpace d
 
-/-- A nonnegative pair of coercivity and defect constants for the C6 energy estimate. -/
+/-- A positive coercivity constant and a nonnegative defect constant for the energy estimate. -/
 structure _root_.PParabolic.Existence.Internal.Existence.Rothe.C6FluxWitness (p : PParabolic.Exponent) where
   cp : ℝ
   Cp : ℝ
@@ -383,7 +383,7 @@ def _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerC6ThinBudget {n : 
   C * ((d.T * (B + K)) / (d.c / 2) +
     d.T * (2 * (d.T * (B + K))) ^ (p.val / 2))
 
-/-- The selected path and its C6 integrability and norm bounds for one mesh. -/
+/-- An Euler path and bounds for its interpolants, flux and dual terms on one mesh. -/
 def _root_.PParabolic.Existence.Internal.Existence.Rothe.ThinAt {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
     (W D F J : ℝ) (epsilon : ℝ) (he : 0 < epsilon)
     (N : ℕ) (hN : 1 ≤ N) : Prop :=
@@ -407,7 +407,7 @@ def _root_.PParabolic.Existence.Internal.Existence.Rothe.ThinAt {n : ℕ} {p : P
           PParabolic.Existence.Internal.Existence.Rothe.eulerQNorm d t.val ^ p.conjugate ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) +
           F * (d.T + W))) ^ (1 / p.conjugate))
 
-/-- The raw node retains energy-prefix data together with the selected C6 fields. -/
+/-- An Euler path with bounds for the knot energies, jumps, interpolants, flux and dual terms. -/
 def _root_.PParabolic.Existence.Internal.Existence.Rothe.RawAt {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
     (K B C D F J : ℝ) (epsilon : ℝ) (he : 0 < epsilon)
     (N : ℕ) (hN : 1 ≤ N) : Prop :=
@@ -434,7 +434,7 @@ def _root_.PParabolic.Existence.Internal.Existence.Rothe.RawAt {n : ℕ} {p : PP
           PParabolic.Existence.Internal.Existence.Rothe.eulerQNorm d t.val ^ p.conjugate ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) +
           F * (d.T + W))) ^ (1 / p.conjugate))
 
-/-- Discard the raw prefix bounds and retain exactly the selected C6 fields. -/
+/-- The Euler energy bounds imply the interpolant, flux and dual bounds on the same mesh. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.thinOfRaw {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
     (K B C D F J : ℝ) (epsilon : ℝ) (he : 0 < epsilon)
     (N : ℕ) (hN : 1 ≤ N) (raw : PParabolic.Existence.Internal.Existence.Rothe.RawAt d K B C D F J epsilon he N hN) :
@@ -442,13 +442,13 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.thinOfRaw {n : ℕ}
   obtain ⟨u, hu, _hknot, _hjump, hb, hf, hflux, hfluxBound, hdualB, hdualD⟩ := raw
   exact ⟨u, hu, hb, hf, hflux, hfluxBound, hdualB, hdualD⟩
 
-/-- Uniformly named C6 budgets for one fixed evolution record. -/
+/-- Mesh- and penalty-independent bounds for the given evolution data. -/
 def _root_.PParabolic.Existence.Internal.Existence.Rothe.ThinStatement {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p) : Prop :=
   ∃ K B C D F J : ℝ, 0 ≤ K ∧ 0 ≤ B ∧ 0 ≤ C ∧ 0 ≤ D ∧ 0 ≤ F ∧ 0 ≤ J ∧
     ∀ (epsilon : ℝ) (he : 0 < epsilon) (N : ℕ) (hN : 1 ≤ N),
       PParabolic.Existence.Internal.Existence.Rothe.ThinAt d (PParabolic.Existence.Internal.Existence.Rothe.eulerC6ThinBudget d K B C) D F J epsilon he N hN
 
-/-- Every actual abstract interpolant node supplies the raw C6 fields. -/
+/-- The Euler interpolants give the knot, jump, path, flux and dual bounds for every mesh. -/
 private theorem rawAt_of_interpolantsNode {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) :
     ∃ K B C D F J : ℝ, 0 ≤ K ∧ 0 ≤ B ∧ 0 ≤ C ∧ 0 ≤ D ∧ 0 ≤ F ∧ 0 ≤ J ∧
@@ -495,7 +495,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.thinStatement {n : 
   exact PParabolic.Existence.Internal.Existence.Rothe.thinOfRaw d K B C D F J epsilon he N hN
     (hfamily epsilon he N hN)
 
-/-- The fixed-data Euler extraction theorem in its selected C6 form. -/
+/-- The interpolant, flux and dual bounds are uniform over meshes and positive penalty parameters. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6ExtractEuler {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p) :
     PParabolic.Existence.Internal.Existence.Rothe.ThinStatement d :=
   PParabolic.Existence.Internal.Existence.Rothe.thinStatement d
@@ -763,7 +763,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionEulerC6Sca
       have hCIprod : 0 ≤ CI * tau := mul_nonneg hCI htau.le
       nlinarith
 
-/-- Pack a fixed Euler selection, its representatives, and all C6 energy bounds. -/
+/-- Combine the Euler path and its representatives with their energy bounds. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionEulerC6Pack {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
     (HInclusion : d.V → PParabolic.FunctionSpaces.ValueLp d.D)
     (EulerRelation : ∀ (epsilon : ℝ) (_he : 0 < epsilon)
@@ -833,7 +833,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionEulerC6Pac
   · exact hErrorEq.le
   · exact hLast
 
-/-- The C6 outputs and bounds associated with one fixed abstract evolution datum. -/
+/-- The Euler path, its representatives and their bounds for fixed evolution data and a fixed mesh. -/
 structure _root_.PParabolic.Existence.Internal.Existence.Rothe.EvolutionEulerC6At {n : ℕ} (p : PParabolic.Exponent) (d : PParabolic.RotheData n p)
     (HInclusion : d.V → PParabolic.FunctionSpaces.ValueLp d.D)
     (EulerRelation : ∀ (epsilon : ℝ) (_he : 0 < epsilon)
@@ -940,7 +940,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6BoundFromOneSelec
     hCE hCI hEnergy hsum hinterpolantBound hErrorEq
 
 set_option maxHeartbeats 10000000
-/-- Uniform C6 existence and bounds for every mesh of one fixed evolution datum. -/
+/-- Existence and uniform energy bounds for the Euler paths for fixed evolution data. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6EulerExistenceAndBounds {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (epsilon : ℝ) (he : 0 < epsilon)
       (N : ℕ) (hN : 1 ≤ N),

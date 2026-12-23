@@ -11,7 +11,7 @@ public import PParabolic.FunctionSpaces.API.DirichletValueMaps
 public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Comparison.Weak.NegativePart.NonnegOfHomogeneousAndNonnegativeLift.NegativePartComparison
 
-/-! Proof of theorem `PParabolic.nonneg_of_homogeneous_and_nonnegative_lift` (manuscript, `bridge:negative-part-membership`).-/
+/-! Proof of theorem `PParabolic.nonneg_of_homogeneous_and_nonnegative_lift`. -/
 
 @[expose] public section
 
@@ -28,9 +28,8 @@ open FunctionSpaces FunctionSpaces.Evolution
 
 namespace Internal.TierA
 
-/-- (manuscript, `bridge:negative-part-membership`): Expose the closed-time and
-spacetime nonnegativity conclusion from the comparison result.
--/
+/-- Expose the closed-time and
+spacetime nonnegativity conclusion from the comparison result. -/
 theorem nonneg_of_homogeneous_and_nonnegative_lift
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp2 : 2 < p.val)
     {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)

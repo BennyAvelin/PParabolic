@@ -329,7 +329,6 @@ private theorem provider_value_memLp {n : ℕ} [NeZero n] (p : PParabolic.Expone
   rw [p.q_toReal]
   exact hpower.trans_lt (ENNReal.rpow_lt_top_of_nonneg p.pos.le hA.ne)
 
--- The conclusion retains an unused proof binder.
 set_option linter.unusedVariables false in
 /-- (manuscript, `lem:penalty`, `subsec:penalization`). The construction covers both exponent ranges with one coherent family satisfying all ball penalty clauses.
 The index `j` represents the positive integer `N = j+1`. -/

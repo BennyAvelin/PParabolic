@@ -18,7 +18,7 @@ namespace Wiener.LocalEnergy.Weak.Testing
 end Wiener.LocalEnergy.Weak.Testing
 
 
-/-! Application of R5DS to nonnegative bounded zero-trace tests.
+/-! Extension of the averaged residual inequality to nonnegative bounded zero-trace tests.
 The residual is in derivative form, so its temporal coefficient only needs
 the original Lp exponent. The exact cap upgrades value convergence to the
 conjugate exponent before the residual is passed to the limit. -/
@@ -50,10 +50,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.tendsto_e
   exact (norm_sub_le _ _).trans (by
     simpa only [Real.norm_eq_abs, two_mul] using add_le_add hx hy)
 
-/-- The literal smooth-test residual extends to a bounded nonnegative
-zero-trace mixed test. All approximants come from R5DS, with the same exact
-cap and the same nonnegative sequence. No residual inequality for the target
-test is assumed. -/
+/-- The smooth-test residual extends to a bounded nonnegative zero-trace mixed test by
+using one nonnegative smooth approximating sequence with the same cap. -/
 private theorem mixedZeroTrace_test_residual_nonpos
     {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (hD : IsOpen D)
     (hDb : Bornology.IsBounded D) (b T : ℝ) (hbt : b < T)

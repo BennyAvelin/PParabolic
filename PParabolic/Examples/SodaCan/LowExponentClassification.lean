@@ -10,31 +10,9 @@ public import PParabolic.Examples.SodaCan.Irregularity
 public import PParabolic.Examples.SodaCan.StrictSingularEndpoint
 public import PParabolic.Perron.API.IsRegularBoundaryPoint
 
-/-! The low-exponent applications in arXiv:2610.06497v1.
-
-The BB26 Proposition 1.4 profile, boundary datum, comparison, and irregularity
-argument below are ported from Soda-can commit
-`e0a0e55b3934b70929110985784dc407477af8d3`,
-`formal/SodaCan/Background/Providers/KnownSingularIrregularity/`:
-`Parameters.lean` (`OriginalBranch`, `ProfileParameters`, `beta`, `delta`,
-`amplitude`, `beta_pos`, `delta_pos_iff`, `critical_lt_bound_iff`,
-`source_branch_forces_delta_pos`, `amplitude_pos`, and `amplitude_balance`),
-`Profile.lean` (`sourceProfile` and
-its residual/supersolution lemmas), `Boundary.lean` (`boundaryDatum` and its
-trace/continuity lemmas), `Perron.lean` (`lowerPerron_le_sourceProfile`), and
-`Irregularity.lean` (`normalized_irregular` and `origin_irregular`). The
-donor's Soda-can-specific weak, comparison, and height assumptions are
-discharged with native PParabolic interfaces.
-
-**Complete declaration-level donor map (pinned commit `e0a0e55b3934b70929110985784dc407477af8d3`).** The source sweep enumerated all 59 named declaration commands in `PParabolic/Examples/SodaCan/LowExponentClassification.lean`. It records same-name body matches and near-identical bodies after comments and whitespace are removed, plus same-name native adaptations. Each entry gives donor path and line, donor declaration, and receiving declaration and line.
-- `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Boundary.lean`: `13 boundaryRatio → boundaryRatio` (recv. `824`); `17 boundaryFormula → boundaryFormula` (recv. `828`); `25 boundaryDatum → boundaryDatum` (recv. `841`); `29 boundaryRatio_bounds → boundaryRatio_bounds` (recv. `846`); `35 boundaryRatio_pow_bounds → boundaryRatio_pow_bounds` (recv. `852`); `43 boundaryRatio_eq_raw_of_closed → boundaryRatio_eq_raw_of_closed` (recv. `860`) [adapted]; `67 boundaryDatum_past → boundaryDatum_past` (recv. `879`) [adapted]; `100 boundaryDatum_origin → boundaryDatum_origin` (recv. `974`); `107 boundaryFormula_continuousAt_of_pos → boundaryFormula_continuousAt_of_pos` (recv. `966`) [adapted]; `128 boundaryDatum_continuousAt_origin → boundaryDatum_continuousAt_origin` (recv. `983`) [adapted]; `178 boundaryDatum_continuous → boundaryDatum_continuous` (recv. `1036`) [adapted]
-- `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Irregularity.lean`: `16 sourceCurve → sourceCurve` (recv. `1130`); `15 sourceCurve_radius → sourceCurve_radius` (recv. `1134`) [adapted]; `21 sourceCurve_mem → sourceCurve_mem` (recv. `1142`); `43 sourceCurve_continuous → sourceCurve_continuous` (recv. `1162`); `49 sourceCurve_tendsto → sourceCurve_tendsto` (recv. `1168`); `66 sourceProfile_curve_limit → sourceProfile_curve_limit` (recv. `1187`) [adapted]
-- `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Parameters.lean`: `11 OriginalBranch → OriginalBranch` (recv. `68`); `18 ProfileParameters → ProfileParameters` (recv. `75`); `25 beta → beta` (recv. `82`); `28 delta → delta` (recv. `85`); `32 beta_pos → beta_pos` (recv. `89`); `36 delta_pos_iff → delta_pos_iff` (recv. `93`); `64 critical_lt_bound_iff → critical_lt_bound_iff` (recv. `121`); `73 source_branch_forces_l_le_p → source_branch_forces_l_le_p` (recv. `130`); `85 source_branch_forces_delta_pos → source_branch_forces_delta_pos` (recv. `142`); `95 amplitude → amplitude` (recv. `152`); `100 amplitude_pos → amplitude_pos` (recv. `157`); `110 amplitude_balance → amplitude_balance` (recv. `167`)
-- `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Perron.lean`: `15 lowerPerron_le_sourceProfile → lowerPerron_le_sourceProfile` (recv. `1066`) [adapted]
-- `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Profile.lean`: `53 sourceProfile → sourceProfile` (recv. `197`); `59 sourceProfile_eq_source_formula_at_pos → sourceProfile_eq_source_formula_at_pos` (recv. `223`); `104 sourceProfile_bounds → sourceProfile_bounds` (recv. `251`); `134 sourceProfile_smooth_at → sourceProfile_smooth_at` (recv. `271`); `142 sourceProfile_gradient_ne → sourceProfile_gradient_ne` (recv. `310`) [adapted]; `202 sourceProfile_residual → sourceProfile_residual` (recv. `649`) [adapted]; `325 sourceProfile_superparabolic → sourceProfile_superparabolic` (recv. `808`) [adapted]
-- Inlined/renamed donor step: `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Irregularity.lean:96` `normalized_irregular` → `origin_irregular_unit` (recv. `1231`).
-- Inlined/renamed donor step: `formal/SodaCan/Background/Providers/KnownSingularIrregularity/Irregularity.lean:126` `origin_irregular` → `origin_irregular_unit` (recv. `1231`).
--/
+/-! At low exponents, the explicit profile and its continuous boundary datum give a Perron deficit.
+See Björn and Björn (arXiv:2604.27516v1, Proposition 1.4), cited in the proof of
+Theorem 1.1 of arXiv:2610.06497v1. -/
 
 @[expose] public section
 
@@ -1060,8 +1038,8 @@ noncomputable def boundaryDatumMap {n : ℕ} {p : Exponent} {l : ℝ}
     ContinuousMap (frontier (Examples.cuspDomain (n := n) l 1)) ℝ :=
   ⟨boundaryDatum P, boundaryDatum_continuous P⟩
 
-/-- Every lower-Perron competitor lies below the endpoint source profile at
-past interior points, by the sealed comparison-before theorem. -/
+/-- In dimension at least two at l = p, the lower Perron envelope for the endpoint datum on the
+unit-height cusp is bounded by its profile at interior points with negative time. -/
 theorem lowerPerron_le_sourceProfile {n : ℕ} (hn : 2 ≤ n)
     {p : Exponent} {l : ℝ} (P : ProfileParameters n p l)
     (hlp : l = p.val) {z : Space n × ℝ}

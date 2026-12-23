@@ -40,7 +40,7 @@ private theorem ae_norm_le_of_eLpNorm_top_le
     simpa only [ofReal_norm] using hx.trans hEss
   exact (ENNReal.ofReal_le_ofReal_iff hC).mp hx'
 
-/-- (manuscript, `supp:sec:derivative`): inherit the H bound, upgrade strong step convergence to the
+/-- Inherit the H bound, upgrade strong step convergence to the
 conjugate exponent, and combine it with the supplied affine-step gap along the full incoming
 sequence. -/
 theorem exists_value_limit_bound_and_affine_dual_convergence
@@ -223,9 +223,9 @@ private theorem compactTimeObservation_toLp
   rw [ht]
 
 
-/-- (manuscript, `supp:sec:derivative`): pass the supplied finite affine integration-by-parts
-identities through bounded observations, then identify the vector-valued compact-test identity
-and the embedded limit's conjugate-exponent membership. -/
+/-- In dimension at least two, with bounded open base and p > 2*n/(n+2), pass the finite affine
+integration-by-parts identities through the stated weak and strong limits. The embedded limit
+lies in the conjugate Bochner space and satisfies the vector-valued compact-test identity. -/
 theorem is_distributional_derivative_of_joint_limits
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Audit.CoefficientCapacityDifferenceCriterion.Challenge",
+  "solution_module": "Audit.CoefficientCapacityDifferenceCriterion.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.CoefficientCapacityDifferenceCriterion.wienerCriterion_capacityDifference"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

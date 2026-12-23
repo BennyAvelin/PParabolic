@@ -21,8 +21,9 @@ open Set MeasureTheory Filter Wiener Wiener.LocalEnergy.Weak
 open scoped Topology ENNReal
 open Classical
 
-/-- Fix the DR-POS witnesses before all source data; for each cylinder use the same
-witnesses to choose one initial radius and a common top-time interval. -/
+set_option linter.dupNamespace false in
+/-- In dimension at least one, fix the expansion-of-positivity constants before choosing the source
+data. For each cylinder choose one initial radius and a common top-time interval. -/
 theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd34_fixed_parameters_and_time_window {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent) :
     ∃ eta delta epsilon b c lambda sigma : ℝ,
       0 < eta ∧ eta < 1 ∧ 0 < delta ∧ delta < 1 ∧

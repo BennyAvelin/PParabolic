@@ -21,9 +21,8 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Boundary.Regular.SodaCan
 
-/-- A lower and upper source Perron competitor are ordered on every bounded
-open set for every exponent. The time cutoff in the sealed source comparison
-is chosen above the compact closure of the domain. -/
+/-- In dimension at least two, for every exponent the lower and upper Perron competitors for a
+continuous datum on the frontier of a nonempty bounded open set are ordered throughout the set. -/
 private theorem perronClass_order_all {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent)
     (U : Set (PParabolic.Space n × ℝ)) (hUne : U.Nonempty) (hU : IsOpen U)
@@ -655,9 +654,8 @@ private theorem barrierFamily_envelope_limits_all {n : ℕ} (hn : 2 ≤ n)
   rw [hconstV] at hlower
   exact ⟨hupper, hlower⟩
 
-/-- A source barrier family implies Perron regularity for every exponent. The
-barrier construction supplies both Perron competitors; their order is proved
-with the sealed all-exponent comparison principle. -/
+/-- In dimension at least two, a barrier family at a frontier point of a nonempty bounded open set
+implies Perron regularity there for every exponent. -/
 theorem barrierFamily_implies_regular_all {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent)
     (U : Set (PParabolic.Space n × ℝ)) (hUne : U.Nonempty) (hU : IsOpen U)
@@ -792,9 +790,9 @@ theorem constant_minimum_paste_strict {n : ℕ} (hn : 2 ≤ n)
       · exact Or.inr hp)
     U G hU hG hGU (fun _ => (c : EReal)) w hconst hw hLSC
 
-/-- The constant branch and local branch paste by their minimum for every
-exponent. The box comparison is proved directly from the sealed all-exponent
-comparison principle. -/
+/-- In dimension at least two, paste a constant on an open set with a superparabolic function on an
+open subset by taking their minimum there. If the pasted function is lower semicontinuous on the
+larger set, it is superparabolic there for every exponent. -/
 theorem constant_minimum_paste_all {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent)
     (U G : Set (PParabolic.Space n × ℝ)) (hU : IsOpen U) (hG : IsOpen G)

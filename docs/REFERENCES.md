@@ -4,6 +4,8 @@
 
 B. Avelin and M. Parviainen, *Wiener's criterion and resolutivity for the $`p`$-parabolic equation*, [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1).
 
+References marked “Forthcoming revision of arXiv:2610.26466” use the forthcoming revision's numbering, including the coefficient results.
+
 <a id="ref-akp"></a>
 ## AKP
 

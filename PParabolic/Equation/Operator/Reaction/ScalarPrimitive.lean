@@ -88,10 +88,9 @@ theorem _root_.PParabolic.Equation.Internal.scalarPrimitive_concaveOn {f : ℝ �
     (Wiener.scalarPrimitive_hasDerivAt hf t).deriv]
   exact hanti hst
 
-/-- (manuscript, `supp:lem:reaction-repair`): For the same set and repaired reaction,
+/-- For the same set and repaired reaction,
 construct the measurable signed primitive and prove its all-graph identity, global
-bounds, and concavity.
--/
+bounds, and concavity. -/
 theorem _root_.PParabolic.Equation.Internal.measurable_scalarPrimitive_and_ae_eq_of_repair
     {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (g gtilde : X → ℝ → ℝ) (M : ℝ) (E : Set X)

@@ -98,7 +98,8 @@ theorem amplitudeSpaceTimeHomeomorph_image_continuation {n : ℕ} (p : Exponent)
 
 namespace CapacityDatum
 
-/-- The capacity datum obtained by applying a positive affine amplitude time change to its compact set and normalizing the lower endpoint to zero. (manuscript, `lem:height-capacity`) (manuscript, `ext:height`) -/
+/-- The capacity datum obtained by applying a positive affine amplitude time change to its compact
+set and normalizing the lower endpoint to zero. -/
 def amplitudeTimeChange {n : ℕ} (p : Exponent) (a : ℝ)
     (d : CapacityDatum n) (height : ℝ) (ha : 0 < a) (hheight : 0 < height) :
     CapacityDatum n where
@@ -122,7 +123,9 @@ def amplitudeTimeChange {n : ℕ} (p : Exponent) (a : ℝ)
     rw [← amplitudeSpaceTimeHomeomorph_image_cylinder p d.toReferenceCylinder a ha]
     exact ⟨w, d.subset hw, rfl⟩
 
-/-- The unit-height and ratio-height data retain the spatial domain and have compact set equal to the affine image of the original compact set. The same map sends the original cylinder and continuation to those of each transformed datum. (manuscript, `lem:height-capacity`) (manuscript, `ext:height`) -/
+/-- The unit-height and ratio-height data retain the spatial domain and have compact set equal to the
+affine image of the original compact set. The same map sends the original cylinder and
+continuation to those of each transformed datum. -/
 theorem amplitudeTimeChange_spec {n : ℕ} (p : Exponent)
     (d : CapacityDatum n) (a h : ℝ)
     (ha : 0 < a) (hh : 0 < h) (hha : h ≤ a) :

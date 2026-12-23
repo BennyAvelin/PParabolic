@@ -26,7 +26,7 @@ namespace Wiener.Resolutivity.Regularity
 end Wiener.Resolutivity.Regularity
 
 
-/-! Good Lebesgue slices and a fixed donor sign. -/
+/-! Good Lebesgue slices and a fixed sign for the selected initial slices. -/
 
 public section
 noncomputable section
@@ -579,6 +579,7 @@ private theorem dr9_step2_of_witnesses {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.
       exact le_trans (hB j) hmono
     exact Or.inr ⟨hB, hrawB, hweakB, hnonnegB, hlevel⟩
 
+set_option linter.dupNamespace false in
 /-- The sign-change estimate uses one fixed positivity witness for all source
 data and the corresponding signed supersolution. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr9_step2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent) :

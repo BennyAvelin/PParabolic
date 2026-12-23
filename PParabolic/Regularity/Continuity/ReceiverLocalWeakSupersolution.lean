@@ -29,6 +29,7 @@ open scoped ENNReal Topology
 
 namespace Wiener.Resolutivity.Regularity
 
+set_option linter.dupNamespace false in
 /-- The source weak supersolution provides its literal raw energy carrier. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.raw_weak_of_open_domain_supersolution {n : ℕ} {p : PParabolic.Exponent}
     {U : Set (PParabolic.Space n × ℝ)} {u : PParabolic.Space n × ℝ → ℝ}
@@ -49,6 +50,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.raw_weak_o
     · simpa only [hc] using hsub
   exact ⟨G, hG, ⟨henergy, hpos⟩⟩
 
+set_option linter.dupNamespace false in
 /-- Restrict a raw open-domain supersolution to an open subset while preserving
 the literal weak test inequality on that subset. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.raw_weak_supersolution_restrict_open {n : ℕ} {p : PParabolic.Exponent}
@@ -398,8 +400,9 @@ private theorem dr72_physical_ball_volume_center_eq {n : ℕ} (z : PParabolic.Sp
   rw [himage] at hv
   simpa using hv
 
-/-- A finite ball cover contains one ball carrying the corresponding uniform
-share of a positive donor set. -/
+/-- A nonempty finite ball cover of the unit cube has a member whose intersection with
+`E` carries at least `α / (2 * card S)` times the cube volume, if `E` lies in the cube
+and has measure at least `α / 2` times the cube volume. -/
 private theorem dr72_cover_donor_ball_share {n : ℕ}
     (S : Finset {z : PParabolic.Space n // ∀ i, |z i| < 1})
     (hS : S.Nonempty) (E : Set (PParabolic.Space n))
@@ -505,8 +508,9 @@ private theorem dr72_cover_donor_ball_share {n : ℕ}
       _ = alpha/2 * (volume K1).toReal := hsumTarget
   exact (lt_irrefl _ hcontra)
 
-/-- The source choice of gamma turns the cover estimate into a ball-volume
-donor bound. -/
+/-- With a nonempty finite cover of the unit cube by radius-quarter balls and a subset occupying at
+least the prescribed α/2 fraction of the cube, the explicit positive γ gives a ball-volume lower
+bound for the intersection with one cover member. -/
 private theorem dr72_cover_donor_ball_share_gamma {n : ℕ}
     (S : Finset {z : PParabolic.Space n // ∀ i, |z i| < 1}) (hS : S.Nonempty)
     (alpha : ℝ) (halpha : 0 < alpha) (_halpha1 : alpha < 1) :
@@ -863,8 +867,9 @@ private theorem dr72_trace_error_integrable {n : ℕ}
   exact hpath
 
 
-/-- The unit-cube `L1` trace and common source slices give early trace-donor
-slices through the trace-selection estimate. -/
+/-- A measurable L² value on the unit cylinder, an integrable right-averaged initial trace and a
+positive initial fraction at level one give a decreasing sequence of early two-sided L² Lebesgue
+slices with the inherited lower-level measure bound. -/
 private theorem dr72_trace_early_good_sequence {n : ℕ}
     (w : PParabolic.Space n × ℝ → ℝ) (hw : Measurable w)
     (hmem : MemLp w 2
@@ -1099,8 +1104,10 @@ private theorem dr72_trace_early_actual_good_sequence {n : ℕ}
     rw [herrorEq]
     simpa [μ,K1] using herr
 
-/-- A finite cube-ball cover and finite pigeonhole argument give one center
-carrying a uniform donor fraction along early common `L2` slices. -/
+/-- A measurable L² value on the unit cylinder, an integrable right-averaged initial trace and a
+positive initial fraction at level one give a finite radius-quarter ball cover and one center in
+it with a decreasing sequence of two-sided L² Lebesgue times tending to zero. At each selected
+time the ball has the stated positive share in the unit cube strictly above one half. -/
 private theorem dr72_trace_early_common_ball_sequence {n : ℕ}
     (w v : PParabolic.Space n × ℝ → ℝ) (hw : Measurable w)
     (hmem : MemLp w 2
@@ -1325,8 +1332,10 @@ private theorem dr72_trace_early_common_ball_sequence {n : ℕ}
               (hballK16 z.1) hL2j.2⟩,
           ⟨hdonorj,⟨hzMass,⟨hballMass,hgammaV⟩⟩⟩⟩⟩
 
-/-- A finite cube-ball cover and finite pigeonhole argument give one center
-carrying a uniform donor fraction along early common `L2` slices. -/
+/-- Given a nonempty finite radius-quarter ball cover and a measurable L² value on the unit cylinder
+with an integrable right-averaged initial trace and a positive initial fraction at level one,
+some cover member has the stated positive share above one half inside the unit cube at a
+decreasing sequence of two-sided L² Lebesgue times tending to zero. -/
 private theorem dr72_trace_early_common_ball_sequence_for_cover {n : ℕ}
     (S : Finset {z : PParabolic.Space n // ∀ i, |z i| < 1}) (hS : S.Nonempty)
     (hcover : ∀ x : PParabolic.Space n, (∀ i, |x i| < 1) →
@@ -1648,8 +1657,8 @@ private theorem dr72_localized_raw_source {n : ℕ} (p : PParabolic.Exponent)
     · linarith [hz.2.2]
   exact ⟨G,hcoherent,hraw,hWopen,hWsource,hcompact,hregistry,hrawW,hnonW⟩
 
-/-- Assuming the source supersolution (`hu`), trace bound (`htrace`), and donor
-measure bound (`hdonor`), there is a normalized early donor sequence and a
+/-- Assuming the source supersolution (`hu`), trace bound (`htrace`), and superlevel-set
+measure bound (`hdonor`), there is a normalized early sequence of initial slices and a
 fixed-ball subsequence. -/
 private theorem dr72_source_trace_early_common_ball_sequence {n : ℕ}
     (p : PParabolic.Exponent) (hp2 : 2 ≤ p.val)
@@ -1824,8 +1833,8 @@ private theorem dr72_source_trace_early_common_ball_sequence {n : ℕ}
 
 
 /-- Assuming the finite cover (`hcoverS`), source supersolution (`hu`), trace
-bound (`htrace`), and donor measure bound (`hdonor`), there is a normalized
-early donor sequence and a fixed-ball subsequence. -/
+bound (`htrace`), and measure bound for the superlevel set (`hdonor`), there is a normalized
+early sequence of initial slices and a fixed-ball subsequence. -/
 private theorem dr72_source_trace_early_common_ball_sequence_with_cover {n : ℕ}
     (p : PParabolic.Exponent) (hp2 : 2 ≤ p.val)
     (S : Finset {z : PParabolic.Space n // ∀ i, |z i| < 1}) (hS : S.Nonempty)
@@ -2041,7 +2050,7 @@ private theorem dr72_source_trace_early_common_ball_sequence_with_cover {n : ℕ
 
 
 
-/-- The common full-measure `L2` slice family, early donor sequence, and
+/-- The common full-measure `L2` slice family, early sequence of initial slices, and
 rational later-time parameters. -/
 private theorem dr72_source_common_slice_family_and_early_donors {n : ℕ}
     (p : PParabolic.Exponent) (hp2 : 2 ≤ p.val)
@@ -2150,8 +2159,8 @@ private theorem dr72_source_common_slice_family_and_early_donors {n : ℕ}
   exact ⟨q,hqlo,hqhi,j,hj j le_rfl⟩
 
 
-/- The dimensional cover is fixed before the source data and the donor
-fraction. The same full-measure time set works on every member of that cover. -/
+/- The dimensional cover is fixed before the source data and the fraction
+of the initial region above the level. The same full-measure time set works on every member of that cover. -/
 private theorem dr72_source_step1_fixed_cover {n : ℕ} :
     ∃ S : Finset {z : PParabolic.Space n // ∀ i, |z i| < 1},
       S.Nonempty ∧
@@ -3275,6 +3284,7 @@ end Wiener.Resolutivity.Regularity
 
 namespace Wiener.Resolutivity.Regularity
 
+set_option linter.dupNamespace false in
 /-- Pullback of a translated coordinate cube under a positive affine dilation. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr72_affine_preimage_scaled_cube {n : ℕ} (y : PParabolic.Space n) (rho : ℝ)
     (hrho : 0 < rho) (R : ℝ) :
@@ -3304,6 +3314,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr72_affin
       rho * |x i| = |x i| * rho := by ring
       _ < R * rho := hmul
 
+set_option linter.dupNamespace false in
 /-- The persistence estimate with the `L1` Lebesgue-time trace as its literal
 integral criterion and the coordinate cubes in physical variables. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr72_source_parent {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent)

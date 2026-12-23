@@ -13,7 +13,7 @@ public import PParabolic.FunctionSpaces.Sobolev.SobolevZero
 public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Regularity.LocalEnergy.Nonlinear.Spatial.WeightedShiftedPowerAbsorption
 
-/-! Proof of theorem `PParabolic.exists_weighted_shifted_power_bound` (manuscript, `bridge:weighted-power-test`).-/
+/-! Proof of theorem `PParabolic.exists_weighted_shifted_power_bound`. -/
 
 public section
 set_option autoImplicit false
@@ -29,7 +29,8 @@ open FunctionSpaces FunctionSpaces.Evolution
 
 namespace Internal.TierA
 
-/-- (manuscript, `bridge:weighted-power-test`): Expose the full estimate. -/
+/-- For p > 2 in dimension at least one, on a slab with bounded open base the shifted-power balance
+gives the weighted gradient estimate with the lower endpoint term. -/
 theorem exists_weighted_shifted_power_bound
     (p : Exponent) (hp2 : 2 < p.val) (β : ℝ) (hβ : 0 < β) (hβ1 : β < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (γ : ℝ) (hγ : 0 < γ)

@@ -17,8 +17,7 @@ open Set
 
 namespace PParabolic.Internal.TierE
 
-/-- Proof module for `exists_bounded_continuous_lower_obstacle_seed`. (manuscript,
-`full:lower-obstacle-seed`; `full:finite-max-subsolutions`; `ext:eq:weak`). -/
+/-- Proof module for `exists_bounded_continuous_lower_obstacle_seed`. -/
 theorem lower_obstacle_seed {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : PParabolic.IsWienerExponent n p)
     (D : Set (PParabolic.Space n)) (hD : IsOpen D) (hDb : Bornology.IsBounded D)

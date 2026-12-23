@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Audit.CoefficientResolutivity.Challenge",
+  "solution_module": "Audit.CoefficientResolutivity.Solution",
+  "theorem_names": [
+    "PParabolic.Comparator.CoefficientResolutivity.isResolutive",
+    "PParabolic.Comparator.CoefficientResolutivity.isResolutive_of_local"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

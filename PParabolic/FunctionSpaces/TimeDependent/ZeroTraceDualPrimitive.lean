@@ -59,8 +59,7 @@ theorem dual_path_eq_add_bochnerPrimitive {V : Type*}
   rw [hmap]
   exact hφ
 
-/-- (manuscript, `bridge:localized-chain-rule`).
-The canonical dual image of the original closed H path equals its initial value
+/-- The canonical dual image of the original closed H path equals its initial value
 plus the literal Bochner primitive of the given dual derivative at every closed time. -/
 
 theorem sobolevZero_dual_path_eq_add_bochnerPrimitive

@@ -25,7 +25,7 @@ noncomputable section
 
 namespace PParabolic.Equation.Reaction
 open PParabolic.FunctionSpaces PParabolic.FunctionSpaces.Evolution
-/-- (manuscript, `lem:e5-superposition`): clamp a real state to the compact
+/-- Clamp a real state to the compact
 interval used for the continuous-state profiles. -/
 def compactStateProjection (R : ℝ) (hR : 0 < R) (r : ℝ) : Icc (-R) R :=
   ⟨max (-R) (min r R), by
@@ -72,7 +72,7 @@ private theorem tendsto_eLpNorm_compactStateSimple
   exact PParabolic.Analysis.Internal.tendsto_eLpNorm_superposition
     hsections hcont hb hzs hzm hz hq
 
-/-- (manuscript, `lem:e5-superposition`): approximate a bounded
+/-- Approximate a bounded
 Carathéodory field on a compact state interval by a bounded simple family of
 continuous state profiles, retaining the simultaneous lift and scalar-sup
 error needed when the outer-time state is frozen. -/
@@ -335,7 +335,7 @@ private theorem tendsto_integral_norm_superposition_sub
           (hg.mono fun _ hx => hx.1) hzm)))).symm
   simpa only [Function.comp_def, heq, ENNReal.toReal_zero] using ht'
 
-/-- (manuscript, `lem:e5-superposition`): convergence in measure gives eventual
+/-- Convergence in measure gives eventual
 uniform state tightness, hence (L^1) convergence of frozen averages after
 compact-state truncation; the shared (2|M|) bound upgrades this to every
 finite real exponent (q \ge 1), without any (L^r) assumption on the states. -/
@@ -452,7 +452,7 @@ theorem tendsto_eLpNorm_frozenPartitionAverage_sub_of_tendstoInMeasure
     _ ≤ |M| + |M| := add_le_add hx hval
     _ = 2 * |M| := by ring
 
-/-- (manuscript, `lem:e5-superposition`): the sequential arbitrary-partition
+/-- The sequential arbitrary-partition
 estimate gives the exact positive-real-mesh filter conclusion. -/
 theorem tendsto_eLpNorm_frozenPartitionAverage_sub_pos_of_real_mesh
     {Y : Type*} [MeasurableSpace Y] (μ : Measure Y) [IsFiniteMeasure μ]

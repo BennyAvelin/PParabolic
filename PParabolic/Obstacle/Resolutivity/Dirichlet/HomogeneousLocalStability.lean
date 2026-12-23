@@ -24,8 +24,9 @@ open scoped ENNReal NNReal
 
 namespace Wiener.Resolutivity.Dirichlet
 
-/-- Local stability using the given limit in the gradient convergence
-packet and retaining its compact-cylinder gradient and flux convergence. -/
+/-- In dimension at least one, uniformly bounded weak solutions on an open set converging uniformly
+on compact sets have a common limiting weak gradient with the stated compact-cylinder gradient
+and flux convergence. -/
 private theorem dd5_local_stability_step {n : ℕ} (hn : 1 ≤ n)
     (p : PParabolic.Exponent) {U : Set (PParabolic.Space n × ℝ)} (hU : IsOpen U)
     (M : ℝ) (hM : 0 ≤ M)

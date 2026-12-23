@@ -9,6 +9,7 @@ public import PParabolic.Equation.Operator.Euler.Equation
 import PParabolic.Equation.Weak.Testing.TestDerivatives
 public import PParabolic.Equation.Weak.Testing.SpatialFluxTransport
 import PParabolic.Existence.HomogeneousReplacement.Degenerate.ShiftedDualProfileSource
+public import PParabolic.Equation.Operator.ClassicalResidualDefs
 
 /-! The classical residual and support properties of smooth p-fluxes. -/
 
@@ -18,15 +19,6 @@ open Set
 open scoped ContDiff Topology
 
 namespace PParabolic.Equation
-
-/-- The classical parabolic residual of a smooth profile, with the time
-derivative minus the spatial divergence of its p-flux. -/
-def classicalResidual {n : ℕ} (p : PParabolic.Exponent)
-    (v : PParabolic.Space n × ℝ → ℝ) (z : PParabolic.Space n × ℝ) : ℝ :=
-  PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative v z -
-    PParabolic.Equation.Internal.spaceTimeSpatialDivergence
-      (fun y => PParabolic.Equation.pFlux p
-        (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient v y)) z
 
 /-- For `p > 2`, the p-flux of a smooth joint spatial gradient is C¹. -/
 theorem contDiff_pFlux_comp_testSpatialGradient {n : ℕ}

@@ -28,7 +28,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.GeneralReference
 /-- The initial averaged zero trace is unchanged by replacing the profile
-strictly after (T>b). (manuscript, `lem:capacity-time-slice`) -/
+strictly after (T>b). (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem tendsto_initial_average_paste {n : ℕ}
     (p : PParabolic.Exponent)
     (D : PParabolic.GeneralReference.ReferenceDomain n) {b T : ℝ}
@@ -74,7 +74,7 @@ theorem tendsto_initial_average_paste {n : ℕ}
   simpa only [A] using hlimit
 
 /-- Zero-reference values persist under a paste when the future already has
-one global zero-trace Bochner profile. (manuscript, `lem:capacity-time-slice`) -/
+one global zero-trace Bochner profile. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem HasZeroReferenceValues.paste_at_time {n : ℕ}
     (p : PParabolic.Exponent)
     (D : PParabolic.GeneralReference.ReferenceDomain n) {b T : ℝ}

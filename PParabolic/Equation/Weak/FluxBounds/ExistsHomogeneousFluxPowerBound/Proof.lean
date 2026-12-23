@@ -13,7 +13,7 @@ public import PParabolic.FunctionSpaces.Sobolev.SobolevZero
 public import PParabolic.Analysis.API.ExponentGuards
 public import PParabolic.Regularity.LocalEnergy.Nonlinear.Spatial.WeightedShiftedPowerSpecialization
 
-/-! Proof of theorem `PParabolic.exists_homogeneous_flux_power_bound` (manuscript, `bridge:weighted-power-test`).-/
+/-! Proof of theorem `PParabolic.exists_homogeneous_flux_power_bound`. -/
 
 public section
 set_option autoImplicit false
@@ -29,7 +29,8 @@ open FunctionSpaces FunctionSpaces.Evolution
 
 namespace Internal.TierA
 
-/-- (manuscript, `bridge:weighted-power-test`): Expose the homogeneous flux estimate. -/
+/-- For p > 2 in dimension at least one, the homogeneous p-Laplace flux estimate on a slab over a
+bounded open base follows from the weighted shifted-power bound. -/
 theorem exists_homogeneous_flux_power_bound (p : Exponent) (hp2 : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧ ∀
     {n : ℕ} (hn : 1 ≤ n)

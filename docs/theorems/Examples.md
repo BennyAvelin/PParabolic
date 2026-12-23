@@ -1219,7 +1219,7 @@ theorem zero_mem_frontier_terminalCylinder {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 
 Theorem 1.1 of Avelin and Parviainen.
 
-Source arXiv:2610.06497v1, `thm:classification`, main.tex:253-263.
+Source arXiv:2610.06497v1, `thm:classification`.
 
 Let $`n\ge2`$, let $`p\gt1`$, and let $`l,\theta\gt0`$. For the soda-can cusp domain with parameters $`l,\theta`$, the origin is regular exactly when $`p\lt 2n/(n+1)`$ and $`p\lt l`$, or $`2n/(n+1)\le p\lt n`$ and $`p\le l`$, or $`n\le p`$.
 
@@ -1248,7 +1248,7 @@ theorem classification {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 
 Corollary 1.4 of Avelin and Parviainen.
 
-Source arXiv:2610.06497v1, `cor:north-pole`, main.tex:293-298.
+Source arXiv:2610.06497v1, `cor:north-pole`.
 
 For $`2\lt p\lt n`$, there is a bounded, connected open domain with an irregular boundary point at the north pole of a closed Euclidean space-time ball contained in its complement; the point admits a traditional barrier.
 
@@ -1278,7 +1278,7 @@ theorem exists_irregular_northPole {n : ℕ} (p : Exponent)
 
 Corollary 1.3 of Avelin and Parviainen.
 
-Source arXiv:2610.06497v1, `cor:one-barrier`, main.tex:280-289.
+Source arXiv:2610.06497v1, `cor:one-barrier`.
 
 For $`2\lt p\lt n`$ and $`0\lt l\lt p`$, with $`\theta\gt0`$, the origin of the soda-can cusp domain is irregular and admits a traditional barrier.
 

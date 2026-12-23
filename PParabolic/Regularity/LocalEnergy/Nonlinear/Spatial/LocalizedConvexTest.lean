@@ -24,7 +24,7 @@ namespace PParabolic.Regularity.Internal.LocalEnergy.Nonlinear.Time
 
 open FunctionSpaces FunctionSpaces.Evolution
 
-/-- (manuscript, `bridge:localized-chain-rule`). The cutoff extension's derivative identity
+/-- The cutoff extension's derivative identity
 transports the global bound on `G'` to the second derivative of `J`. -/
 theorem abs_deriv_deriv_le_of_hasDerivAt
     {J G : ℝ → ℝ} {A : ℝ}
@@ -35,9 +35,8 @@ theorem abs_deriv_deriv_le_of_hasDerivAt
   intro s
   simpa only [hderiv] using hGbound s
 
-/-- (manuscript, `bridge:localized-chain-rule`). The localized chain rule test transported to the
-canonical `SobolevZero` carrier. The cutoff inputs are the same `J`, `G`, and `Q` data provided
-by; no dimension restriction is used. -/
+/-- On a bounded open base, the nonnegative compactly supported cutoff and C² primitive with the
+stated derivative bound give a localized chain-rule test in the canonical `SobolevZero` carrier. -/
 noncomputable def localizedConvexTest {n : ℕ}
     (p : Exponent) {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)
     {δ τ : ℝ} (q : W1pFunction D ⊤)
@@ -61,7 +60,7 @@ noncomputable def localizedConvexTest {n : ℕ}
       (FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.localizedChainRuleVMap
         p ho hb q hq' hK hKD hqK' J hJ2 hconv hM (u t))
 
-/-- (manuscript, `bridge:localized-chain-rule`). For arbitrary cutoff data the canonical test has
+/-- For arbitrary cutoff data the canonical test has
 the literal value and gradient formulas, belongs strongly to Bochner `Lᵖ`, and the original dual
 derivative pairs with it integrably. -/
 theorem memLp_localizedConvexTest_and_integrable_pairing {n : ℕ}

@@ -737,7 +737,7 @@ private theorem fixed_annulus_pre_top_collar {n : ℕ}
       EReal.coe_le_coe_iff.mpr hlowW
     exact hlowE.trans (hWleP z ⟨hyG, htIoo⟩)
 
-/-- (manuscript, `nproof:box-contact`): the compact-indicator
+/-- The compact-indicator
 balayage attains its height at every interior point of its compact set. -/
 
 theorem box_pre_top_interior_contact {n : ℕ}
@@ -801,7 +801,9 @@ theorem box_pre_top_interior_contact {n : ℕ}
     hregularizedLower
   exact le_antisymm hupper hlower
 
-/-- The theorem provides one annulus witness, its comparison with all majorants, pre-top contact, and a uniform collar. (manuscript, `nproof:box-contact`) -/
+/-- In dimension at least two and for p > 2, a closed box with nonempty spatial interior fitted in
+the compact obstacle admits one annulus barrier giving comparison with all majorants, pre-top
+contact, and a uniform collar. -/
 
 theorem box_pre_top {n : ℕ}
     (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val)

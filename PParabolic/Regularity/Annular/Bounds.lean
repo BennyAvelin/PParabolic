@@ -51,9 +51,10 @@ private theorem timeMeasure_closedOuterTime_le (b T : ℝ) :
       measurableSet_Icc.preimage measurable_subtype_coe)]
   calc
     _ ≤ volume PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime := measure_mono (image_preimage_subset _ _)
-    _ = ENNReal.ofReal (21 / 8) := by
+    _ = ENNReal.ofReal (77 / 32) := by
       rw [PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime, Real.volume_Icc]
       norm_num
+    _ ≤ ENNReal.ofReal (21 / 8) := ENNReal.ofReal_le_ofReal (by norm_num)
 
 private theorem closedOuterCylinder_measure_le {n : ℕ} (D : Set (PParabolic.Space n)) (b T : ℝ) :
     PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterCylinder n b T) ≤

@@ -101,7 +101,7 @@ private theorem eLpNorm_uniform_average_norm_le
     _ = eLpNorm g p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
       Lp.enorm_toLp hg
 
-/-- (manuscript, `supp:lem:cell-testing`): The literal uniform Bochner cell averages converge to the input in `L^p`,
+/-- The literal uniform Bochner cell averages converge to the input in `L^p`,
 with the exact mesh coefficient and the source weak-derivative premise. -/
 theorem eLpNorm_uniformTimeAverageProfile_sub_le
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]

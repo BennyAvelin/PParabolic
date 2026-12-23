@@ -115,7 +115,7 @@ theorem abs_timeKernelConvolution_sub_le_of_local_modulus {n : ℕ}
   rw [← hrewrite, Real.norm_eq_abs] at hnorm'
   exact hnorm'
 
-/-- A continuous nonnegative unit-mass kernel sends measurable [0,1]-valued profiles to measurable [0,1]-valued averages. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_kernel_average_properties`. -/
+/-- A continuous nonnegative unit-mass kernel sends measurable [0,1]-valued profiles to measurable [0,1]-valued averages. -/
 theorem measurable_and_mem_Icc_integral_kernel_mul (κ f : ℝ → ℝ)
     (hκc : Continuous κ) (hκs : HasCompactSupport κ)
     (hκnonneg : ∀ t, 0 ≤ κ t) (hκmass : ∫ t, κ t = 1)
@@ -152,7 +152,7 @@ theorem measurable_and_mem_Icc_integral_kernel_mul (κ f : ℝ → ℝ)
         rw [integral_sub_left_eq_self, hκmass]
   exact ⟨hVnonneg, hVle⟩
 
-/-- A sufficiently wide future unit plateau retains at least half of an even unit-mass kernel under convolution. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_kernel_average_lower_future`. -/
+/-- A sufficiently wide future unit plateau retains at least half of an even unit-mass kernel under convolution. -/
 theorem half_le_integral_kernel_mul_of_eq_one_of_future_margin (κ f : ℝ → ℝ)
     (hκc : Continuous κ) (hκs : HasCompactSupport κ)
     (hκnonneg : ∀ t, 0 ≤ κ t) (hκmass : ∫ t, κ t = 1)
@@ -207,7 +207,7 @@ theorem half_le_integral_kernel_mul_of_eq_one_of_future_margin (κ f : ℝ → �
     _ ≤ ∫ u, κ u * f (v-u) := integral_mono hleft hrightInt hle
     _ = ∫ s', κ (v-s') * f s' := hchange.symm
 
-/-- A sufficiently wide past unit plateau retains at least half of an even unit-mass kernel under convolution. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_kernel_average_lower_past`. -/
+/-- A sufficiently wide past unit plateau retains at least half of an even unit-mass kernel under convolution. -/
 theorem half_le_integral_kernel_mul_of_eq_one_of_past_margin (κ f : ℝ → ℝ)
     (hκc : Continuous κ) (hκs : HasCompactSupport κ)
     (hκnonneg : ∀ t, 0 ≤ κ t) (hκmass : ∫ t, κ t = 1)
@@ -260,7 +260,7 @@ theorem half_le_integral_kernel_mul_of_eq_one_of_past_margin (κ f : ℝ → ℝ
     _ ≤ ∫ u, κ u * f (v-u) := integral_mono hright hrightInt hle
     _ = ∫ s', κ (v-s') * f s' := hchange.symm
 
-/-- If the integral of κ over Iio 0 is one half, then the integral of v ↦ κ (t - v) over Ioi t is one half. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_integral_future_kernel_half`. -/
+/-- If the integral of κ over Iio 0 is one half, then the integral of v ↦ κ (t - v) over Ioi t is one half. -/
 theorem integral_Ioi_translate_reflect_eq_half (κ : ℝ → ℝ) (t : ℝ)
     (hhalf : (∫ q in Iio (0 : ℝ), κ q) = 1 / 2) :
     (∫ v in Ioi t, κ (t-v)) = 1 / 2 := by
@@ -282,7 +282,7 @@ theorem integral_Ioi_translate_reflect_eq_half (κ : ℝ → ℝ) (t : ℝ)
     _ = ∫ q in Iio (0 : ℝ), κ q := by rw [integral_indicator measurableSet_Iio]
     _ = 1 / 2 := hhalf
 
-/-- If the integral of κ over Ioi 0 is one half, then the integral of v ↦ κ (t - v) over Iio t is one half. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_integral_past_kernel_half`. -/
+/-- If the integral of κ over Ioi 0 is one half, then the integral of v ↦ κ (t - v) over Iio t is one half. -/
 theorem integral_Iio_translate_reflect_eq_half (κ : ℝ → ℝ) (t : ℝ)
     (hhalf : (∫ q in Ioi (0 : ℝ), κ q) = 1 / 2) :
     (∫ v in Iio t, κ (t-v)) = 1 / 2 := by
@@ -304,7 +304,7 @@ theorem integral_Iio_translate_reflect_eq_half (κ : ℝ → ℝ) (t : ℝ)
     _ = ∫ q in Ioi (0 : ℝ), κ q := by rw [integral_indicator measurableSet_Ioi]
     _ = 1 / 2 := hhalf
 
-/-- The cutoff-weighted double average lies in [1/4,1] when the unit plateau is sufficiently wide. Source: `C10gPotentialEnergyFiniteBoxLower.c10g_cutoff_double_average_bounds`. -/
+/-- The cutoff-weighted double average lies in [1/4,1] when the unit plateau is sufficiently wide. -/
 theorem double_time_average_mul_mem_Icc_of_eq_one {κ f : ℝ → ℝ}
     {s T t r : ℝ} (hκc : Continuous κ) (hκs : HasCompactSupport κ)
     (hκnonneg : ∀ q, 0 ≤ κ q) (hκmass : ∫ q, κ q = 1)
@@ -487,7 +487,8 @@ theorem double_time_average_mul_mem_Icc_of_eq_one {κ f : ℝ → ℝ}
         _ ≤ ∫ v, κ (t-v) * (χ v * V v) := integral_mono hbaseInt hOuterInt hbaseLe
     · exact hOuterLe
 
-/-- Integrating the pointwise probability Jensen inequality over space bounds the convolved square energy by the kernel average of the square energy. Source: `C10gPotentialEnergyFiniteWindowBound.c10gPotentialEnergySpatialConvolutionJensen`. -/
+/-- At the specified time, integrating the probability Jensen inequality over space bounds the
+convolved square energy by the kernel average of the square energy. -/
 theorem integral_sq_timeKernelConvolution_le
     {n : ℕ} (D : Set (PParabolic.Space n)) (κ : ℝ → ℝ)
     (hκc : Continuous κ) (hκs : HasCompactSupport κ)
@@ -585,7 +586,7 @@ theorem integral_sq_timeKernelConvolution_le
             ((1 / 2 : ℝ) * (∫ x in D, E (x, t - s) ^ 2)) := by ring
 
 
-/-- The canonical normalized time kernel is even. Source: `C10gPotentialEnergyTimePairing.c10g_timeKernel_even`. -/
+/-- The canonical normalized time kernel is even. -/
 theorem even_timeKernel (e : {r : ℝ // 0 < r}) (t : ℝ) :
     FunctionSpaces.Internal.Evolution.timeKernel e (-t) =
       FunctionSpaces.Internal.Evolution.timeKernel e t := by

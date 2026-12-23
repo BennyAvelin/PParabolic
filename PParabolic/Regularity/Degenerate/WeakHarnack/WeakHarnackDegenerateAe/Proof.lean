@@ -21,7 +21,10 @@ open scoped Topology ENNReal
 
 namespace PParabolic.Internal.TierD
 
-/-- `weakHarnack_degenerate_ae`, (manuscript, `prop:external-e12`). -/
+/-- In dimension at least two and for p > 2, the p-Laplace weak Harnack estimate holds for
+nonnegative weak supersolutions on the buffered cylinder at almost every initial time with
+positive spatial average (forthcoming revision of arXiv:2610.26466, `eq:weak-harnack`). The slice is integrable, and
+its average may also be zero. -/
 theorem weakHarnack_degenerate_ae
     (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) :
     ∃ C1 C2 : ℝ, 0 < C1 ∧ 0 < C2 ∧

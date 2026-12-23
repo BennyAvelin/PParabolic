@@ -44,9 +44,16 @@ public import PParabolic.Boundary.Necessity.CylinderCapacitySource
 public import PParabolic.Boundary.Necessity.CylinderCompactPotentialEnergy
 public import PParabolic.Boundary.Necessity.CylinderCompactPotentialEnergyBudgetPinned
 public import PParabolic.Boundary.Necessity.DifferenceSmoothing.Completion
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.DeGiorgi
 public import PParabolic.Boundary.Necessity.DifferenceSmoothing.L2Decay
 public import PParabolic.Boundary.Necessity.DifferenceSmoothing.L2Linfty
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.LevelDecay
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.LevelEnergy
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.LevelInterpolation
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.LevelMass
 public import PParabolic.Boundary.Necessity.DifferenceSmoothing.LevelMeasure
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.ProfileEnergy
+public import PParabolic.Boundary.Necessity.DifferenceSmoothing.ProfileTest
 public import PParabolic.Boundary.Necessity.DomainCapacityDisplay
 public import PParabolic.Boundary.Necessity.ExcessBelowLevel
 public import PParabolic.Boundary.Necessity.ExcessChooseNondecreasing

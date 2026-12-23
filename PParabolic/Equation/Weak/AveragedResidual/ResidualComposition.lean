@@ -20,9 +20,7 @@ open scoped ENNReal Topology
 namespace Wiener.LocalEnergy.Weak.AveragedResidual
 
 /-- A backward residual inequality extends to a bounded capped mixed test when
-its smooth approximants converge in the actual conjugate pairing classes.
-The theorem retains the backward finite-difference coefficients and does not
-replace them by a limiting distribution. -/
+its smooth approximants converge in the actual conjugate pairing classes. The extended inequality uses the backward finite-difference coefficients. -/
 private theorem backward_residual_passes_to_mixed_capped_test
     {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} {b T h : ℝ}
     (Q : PParabolic.Space n × ℝ → ℝ) (F : Fin n → PParabolic.Space n × ℝ → ℝ)

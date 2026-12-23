@@ -28,56 +28,55 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Internal.TierD.WeakHarnackDegenerateAeWithEnergyConstants
 
-/-- (manuscript, `full:normalized-harnack-assembly`). The fixed centered radii, time-slab cover, and
-inner cylinders, together with their compact containment data.
--/
+/-- The fixed centered radii, time-slab cover, and
+inner cylinders, together with their compact containment data. -/
 structure InnerCylinderExhaustion (n : ℕ) (R b c : ℝ) where
-  /-- (manuscript, `full:normalized-harnack-assembly`): the one shared radius sequence. -/
+  /-- The one shared radius sequence. -/
   radius : ℕ → ℝ
-  /-- (manuscript, `full:normalized-harnack-assembly`): strict radii bounds. -/
+  /-- Strict radii bounds. -/
   radius_bounds : ∀ k, R / 2 < radius k ∧ radius k < R
-  /-- (manuscript, `full:normalized-harnack-assembly`): strict increase of the shared radii. -/
+  /-- Strict increase of the shared radii. -/
   radius_strictMono : StrictMono radius
-  /-- (manuscript, `full:normalized-harnack-assembly`): convergence to the outer radius. -/
+  /-- Convergence to the outer radius. -/
   radius_tendsto : Tendsto radius atTop (𝓝 R)
-  /-- (manuscript, `full:normalized-harnack-assembly`): exhaustion of the spatial ball. -/
+  /-- Exhaustion of the spatial ball. -/
   radius_exhaustion :
     PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) (0 : PParabolic.Space n) R =
       ⋃ k, PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (radius k)
-  /-- (manuscript, `full:normalized-harnack-assembly`): the outer ball lies in every enlarged ball. -/
+  /-- The outer ball lies in every enlarged ball. -/
   outer_ball_subset_enlarged : ∀ k,
     PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) (0 : PParabolic.Space n) R ⊆
       PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (8 * radius k)
-  /-- (manuscript, `full:normalized-harnack-assembly`): lower endpoints of the fixed time slabs. -/
+  /-- Lower endpoints of the fixed time slabs. -/
   slabLower : ℕ → ℝ
-  /-- (manuscript, `full:normalized-harnack-assembly`): upper endpoints of the fixed time slabs. -/
+  /-- Upper endpoints of the fixed time slabs. -/
   slabUpper : ℕ → ℝ
-  /-- (manuscript, `full:normalized-harnack-assembly`): closed time intervals lie strictly inside
+  /-- Closed time intervals lie strictly inside
 `(b,c)`. -/
   slab_bounds : ∀ m, b < slabLower m ∧ slabLower m < slabUpper m ∧ slabUpper m < c
-  /-- (manuscript, `full:normalized-harnack-assembly`): the open time slabs cover `(b,c)`. -/
+  /-- The open time slabs cover `(b,c)`. -/
   slab_cover : (⋃ m, Ioo (slabLower m) (slabUpper m)) = Ioo b c
-  /-- (manuscript, `full:normalized-harnack-assembly`): compact containment on every covering slab. -/
+  /-- Compact containment on every covering slab. -/
   slab_compact : ∀ k m,
     IsCompact (closure (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (8 * radius k) ×ˢ
       Ioo (slabLower m) (slabUpper m))) ∧
     closure (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (8 * radius k) ×ˢ
       Ioo (slabLower m) (slabUpper m)) ⊆
       PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (8 * R) ×ˢ Ioo b c
-  /-- (manuscript, `full:normalized-harnack-assembly`): the fixed earlier endpoint for each time. -/
+  /-- The fixed earlier endpoint for each time. -/
   innerLower : ℝ → ℝ
-  /-- (manuscript, `full:normalized-harnack-assembly`): the increasing upper endpoints for each time. -/
+  /-- The increasing upper endpoints for each time. -/
   innerUpper : ℝ → ℕ → ℝ
-  /-- (manuscript, `full:normalized-harnack-assembly`): the fixed lower endpoint is between `b` and
+  /-- The fixed lower endpoint is between `b` and
 `t`. -/
   innerLower_bounds : ∀ t ∈ Ioo b c, b < innerLower t ∧ innerLower t < t
-  /-- (manuscript, `full:normalized-harnack-assembly`): each upper endpoint lies between `t` and `c`. -/
+  /-- Each upper endpoint lies between `t` and `c`. -/
   innerUpper_bounds : ∀ t ∈ Ioo b c, ∀ k, t < innerUpper t k ∧ innerUpper t k < c
-  /-- (manuscript, `full:normalized-harnack-assembly`): upper endpoints increase strictly in `k`. -/
+  /-- Upper endpoints increase strictly in `k`. -/
   innerUpper_strictMono : ∀ t ∈ Ioo b c, StrictMono (innerUpper t)
-  /-- (manuscript, `full:normalized-harnack-assembly`): upper endpoints converge to `c`. -/
+  /-- Upper endpoints converge to `c`. -/
   innerUpper_tendsto : ∀ t ∈ Ioo b c, Tendsto (innerUpper t) atTop (𝓝 c)
-  /-- (manuscript, `full:normalized-harnack-assembly`): compact containment of each chosen inner
+  /-- Compact containment of each chosen inner
 cylinder. -/
   inner_compact : ∀ t ∈ Ioo b c, ∀ k,
     IsCompact (closure (PParabolic.Regularity.LocalEnergy.Hot.spatialBall (n := n) 0 (8 * radius k) ×ˢ
@@ -163,10 +162,9 @@ private theorem compact_cylinder {n : ℕ} {r R a d b c : ℝ}
     · exact lt_of_le_of_lt hzt.2 hdc
   exact ⟨hcompact, hsubset⟩
 
-/-- (manuscript, `full:normalized-harnack-assembly`). Choose the shared spatial exhaustion,
+/-- Choose the shared spatial exhaustion,
 countable compact time-slab cover, and time-dependent inner cylinders, and prove all required
-compact containments.
--/
+compact containments. -/
 theorem nonempty_innerCylinderExhaustion {n : ℕ} {R b c : ℝ} (hR : 0 < R) (hbc : b < c) :
     Nonempty (InnerCylinderExhaustion n R b c) := by
   classical
@@ -240,7 +238,7 @@ theorem nonempty_innerCylinderExhaustion {n : ℕ} {R b c : ℝ} (hR : 0 < R) (h
     · exact lt_trans hlower.2 hupper.1
     · exact hupper.2
 
-/-- (manuscript, `full:normalized-harnack-assembly`). The shared inner-cylinder geometry places each
+/-- The shared inner-cylinder geometry places each
 selected inner cylinder inside the original cylinder. -/
 theorem inner_cylinder_subset_source {n : ℕ} {R b c : ℝ}
     (geometry : InnerCylinderExhaustion n R b c) (t : ℝ) (ht : t ∈ Ioo b c)
@@ -261,7 +259,7 @@ theorem inner_cylinder_subset_source {n : ℕ} {R b c : ℝ}
   simpa only [PParabolic.spaceTimeCylinder,
     PParabolic.Regularity.Internal.LocalEnergy.Hot.spatialBall_zero_eq] using hzOuter
 
-/-- (manuscript, `full:normalized-harnack-assembly`). For one fixed good time and one radius in the
+/-- For one fixed good time and one radius in the
 shared exhaustion, the physical normalized averages of the selected continuous slices converge
 to the normalized average of the original slice. The same result gives nonnegativity and
 eventual positivity when the limiting mass is positive. -/

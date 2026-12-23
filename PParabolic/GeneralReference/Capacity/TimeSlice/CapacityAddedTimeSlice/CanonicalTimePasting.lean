@@ -35,7 +35,7 @@ open scoped ENNReal Topology
 
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
-/-- The fixed homogeneous ray has one global raw energy representative and zero-trace profile; pasting it to the old profile preserves zero reference values. (manuscript, `lem:capacity-time-slice`) -/
+/-- The fixed homogeneous ray has one global raw energy representative and zero-trace profile; pasting it to the old profile preserves zero reference values. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem canonical_glue_global_tail {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p)
@@ -129,7 +129,7 @@ theorem canonical_glue_global_tail {n : ℕ}
   exact ⟨S, V, K, Q, hST, hScont, hSray, hVmeas, hVlocal, hVcoherent,
     hQmem, hQvalue, hQgradient, hfinite, hVbounds, hKmem, hKenergy, hWzero⟩
 
-/-- Recover the zero-reference profile attached to the canonical obstacle representative, matching the continuous representative used by the jump datum. (manuscript, `lem:capacity-time-slice`) -/
+/-- Recover the zero-reference profile attached to the canonical obstacle representative, matching the continuous representative used by the jump datum. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem canonical_glue_obstacle_zero_reference {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hp : PParabolic.IsWienerExponent n p)

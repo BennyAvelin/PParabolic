@@ -15,6 +15,8 @@ import PParabolic.FunctionSpaces.Sobolev.SupportedSmoothClasses
 import PParabolic.FunctionSpaces.Sobolev.Periodic.LocalDatum
 import PParabolic.Equation.Resolutivity.Data.Periodic.BallUpgrade
 import PParabolic.Equation.Resolutivity.Data.Periodic.BoundedSource
+import PParabolic.FunctionSpaces.ParabolicSobolev.Data.SmoothExtension
+import PParabolic.Equation.Resolutivity.Data.SmoothShortcut
 import Mathlib.Tactic
 namespace Wiener
 end Wiener
@@ -317,6 +319,8 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.exists_final_bound
           ∫ z in Q, source z * φ z ∂volume) ∧
         ∃ C : ℝ, ∀ᵐ z ∂(volume.restrict Q), |source z| ≤ C := by
   classical
+  have _ := hn
+  have _ := hr
   let D₀ : Set (PParabolic.Space n) := {y | PParabolic.spatialLength (y-x) < r}
   have hD₀open : IsOpen D₀ := by
     have hc : Continuous (fun y : PParabolic.Space n => PParabolic.spatialLength (y-x)) := by
@@ -343,106 +347,23 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.exists_final_bound
   let boundaryTime : frontier Θ → Icc (0 : ℝ) T := fun z =>
     ⟨z.val.2, ⟨(hΘQ (frontier_subset_closure z.property)).2.1.le,
       (hΘQ (frontier_subset_closure z.property)).2.2.le⟩⟩
-  let c : Fin (n+1) → C(frontier Θ, ℝ) := Fin.cases
-    ⟨fun z => z.val.2, continuous_snd.comp continuous_subtype_val⟩
-    (fun i => ⟨fun z => z.val.1 i,
-      (continuous_apply i).comp (continuous_fst.comp continuous_subtype_val)⟩)
   have hε3 : 0 < ε/3 := by positivity
-  have hpoly := PParabolic.FunctionSpaces.Internal.exists_polynomial_uniform_approximation_on_compact_set
-    hn (frontier Θ) hKΘ f (ε/3) hε3
-  dsimp only at hpoly
-  change ∃ P : MvPolynomial (Fin (n+1)) ℝ,
-      sSup (Set.range fun z : frontier Θ => ‖(MvPolynomial.aeval c P - f) z‖) < ε/3 ∧
-      (¬ (frontier Θ).Nonempty → P = 0) at hpoly
-  obtain ⟨P,hPsup,_hPempty⟩ := hpoly
-  have hErrCont : Continuous
-      (fun z : frontier Θ => ‖(MvPolynomial.aeval c P - f) z‖) := by fun_prop
-  have : CompactSpace (frontier Θ) := (isCompact_iff_compactSpace).mp hKΘ
-  have hErrBdd : BddAbove
-      (Set.range fun z : frontier Θ => ‖(MvPolynomial.aeval c P - f) z‖) := by
-    rw [← image_univ]
-    exact (isCompact_univ.image hErrCont).bddAbove
-  have hPpoint : ∀ z : frontier Θ,
-      |MvPolynomial.eval (Wiener.Resolutivity.Data.finalFinCoordinates z.val) P - f z| < ε/3 := by
-    intro z
-    have hle := le_csSup hErrBdd ⟨z,rfl⟩
-    have hstrict := lt_of_le_of_lt hle hPsup
-    have heval : (MvPolynomial.aeval c P) z =
-        MvPolynomial.eval (Wiener.Resolutivity.Data.finalFinCoordinates z.val) P := by
-      calc
-        (MvPolynomial.aeval c P) z =
-            MvPolynomial.eval (fun i => c i z) P :=
-          MvPolynomial.comp_aeval_apply c (ContinuousMap.evalAlgHom ℝ ℝ z) P
-        _ = MvPolynomial.eval (Wiener.Resolutivity.Data.finalFinCoordinates z.val) P := by
-          have hcoords : (fun i => c i z) = Wiener.Resolutivity.Data.finalFinCoordinates z.val := by
-            funext i
-            induction i using Fin.cases with
-            | zero => simp [c, Wiener.Resolutivity.Data.finalFinCoordinates]
-            | succ j => simp [c, Wiener.Resolutivity.Data.finalFinCoordinates]
-          rw [hcoords]
-    have hstrict' : |(MvPolynomial.aeval c P) z - f z| < ε/3 := by
-      simpa only [Real.norm_eq_abs, ContinuousMap.sub_apply] using hstrict
-    rw [heval] at hstrict'
-    exact hstrict'
-  obtain ⟨G₀,hG₀smooth,⟨K,hK,hGzero⟩,
-    hG₀near,
-    ⟨_C₀,C₁,C₂,C₃,hCsign,_hG₀bound,hG₀grad,hG₀time,hEnergy⟩⟩ :=
-      PParabolic.FunctionSpaces.Internal.Resolutivity.exists_spaceTime_polynomial_cutoff p hn x r T hr hT
-        (MvPolynomial.rename Wiener.Resolutivity.Data.finalFinToSum P)
-  open PParabolic.FunctionSpaces.Internal.Periodic in
-  open PParabolic.Equation.Internal.Resolutivity.Periodic in
-  obtain ⟨ell, hell, hcube⟩ :=
-    exists_period_for_compact_sets x hK hD₀bdd.isCompact_closure
-  let _ : Fact (0 < ell) := ⟨hell⟩
-  have hKcube : K ⊆ cube ell x := fun y hy => hcube (Or.inl hy)
-  have hDcube : closure D₀ ⊆ cube ell x := fun y hy => hcube (Or.inr hy)
-  have hDsub : D₀ ⊆ cube ell x := subset_closure.trans hDcube
-  let Gtor : FlatTorus n ell × ℝ → ℝ := periodize ell G₀
-  obtain ⟨hGsmooth, hGnear⟩ :=
-    periodize_closed_slab_datum x D₀ hDcube hG₀smooth hK hKcube (fun y t hy => hGzero t y hy) hG₀near
-  let G : FlatTorus n ell × Icc (0 : ℝ) T → ℝ := fun z => Gtor (z.1,z.2)
-  obtain ⟨M,Lx,Lt,B,hM,hLx,hLt,hB,hG,hGslice,hGabs,hGsp,hGt,hGE⟩ :=
-    smooth_torus_datum_bounds (T := T) p Gtor hGsmooth
-  obtain ⟨δ,hδ,huniform⟩ := torus_resolvent_slab_uniform p G hLx hGsp B hB hGE (ε/3) hε3
-  let lam := δ / 2
-  have hlam : 0 < lam := half_pos hδ
-  have hlamδ : lam < δ := half_lt_self hδ
-  obtain ⟨S⟩ := exists_torus_resolvent_slab p hlam G M Lx Lt hLx hLt hGslice hGabs hGsp hGt
-  have hsmall := huniform lam hlam hlamδ S
-  have hprops := torus_chart_bounded_source hT hlam hLx hLt hG hGabs S x hD₀open hD₀bdd hDsub
-  let F : PParabolic.Space n × Icc (0 : ℝ) T → ℝ := pullbackSlab S.rep
-  let boundaryError : frontier Θ → ℝ := fun w =>
-    ‖F (w.val.1,boundaryTime w) - f w‖
-  have hboundaryPoint : ∀ w : frontier Θ, boundaryError w < 2*ε/3 := by
-    intro w
-    have hcut : periodize ell G₀ (quotient ell w.val.1,w.val.2) =
-        MvPolynomial.eval (Sum.elim w.val.1 (fun _ => w.val.2))
-          (MvPolynomial.rename Wiener.Resolutivity.Data.finalFinToSum P) := by
-      exact subset_of_mem_nhdsSet hGnear
-        ⟨subset_closure (hΘQ (frontier_subset_closure w.property)).1,
-          (boundaryTime w).property⟩
-    have hcutval : G (quotient ell w.val.1,boundaryTime w) =
-        MvPolynomial.eval (Wiener.Resolutivity.Data.finalFinCoordinates w.val) P :=
-      hcut.trans (Wiener.Resolutivity.Data.final_eval_rename P w.val)
-    change ‖F (w.val.1,boundaryTime w) - f w‖ < 2*ε/3
-    rw [Real.norm_eq_abs]
-    calc
-      |F (w.val.1,boundaryTime w) - f w| ≤
-          |F (w.val.1,boundaryTime w) - G (quotient ell w.val.1,boundaryTime w)| +
-          |G (quotient ell w.val.1,boundaryTime w) - f w| := abs_sub_le _ _ _
-      _ < ε/3 + ε/3 := add_lt_add (hsmall (quotient ell w.val.1,boundaryTime w))
-          (hcutval ▸ hPpoint w)
-      _ = 2*ε/3 := by ring
-  have hBoundary : sSup (Set.range boundaryError) < ε := by
+  obtain ⟨G₁, hG₁, hG₁err⟩ :=
+    PParabolic.FunctionSpaces.Internal.exists_smooth_uniform_approximation_on_compact_set
+      (frontier Θ) hKΘ f (ε/3) hε3
+  obtain ⟨G₀, hG₀smooth, ⟨K, hK, hGzero⟩, hG₀near⟩ :=
+    PParabolic.FunctionSpaces.Internal.Resolutivity.exists_spaceTime_smooth_cutoff x r T hG₁
+  have hsSup : ∀ E : frontier Θ → ℝ, (∀ w, E w < 2*ε/3) → sSup (Set.range E) < ε := by
+    intro E hE
     by_cases hne : (frontier Θ).Nonempty
     · obtain ⟨w,hw⟩ := hne
       let z : frontier Θ := ⟨w,hw⟩
       apply lt_of_le_of_lt ?_ (by linarith : 2*ε/3 < ε)
       apply csSup_le
-      · exact ⟨boundaryError z, z, rfl⟩
+      · exact ⟨E z, z, rfl⟩
       · rintro q ⟨w,rfl⟩
-        exact (hboundaryPoint w).le
-    · have hrange : Set.range boundaryError = ∅ := by
+        exact (hE w).le
+    · have hrange : Set.range E = ∅ := by
         ext q
         constructor
         · rintro ⟨w,hw⟩
@@ -450,9 +371,70 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.exists_final_bound
         · simp
       rw [hrange, Real.sSup_empty]
       exact hε
-  rcases hprops with ⟨hF, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime, hMeas, hPDE, hBound⟩
-  exact ⟨F, hF.continuousOn, hBoundary, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime, _, hMeas, hPDE,
-    Lt + 2 * M / lam, hBound⟩
+  have hG₀G₁ : ∀ w : frontier Θ, G₀ (w.val.1, (boundaryTime w : ℝ)) = G₁ w.val := fun w =>
+    subset_of_mem_nhdsSet hG₀near
+      ⟨subset_closure (hΘQ (frontier_subset_closure w.property)).1, (boundaryTime w).property⟩
+  by_cases hp2 : 2 ≤ p.val
+  · -- For p ≥ 2 the smooth datum has a bounded classical residual.
+    have hprops := PParabolic.Equation.Internal.Resolutivity.Data.smooth_datum_bounded_source
+      p hp2 hT hG₀smooth hK hGzero hD₀open hD₀bdd
+    let F : PParabolic.Space n × Icc (0 : ℝ) T → ℝ := fun z => G₀ (z.1, (z.2 : ℝ))
+    let boundaryError : frontier Θ → ℝ := fun w =>
+      ‖F (w.val.1,boundaryTime w) - f w‖
+    have hBoundary : sSup (Set.range boundaryError) < ε := by
+      apply hsSup
+      intro w
+      change ‖G₀ (w.val.1, (boundaryTime w : ℝ)) - f w‖ < 2*ε/3
+      rw [hG₀G₁ w, Real.norm_eq_abs]
+      linarith [hG₁err w]
+    rcases hprops with ⟨hF, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime, hMeas, hPDE, C, hBound⟩
+    exact ⟨F, hF.continuousOn, hBoundary, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime,
+      PParabolic.Equation.classicalResidual p G₀, hMeas, hPDE, C, hBound⟩
+  · -- For p < 2 use the periodic resolvent from Steps 1–3 of the proof of `lem:r-data`.
+    open PParabolic.FunctionSpaces.Internal.Periodic in
+    open PParabolic.Equation.Internal.Resolutivity.Periodic in
+    obtain ⟨ell, hell, hcube⟩ :=
+      exists_period_for_compact_sets x hK hD₀bdd.isCompact_closure
+    let _ : Fact (0 < ell) := ⟨hell⟩
+    have hKcube : K ⊆ cube ell x := fun y hy => hcube (Or.inl hy)
+    have hDcube : closure D₀ ⊆ cube ell x := fun y hy => hcube (Or.inr hy)
+    have hDsub : D₀ ⊆ cube ell x := subset_closure.trans hDcube
+    let Gtor : FlatTorus n ell × ℝ → ℝ := periodize ell G₀
+    obtain ⟨hGsmooth, hGnear⟩ :=
+      periodize_closed_slab_datum x D₀ hDcube hG₀smooth hK hKcube (fun y t hy => hGzero t y hy) hG₀near
+    let G : FlatTorus n ell × Icc (0 : ℝ) T → ℝ := fun z => Gtor (z.1,z.2)
+    obtain ⟨M,Lx,Lt,B,hM,hLx,hLt,hB,hG,hGslice,hGabs,hGsp,hGt,hGE⟩ :=
+      smooth_torus_datum_bounds (T := T) p Gtor hGsmooth
+    obtain ⟨δ,hδ,huniform⟩ := torus_resolvent_slab_uniform p G hLx hGsp B hB hGE (ε/3) hε3
+    let lam := δ / 2
+    have hlam : 0 < lam := half_pos hδ
+    have hlamδ : lam < δ := half_lt_self hδ
+    obtain ⟨S⟩ := exists_torus_resolvent_slab p hlam G M Lx Lt hLx hLt hGslice hGabs hGsp hGt
+    have hsmall := huniform lam hlam hlamδ S
+    have hprops := torus_chart_bounded_source hT hlam hLx hLt hG hGabs S x hD₀open hD₀bdd hDsub
+    let F : PParabolic.Space n × Icc (0 : ℝ) T → ℝ := pullbackSlab S.rep
+    let boundaryError : frontier Θ → ℝ := fun w =>
+      ‖F (w.val.1,boundaryTime w) - f w‖
+    have hboundaryPoint : ∀ w : frontier Θ, boundaryError w < 2*ε/3 := by
+      intro w
+      have hcut : periodize ell G₀ (quotient ell w.val.1,w.val.2) = G₁ w.val := by
+        exact subset_of_mem_nhdsSet hGnear
+          ⟨subset_closure (hΘQ (frontier_subset_closure w.property)).1,
+            (boundaryTime w).property⟩
+      have hcutval : G (quotient ell w.val.1,boundaryTime w) = G₁ w.val := hcut
+      change ‖F (w.val.1,boundaryTime w) - f w‖ < 2*ε/3
+      rw [Real.norm_eq_abs]
+      calc
+        |F (w.val.1,boundaryTime w) - f w| ≤
+            |F (w.val.1,boundaryTime w) - G (quotient ell w.val.1,boundaryTime w)| +
+            |G (quotient ell w.val.1,boundaryTime w) - f w| := abs_sub_le _ _ _
+        _ < ε/3 + ε/3 := add_lt_add (hsmall (quotient ell w.val.1,boundaryTime w))
+            (hcutval ▸ hG₁err w)
+        _ = 2*ε/3 := by ring
+    have hBoundary : sSup (Set.range boundaryError) < ε := hsSup boundaryError hboundaryPoint
+    rcases hprops with ⟨hF, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime, hMeas, hPDE, hBound⟩
+    exact ⟨F, hF.continuousOn, hBoundary, hA, hFtop, hAtop, hAp, hBtop, hWeak, hTime, _, hMeas, hPDE,
+      Lt + 2 * M / lam, hBound⟩
 
 end Wiener.Resolutivity.Data
 end

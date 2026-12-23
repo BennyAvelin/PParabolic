@@ -162,9 +162,8 @@ private theorem zeroTrace_liminf_norm_bound {X : Type*}
     Filter.limsup_le_of_le hCob (Eventually.of_forall fun k => hbound k)
   exact (Filter.liminf_le_limsup hupper hlower).trans hlimsup
 
--- The extraction retains the liminf bound and identifies the same weak limit
--- through the value map. The combined argument exceeds the default reduction
--- budget, so this helper uses a 400000 heartbeat budget.
+-- The extracted profile satisfies the liminf bound and its value is the weak limit
+-- under the value map.
 set_option maxHeartbeats 400000 in
 private theorem zeroTrace_extract_time_profile {n : ℕ}
     (p : Exponent) {D : Set (Space n)} (hD : IsOpen D)

@@ -152,7 +152,7 @@ private theorem pointwise_reduction_mono {n : ℕ} (p : Exponent)
       (EReal.coe_le_coe_iff.mpr (hfg y)).trans (v.property.2 y hy).2⟩
   exact iInf_le_of_le ⟨v.val, hv⟩ le_rfl
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 for a fixed retained outer-obstacle family, the potentials after adding the
 fixed slice have the canonical compact-union potential as their regularized
 and almost-everywhere limit. -/

@@ -111,7 +111,7 @@ private theorem exists_good_time_of_small_average (e : ℝ → ℝ) (s c : ℝ)
   have htI : t ∈ Ioo s (s+1) := hsub ht.1
   exact ⟨t,htI,hPt,ht.1.2.trans ha',hte⟩
 
-/-- Markov's estimate for the donor points which fall below half the level. -/
+/-- Markov's estimate for the points initially above the level which fall below half the level. -/
 private theorem donor_loss_bound {X : Type*} [MeasurableSpace X]
     (μ : Measure X) (u v : X → ℝ) (M : ℝ)
     (hM : 0 < M) (hu : Integrable u μ) (hv : Integrable v μ) :
@@ -135,7 +135,7 @@ private theorem donor_loss_bound {X : Type*} [MeasurableSpace X]
     ← ENNReal.ofReal_div_of_pos (half_pos hM)] at h
   exact h
 
-/-- Small L1 error preserves at least half of an initial donor set. -/
+/-- Small L1 error preserves at least half of an initial superlevel set. -/
 private theorem donor_mass_of_l1_close {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsFiniteMeasure μ] (u v : X → ℝ) (M : ℝ)
     (hM : 0 < M) (hu : Integrable u μ) (hv : Integrable v μ)
@@ -185,7 +185,7 @@ private theorem donor_mass_of_l1_close {X : Type*} [MeasurableSpace X]
   change μ A/2 ≤ μ {x | M/2 < u x}
   exact ENNReal.le_of_add_le_add_right (ENNReal.div_ne_top hmass (by norm_num)) hh
 
-/-- A trace with a positive donor transfers to a decreasing sequence of good slices. -/
+/-- A trace with a positive-level set transfers to a decreasing sequence of good slices. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.positive_trace_good_slices {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [IsFiniteMeasure μ] (s M α : ℝ)
     (hμ : μ univ ≠ 0) (hM : 0 < M) (hα : 0 < α)

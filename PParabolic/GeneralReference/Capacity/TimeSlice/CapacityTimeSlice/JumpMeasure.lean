@@ -32,7 +32,7 @@ local instance instDecidableCarrierMem {n : ℕ} (D : GeneralReference.Reference
     DecidablePred (fun x : Space n => x ∈ D.carrier) :=
   fun x => Classical.propDecidable (x ∈ D.carrier)
 
-/-- (manuscript, `lem:capacity-time-slice`):
+/-- (arXiv:2610.26466v1, `lem:capacity-time-slice`):
 the canonical old value at `T` and its separate raised L² trace determine a
 single coefficient-one slice measure, which augments the old / measure
 to the full Riesz measure of the same canonical concatenation. -/

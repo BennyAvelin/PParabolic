@@ -8,6 +8,7 @@ public import PParabolic.Perron.PerronOrder
 public import PParabolic.Dirichlet.Comparison.Pasting
 public import PParabolic.Boundary.Sufficiency.DivergenceRegularityLocalPerronBound
 public import PParabolic.Capacity.Infrastructure.Necessity.CompactPotentialProperties
+public import PParabolic.Supersolutions.SuperConstantFutureExtension
 namespace Wiener
 end Wiener
 namespace Wiener.Sufficiency
@@ -122,6 +123,105 @@ private theorem compactPotential_local_paste_collar {n : ℕ}
   · have hBottomNe : d.bottom ≠ z.2 := fun he => hbottomEq he.symm
     have hTimeBottom : d.bottom < z.2 := lt_of_le_of_ne hzProduct.2.1 hBottomNe
     have hTimeTop : z.2 < d.top := by linarith [hUneg z hz, htop, hzProduct.2.2]
+    have hzNotBall : z.1 ∉ PParabolic.euclideanBall d.radius := by
+      intro hx
+      apply hznot
+      rw [hG]
+      refine ⟨hz, ?_⟩
+      exact ⟨hx, hTimeBottom, hTimeTop⟩
+    have hzLengthEq : PParabolic.spatialLength z.1 = d.radius := by
+      apply le_antisymm hzLenLe
+      exact le_of_not_gt hzNotBall
+    obtain ⟨δ, hδ, hsmall⟩ := hlateral (b + d.height - M) (by linarith)
+    let s : Set (PParabolic.Space n × ℝ) := {y | d.radius - δ < PParabolic.spatialLength y.1}
+    have hcont : Continuous (fun x : PParabolic.Space n => PParabolic.spatialLength x) := by
+      simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVecL_apply] using
+        (PParabolic.HilbertVec.ofVecL n).continuous.norm
+    have hsOpen : IsOpen s := isOpen_Ioi.preimage (hcont.comp continuous_fst)
+    have hs : s ∈ 𝓝 z := hsOpen.mem_nhds (by
+      change d.radius - δ < PParabolic.spatialLength z.1
+      rw [hzLengthEq]
+      linarith)
+    filter_upwards [hs] with y hy hyG
+    rw [hG] at hyG
+    have hyBall : y.1 ∈ PParabolic.euclideanBall d.radius := by
+      have h := hyG.2
+      change y.1 ∈ PParabolic.euclideanBall d.radius ∧ y.2 ∈ Ioo d.bottom d.top at h
+      exact h.1
+    have hyTime : d.bottom < y.2 := by
+      have h := hyG.2
+      change y.1 ∈ PParabolic.euclideanBall d.radius ∧ y.2 ∈ Ioo d.bottom d.top at h
+      exact h.2.1
+    have hsmallY := hsmall y.1 hyBall (by
+      change d.radius - δ < PParabolic.spatialLength y.1 at hy
+      exact hy) y.2 hyTime
+    have hPY : P y < b + d.height - M := (abs_lt.mp hsmallY).2
+    have hmin : min M (b + d.height - P y) = M := by
+      apply min_eq_left
+      linarith
+    exact congrArg (fun r : ℝ => (r : EReal)) hmin
+
+/-- Collar condition for pasting the truncated competitor into the constant `M` when every point of `U` lies before
+the top of the cylinder: near each point of `U` on the boundary of `G`, the competitor equals `M` on `G`. This is
+`compactPotential_local_paste_collar` with the hypothesis `t < top` in place of `t < 0` (proof of `prop:sufficiency`). -/
+private theorem compactPotential_local_paste_collar_of_lt_top {n : ℕ}
+    (d : PParabolic.CapacityDatum n) (U : Set (PParabolic.Space n × ℝ))
+    (G : Set (PParabolic.Space n × ℝ))
+    (hUtop : ∀ z ∈ U, z.2 < d.top)
+    (hG : G = U ∩ PParabolic.Capacity.cylinder d)
+    (b M : ℝ) (hmargin : M < b + d.height)
+    (P : PParabolic.Space n × ℝ → ℝ)
+    (hstrip : ∃ η : ℝ, 0 < η ∧ ∀ x ∈ PParabolic.euclideanBall d.radius,
+      ∀ t ∈ Ioo d.bottom (d.bottom + η), P (x,t) = 0)
+    (hlateral : ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧
+      ∀ x ∈ PParabolic.euclideanBall d.radius, d.radius-δ < PParabolic.spatialLength x →
+        ∀ t : ℝ, d.bottom < t → |P (x,t)| < η) :
+    ∀ z ∈ U, z ∈ closure G → z ∉ G →
+      ∀ᶠ y in 𝓝 z, y ∈ G →
+        ((min M (b + d.height - P y) : ℝ) : EReal) = (M : EReal) := by
+  intro z hz hzcl hznot
+  have hzCylinderClosure : z ∈ closure (PParabolic.Capacity.cylinder d) :=
+    (closure_mono (by rw [hG]; exact inter_subset_right)) hzcl
+  have hzProduct : z ∈ closure (PParabolic.euclideanBall d.radius) ×ˢ Icc d.bottom d.top := by
+    simpa [PParabolic.Capacity.cylinder, PParabolic.spaceTimeCylinder,
+      closure_prod_eq, closure_Ioo d.bottom_lt_top.ne] using hzCylinderClosure
+  have hzLenLe : PParabolic.spatialLength z.1 ≤ d.radius := by
+    have hcont : Continuous (fun x : PParabolic.Space n => PParabolic.spatialLength x) := by
+      simpa only [PParabolic.Analysis.spatialLength_eq_norm, PParabolic.HilbertVec.ofVecL_apply] using
+        (PParabolic.HilbertVec.ofVecL n).continuous.norm
+    have hclosure : closure (PParabolic.euclideanBall d.radius) ⊆
+        {x : PParabolic.Space n | PParabolic.spatialLength x ≤ d.radius} :=
+      closure_minimal (by intro x hx; change PParabolic.spatialLength x < d.radius at hx; exact le_of_lt hx)
+        (isClosed_Iic.preimage hcont)
+    exact hclosure hzProduct.1
+  by_cases hbottomEq : z.2 = d.bottom
+  · obtain ⟨η, hη, hzero⟩ := hstrip
+    let s : Set (PParabolic.Space n × ℝ) := {y | y.2 < d.bottom + η}
+    have hsOpen : IsOpen s := isOpen_Iio.preimage continuous_snd
+    have hs : s ∈ 𝓝 z := hsOpen.mem_nhds (by
+      change z.2 < d.bottom + η
+      rw [hbottomEq]
+      linarith)
+    filter_upwards [hs] with y hy hyG
+    rw [hG] at hyG
+    have hyBall : y.1 ∈ PParabolic.euclideanBall d.radius := by
+      have h := hyG.2
+      change y.1 ∈ PParabolic.euclideanBall d.radius ∧ y.2 ∈ Ioo d.bottom d.top at h
+      exact h.1
+    have hyTime : y.2 ∈ Ioo d.bottom (d.bottom + η) := by
+      constructor
+      · have h := hyG.2
+        change y.1 ∈ PParabolic.euclideanBall d.radius ∧ y.2 ∈ Ioo d.bottom d.top at h
+        exact h.2.1
+      · exact hy
+    have hPzero : P y = 0 := hzero y.1 hyBall y.2 hyTime
+    have hmin : min M (b + d.height - P y) = M := by
+      rw [hPzero]
+      exact min_eq_left (by linarith [hmargin])
+    exact congrArg (fun r : ℝ => (r : EReal)) hmin
+  · have hBottomNe : d.bottom ≠ z.2 := fun he => hbottomEq he.symm
+    have hTimeBottom : d.bottom < z.2 := lt_of_le_of_ne hzProduct.2.1 hBottomNe
+    have hTimeTop : z.2 < d.top := hUtop z hz
     have hzNotBall : z.1 ∉ PParabolic.euclideanBall d.radius := by
       intro hx
       apply hznot
@@ -505,5 +605,151 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_sou
     hSourceLower.1, hSourceLower.2, ?_⟩
   intro z hz
   exact hOrder.2.2.2 V hVclass U hUclass z hz
+
+/-- The truncated competitor pasted into the constant `M` is superparabolic in `Θ ∩ {t < top}`, lies between
+`min M b` and `M` there, equals the competitor on `Θ ∩ Q*` and `M` off it (proof of `prop:sufficiency`). -/
+private theorem divergenceRegularity_upperCompetitor_past {n : ℕ}
+    (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (Theta : Set (PParabolic.Space n × ℝ)) (hTheta : IsOpen Theta)
+    (d : PParabolic.CapacityDatum n) (hKoutside : d.compactSet ⊆ Thetaᶜ)
+    (b M : ℝ) (hmargin : M < b + d.height) :
+    let G := Theta ∩ PParabolic.Capacity.cylinder d
+    let P : PParabolic.Space n × ℝ → ℝ := fun z =>
+      (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal
+    let W : PParabolic.Space n × ℝ → EReal :=
+      PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal))
+        (fun y => ((min M (b + d.height - P y) : ℝ) : EReal))
+    PParabolic.IsSuperparabolic p (Theta ∩ {z | z.2 < d.top}) W ∧
+    (∀ z ∈ Theta ∩ {z | z.2 < d.top}, ((min M b : ℝ) : EReal) ≤ W z ∧ W z ≤ (M : EReal)) ∧
+    (∀ z ∈ G, W z = ((min M (b + d.height - P z) : ℝ) : EReal)) ∧
+    (∀ z ∈ Theta ∩ {z | z.2 < d.top}, z ∉ G → W z = (M : EReal)) := by
+  intro G P W
+  let U : Set (PParabolic.Space n × ℝ) := Theta ∩ {z | z.2 < d.top}
+  let w : PParabolic.Space n × ℝ → EReal :=
+    fun z => ((min M (b + d.height - P z) : ℝ) : EReal)
+  have hUopen : IsOpen U := hTheta.inter (isOpen_Iio.preimage continuous_snd)
+  have hGopen : IsOpen G := by
+    change IsOpen (Theta ∩ (PParabolic.euclideanBall d.radius ×ˢ Ioo d.bottom d.top))
+    exact hTheta.inter ((PParabolic.Analysis.isOpen_euclideanBall d.radius).prod isOpen_Ioo)
+  have hGU : G ⊆ U := by
+    intro z hz
+    have hzCylinder := hz.2
+    change z.1 ∈ PParabolic.euclideanBall d.radius ∧ z.2 ∈ Ioo d.bottom d.top at hzCylinder
+    exact ⟨hz.1, hzCylinder.2.2⟩
+  have hG : G = U ∩ PParabolic.Capacity.cylinder d :=
+    Subset.antisymm (fun _ hz => ⟨hGU hz, hz.2⟩) (fun _ hz => ⟨hz.1.1, hz.2⟩)
+  have hLocal : PParabolic.IsSuperparabolic p G w := by
+    simpa only [add_zero] using
+      (PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_sourcePotential_perronUseSite_cylinder
+        hn p hp Theta hTheta d hKoutside M b 0).1
+  obtain ⟨_, hBounds, _, _, hStrip, _, hLateral⟩ :=
+    PParabolic.Capacity.Internal.Necessity.compactPotential_properties hn p hp d
+  have hCollar := compactPotential_local_paste_collar_of_lt_top d U G
+    (fun _ hz => hz.2) hG b M hmargin P hStrip hLateral
+  have hLsc : LowerSemicontinuousOn W U :=
+    pastedMinimum_const_lsc_of_collar U G hUopen hGopen hGU w hLocal.1 M hCollar
+  obtain ⟨hNoBot, _, _, hDense, hCompare⟩ :=
+    PParabolic.Dirichlet.Internal.Comparison.pasted_minimum_comparison_step
+      hn p hp U G hUopen hGopen hGU (fun _ => (M : EReal)) w
+      (PParabolic.IsSuperparabolic.const p U hUopen M) hLocal hLsc
+  have hInside (z) (hzG : z ∈ G) : W z = w z := by
+    change PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal)) w z =
+      w z
+    simp only [PParabolic.Dirichlet.Internal.Comparison.pastedMinimum, if_pos hzG]
+    exact min_eq_right (EReal.coe_le_coe_iff.mpr (min_le_left M _))
+  have hOutside (z) (hzG : z ∉ G) : W z = (M : EReal) := by
+    change PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal)) w z =
+      (M : EReal)
+    simp only [PParabolic.Dirichlet.Internal.Comparison.pastedMinimum, if_neg hzG]
+  have hSuper : PParabolic.IsSuperparabolic p U W := by
+    refine ⟨hLsc, hNoBot, hDense, ?_⟩
+    intro lo hi s t hlohi hst hbox h hcont hpara hbd z hz
+    obtain ⟨hConst, hLocalBox⟩ := hCompare lo hi s t hlohi hst hbox h hcont hpara hbd
+    by_cases hzG : z ∈ G
+    · rw [hInside z hzG]
+      exact hLocalBox z ⟨hz, hzG⟩
+    · rw [hOutside z hzG]
+      exact hConst z hz
+  refine ⟨hSuper, ?_, hInside, fun z _ hzG => hOutside z hzG⟩
+  intro z _
+  by_cases hzG : z ∈ G
+  · have hzCylinder := hzG.2
+    change z.1 ∈ PParabolic.euclideanBall d.radius ∧ z.2 ∈ Ioo d.bottom d.top at hzCylinder
+    have hzCont : z ∈ PParabolic.Capacity.continuation d := ⟨hzCylinder.1, hzCylinder.2.1⟩
+    have hP : P z ≤ d.height := (hBounds z hzCont).2
+    rw [hInside z hzG]
+    exact ⟨EReal.coe_le_coe_iff.mpr (min_le_min le_rfl (by linarith only [hP])),
+      EReal.coe_le_coe_iff.mpr (min_le_left M _)⟩
+  · rw [hOutside z hzG]
+    exact ⟨EReal.coe_le_coe_iff.mpr (min_le_left M b), le_rfl⟩
+
+/-- The upper competitor `V⁺`, the pasted competitor extended across the top of `Q*` by `M`, belongs to the upper Perron
+class of `f` on `Θ` and equals `min M (f₀ + ε + H - R)` on `Θ ∩ Q*` (proof of `prop:sufficiency`). -/
+theorem _root_.PParabolic.Boundary.Internal.Sufficiency.divergenceRegularity_upperCompetitor_perronClass {n : ℕ}
+    (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hp : (2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) ∨ 2 < p.val)
+    (Theta : Set (PParabolic.Space n × ℝ)) (hTheta : IsOpen Theta)
+    (d : PParabolic.CapacityDatum n) (hKoutside : d.compactSet ⊆ Thetaᶜ)
+    (f : ContinuousMap (frontier Theta) ℝ) (f0 ε M : ℝ)
+    (hMbound : ∀ ξ, |f ξ| < M)
+    (hUpperMargin : M < f0 + ε + d.height)
+    (hOsc : ∀ ξ : frontier Theta,
+      (ξ : PParabolic.Space n × ℝ) ∈ closure (PParabolic.Capacity.cylinder d) → |f ξ - f0| < ε) :
+    let G := Theta ∩ PParabolic.Capacity.cylinder d
+    let P : PParabolic.Space n × ℝ → ℝ := fun z =>
+      (PParabolic.balayage p d.radius d.bottom (PParabolic.Capacity.obstacle d) z).toReal
+    let U : PParabolic.Space n × ℝ → EReal :=
+      PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension Theta d.top
+        (PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal))
+          (fun y => ((min M (f0 + ε + d.height - P y) : ℝ) : EReal))) M
+    U ∈ PParabolic.Perron.Internal.PotentialTheory.upperPerronClass hn p Theta f ∧
+    ∀ z ∈ G, U z = ((min M (f0 + ε + d.height - P z) : ℝ) : EReal) := by
+  intro G P U
+  let W : PParabolic.Space n × ℝ → EReal :=
+    PParabolic.Dirichlet.Internal.Comparison.pastedMinimum G (fun _ => (M : EReal))
+      (fun y => ((min M (f0 + ε + d.height - P y) : ℝ) : EReal))
+  obtain ⟨hPast, hPastBounds, hInside, hOutside⟩ :=
+    divergenceRegularity_upperCompetitor_past hn p hp Theta hTheta d hKoutside
+      (f0 + ε) M hUpperMargin
+  have hSuper : PParabolic.IsSuperparabolic p Theta U :=
+    PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension_isSuperparabolic
+      hn p hp Theta hTheta d.top W (min M (f0 + ε)) M hPast hPastBounds
+  have hBounds : ∀ z ∈ Theta, ((min M (f0 + ε) : ℝ) : EReal) ≤ U z ∧ U z ≤ (M : EReal) :=
+    PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension_bounds
+      Theta hTheta d.top W (min M (f0 + ε)) M (min_le_left _ _) hPastBounds
+  let N := (closure (PParabolic.Capacity.cylinder d))ᶜ
+  have hNopen : IsOpen N := isClosed_closure.isOpen_compl
+  have hAway : ∀ z ∈ Theta, z ∈ N → U z = (M : EReal) :=
+    PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension_eq_const_of_eq_on_open
+      Theta hTheta d.top W M N hNopen (fun z hz hzN =>
+        hOutside z hz fun hzG => hzN (subset_closure hzG.2))
+  have hBoundary (ξ : frontier Theta) :
+      (f ξ : EReal) ≤ Filter.liminf U (𝓝[Theta] (ξ : PParabolic.Space n × ℝ)) := by
+    have hfM : f ξ < M := (abs_lt.mp (hMbound ξ)).2
+    refine Filter.le_liminf_of_le (h := ?_)
+    have hMem : ∀ᶠ z in 𝓝[Theta] (ξ : PParabolic.Space n × ℝ), z ∈ Theta :=
+      eventually_mem_nhdsWithin
+    by_cases hξ : (ξ : PParabolic.Space n × ℝ) ∈ closure (PParabolic.Capacity.cylinder d)
+    · have hOscUpper : f ξ < f0 + ε := by
+        have hDiff := (abs_lt.mp (hOsc ξ hξ)).2
+        linarith only [hDiff]
+      have hDatum : (f ξ : EReal) ≤ ((min M (f0 + ε) : ℝ) : EReal) :=
+        EReal.coe_le_coe_iff.mpr (le_min hfM.le hOscUpper.le)
+      filter_upwards [hMem] with z hz
+      exact hDatum.trans (hBounds z hz).1
+    · have hNear : ∀ᶠ z in 𝓝[Theta] (ξ : PParabolic.Space n × ℝ), z ∈ N :=
+        (eventually_of_mem (hNopen.mem_nhds hξ) fun _ hz => hz).filter_mono nhdsWithin_le_nhds
+      filter_upwards [hMem, hNear] with z hz hzN
+      rw [hAway z hz hzN]
+      exact EReal.coe_le_coe_iff.mpr hfM.le
+  refine ⟨⟨hSuper, ⟨min M (f0 + ε), fun z hz => (hBounds z hz).1⟩, hBoundary⟩, ?_⟩
+  intro z hz
+  have hzCylinder := hz.2
+  change z.1 ∈ PParabolic.euclideanBall d.radius ∧ z.2 ∈ Ioo d.bottom d.top at hzCylinder
+  change PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension Theta d.top W M z =
+    ((min M (f0 + ε + d.height - P z) : ℝ) : EReal)
+  rw [PParabolic.Supersolutions.Internal.Comparison.superConstantFutureExtension, if_pos hzCylinder.2.2]
+  exact hInside z hz
 
 end Wiener.Sufficiency

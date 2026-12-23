@@ -31,7 +31,10 @@ open scoped Topology
 
 noncomputable section
 
-/-- `singular_initial_smoothing` (manuscript, `full:singular-initial-smoothing`). -/
+/-- In dimension at least two and the singular Wiener range, a nonnegative local weak solution
+continuous on the ball cylinder through its top and attaining an integrable L¹ initial datum has
+the pointwise terminal upper bound on the smaller ball in terms of initial mass and the
+time-to-radius ratio (`s:BIV-upper`). -/
 theorem PParabolic.Internal.TierD.singular_initial_smoothing
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
     (hpLow : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val) (hpHigh : p.val < 2)

@@ -392,12 +392,10 @@ private theorem integral_residual_eq_zero_of_smooth_tests {n : ℕ} (p : Exponen
   rw [hrewrite, integral_add hdtest hfluxtest]
   linarith only [hsep]
 
-/-- (manuscript, `bridge:weighted-power-test`, `nproof:homogeneous-replacement`):
-The original smooth equation and scalar derivative identity give a strongly
+/-- The original smooth equation and scalar derivative identity give a strongly
 measurable conjugate-`Lp` canonical residual, zero Banach test integrals, and the
 equation for every Sobolev-zero test on one common full-measure set of times, in
-every positive dimension.
--/
+every positive dimension. -/
 theorem ae_homogeneous_sobolevZero_dual_equation (p : Exponent) (_hp2 : 2 < p.val) {n : ℕ} (_hn : 1 ≤ n)
     {D : Set (Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)
     (b T : ℝ) (_hbt : b < T)

@@ -3047,7 +3047,7 @@ end Wiener
 
 namespace Wiener
 
-/-- For a nonnegative weak supersolution satisfying the donor-fraction bound
+/-- For a nonnegative weak supersolution satisfying the positive-level fraction bound
 (`hfrac`), the cutoff energy, fixed-gradient band Poincaré estimate, and
 finite-band sum use one field `G` in the raw supersolution, every level
 truncation, the slice bands, and the global low-set estimate. -/
@@ -3522,7 +3522,7 @@ end Wiener
 
 namespace Wiener
 
-/-- For nonnegative weak supersolutions satisfying the stated donor-fraction
+/-- For nonnegative weak supersolutions satisfying the stated positive-level fraction
 bound, a source-dependent scale threshold works for every larger finite band
 count, with the same gradient in the cutoff energy, band sum, intrinsic
 pullback, and receiver cover. -/

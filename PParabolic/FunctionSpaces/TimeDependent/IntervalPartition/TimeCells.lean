@@ -15,7 +15,7 @@ section
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped ENNReal Topology BigOperators
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
-/-- (manuscript, `lem:e5-superposition`): the positive Ioc cell indexed by a
+/-- The positive Ioc cell indexed by a
 consecutive pair of endpoints in the finite partition. -/
 def cell {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T)
@@ -29,7 +29,7 @@ section
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped ENNReal Topology BigOperators
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
-/-- (manuscript, `lem:e5-superposition`): the strict endpoint data imply a
+/-- The strict endpoint data imply a
 nonempty source interval. -/
 theorem left_lt_right {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T) : b < T := by
@@ -46,7 +46,7 @@ section
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped ENNReal Topology BigOperators
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
-/-- (manuscript, `lem:e5-superposition`): every interior time belongs to
+/-- Every interior time belongs to
 exactly one positive Ioc cell of the finite partition. -/
 theorem existsUnique_mem_cell {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T)
@@ -87,7 +87,7 @@ section
 open MeasureTheory MeasureTheory.Measure Set Filter
 open scoped ENNReal Topology BigOperators
 namespace PParabolic.FunctionSpaces.TimeIntervalPartition
-/-- (manuscript, `lem:e5-superposition`): each cell is measurable and has
+/-- Each cell is measurable and has
 positive mass equal to its endpoint difference. -/
 theorem measure_cell_eq {b T : ℝ}
     (P : PParabolic.FunctionSpaces.TimeIntervalPartition b T)

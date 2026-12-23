@@ -189,9 +189,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Nonlinear.Time.primiti
 
 namespace PParabolic
 
-/-- (manuscript, `bridge:localized-chain-rule`). For the primitive and cutoff supplied by, the
-localized primitive is finite on the canonical `H = ValueLp D`, has its literal Fréchet
-derivative and quadratic Taylor bound, and is continuous along the original closed `H` path. -/
+/-- On a bounded spatial set, the smooth cutoff valued in [0, 1] and convex primitive with C¹
+derivative of bounded slope give a finite localized primitive on `ValueLp D` with its Fréchet
+derivative and quadratic Taylor bound. It is continuous along the original closed L² path. -/
 theorem Regularity.Internal.LocalEnergy.Nonlinear.Time.continuous_primitiveEnergy_and_derivative_bound
     {n : ℕ} (p : Exponent)
     {D : Set (Space n)} (hb : Bornology.IsBounded D)

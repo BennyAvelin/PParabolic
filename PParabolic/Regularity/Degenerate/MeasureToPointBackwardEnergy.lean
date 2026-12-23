@@ -693,8 +693,10 @@ private theorem measureToPoint_lintegral_translate_cylinder {n : ℕ}
       (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure {x : PParabolic.Space n | ∀ i, |x i| < R} a b) =
       PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPointBackwardCube x₀ R) a b from hm]
 
-/-- W2 on a cube with an arbitrary source center. Translation preserves the
-actual cutoff derivatives and both extended energies. -/
+/-- On an open domain containing the centered backward cube, with q ≥ max(p, 2), the weak
+supersolution energy estimate uses a smooth compactly supported space-time cutoff in [0, 1]
+vanishing at the initial slice. Translation preserves the cutoff derivatives and both extended
+energies. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_measureToPoint_centered_truncated_energy (p : PParabolic.Exponent) (q : ℝ)
     (hq : max p.val 2 ≤ q) :
     ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (U : Set (PParabolic.Space n × ℝ)), IsOpen U →

@@ -294,9 +294,7 @@ private theorem cutoff_assembly_lp_family_tendsto
   rw [tendsto_iff_dist_tendsto_zero]
   exact hdist
 
-/-- Source
-
-One package records the exact ray density, the fixed cutoff and zero-gluing
+/-- The witness records the exact ray density, the fixed cutoff and zero-gluing
 profiles, and the selected positive convolution together with the spatial
 profiles used by the final smooth witness. -/
 structure ContinuationMajorantWitness
@@ -561,14 +559,10 @@ structure ContinuationMajorantWitness
           ∂(volume.prod volume)) = ‖hZscale.toLp Zscale‖ ^ p.val ∧
         ‖A‖ ≤ ‖hHscale.toLp Hscale‖
 
--- The reviewed package now carries the full nested terminal/reflection and
--- strong-dual `Lp` witness alongside the original cost proof. The explicit
--- Lp-family limits and linked spatial-cost output also need 800000 heartbeats.
+-- The estimate includes the full nested terminal/reflection and
+-- strong-dual `Lp` witness alongside the cost bound.
 set_option maxHeartbeats 800000 in
-/-- Source
-
-.
-Assemble the cutoff, ray density, terminal-zero gluing, bottom-only reflection,
+/-- Assemble the cutoff, ray density, terminal-zero gluing, bottom-only reflection,
 and whole-ray positive smoothing for the same continuation input. -/
 theorem exists_continuation_majorant_witness
     {n m : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : 2 < p.val)

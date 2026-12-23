@@ -36,13 +36,13 @@ private theorem temporal_bound {n : ℕ} {B Kt : ℝ} (hB : 0 ≤ B) (hKt : 0 �
       (fun x => U (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)] u.interior t)
     (hnonneg : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64), 0 ≤ u t x)
-    (hmass : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-9/2:ℝ) (-3/2) →
+    (hmass : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4:ℝ) (-7/4) →
       (∫ x in PParabolic.euclideanBall 2, u t x) ≤ B)
     (φ : PParabolic.Space n → ℝ) (ζ : ℝ → ℝ)
     (hφ : Continuous φ) (hφ01 : ∀ x, 0 ≤ φ x ∧ φ x ≤ 1)
     (hsφ : tsupport φ ⊆ PParabolic.euclideanBall (7/4))
     (hd : ∀ t, |deriv ζ t| ≤ Kt)
-    (hdloc : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-9/2:ℝ) (-3/2))
+    (hdloc : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-17/4:ℝ) (-7/4))
     (htemp : Integrable (fun y => U y * φ y.1 * deriv ζ y.2.val)
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1)) :
     -(∫ y, U y * φ y.1 * deriv ζ y.2.val
@@ -102,16 +102,38 @@ private theorem temporal_bound {n : ℕ} {B Kt : ℝ} (hB : 0 ≤ B) (hKt : 0 �
       _ ≤ (∫ x, U (x,t)*φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)) * Kt :=
         mul_le_mul_of_nonneg_left ((neg_le_abs _).trans (hd t.val)) hA0
       _ ≤ B*Kt := mul_le_mul_of_nonneg_right hA hKt
-  have htime : (PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1).real univ = (6:ℝ) := by
-    rw [Measure.real,PParabolic.FunctionSpaces.Internal.Evolution.timeMeasure_univ,Real.volume_Ioo]
-    norm_num
+  let ν := PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1
+  let I : Set (PParabolic.FunctionSpaces.Evolution.Time (-5) 1) :=
+    Subtype.val ⁻¹' Icc (-17/4:ℝ) (-7/4)
+  have hI : MeasurableSet I := measurableSet_Icc.preimage measurable_subtype_coe
+  have htime : ν.real I ≤ (5/2:ℝ) := by
+    rw [Measure.real, PParabolic.FunctionSpaces.Internal.Evolution.timeMeasure_apply _ _ _ hI]
+    have hvol : volume (Icc (-17/4:ℝ) (-7/4)) = ENNReal.ofReal (5/2) := by
+      rw [Real.volume_Icc]
+      norm_num
+    have hle : volume (Subtype.val '' I) ≤ ENNReal.ofReal (5/2) := by
+      rw [← hvol]
+      exact measure_mono (image_preimage_subset _ _)
+    exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hle).trans_eq
+      (ENNReal.toReal_ofReal (by norm_num))
   calc
     _ = ∫ t, -(∫ x, U (x,t)*φ x*deriv ζ t.val ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64))
           ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1 := by
       exact (congrArg Neg.neg (integral_prod_symm _ htemp)).trans (integral_neg _).symm
-    _ ≤ ∫ _t : PParabolic.FunctionSpaces.Evolution.Time (-5) 1, B*Kt ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1 :=
-      integral_mono_ae htemp.integral_prod_right.neg (integrable_const _) hpoint
-    _ = 6*(B*Kt) := by rw [integral_const,smul_eq_mul,htime]
+    _ = ∫ t in I, -(∫ x, U (x,t)*φ x*deriv ζ t.val ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)) ∂ν := by
+      symm
+      apply setIntegral_eq_integral_of_forall_compl_eq_zero
+      intro t ht
+      have hd0 : deriv ζ t.val = 0 := by
+        by_contra hne
+        exact ht (hdloc t.val hne)
+      simp only [hd0,mul_zero,integral_zero,neg_zero]
+    _ ≤ ∫ _t in I, B*Kt ∂ν :=
+      integral_mono_ae htemp.integral_prod_right.neg.integrableOn (integrableOn_const (measure_ne_top ν I))
+        (ae_restrict_of_ae hpoint)
+    _ = ν.real I * (B*Kt) := by rw [setIntegral_const,smul_eq_mul]
+    _ ≤ 6*(B*Kt) := mul_le_mul_of_nonneg_right
+      (htime.trans (by norm_num)) (mul_nonneg hB hKt)
 
 
 private theorem localized_flux_bound {n : ℕ} (p : PParabolic.Exponent)
@@ -122,7 +144,7 @@ private theorem localized_flux_bound {n : ℕ} (p : PParabolic.Exponent)
     {φ : PParabolic.Space n → ℝ} {ζ : ℝ → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (hζ : Continuous ζ)
     (hζ01 : ∀ t, 0 ≤ ζ t ∧ ζ t ≤ 1)
-    (hsζ : tsupport ζ ⊆ Ioo (-9/2) (-13/8))
+    (hsζ : tsupport ζ ⊆ Ioo (-17/4) (-29/16))
     (hgradloc : ∀ x, PParabolic.FunctionSpaces.smoothSpatialGradient φ x ≠ 0 → x ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.innerAnnulus n)
     {Kx E : ℝ} (hKx : 0 ≤ Kx)
     (hgrad : ∀ x, ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖ ≤ Kx)
@@ -266,6 +288,11 @@ private theorem exists_total_forcing_mass_constant (n : ℕ) (hn : 2 ≤ n) (p :
     · constructor <;> linarith only [hη.1,hη.2]
     · exact hrecv
   have hB := hmass Mf Mu f u U hf hfb hsupport hu hub hU hshare η hη.1 hη.2 hrec
+  have hBI : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+      t.val ∈ Icc (-17/4:ℝ) (-7/4) → (∫ x in PParabolic.euclideanBall 2, u t x) ≤ m0 := by
+    intro t ht
+    apply hB t
+    constructor <;> linarith only [ht.1,ht.2]
   obtain ⟨z,d,hw⟩ := hu.2
   let zs := fun t => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (z t)
   have hfull : PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p (PParabolic.Analysis.isOpen_euclideanBall 64)
@@ -293,7 +320,7 @@ private theorem exists_total_forcing_mass_constant (n : ℕ) (hn : 2 ≤ n) (p :
     (Eventually.of_forall fun t => hub (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
   have hUb : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1, |Us y| ≤ |Mu| :=
     hrange.mono fun _ hy => (abs_of_nonneg hy.1).trans_le (hy.2.trans (le_abs_self Mu))
-  have hlocal := (hheight m0 hm0.le hp u zs d f Mu Mf hfull heq hub hf hfb hsupport hB).2
+  have hlocal := (hheight m0 hm0.le hp u zs d f Mu Mf hfull heq hub hf hfb hsupport hBI).2
     Us hUs hshare
   have hUD : PParabolic.Regularity.Internal.LocalEnergy.Annular.outerAnnulus n ⊆ PParabolic.euclideanBall 64 := by
     intro x hx
@@ -343,14 +370,14 @@ private theorem exists_total_forcing_mass_constant (n : ℕ) (hn : 2 ≤ n) (p :
         ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1 := by
     rw [← PParabolic.Equation.Internal.LocalEnergy.Weak.integral_spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1 f]
     exact hweighted.symm.trans hid
-  have hderivI : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-9/2:ℝ) (-3/2) := by
+  have hderivI : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-17/4:ℝ) (-7/4) := by
     intro t ht
     rcases hderivloc t ht with ht | ht
     · constructor <;> linarith only [ht.1,ht.2]
     · constructor <;> linarith only [ht.1,ht.2]
   have hUi := (PParabolic.FunctionSpaces.Internal.LocalEnergy.Caccioppoli.full_raw_value_memLp hp hfull hUs hshare).integrable p.q_one_lt.le
   have htbound := temporal_bound hm0.le hKt.le u Us hUi hshare
-    (fun t => (hub t).mono fun _ hx => hx.1) hB φ ζ hφ.continuous hφ01 hsφ hderiv hderivI htemp
+    (fun t => (hub t).mono fun _ hx => hx.1) hBI φ ζ hφ.continuous hφ01 hsφ hderiv hderivI htemp
   have hfbound := localized_flux_bound p (Lp.memLp a) hazeroLE hφ hζ.continuous hζ01 hsζ
     hgradloc hKx.le hgrad haenergy
   calc
@@ -434,5 +461,147 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_total_fo
   refine ⟨x,hx,?_⟩
   rw [PParabolic.Regularity.Internal.Reception.Singular.canonicalLower_eq_of_continuous_source U hcont]
   exact EReal.coe_lt_coe_iff.mpr hsmall
+
+/-- Step 2 of the proof of `lem:reception` for `p_c < p < 2`, in forward form (forthcoming revision
+of arXiv:2610.26466, `eq:mass-from-averages`): for every `H ≥ 0` there is `C_H` such that, if the
+spatial integral of `u` over `B_2` is at most `H` at every time of `[-17/4, -7/4]`, then the total
+forcing mass is at most `C_H`. -/
+theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_total_forcing_mass_of_earlier_mass_bound (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
+    (hpLow : 2*(n:ℝ)/((n:ℝ)+1) < p.val) (_hpHigh : p.val < 2) :
+    ∀ (H : ℝ), 0 ≤ H → ∃ C : ℝ, 0 < C ∧
+    ∀ (Mu Mf : ℝ) (f : PParabolic.Space n × ℝ → ℝ)
+      (u : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) 64) (-5) 1),
+      PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall 64) (PParabolic.Analysis.isBounded_euclideanBall 64)
+        (PParabolic.Regularity.LocalEnergy.Singular.Lower.embedding_threshold n hn p hpLow)
+        (by norm_num : (-5:ℝ)<1) 0 (fun x t _ => f (x,t.val)) u →
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1,
+        ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64), 0 ≤ u t x ∧ u t x ≤ Mu) →
+      AEStronglyMeasurable f (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1) →
+      (∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1, 0 ≤ f y ∧ f y ≤ Mf) →
+      (∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1,
+        ¬ (PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧ y.2 ∈ Icc (-33/8:ℝ) (-15/8)) → f y = 0) →
+    ∀ (U : PParabolic.Space n × ℝ → ℝ),
+      AEStronglyMeasurable U (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1) →
+      (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1,
+        (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)] u.interior t) →
+      (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime (-5) 1, t.val ∈ Icc (-17/4:ℝ) (-7/4) →
+        (∫ x in PParabolic.euclideanBall 2, u t x) ≤ H) →
+      (∫ y, f y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1) ≤ C := by
+  intro H hH
+  let : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) 64)) :=
+    isFiniteMeasure_restrict.mpr (PParabolic.Analysis.isBounded_euclideanBall 64).measure_lt_top.ne
+  let : IsFiniteMeasure (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (n := n) 64) (-5) 1) := by
+    unfold PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure
+    infer_instance
+  have hp := PParabolic.Regularity.LocalEnergy.Singular.Lower.embedding_threshold n hn p hpLow
+  obtain ⟨Ch,hCh,hheight⟩ := PParabolic.Regularity.Internal.Reception.Singular.exists_annular_height_constant n hn p hpLow _hpHigh
+  obtain ⟨Ce,hCe,henergy⟩ := PParabolic.Regularity.Internal.LocalEnergy.Annular.exists_annular_gradient_energy_constant n hn p hp
+  obtain ⟨φ,ζ,Kx,Kt,hKx,hKt,hφ,hcφ,hsφ,hφ01,hφ1,hgrad,hgradloc,
+    hζ,hcζ,hsζ,hζ01,hζ1,hderiv,hderivloc⟩ := PParabolic.Regularity.Internal.Reception.Singular.exists_flux_cutoffs n
+  let M := Ch*(H^(p.val/PParabolic.Regularity.LocalEnergy.Moser.Singular.lambda n p.val)+1)
+  let E := Ce*(M^p.val+M^2)
+  let V := (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (n := n) 64) (-5) 1).real univ
+  let J := 6*(H*Kt)+Kx*E^((p.val-1)/p.val)*V^(1/p.val)
+  have hM : 0 ≤ M := mul_nonneg hCh.le
+    (add_nonneg (Real.rpow_nonneg hH _) zero_le_one)
+  have hE : 0 ≤ E := mul_nonneg hCe.le
+    (add_nonneg (Real.rpow_nonneg hM _) (sq_nonneg M))
+  have hJ : 0 ≤ J := add_nonneg (mul_nonneg (by norm_num) (mul_nonneg hH hKt.le))
+    (mul_nonneg (mul_nonneg hKx.le (Real.rpow_nonneg hE _))
+      (Real.rpow_nonneg measureReal_nonneg _))
+  refine ⟨J+1,add_pos_of_nonneg_of_pos hJ zero_lt_one,?_⟩
+  intro Mu Mf f u hu hub hf hfb hsupport U hU hshare hB
+  obtain ⟨z,d,hw⟩ := hu.2
+  let zs := fun t => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (z t)
+  have hfull : PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p (PParabolic.Analysis.isOpen_euclideanBall 64)
+      (PParabolic.Analysis.isBounded_euclideanBall 64) hp u zs d := hw.toFullEnergyWitness hp
+  let F : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time (-5) 1 → ℝ := fun y => f (y.1,y.2.val)
+  let Us : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time (-5) 1 → ℝ := fun y => U (y.1,y.2.val)
+  have heq : PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p (PParabolic.Analysis.isOpen_euclideanBall 64)
+      (PParabolic.Analysis.isBounded_euclideanBall 64) hp F zs d := by
+    filter_upwards [hw.2.2.2.2] with t ht
+    intro v
+    simpa only [zs,F,PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap_snd] using ht v
+  have hUs : AEStronglyMeasurable Us (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1) :=
+    hU.comp_measurePreserving ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (-5) 1).measurable,
+      PParabolic.Equation.Internal.LocalEnergy.Weak.map_spaceTimeMeasure _ (-5) 1⟩
+  have hF : AEStronglyMeasurable F (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1) :=
+    hf.comp_measurePreserving ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (-5) 1).measurable,
+      PParabolic.Equation.Internal.LocalEnergy.Weak.map_spaceTimeMeasure _ (-5) 1⟩
+  have hFb : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1, |F y| ≤ |Mf| :=
+    PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff.mpr
+      (hfb.mono fun _ hy => (abs_of_nonneg hy.1).trans_le (hy.2.trans (le_abs_self Mf)))
+  have hs : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1,
+      ¬ (PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧ y.2.val ∈ Icc (-33/8) (-15/8)) → F y = 0 :=
+    PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff.mpr hsupport
+  have hrange := PParabolic.Existence.Internal.Evolution.ae_spaceTime_interval_of_slices (PParabolic.Analysis.isBounded_euclideanBall 64) u Mu hUs hshare
+    (Eventually.of_forall fun t => hub (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
+  have hUb : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1, |Us y| ≤ |Mu| :=
+    hrange.mono fun _ hy => (abs_of_nonneg hy.1).trans_le (hy.2.trans (le_abs_self Mu))
+  have hlocal := (hheight H hH hp u zs d f Mu Mf hfull heq hub hf hfb hsupport hB).2
+    Us hUs hshare
+  have hUD : PParabolic.Regularity.Internal.LocalEnergy.Annular.outerAnnulus n ⊆ PParabolic.euclideanBall 64 := by
+    intro x hx
+    change PParabolic.spatialLength x < 64
+    linarith only [hx.2]
+  have hsource : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1,
+      y.1 ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.outerAnnulus n → y.2.val ∈ PParabolic.Regularity.Internal.LocalEnergy.Annular.outerTime → F y = 0 := by
+    filter_upwards [hs] with y hy hx _
+    apply hy
+    intro hbox
+    linarith only [hx.1,hbox.1]
+  obtain ⟨a,ha,_hai,haenergy⟩ := henergy (PParabolic.euclideanBall 64) (PParabolic.Analysis.isOpen_euclideanBall 64)
+    (PParabolic.Analysis.isBounded_euclideanBall 64) hUD (-5) 1 (by norm_num) (by norm_num)
+    u zs d Us F |Mu| |Mf| hfull heq hUs hshare hUb hF hFb hsource M hM hlocal
+  have hprefix : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1,
+      y.2.val < (-33/8:ℝ) → F y = 0 := by
+    filter_upwards [hs] with y hy ht
+    apply hy
+    intro hbox
+    exact (not_lt_of_ge hbox.2.1) ht
+  have haoriginal : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (-5) 1,
+      (fun x => a (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)] (z t).gradientLp := by
+    simpa only [zs,PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap_snd] using ha
+  have hazero := PParabolic.Regularity.Internal.Reception.Singular.joint_gradient_zero_before_forcing hp (by norm_num : (-5:ℝ)< -33/8)
+    (by norm_num : (-33/8:ℝ)<1) hw hu.1 hprefix (Lp.aestronglyMeasurable a) haoriginal
+  have hazeroLE := zero_before_to_zero_le hazero
+  have hsφD : tsupport φ ⊆ PParabolic.euclideanBall 64 := hsφ.trans (by
+    intro x hx
+    change PParabolic.spatialLength x < 64
+    change PParabolic.spatialLength x < 7/4 at hx
+    linarith only [hx])
+  have hsζT : tsupport ζ ⊆ Ioo (-5:ℝ) 1 := hsζ.trans (by
+    intro t ht
+    constructor <;> linarith only [ht.1,ht.2])
+  obtain ⟨htemp,_hflux,hid⟩ := PParabolic.Regularity.Internal.Reception.Singular.forced_separable_test_identity hp |Mf| hfull heq hUs hshare
+    hF hFb (Lp.memLp a) ha φ ζ hφ hcφ hsφD hζ hcζ hsζT
+  have hweighted : (∫ y, F y*φ y.1*ζ y.2.val ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1) =
+      ∫ y, F y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1 := by
+    apply integral_congr_ae
+    filter_upwards [hs] with y hy
+    by_cases hbox : PParabolic.spatialLength y.1 ≤ (9/8:ℝ) ∧ y.2.val ∈ Icc (-33/8) (-15/8)
+    · rw [hφ1 y.1 (by linarith only [hbox.1]),hζ1 y.2.val hbox.2,mul_one,mul_one]
+    · rw [hy hbox,zero_mul,zero_mul]
+  have hmassid : (∫ y, f y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall 64) (-5) 1) =
+      -(∫ y, Us y*φ y.1*deriv ζ y.2.val ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1) +
+      ∫ y, inner ℝ (PParabolic.Equation.pFlux p (a y)) (PParabolic.FunctionSpaces.smoothSpatialGradient φ y.1)*ζ y.2.val
+        ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1 := by
+    rw [← PParabolic.Equation.Internal.LocalEnergy.Weak.integral_spaceTimeMeasure (PParabolic.euclideanBall 64) (-5) 1 f]
+    exact hweighted.symm.trans hid
+  have hderivI : ∀ t, deriv ζ t ≠ 0 → t ∈ Icc (-17/4:ℝ) (-7/4) := by
+    intro t ht
+    rcases hderivloc t ht with ht | ht
+    · constructor <;> linarith only [ht.1,ht.2]
+    · constructor <;> linarith only [ht.1,ht.2]
+  have hUi := (PParabolic.FunctionSpaces.Internal.LocalEnergy.Caccioppoli.full_raw_value_memLp hp hfull hUs hshare).integrable p.q_one_lt.le
+  have htbound := temporal_bound hH hKt.le u Us hUi hshare
+    (fun t => (hub t).mono fun _ hx => hx.1) hB φ ζ hφ.continuous hφ01 hsφ hderiv hderivI htemp
+  have hfbound := localized_flux_bound p (Lp.memLp a) hazeroLE hφ hζ.continuous hζ01 hsζ
+    hgradloc hKx.le hgrad haenergy
+  calc
+    _ = _ := hmassid
+    _ ≤ 6*(H*Kt)+Kx*E^((p.val-1)/p.val)*V^(1/p.val) :=
+      add_le_add htbound ((le_abs_self _).trans hfbound)
+    _ ≤ J+1 := le_add_of_nonneg_right zero_le_one
 
 end Wiener.Reception.Singular

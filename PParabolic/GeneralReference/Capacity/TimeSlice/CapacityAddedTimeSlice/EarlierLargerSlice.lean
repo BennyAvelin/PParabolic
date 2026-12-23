@@ -28,7 +28,7 @@ open scoped ENNReal Topology
 namespace PParabolic.Internal.TierC.CapacityAddedTimeSlice
 
 /-- The Euclidean closed ball used for the earlier and larger jump in
- (manuscript, `lem:capacity-time-slice`). -/
+ (arXiv:2610.26466v1, `lem:capacity-time-slice`). -/
 def earlierJumpBall {n : ℕ} (x₀ : Space n) (r : ℝ) : Set (Space n) :=
   HilbertVec.toVec '' Metric.closedBall (HilbertVec.ofVec x₀) r
 
@@ -39,7 +39,7 @@ local instance instEarlierLargerSliceDecidableCarrierMem {n : ℕ} (D : GeneralR
 local instance instFactOneLeTwo : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
 
 /-- The fixed earlier paste for 
-(manuscript, `lem:capacity-time-slice`). Its local weak supersolutions and initial
+(arXiv:2610.26466v1, `lem:capacity-time-slice`). Its local weak supersolutions and initial
 traces are the ones for the actual canonical pasted representative. -/
 structure EarlierLargerJumpData {n : ℕ} (hn : 2 ≤ n)
     (p : Exponent) (hp : IsWienerExponent n p)
@@ -437,7 +437,7 @@ private theorem earlier_jump_construct {n : ℕ}
   · exact hlocalBounds
   · exact hlocalTrace
 
-/-- For every sufficiently small positive radius increment, choose a compactly contained larger ball. Choose the positive seam shift below any prescribed positive cap and below the radius increment. The canonical paste uses the same semigroup family and has the local weak and initial-trace data required on every translated half-radius ball. (manuscript, `lem:capacity-time-slice`) -/
+/-- For every sufficiently small positive radius increment, choose a compactly contained larger ball. Choose the positive seam shift below any prescribed positive cap and below the radius increment. The canonical paste uses the same semigroup family and has the local weak and initial-trace data required on every translated half-radius ball. (arXiv:2610.26466v1, `lem:capacity-time-slice`) -/
 theorem earlier_larger_jump {n : ℕ}
     (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExponent n p)
     (D : GeneralReference.ReferenceDomain n) (b T a : ℝ)

@@ -211,7 +211,7 @@ namespace Wiener.LocalEnergy.Singular
   simpa only [Function.comp_apply, hsmul, hsub] using hi
 end Wiener.LocalEnergy.Singular
 namespace Wiener.LocalEnergy.Singular
-/-- The exact displayed source Jacobian now uses the bound Hausdorff surface carrier. -/
+/-- Reflection pushes the Jacobian-weighted product of Hausdorff surface measure and radial measure to volume. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.reflection_jacobian_source_surface {n : ℕ} (hn : 2 ≤ n) (x : PParabolic.Space n) :
     Measure.map (PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.reflectionPoint x)
       (((PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.sourceSphereSurface n).prod volume).withDensity

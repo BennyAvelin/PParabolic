@@ -30,6 +30,7 @@ open scoped Wiener.Existence.Rothe
 
 /-! A packaged Euler path with the cell and prefix estimates proved from the
 scheme, physical-load, and background providers. -/
+set_option linter.dupNamespace false in
 structure _root_.PParabolic.Existence.Internal.Existence.Rothe.EulerBudgetedScheme {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) (epsilon : ℝ) (he : 0 < epsilon)
     (N : ℕ) (hN : 1 ≤ N)
@@ -75,6 +76,7 @@ private theorem eulerT23Production {n : ℕ} {p : PParabolic.Exponent}
   exact ⟨K, B, hK, hB, ⟨⟨u, hu0, hstep, hcell, hbudgets.1,
     hbudgets.2.1, hbudgets.2.2⟩⟩⟩
 
+set_option linter.dupNamespace false in
 /-- Produce an actual Euler scheme and its common cell and prefix budgets by
 combining the scheme, load, and coercivity-defect providers. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBudgetsFromProviders {n : ℕ} {p : PParabolic.Exponent}
@@ -84,6 +86,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBudgetsFromPro
       Nonempty (PParabolic.Existence.Internal.Existence.Rothe.EulerBudgetedScheme d epsilon he N hN K B) := by
   exact Wiener.Existence.Rothe.eulerT23Production d epsilon he N hN
 
+set_option linter.dupNamespace false in
 /-- The `p`-power of the affine graph interpolant is controlled by the
 adjacent knot values. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphAffineConvexity {n : ℕ} {p : PParabolic.Exponent}
@@ -99,6 +102,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphAffineCon
     p d.T_pos hN u
   simpa only [PParabolic.FunctionSpaces.Internal.Evolution.uniformStep, sub_zero, PParabolic.Existence.Internal.Existence.Rothe.eulerTau] using h
 
+set_option linter.dupNamespace false in
 /-- The actual production sequence carries its cell estimate and its prefix
 budgets, with all provider estimates discharged internally. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBudgetsForProductionSequence {n : ℕ} {p : PParabolic.Exponent}
@@ -108,6 +112,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBudgetsForProd
       Nonempty (PParabolic.Existence.Internal.Existence.Rothe.EulerBudgetedScheme d epsilon he N hN K B) := by
   exact Wiener.Existence.Rothe.eulerT23Production d epsilon he N hN
 
+set_option linter.dupNamespace false in
 /-- One choice of source and background budgets works for every time mesh and
 every positive penalty parameter for a fixed evolution record. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformAfterCoercivity {n : ℕ} {p : PParabolic.Exponent}
@@ -134,6 +139,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformAfterCo
       simpa only [PParabolic.Existence.Internal.Existence.Rothe.eulerCellPhysicalLoad] using hload (u k.succ) N hN k)
   exact ⟨⟨u, hu0, hstep, hcell, hbudgets.1, hbudgets.2.1, hbudgets.2.2⟩⟩
 
+set_option linter.dupNamespace false in
 /-- For fixed evolution data, all actual Euler schemes satisfy a uniform
 cellwise energy inequality and the corresponding prefix bounds. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformControlledEnergy {n : ℕ} {p : PParabolic.Exponent}
@@ -143,6 +149,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformControl
         Nonempty (PParabolic.Existence.Internal.Existence.Rothe.EulerBudgetedScheme d epsilon he N hN K B) := by
   exact PParabolic.Existence.Internal.Existence.Rothe.eulerUniformAfterCoercivity d
 
+set_option linter.dupNamespace false in
 /-- The source-energy bounds for one abstract record, with the record's
 coercivity constants exposed for downstream graph estimates. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformSourceEnergy {n : ℕ} {p : PParabolic.Exponent}
@@ -155,6 +162,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformSourceE
   refine ⟨d.c, d.C, K, B, rfl, rfl, d.c_pos, d.C_pos, hK, hB, ?_⟩
   exact hfamily
 
+set_option linter.dupNamespace false in
 /-- A scalar power estimate for a sum of two nonnegative terms. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerRpowSum (r a b : ℝ) (hr : 0 < r)
     (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -176,6 +184,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerRpowSum (r a b
     _ ≤ (2 : ℝ) ^ r * (a ^ r + b ^ r) :=
       mul_le_mul_of_nonneg_left hm (Real.rpow_nonneg (by norm_num) _)
 
+set_option linter.dupNamespace false in
 /-- The graph power is controlled by the gradient and source components. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphPowerControl {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) :
@@ -214,6 +223,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphPowerCont
     _ ≤ (2 : ℝ) ^ p.val * (max (A ^ p.val) 1 * (g ^ p.val + h ^ p.val)) := hscale
     _ = _ := by ring
 
+set_option linter.dupNamespace false in
 /-- Summing a pointwise graph power estimate with a nonnegative weight. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphPowerWeightedSum {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) (C tau : ℝ) (htau : 0 ≤ tau)
@@ -240,6 +250,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphPowerWeig
       intro k _
       ring
 
+set_option linter.dupNamespace false in
 /-- Raising a square bound to a nonnegative real power. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerPowerFromSquare (r x W : ℝ) (hr : 0 ≤ r) (hx : 0 ≤ x)
     (hbound : x ^ 2 ≤ W) :
@@ -253,6 +264,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerPowerFromSquar
   rw [he] at h
   exact h
 
+set_option linter.dupNamespace false in
 /-- A uniform time-weighted bound on the source norm from its knot square
 bound. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerWeightedKnotPowerBound {n : ℕ} {p : PParabolic.Exponent}
@@ -281,6 +293,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerWeightedKnotPo
     _ = (N : ℝ) * PParabolic.Existence.Internal.Existence.Rothe.eulerTau d N hN * W ^ (p.val / 2) := by simp [mul_assoc]
     _ = _ := by rw [hNτ]
 
+set_option linter.dupNamespace false in
 /-- The time-weighted gradient power is bounded by the accumulated coercive
 gradient budget. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerWeightedGradientBound {n : ℕ} {p : PParabolic.Exponent}
@@ -301,6 +314,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerWeightedGradie
       ring
     _ ≤ W := hgrad
 
+set_option linter.dupNamespace false in
 /-- The time-weighted graph power is controlled by the knot and gradient
 energy budgets. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGraphWeightedBudget {n : ℕ} {p : PParabolic.Exponent}

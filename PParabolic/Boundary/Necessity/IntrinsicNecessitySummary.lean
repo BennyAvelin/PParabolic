@@ -353,12 +353,8 @@ theorem _root_.PParabolic.Boundary.Internal.Legacy.Necessity.intrinsic_capacity_
   · intro p hpc hp2
     dsimp only
     intro T hL hC a ha hsum
-    obtain ⟨C0,hC0,hmain⟩ := PParabolic.Boundary.Internal.Necessity.necessity_singular_perron_source hn p hpc hp2
-    obtain ⟨N,R,b,c,ψ,hbc,hN,hR,hb,hbc2,hc,hcompact,hTheta,hψ,hfields,
-      hsuper,hbound,hmon,hUb,hident,hconv,hcontact,hcompactSlices,hpaths,z,hz,hzlim,hcover,
-      ψ',U',V,hψeq,hUeq,hVeq,hVsuper,hVbound,hbands,hboundary,hlt,hseqE,hirreg⟩ :=
-      hmain T hL hC a 1 ha (by norm_num) hsum
-    exact hirreg
+    exact PParabolic.Boundary.Internal.Necessity.necessity_singular_perron_pointwise_source hn p hpc hp2
+      T hL hC a 1 ha (by norm_num) hsum
 
 end Wiener.Necessity
 end

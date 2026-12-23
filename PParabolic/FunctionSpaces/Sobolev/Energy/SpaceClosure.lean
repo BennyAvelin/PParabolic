@@ -3,11 +3,8 @@ Copyright (c) 2026 Benny Avelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
-/-
-The mixed-graph closure argument adapts the actual-representative and
-fa204022015498dd797ce41beeac14eed7c63082.  The local all-p Euclidean Poincare
-estimate gives one route for every exponent, without an exponent case split.
--/
+/- The local Euclidean Poincaré estimate proves the mixed gradient and value graph
+is closed for every exponent in the supported range. -/
 module
 
 public import PParabolic.FunctionSpaces.Sobolev.Energy.SpacePoincare

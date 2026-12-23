@@ -710,10 +710,9 @@ private theorem weighted_source_slice_integral
       rw [integral_prod_symm _ hfi]
       simp_rw [integral_mul_const]
 
-/-- The original fixed-width capped residual, with its actual coefficients and
-all four G2Original output clauses, gives the source capped time distribution.
-The outer width window is chosen for each compact time cutoff; the auxiliary
-window may depend on the fixed outer width. -/
+/-- The fixed-width capped residual inequality, with integrable time, flux and reaction
+terms, gives the capped time-distribution inequality. The outer width window depends
+on the compact time cutoff, and the auxiliary window may depend on the fixed outer width. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.weakMajorant_capped_time_distribution_of_fixed_width_residual
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (D : Set (PParabolic.Space n))
     (ho : IsOpen D) (hb : Bornology.IsBounded D)
