@@ -34,7 +34,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.global
     {D : Set (PParabolic.Space n)} (hD : IsOpen D) {a c : ℝ} {r : ℝ≥0∞}
     {f : PParabolic.Space n × ℝ → X} (hf : MemLp f r (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a c)) :
     MemLp (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.globalExtension D a c f) r volume := by
-  apply (memLp_indicator_iff_restrict (hD.measurableSet.prod measurableSet_Ioo)).2
+  apply (memLp_indicator_iff_restrict (hD.measurableSet.prod measurableSet_Ioo).nullMeasurableSet).2
   have heq : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a c = volume.restrict (PParabolic.spaceTimeCylinder D a c) :=
     Measure.prod_restrict D (Ioo a c)
   change MemLp f r (volume.restrict (PParabolic.spaceTimeCylinder D a c))

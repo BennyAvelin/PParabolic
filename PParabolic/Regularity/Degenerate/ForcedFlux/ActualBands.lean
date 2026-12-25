@@ -51,7 +51,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.actual_forced_level_band
   have hg := hu.gradient_memLp.sub hv.gradient_memLp
   have hi : Integrable (fun y => ‖Gu y-Gv y‖^p.val) (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     simpa only [p.q_toReal,Pi.sub_apply] using hg.integrable_norm_rpow (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-  have hw := hu.value_memLp.1.sub hv.value_memLp.1
+  have hw := hu.value_memLp.aestronglyMeasurable.sub hv.value_memLp.aestronglyMeasurable
   have hE : 0 < (2:ℝ)^(p.val-2) := Real.rpow_pos_of_pos (by norm_num) _
   have hn0 : 0 < (n:ℝ) := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) hn)
   obtain ⟨hfi,hlo⟩ := PParabolic.Regularity.Internal.Necessity.level_band_flux_bound (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) p

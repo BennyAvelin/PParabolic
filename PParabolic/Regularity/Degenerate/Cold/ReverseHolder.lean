@@ -254,7 +254,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_cold
         ((abs (e j))^p.val*(1+e j)*(2-rho)^p.val) ≤ A/(2-rho)^p.val := by
       rw [hcoefeq]
       exact div_le_div_of_nonneg_right hnumle (Real.rpow_nonneg hd.le _)
-    exact hsource.trans (Real.rpow_le_rpow (by positivity)
+    exact hsource.trans (Real.rpow_le_rpow
+      (mul_nonneg (div_nonneg (mul_nonneg hCs.le (Real.rpow_nonneg (by norm_num) _))
+        (mul_nonneg hden.le (Real.rpow_nonneg hd.le _))) hIj0)
       (mul_le_mul_of_nonneg_right hcoefle (hI j (by omega))) hg0.le)
   let Z : ℕ → ℝ := fun j => (2-rho)^(-((n:ℝ)+p.val))*I j
   have hZ (j : ℕ) (hj : j ≤ M+1) : 0 ≤ Z j :=

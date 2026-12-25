@@ -1,268 +1,177 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-usage() {
-  echo "Usage: scripts/ci/run_comparator.sh OUTPUT_DIRECTORY" >&2
+if (( $# < 1 )); then
+  echo "Usage: scripts/ci/run_comparator.sh OUTPUT_DIRECTORY [COMPARATOR_CONFIG ...]" >&2
   exit 2
-}
+fi
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
+cd "$root"
+mkdir -p "$1"
+output=$(realpath -e -- "$1")
+shift
 
-[[ $# -eq 1 ]] || usage
+: "${COMPARATOR_SOURCE:?set COMPARATOR_SOURCE to the pinned Comparator checkout}"
+comparator=$(realpath -e -- "$COMPARATOR_SOURCE")
+pin=3927ad383f208ae977c340a91c48ac9b497d2097
+for tool in bwrap elan python3; do
+  command -v "$tool" >/dev/null
+done
+test "$(git -C "$comparator" rev-parse HEAD)" = "$pin"
+git -C "$comparator" diff --quiet "$pin" -- Comparator/{Util,Axioms,Compare}.lean
+LAKE_BIN=$(realpath -e -- "$(elan which lake)")
+toolchain=$(dirname "$(dirname "$LAKE_BIN")")
+export LAKE_BIN PATH="$toolchain/bin:$PATH"
+unset LEAN_PATH LEAN_SRC_PATH
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-cd "$repo_root"
-
-[[ "$(uname -s)" == Linux ]] || { echo "The comparator runner requires Linux" >&2; exit 2; }
-[[ "$(id -u)" -ne 0 ]] || { echo "Run the comparator as a non-root user" >&2; exit 2; }
-command -v systemd-run >/dev/null || { echo "systemd-run is required" >&2; exit 2; }
-command -v elan >/dev/null || { echo "Elan is required to resolve the selected Lean toolchain" >&2; exit 2; }
-command -v realpath >/dev/null || { echo "realpath is required" >&2; exit 2; }
-command -v sha256sum >/dev/null || { echo "sha256sum is required" >&2; exit 2; }
-command -v python3 >/dev/null || { echo "Python 3 is required" >&2; exit 2; }
-[[ -x /usr/bin/time ]] || { echo "GNU /usr/bin/time is required to record peak memory" >&2; exit 2; }
-
-: "${COMPARATOR_BIN:?set COMPARATOR_BIN to the pinned comparator executable}"
-: "${COMPARATOR_LEAN4EXPORT:?set COMPARATOR_LEAN4EXPORT to the pinned lean4export executable}"
-: "${COMPARATOR_NANODA:?set COMPARATOR_NANODA to the pinned NanoDa executable}"
-: "${COMPARATOR_LANDRUN:?set COMPARATOR_LANDRUN to Audit/landrun-argv-shim.sh}"
-: "${LANDRUN_REAL:?set LANDRUN_REAL to the pinned Landrun executable}"
-
-resolve_executable() {
-  local name="$1"
-  local candidate="$2"
-  if [[ "$candidate" != /* ]]; then
-    candidate="$repo_root/$candidate"
-  fi
-  [[ -x "$candidate" ]] || { echo "Required executable is missing or not executable: $name" >&2; exit 2; }
-  realpath -e -- "$candidate"
-}
-
-COMPARATOR_BIN="$(resolve_executable COMPARATOR_BIN "$COMPARATOR_BIN")"
-COMPARATOR_LEAN4EXPORT="$(resolve_executable COMPARATOR_LEAN4EXPORT "$COMPARATOR_LEAN4EXPORT")"
-COMPARATOR_NANODA="$(resolve_executable COMPARATOR_NANODA "$COMPARATOR_NANODA")"
-COMPARATOR_LANDRUN="$(resolve_executable COMPARATOR_LANDRUN "$COMPARATOR_LANDRUN")"
-LANDRUN_REAL="$(resolve_executable LANDRUN_REAL "$LANDRUN_REAL")"
-LAKE_BIN="$(realpath -e "$(elan which lake)")"
-LEAN_BIN="$(realpath -e "$(elan which lean)")"
-TOOLCHAIN_BIN="$(dirname "$LAKE_BIN")"
-[[ "$(dirname "$LEAN_BIN")" == "$TOOLCHAIN_BIN" ]] || {
-  echo "Elan resolved lake and lean from different toolchain directories" >&2
-  exit 2
-}
-LAKE_VERSION="$("$LAKE_BIN" --version)"
-LEAN_VERSION="$("$LEAN_BIN" --version)"
-export LAKE_BIN LEAN_BIN TOOLCHAIN_BIN
-export PATH="$TOOLCHAIN_BIN:$PATH"
-
-systemd-run --user --wait --pipe --property=RestrictAddressFamilies=~AF_UNIX -- /usr/bin/true >/dev/null
 python3 scripts/ci/check_release.py
-
-output_dir="$1"
-if [[ "$output_dir" != /* ]]; then
-  output_dir="$repo_root/$output_dir"
-fi
-mkdir -p "$output_dir"
-
-shopt -s nullglob
-configs=(Audit/*/comparator.json)
-shopt -u nullglob
-if [[ ${#configs[@]} -eq 0 ]]; then
-  echo "No Audit/*/comparator.json configurations were found" >&2
-  exit 1
+if (( $# == 0 )); then
+  set -- Audit/*/comparator.json PParabolicPalomar/*/comparator.json
 fi
 
-export COMPARATOR_BIN COMPARATOR_LEAN4EXPORT COMPARATOR_NANODA COMPARATOR_LANDRUN LANDRUN_REAL
-toolchain="$(<lean-toolchain)"
-status=0
-
-for config in "${configs[@]}"; do
-  group="$(basename "$(dirname "$config")")"
-  log="$output_dir/$group.log"
-  receipt="$output_dir/$group.json"
-  stats_file="$output_dir/.$group.time"
-  # Invalidate any previous attempt before preparation can fail.
-  rm -f -- "$log" "$receipt" "$stats_file"
-  replay_dir="$(mktemp -d "$output_dir/.$group.replay.XXXXXX")"
-  temp_dir="$replay_dir/tmp"
-  start_epoch="$(date +%s)"
-
-  set +e
-  python3 scripts/ci/prepare_comparator_replay.py \
-    --source-root "$repo_root" --artifact-root "$repo_root" \
-    --group "$group" --replay "$replay_dir" 2>&1 | tee "$log"
-  prepare_pipeline=("${PIPESTATUS[@]}")
-  set -e
-  preparation_status="${prepare_pipeline[0]:-1}"
-  log_status="${prepare_pipeline[1]:-1}"
-  comparator_status="not-run"
-  wall_seconds="unknown"
-  peak_memory_kb="unknown"
-
-  if [[ "$preparation_status" -eq 0 ]]; then
-    echo "Running comparator group $group"
-
-    set +e
-    systemd-run --user --wait --pipe \
-      --property=RestrictAddressFamilies=~AF_UNIX \
-      -E "PATH=$PATH" \
-      -E "LEAN_PATH=" \
-      -E "TMPDIR=$temp_dir" \
-      -E "COMPARATOR_BIN=$COMPARATOR_BIN" \
-      -E "COMPARATOR_LEAN4EXPORT=$COMPARATOR_LEAN4EXPORT" \
-      -E "COMPARATOR_NANODA=$COMPARATOR_NANODA" \
-      -E "COMPARATOR_LANDRUN=$COMPARATOR_LANDRUN" \
-      -E "LANDRUN_REAL=$LANDRUN_REAL" \
-      --working-directory "$replay_dir" -- \
-      /usr/bin/time -f '%e\t%M' -o "$stats_file" \
-        "$LAKE_BIN" env "$COMPARATOR_BIN" "Audit/$group/comparator.json" 2>&1 | tee -a "$log"
-    pipeline_status=("${PIPESTATUS[@]}")
-    set -e
-
-    comparator_status="${pipeline_status[0]:-1}"
-    log_status="${pipeline_status[1]:-1}"
-    timing="$(python3 - "$stats_file" <<'PY'
-from pathlib import Path
-import re
-import sys
-
-path = Path(sys.argv[1])
-if path.is_file():
-    for line in reversed(path.read_text(encoding="utf-8", errors="replace").splitlines()):
-        match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\t([0-9]+)", line.strip())
-        if match:
-            print(f"{match.group(1)}\t{match.group(2)}")
-            break
-    else:
-        print("unknown\tunknown")
-else:
-    print("unknown\tunknown")
-PY
-)"
-    wall_seconds="${timing%%$'\t'*}"
-    peak_memory_kb="${timing#*$'\t'}"
-  fi
-
-  end_epoch="$(date +%s)"
-  rm -f -- "$stats_file"
-
-  receipt_status=0
-  python3 - "$receipt" "$group" "$config" "$preparation_status" "$comparator_status" "$log_status" \
-    "$start_epoch" "$end_epoch" "$wall_seconds" "$peak_memory_kb" "$toolchain" \
-    "$LAKE_BIN" "$LEAN_BIN" "$LAKE_VERSION" "$LEAN_VERSION" \
-    "$COMPARATOR_BIN" "$COMPARATOR_LEAN4EXPORT" \
-    "$COMPARATOR_NANODA" "$COMPARATOR_LANDRUN" "$LANDRUN_REAL" <<'PY' || receipt_status=$?
-import hashlib
-import json
-from pathlib import Path
-import re
-import sys
-
-(
-    receipt, group, config, preparation_status, comparator_status, log_status, started, finished,
-    wall, peak, toolchain, lake, lean, lake_version, lean_version,
-    comparator, exporter, nanoda, shim, landrun,
-) = sys.argv[1:]
-preparation_status = int(preparation_status)
-comparator_status = None if comparator_status == "not-run" else int(comparator_status)
-log_status = int(log_status)
-exit_status = 0 if preparation_status == 0 and comparator_status == 0 and log_status == 0 else 1
-
-
-def identity(executable):
-    path = Path(executable).resolve(strict=True)
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    return {"path": str(path), "sha256": digest}
-
-
-payload = {
-    "group": group,
-    "config": config,
-    "preparation_exit_status": preparation_status,
-    "comparator_exit_status": comparator_status,
-    "log_exit_status": log_status,
-    "exit_status": exit_status,
-    "result": "PASS" if exit_status == 0 else "FAIL",
-    "started_unix_seconds": int(started),
-    "finished_unix_seconds": int(finished),
-    "wall_seconds": wall,
-    "peak_memory_kb": peak,
-    "expected_revisions": {
-        "lean_toolchain": toolchain,
-        "comparator": "3927ad383f208ae977c340a91c48ac9b497d2097",
-        "lean4export": "15f6055e299ad5b89345e533cc2192f4cc00f659",
-        "landrun": "62823c05e58ec22c1f91b4c8468318c1f97f2d32",
-        "nanoda_lib": "6ae1f0cd962f081f6c423454c5da729d841236a7",
-    },
-    "tool_executables": {
-        "lake": identity(lake),
-        "lean": identity(lean),
-        "comparator": identity(comparator),
-        "lean4export": identity(exporter),
-        "nanoda": identity(nanoda),
-        "landrun_shim": identity(shim),
-        "landrun": identity(landrun),
-    },
-    "tool_versions": {"lake": lake_version, "lean": lean_version},
+scratch=$(mktemp -d "$output/.comparator.XXXXXX")
+cleanup() {
+  python3 -c 'import shutil, sys; shutil.rmtree(sys.argv[1])' "$scratch"
 }
+trap cleanup EXIT
 
-path = Path(receipt)
-path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-record = json.loads(path.read_text(encoding="utf-8"))
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-require(record == payload, "receipt did not round-trip")
-require(
-    record["exit_status"] == (
-        0 if record["preparation_exit_status"] == 0
-        and record["comparator_exit_status"] == 0
-        and record["log_exit_status"] == 0 else 1
-    ),
-    "receipt exit status does not match preparation, comparator, and log results",
+# Keep host home directories, sockets, and credentials outside the sandbox.
+# The build artifacts are inputs. Only the scratch directory is writable.
+sandbox=(
+  bwrap --unshare-all --die-with-parent --new-session
+  --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /bin /bin
+  --ro-bind-try /lib64 /lib64 --ro-bind-try /etc/ld.so.cache /etc/ld.so.cache
+  --dev /dev --proc /proc --tmpfs /tmp
+  --ro-bind "$toolchain" "$toolchain"
+  --bind "$scratch" "$scratch"
+  --clearenv --setenv PATH "$toolchain/bin:/usr/bin:/bin"
+  --setenv HOME /tmp --setenv LAKE_ARTIFACT_CACHE false
 )
-require(record["result"] == ("PASS" if record["exit_status"] == 0 else "FAIL"), "receipt result is inconsistent")
-require(record["finished_unix_seconds"] >= record["started_unix_seconds"], "receipt time range is invalid")
-require(re.fullmatch(r"[0-9]+(?:\.[0-9]+)?|unknown", record["wall_seconds"]), "receipt wall time is malformed")
-require(re.fullmatch(r"[0-9]+|unknown", record["peak_memory_kb"]), "receipt memory value is malformed")
-require(
-    set(record["expected_revisions"]) == {
-        "lean_toolchain", "comparator", "lean4export", "landrun", "nanoda_lib"
-    },
-    "receipt expected revisions are incomplete",
-)
-require(
-    set(record["tool_executables"]) == {
-        "lake", "lean", "comparator", "lean4export", "nanoda", "landrun_shim", "landrun"
-    },
-    "receipt executable identities are incomplete",
-)
-require(
-    set(record["tool_versions"]) == {"lake", "lean"}
-    and all(isinstance(version, str) and version for version in record["tool_versions"].values()),
-    "receipt selected-toolchain versions are incomplete",
-)
-if record["result"] == "PASS":
-    require(record["wall_seconds"] != "unknown" and record["peak_memory_kb"] != "unknown", "success receipt lacks timing")
-for tool in record["tool_executables"].values():
-    require(Path(tool["path"]).is_absolute(), "receipt executable path is not absolute")
-    require(re.fullmatch(r"[0-9a-f]{64}", tool["sha256"]), "receipt executable hash is malformed")
-print(f"PASS {record['result']} receipt {record['group']}: {path}")
-PY
-
-  python3 - "$replay_dir" <<'PY'
-from pathlib import Path
-import shutil
-import sys
-shutil.rmtree(Path(sys.argv[1]))
-PY
-  if [[ "$preparation_status" -ne 0 || "$comparator_status" == "not-run" || \
-        "$comparator_status" -ne 0 || "$log_status" -ne 0 || "$receipt_status" -ne 0 ]]; then
-    status=1
-    echo "FAIL $group (preparation=$preparation_status, comparator=$comparator_status, log=$log_status, receipt=$receipt_status; log: $log, receipt: $receipt)" >&2
-  else
-    echo "PASS $group (log: $log, receipt: $receipt)"
-  fi
+artifact_path=$("$LAKE_BIN" env printenv LEAN_PATH)
+IFS=: read -r -a artifact_dirs <<< "$artifact_path"
+for artifact in "${artifact_dirs[@]}"; do
+  [[ -d "$artifact" ]] || continue
+  sandbox+=(--ro-bind "$artifact" "$artifact")
 done
 
+{
+  cat <<'LEAN'
+import Lean
+import LeanExport.Parse
+
+namespace Export
+abbrev ExportedEnv := LeanExport.ExportedEnv
+end Export
+LEAN
+  for source in Util Axioms Compare; do
+    sed '/^import /d' "$comparator/Comparator/$source.lean"
+  done
+  cat <<'LEAN'
+
+open Lean
+
+structure ReplayConfig where
+  theorem_names : Array String
+  definition_names : Option (Array String) := none
+  permitted_axioms : Array String
+  deriving FromJson
+
+def main (args : List String) : IO Unit := do
+  let [configPath, challengePath, solutionPath] := args
+    | throw (IO.userError "Expected the configuration and the two export paths.")
+  let json ← IO.ofExcept (Json.parse (← IO.FS.readFile configPath))
+  let config : ReplayConfig ← IO.ofExcept (fromJson? json)
+  let theorems := config.theorem_names.map String.toName
+  let definitions := (config.definition_names.getD #[]).map String.toName
+  let axioms := config.permitted_axioms.map String.toName
+  let load (path : String) : IO LeanExport.ExportedEnv :=
+    IO.FS.withFile path .read fun handle => LeanExport.parseStream (.ofHandle handle)
+  let challenge ← load challengePath
+  let solution ← load solutionPath
+  let primitives := #[`Nat.add, `Nat.sub, `Nat.mul, `Nat.pow, `Nat.gcd, `Nat.div, `Nat.mod,
+    `Nat.beq, `Nat.ble, `Nat.land, `Nat.lor, `Nat.xor, `Nat.shiftLeft, `Nat.shiftRight,
+    `String.ofList, `Char.ofNat, `List, `eagerReduce]
+  IO.ofExcept (Comparator.compareAt challenge solution (theorems ++ axioms) definitions primitives)
+  IO.println s!"Comparator.compareAt passed for {theorems}; {definitions.size} definition holes"
+  IO.ofExcept (Comparator.checkAxioms solution theorems definitions axioms)
+  IO.println s!"Comparator.checkAxioms passed with allowlist {axioms}"
+LEAN
+} > "$scratch/CompareExports.lean"
+"${sandbox[@]}" --chdir "$scratch" -- lean -c CompareExports.c CompareExports.lean
+"${sandbox[@]}" --chdir "$scratch" -- leanc -O2 -o compare-exports CompareExports.c \
+  "$toolchain/lib/lean/libLeanExport.a"
+sha256sum "$toolchain/bin/"{lean,lake,leanexport,leanchecker,con-ron} "$scratch/compare-exports" \
+  > "$output/tool-sha256.txt"
+
+primitives=(Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble
+  Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce)
+status=0
+for config in "$@"; do
+  if [[ ! "$config" =~ ^(Audit|PParabolicPalomar)/([[:alnum:]_]+)/comparator\.json$ || ! -f "$config" ]]; then
+    echo "Invalid comparator configuration path $config" >&2
+    exit 2
+  fi
+  surface=${BASH_REMATCH[1]}
+  group=${BASH_REMATCH[2]}
+  result="$output/$surface/$group"
+  mkdir -p "$result"
+  replay=$(mktemp -d "$scratch/$group.XXXXXX")
+  python3 scripts/ci/prepare_comparator_replay.py \
+    --source-root "$root" --artifact-root "$root" --surface "$surface" \
+    --group "$group" --replay "$replay" > "$result/preparation.log" 2>&1
+  declare -a targets=()
+  python3 - "$replay/$config" "$replay/targets" <<'CONFIG'
+import json
+from pathlib import Path
+import sys
+
+config_path, targets_path = map(Path, sys.argv[1:])
+config = json.loads(config_path.read_text())
+targets = config["theorem_names"] + config.get("definition_names", []) + config["permitted_axioms"]
+targets_path.write_text("\n".join(targets) + "\n")
+
+CONFIG
+  mapfile -t targets < "$replay/targets"
+  printf 'phase\twall_seconds\tmax_rss_kib\texit\n' > "$result/phases.tsv"
+
+  phase() {
+    local name=$1
+    shift
+    local exit_status=0
+    echo "$surface/$group $name"
+    local timing="$replay/$name.time"
+    "${sandbox[@]}" --chdir "$replay" -- \
+      /usr/bin/time -q -f "$name\t%e\t%M\t%x" -o "$timing" "$@" \
+      > "$result/$name.log" 2>&1 || exit_status=$?
+    if [[ -f "$timing" ]]; then
+      cat "$timing" >> "$result/phases.tsv"
+    else
+      printf '%s\tunknown\tunknown\t%s\n' "$name" "$exit_status" >> "$result/phases.tsv"
+    fi
+    return "$exit_status"
+  }
+
+  verify() {
+    local kind
+    for kind in Challenge Solution; do
+      phase "build-$kind" lake build "$surface.$group.$kind" || return "$?"
+      phase "export-$kind" bash -c 'output=$1; shift; exec "$@" > "$output.ndjson"' _ "$kind" \
+        lake env leanexport "$surface.$group.$kind" -- "${targets[@]}" "${primitives[@]}" || return "$?"
+      sha256sum "$replay/$kind.ndjson" > "$result/$kind.sha256"
+      stat -c '%s' "$replay/$kind.ndjson" > "$result/$kind.bytes"
+    done
+    phase match env "LD_LIBRARY_PATH=$toolchain/lib/lean" "$scratch/compare-exports" \
+      "$config" Challenge.ndjson Solution.ndjson || return "$?"
+    phase lean-kernel leanchecker --from-export Solution.ndjson || return "$?"
+    phase con-ron con-ron --verified --jobs=16 --progress=10s Solution.ndjson
+  }
+
+  group_status=0
+  verify || group_status=$?
+  printf '%s\n' "$group_status" > "$result/exit-status.txt"
+  python3 -c 'import shutil, sys; shutil.rmtree(sys.argv[1])' "$replay"
+  if (( group_status != 0 )); then
+    status=1
+  fi
+done
 exit "$status"

@@ -278,7 +278,7 @@ theorem _root_.PParabolic.Equation.Internal.Comparison.integral_weakIntegrand_af
       (∫ z : PParabolic.Space n × ℝ, (z.1 i-x0 i)*fderiv ℝ φ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) =
         -(∫ z, φ z) := by
     have hfi : ContDiff ℝ 1 (fun z : PParabolic.Space n × ℝ => z.1 i-x0 i) :=
-      ((contDiff_apply ℝ ℝ i).comp contDiff_fst).sub contDiff_const
+      ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp contDiff_fst).sub contDiff_const
     have hd (z : PParabolic.Space n × ℝ) :
         fderiv ℝ (fun y : PParabolic.Space n × ℝ => y.1 i-x0 i) z (PParabolic.FunctionSpaces.Internal.basisVec i,0) = 1 := by
       have hh := (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).hasFDerivAt).comp z

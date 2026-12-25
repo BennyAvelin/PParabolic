@@ -54,10 +54,10 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.source_affine_step_exact_
       (f : PParabolic.FunctionSpaces.Evolution.Time b T → E) (hf : MemLp f 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) :
       (eLpNorm f p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal ≤
         (T-b)^(1/p.conjugate-1/2)*(eLpNorm f 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal := by
-    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hq hf.1
+    have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hq hf.aestronglyMeasurable
     have hfin : eLpNorm f 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) *
         (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) univ ^ (1/p.dual.q.toReal-1/(2 : ℝ≥0∞).toReal) ≠ ∞ :=
-      ENNReal.mul_ne_top hf.2.ne (ENNReal.rpow_ne_top_of_nonneg
+      ENNReal.mul_ne_top hf.eLpNorm_ne_top (ENNReal.rpow_ne_top_of_nonneg
         (by rw [PParabolic.Exponent.dual_q, ENNReal.toReal_ofReal (zero_lt_one.trans p.one_lt_conjugate).le];
             have hh : p.conjugate ≤ 2 := by simpa only [PParabolic.Exponent.dual_q, ← ENNReal.ofReal_ofNat, ENNReal.ofReal_le_ofReal_iff (by norm_num : (0:ℝ) ≤ 2)] using hq
             norm_num
@@ -71,12 +71,12 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.source_affine_step_exact_
     simpa only [mul_comm, PParabolic.Exponent.dual_q, one_div] using hr
   have hg : MemLp gap 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hbt hK z 2
   have hAg := A.comp_memLp' hg
-  have hbound := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (μ := PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
+  have hbound := eLpNorm_le_mul_eLpNorm_of_ae_le_mul hAg.aestronglyMeasurable
     (Filter.Eventually.of_forall (fun t => A.le_opNorm (gap t))) (2 : ℝ≥0∞)
   have hreal : (eLpNorm (fun t => A (gap t)) 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal ≤
       ‖A‖*(eLpNorm gap 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal := by
-    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.2.ne) hbound
-    simpa only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (norm_nonneg A)] using h
+    have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top) hbound
+    simpa only [Function.comp_def, ENNReal.toReal_mul, ENNReal.toReal_ofReal (norm_nonneg A)] using h
   have hsquare := PParabolic.Existence.Internal.Evolution.affine_step_L2_norm_squared b T hbt K hK z
   have hsqrt : (eLpNorm gap 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal =
       Real.sqrt (PParabolic.FunctionSpaces.Internal.Evolution.uniformStep b T K / 3 * ∑ k : Fin K, ‖z k.succ-z k.castSucc‖^2) := by

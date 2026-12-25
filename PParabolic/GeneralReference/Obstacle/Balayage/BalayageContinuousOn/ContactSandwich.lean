@@ -76,15 +76,11 @@ theorem contact_one_scale_poisson_sandwich {n : ℕ} (hn : 2 ≤ n)
     obtain ⟨z, hz⟩ := hOnonempty
     exact ⟨z, subset_closure hz⟩
   have hclosureLower : ∀ z ∈ closure O, mBound ≤ ψ z := by
-    apply closure_minimal
-    · intro z hz
-      exact (hψrange z hz).1
-    · exact isClosed_Ici.preimage hψ
+    exact closure_minimal (t := ψ ⁻¹' Ici mBound) (fun z hz => (hψrange z hz).1)
+      (isClosed_Ici.preimage hψ)
   have hclosureUpper : ∀ z ∈ closure O, ψ z ≤ MBound := by
-    apply closure_minimal
-    · intro z hz
-      exact (hψrange z hz).2
-    · exact isClosed_Iic.preimage hψ
+    exact closure_minimal (t := ψ ⁻¹' Iic MBound) (fun z hz => (hψrange z hz).2)
+      (isClosed_Iic.preimage hψ)
   have hvaluesNonempty : values.Nonempty := by
     obtain ⟨z, hz⟩ := hclosureOnonempty
     exact ⟨ψ z, z, hz, rfl⟩

@@ -72,7 +72,7 @@ private theorem stationary_flux_coordinate_contDiff {n : ℕ}
       (show ContDiff ℝ 1 (fun z : PParabolic.Space n × ℝ => z.1) from contDiff_fst)
   change ContDiff ℝ 1 (fun z : PParabolic.Space n × ℝ =>
     (e (PParabolic.Elliptic.singularRadialFlux p A z.1)) i)
-  exact (contDiff_apply ℝ ℝ i).comp (e.contDiff.comp hF)
+  exact (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp (e.contDiff.comp hF)
 
 private theorem stationary_coordinate_pairing_integrable {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : p.val < 2)

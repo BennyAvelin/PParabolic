@@ -8,6 +8,7 @@ public import PParabolic.Analysis.ConjugateExponent
 public import PParabolic.FunctionSpaces.TimeDependent.TimeInterval
 public import PParabolic.FunctionSpaces.TimeDependent.DistributionalPrimitive
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-! # The Banach-valued fundamental theorem on the source time interval
 
@@ -55,12 +56,11 @@ private theorem integral_slice (s t : PParabolic.FunctionSpaces.Evolution.Closed
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 
@@ -123,7 +123,7 @@ private theorem primitive_deriv {d : PParabolic.FunctionSpaces.Evolution.Time b 
   have hi := intervalIntegrable_zeroExtension hd hbt
   have ha : ∀ᵐ x ∂volume.restrict (Ioo b T),
       HasDerivAt (fun t => c + ∫ y in b..t, zeroExtension d y) (zeroExtension d x) x := by
-    filter_upwards [ae_restrict_of_ae hi.ae_hasDerivAt_integral,
+    filter_upwards [ae_restrict_of_ae (IntervalIntegrable.ae_hasDerivAt_integral hi),
       ae_restrict_mem measurableSet_Ioo] with x hx hxI
     exact (hx (by simpa only [uIcc_of_le hbt.le] using Ioo_subset_Icc_self hxI)
       b left_mem_uIcc).const_add c

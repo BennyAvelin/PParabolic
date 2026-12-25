@@ -49,7 +49,7 @@ private theorem memLp_zeroLift {f : PParabolic.FunctionSpaces.Evolution.Time b T
     · exact indicator_of_mem hx _
     · rw [indicator_of_notMem hx, zeroLift_zero _ hx]
   rw [← he]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hi
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hi
 
 private theorem memLp_real_restriction {f : ℝ → X} {q : ℝ≥0∞}
     (hf : MemLp f q volume) :
@@ -130,12 +130,11 @@ private theorem integral_slice_real (s t : PParabolic.FunctionSpaces.Evolution.C
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 

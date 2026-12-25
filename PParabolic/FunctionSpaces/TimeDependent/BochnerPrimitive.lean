@@ -7,6 +7,7 @@ module
 
 public import PParabolic.FunctionSpaces.TimeDependent.TimeInterval
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 namespace Wiener
 end Wiener
 namespace Wiener.Evolution
@@ -57,12 +58,11 @@ private theorem integral_slice (s t : PParabolic.FunctionSpaces.Evolution.Closed
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 
@@ -146,7 +146,7 @@ private theorem scalar_primitive_test {f φ : ℝ → ℝ}
     sub_self, zero_sub]
   congr 1
   apply intervalIntegral.integral_congr_ae
-  filter_upwards [hf.ae_hasDerivAt_integral] with x hx hxmem
+  filter_upwards [IntervalIntegrable.ae_hasDerivAt_integral hf] with x hx hxmem
   rw [(hx (uIoc_subset_uIcc hxmem) b left_mem_uIcc).deriv]
 
 private theorem integrable_comp_iff (f : ℝ → ℝ) :

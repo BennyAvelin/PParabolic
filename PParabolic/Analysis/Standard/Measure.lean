@@ -39,9 +39,11 @@ namespace Wiener
     (f g : X → ℝ) (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) :
     (∫⁻ x, ENNReal.ofReal |f x * g x| ∂μ) ≤ eLpNorm f p μ * eLpNorm g q μ := by
-  simpa only [eLpNorm_one_eq_lintegral_enorm, Pi.smul_apply, smul_eq_mul,
-    Real.enorm_eq_ofReal_abs, Pi.mul_apply] using
-    (eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hg hf)
+  have hm := eLpNorm_smul_le_mul_eLpNorm (p := p) (q := q) (r := 1) hf hg
+  change eLpNorm (fun x => f x * g x) 1 μ ≤ _ at hm
+  have hfg : AEStronglyMeasurable (fun x => f x * g x) μ := hf.mul hg
+  rw [eLpNorm_one_eq_lintegral_eNorm hfg] at hm
+  simpa only [Real.eNorm_eq_ofReal_abs] using hm
  theorem _root_.PParabolic.Analysis.Internal.lintegral_finite_absolute_product_holder
     {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (k : ℕ) (p : Fin k → ℝ≥0∞) (hp : ∀ i, 1 ≤ p i)
@@ -56,7 +58,8 @@ namespace Wiener
     induction s using Finset.induction with
     | empty =>
       simp only [Finset.prod_empty, Finset.sum_empty, ENNReal.inv_zero]
-      exact eLpNormEssSup_le_of_ae_enorm_bound (by filter_upwards [] with x; simp)
+      rw [eLpNorm_exponent_top (f := fun _ : X => (1 : ℝ)) aestronglyMeasurable_const]
+      exact eLpNormEssSup_le_of_ae_eNorm_bound (ae_of_all _ fun _ => by simp)
     | @insert i s hi ih =>
       let : ENNReal.HolderTriple (p i) (∑ j ∈ s, (p j)⁻¹)⁻¹
           (∑ j ∈ insert i s, (p j)⁻¹)⁻¹ :=
@@ -64,7 +67,7 @@ namespace Wiener
       have hm := eLpNorm_smul_le_mul_eLpNorm
         (p := p i) (q := (∑ j ∈ s, (p j)⁻¹)⁻¹)
         (r := (∑ j ∈ insert i s, (p j)⁻¹)⁻¹)
-        (Finset.aestronglyMeasurable_prod s (fun j _ => hf j)) (hf i)
+        (hf i) (Finset.aestronglyMeasurable_prod s (fun j _ => hf j))
       simp only [Finset.prod_insert hi] at hm ⊢
       have hm' : eLpNorm (fun x => f i x * ∏ j ∈ s, f j x)
           (∑ j ∈ insert i s, (p j)⁻¹)⁻¹ μ ≤
@@ -80,8 +83,10 @@ namespace Wiener
         exact hm
       exact hm'.trans (mul_le_mul_right ih _)
   have h := hprod Finset.univ
-  simpa only [hsum, inv_one,
-    eLpNorm_one_eq_lintegral_enorm, Real.enorm_eq_ofReal_abs] using h
+  have hm : AEStronglyMeasurable (fun x => ∏ i, f i x) μ :=
+    Finset.aestronglyMeasurable_fun_prod Finset.univ (fun j _ => hf j)
+  rw [hsum, inv_one, eLpNorm_one_eq_lintegral_eNorm hm] at h
+  simpa only [Real.eNorm_eq_ofReal_abs] using h
 end Wiener
 
 open MeasureTheory Filter Metric Topology

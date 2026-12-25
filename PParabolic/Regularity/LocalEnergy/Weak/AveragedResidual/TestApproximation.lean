@@ -86,7 +86,7 @@ theorem _root_.PParabolic.Regularity.Internal.Evolution.Penalty.exists_smooth_ca
     rw [hmeasure]
     exact Measure.restrict_le_self
   have hW : AEStronglyMeasurable W (volume.restrict (D ×ˢ Ioo b T)) :=
-    (continuous_id.max continuous_const).comp_aestronglyMeasurable (hWfull.mono_measure hle).1
+    (continuous_id.max continuous_const).comp_aestronglyMeasurable (hWfull.mono_measure hle).aestronglyMeasurable
   obtain ⟨hf,hg,hfb,hslices,hsupport⟩ := PParabolic.Existence.Internal.Evolution.Penalty.capped_backward_test_spatial_data
     b T a c hba hac hcT w W H hW hH hsec η hη.continuous hη01 hsη k hk
   have ht0 := PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.capped_backward_test_joint_time_identity_of_bound hb b T (hba.trans (hac.trans hcT))

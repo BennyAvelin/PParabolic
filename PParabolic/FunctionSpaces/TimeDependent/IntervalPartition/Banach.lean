@@ -149,8 +149,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.tr
       · simp only [Set.indicator_of_notMem hx, PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend, dif_neg hx]
     refine ⟨?_, ?_⟩
     · rw [← hind]
-      exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hrestricted
-    · rw [← hind, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo,
+      exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hrestricted
+    · rw [← hind, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet,
         ← map_comap_subtype_coe measurableSet_Ioo,
         (MeasurableEmbedding.subtype_coe measurableSet_Ioo).eLpNorm_map_measure]
       exact congrArg (fun f : PParabolic.FunctionSpaces.Evolution.Time b T → X => eLpNorm f q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) hgeq
@@ -227,7 +227,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.sc
         rw [image_eq_zero_of_notMem_tsupport hxχ, Set.indicator_of_notMem hxA, sub_zero, norm_zero]
         exact norm_nonneg _
   have hnorm : eLpNorm (fun x => χ x-A.indicator (fun _ => (1:ℝ)) x) q volume ≤ ENNReal.ofReal (ε/2) :=
-    (eLpNorm_mono herror).trans (hsmall (O \ K) (hmass.le.trans (min_le_left _ _)))
+    (eLpNorm_mono (χ.continuous.aestronglyMeasurable.sub
+      (aestronglyMeasurable_const.indicator hA)) herror).trans (hsmall (O \ K) (hmass.le.trans (min_le_left _ _))
+        (hO.measurableSet.diff hK.isClosed.measurableSet).nullMeasurableSet)
   refine ⟨K,O,χ,hK,hO,hKA,hAO,hOI,hmass.trans_le (min_le_right _ _),χ.continuous,
     hχcomp,hχsupport,hχrange,hχone,?_⟩
   have heq : (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => χ t.val-S.indicator (fun _ => (1:ℝ)) t) =
@@ -310,7 +312,8 @@ private theorem exists_finite_rank_time_approximation
         ENNReal.ofReal ‖c.val‖ * eLpNorm (a c) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
       calc
         _ = eLpNorm (‖c.val‖ • a c) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-          eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by
+          eLpNorm_congr_norm_ae ((ha c).smul_const c.val) ((ha c).const_smul ‖c.val‖)
+            (Eventually.of_forall fun t => by
             simp only [Pi.smul_apply, norm_smul, Real.norm_of_nonneg (norm_nonneg c.val)]
             exact mul_comm _ _)
         _ = _ := by rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg c.val)]
@@ -320,7 +323,7 @@ private theorem exists_finite_rank_time_approximation
     rw [heq]
     calc
       _ ≤ ∑ c : C, eLpNorm (fun t => a c t • c.val) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-        eLpNorm_sum_le (fun c _ => (ha c).smul_const c.val) Fact.out
+        eLpNorm_sum_le Fact.out
       _ ≤ ∑ c : C, ENNReal.ofReal ‖c.val‖ * ENNReal.ofReal δ := Finset.sum_le_sum fun c _ => hnormc c
       _ = ENNReal.ofReal ((∑ c : C, ‖c.val‖)*δ) := by
         rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg (fun c _ => norm_nonneg c.val),
@@ -343,8 +346,7 @@ private theorem exists_finite_rank_time_approximation
     calc
       _ ≤ eLpNorm (fun t => V t-S t) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) +
           eLpNorm (fun t => S t-g t) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-        eLpNorm_add_le (hV.sub S.stronglyMeasurable.aestronglyMeasurable)
-          (S.stronglyMeasurable.aestronglyMeasurable.sub hg.aestronglyMeasurable) Fact.out
+        eLpNorm_add_le Fact.out
       _ ≤ ENNReal.ofReal (ε/4) + ENNReal.ofReal (ε/2) :=
         add_le_add hsum (((eLpNorm_sub_comm (S : PParabolic.FunctionSpaces.Evolution.Time b T → X) g q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) ▸ hS).le)
       _ = ENNReal.ofReal (ε/4+ε/2) := (ENNReal.ofReal_add (by positivity) (by positivity)).symm
@@ -681,8 +683,9 @@ private theorem mixed_section_norm_measurable
     (q : ℝ≥0∞) (hq0 : q ≠ 0) (hq : q ≠ ∞) (G : α × β → X)
     (hG : AEStronglyMeasurable G (μ.prod ν)) :
     AEMeasurable (fun s => eLpNorm (fun t => G (t,s)) q μ) ν := by
-  simp only [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hq]
-  exact (hG.enorm.pow_const q.toReal).lintegral_prod_left'.pow_const (1/q.toReal)
+  apply ((hG.enorm.pow_const q.toReal).lintegral_prod_left'.pow_const (1/q.toReal)).congr
+  filter_upwards [hG.prodMk_right] with s hs
+  exact (eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hq hs).symm
 
 private theorem mixed_integrable
     {α β X : Type*} [MeasurableSpace α] [MeasurableSpace β] [NormedAddCommGroup X]
@@ -703,7 +706,7 @@ private theorem mixed_integrable
     _ ≤ ∫⁻ s, eLpNorm (fun t => G (t,s)) q μ * μ univ ^ (1-1/q.toReal) ∂ν := by
       apply lintegral_mono_ae
       filter_upwards [hG.prodMk_right] with s hs
-      simpa only [eLpNorm_one_eq_lintegral_enorm,ENNReal.toReal_one,div_one] using
+      simpa only [eLpNorm_one_eq_lintegral_eNorm hs, ENNReal.toReal_one, div_one] using
         eLpNorm_le_eLpNorm_mul_rpow_measure_univ (Fact.out : 1 ≤ q) hs
     _ = (∫⁻ s, eLpNorm (fun t => G (t,s)) q μ ∂ν) * μ univ ^ (1-1/q.toReal) :=
       lintegral_mul_const'' _ hM
@@ -814,8 +817,7 @@ private theorem norm_integral_minkowski
   have hMf : ∀ᵐ s ∂ν, M s < ∞ := ae_lt_top' hM hfinite.ne
   have hMint : Integrable (fun s => (M s).toReal) ν := integrable_toReal_of_lintegral_ne_top hM hfinite.ne
   have hsections : ∀ᵐ s ∂ν, MemLp (fun t => G (t,s)) q μ := by
-    filter_upwards [hG.prodMk_right,hMf] with s hs hnorm
-    exact ⟨hs,hnorm⟩
+    exact hMf.mono fun _ hnorm => (memLp_iff_eLpNorm_of_ne_zero hq0).2 hnorm
   let U : α → ℝ := fun t => ∫ s, ‖G (t,s)‖ ∂ν
   have hU0 (t : α) : 0 ≤ U t := integral_nonneg fun s => norm_nonneg (G (t,s))
   have hUInt : Integrable U μ := hi.norm.integral_prod_left
@@ -823,7 +825,8 @@ private theorem norm_integral_minkowski
     by_cases hq1 : q = 1
     · subst q
       have hnU (t : α) : ‖U t‖ = U t := Real.norm_of_nonneg (hU0 t)
-      rw [eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm hUInt]
+      rw [eLpNorm_one_eq_lintegral_eNorm hUInt.aestronglyMeasurable,
+        ← ofReal_integral_norm_eq_lintegral_eNorm hUInt]
       simp_rw [hnU]
       have he : (∫ t, U t ∂μ) = (∫⁻ s, M s ∂ν).toReal := by
         calc
@@ -832,8 +835,8 @@ private theorem norm_integral_minkowski
             apply integral_congr_ae
             filter_upwards [hG.prodMk_right] with s hs
             change (∫ t, ‖G (t,s)‖ ∂μ) = (eLpNorm (fun t => G (t,s)) 1 μ).toReal
-            rw [eLpNorm_one_eq_lintegral_enorm]
-            exact integral_norm_eq_lintegral_enorm hs
+            rw [eLpNorm_one_eq_lintegral_eNorm hs]
+            exact integral_norm_eq_lintegral_eNorm hs
           _ = _ := integral_toReal hM hMf
       rw [he,ENNReal.ofReal_toReal hfinite.ne]
     · have hrle : 1 ≤ q.toReal := (ENNReal.toReal_le_toReal ENNReal.one_ne_top hq).mpr Fact.out
@@ -853,11 +856,14 @@ private theorem norm_integral_minkowski
       have hFsections : ∀ᵐ s ∂ν, MemLp (fun t => ‖G (t,s)‖) (ENNReal.ofReal q.toReal) μ := by
         rw [hreq]
         exact hsections.mono fun s hs => hs.norm
-      have hFM : Integrable
-          (fun s => (eLpNorm (fun t => ‖G (t,s)‖) (ENNReal.ofReal q.toReal) μ).toReal) ν := by
-        simpa only [hreq,eLpNorm_norm] using hMint
+      have hMeq : (fun s => (eLpNorm (fun t => ‖G (t,s)‖)
+          (ENNReal.ofReal q.toReal) μ).toReal) =ᵐ[ν] fun s => (M s).toReal := by
+        filter_upwards [hG.prodMk_right] with s hs
+        rw [hreq, eLpNorm_norm _ hs]
+      have hFM := hMint.congr hMeq.symm
       have htrunc (n : ℕ) : (∫ t, f n t ^ q.toReal ∂μ)^(1/q.toReal) ≤ ∫ s, (M s).toReal ∂ν := by
-        simpa only [hreq,eLpNorm_norm] using truncated_minkowski q.toReal hr
+        rw [← integral_congr_ae hMeq]
+        exact truncated_minkowski q.toReal hr
           (fun z : α × β => ‖G z‖) (fun z => norm_nonneg (G z)) hi.norm
           hFsections hFM ((n:ℝ)+1) (by positivity)
       have hfnorm (n : ℕ) : eLpNorm (f n) q μ ≤ ENNReal.ofReal (∫ s, (M s).toReal ∂ν) := by
@@ -875,18 +881,18 @@ private theorem norm_integral_minkowski
         exact (min_eq_left hn).symm
       calc
         _ ≤ atTop.liminf (fun n => eLpNorm (f n) q μ) :=
-          Lp.eLpNorm_lim_le_liminf_eLpNorm hfs U (Eventually.of_forall hlim)
+          Lp.eLpNorm_lim_le_liminf_eLpNorm hfs U hUInt.aestronglyMeasurable (Eventually.of_forall hlim)
         _ ≤ atTop.liminf (fun _ : ℕ => ENNReal.ofReal (∫ s, (M s).toReal ∂ν)) :=
           liminf_le_liminf (Eventually.of_forall hfnorm)
         _ = ENNReal.ofReal (∫ s, (M s).toReal ∂ν) := liminf_const _
         _ = _ := by rw [integral_toReal hM hMf,ENNReal.ofReal_toReal hfinite.ne]
   have hbound : eLpNorm (fun t => ∫ s, G (t,s) ∂ν) q μ ≤ ∫⁻ s, M s ∂ν := by
     apply le_trans _ hboundU
-    apply eLpNorm_mono
+    apply eLpNorm_mono hi.integral_prod_left.aestronglyMeasurable
     intro t
     rw [Real.norm_of_nonneg (hU0 t)]
     exact norm_integral_le_integral_norm _
-  exact ⟨⟨hi.integral_prod_left.aestronglyMeasurable,hbound.trans_lt hfinite⟩,hbound⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero hq0).2 (hbound.trans_lt hfinite), hbound⟩
 
 theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.bochner_minkowski
     {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]

@@ -134,11 +134,11 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.smooth_penalty_continuatio
   have hμall : μ univ = μ (Subtype.val ⁻¹' tsupport ψ) := by
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with y hy
-    exact propext (iff_of_true trivial (hμsupport hy))
+    exact iff_of_true trivial (hμsupport hy)
   have hμQall : μQ univ = μQ (Subtype.val ⁻¹' tsupport ψ) := by
     apply measure_congr
     filter_upwards [μQ.support_mem_ae_of_regular] with y hy
-    exact propext (iff_of_true trivial (hμQsupport hy))
+    exact iff_of_true trivial (hμQsupport hy)
   have hμQμ : μQ univ = μ univ := by
     rw [hμQall,hrestrict (tsupport ψ) hsψQ,← hμall]
   have htestMass (φ : PParabolic.Analysis.smoothTestSubmodule Q) :

@@ -657,7 +657,7 @@ private theorem continuation_profile_gradient_energy
     exact hzT
   have hnormENN : eLpNorm Z p.q (PParabolic.FunctionSpaces.Evolution.rayTimeMeasure b) =
       eLpNorm Z p.q ((PParabolic.FunctionSpaces.Evolution.rayTimeMeasure b).restrict s) := by
-    exact (eLpNorm_restrict_eq_of_support_subset hZsupportT).symm
+    exact (eLpNorm_restrict_eq_of_support_subset hZ.aestronglyMeasurable hZsupportT).symm
   have hnormMap : eLpNorm (Z ∘ i) p.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) =
       eLpNorm Z p.q ((PParabolic.FunctionSpaces.Evolution.rayTimeMeasure b).restrict s) :=

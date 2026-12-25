@@ -168,7 +168,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_level_energy {n
   have hU : Integrable U (μ.prod ν) := by
     have hcont : Continuous (fun r : ℝ => (max (r - k) 0)^2) :=
       ((continuous_id.sub continuous_const).max continuous_const).pow 2
-    refine hw.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw.1)
+    refine hw.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw.aestronglyMeasurable)
       (hw0.mono fun y hy => ?_)
     rw [Real.norm_of_nonneg (sq_nonneg _)]
     exact pow_le_pow_left₀ (le_max_right _ _) (max_le (sub_le_self _ hk) hy) _
@@ -179,7 +179,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_level_energy {n
   have hV : Integrable V (μ.prod ν) := by
     classical
     have hm : NullMeasurableSet (w ⁻¹' Ioi k) (μ.prod ν) :=
-      hw.1.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
+      hw.aestronglyMeasurable.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
     refine (hq.indicator₀ hm).congr (Eventually.of_forall fun y => ?_)
     rw [hVeq, indicator_apply, mem_preimage, mem_Ioi]
     split <;> simp only [one_mul, zero_mul]
@@ -204,11 +204,11 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_level_energy {n
     rw [← hrepr]
     exact intervalIntegral.integral_nonneg_of_forall hs (gStep_nonneg k (δ j))
   have hAm (j : ℕ) : AEStronglyMeasurable (primitive j) (μ.prod ν) :=
-    (continuous_iff_continuousAt.mpr fun s => (hΦ j s).continuousAt).comp_aestronglyMeasurable hw.1
+    (continuous_iff_continuousAt.mpr fun s => (hΦ j s).continuousAt).comp_aestronglyMeasurable hw.aestronglyMeasurable
   have hAb (j : ℕ) : ∀ᵐ y ∂μ.prod ν, ‖primitive j y‖ ≤ (w y)^2 / 2 :=
     hw0.mono fun _ hy => norm_level_primitive_le k (δ j) hy
   have hBm (j : ℕ) : AEStronglyMeasurable (dissipation j) (μ.prod ν) :=
-    ((gStep_continuous k (δ j)).comp_aestronglyMeasurable hw.1).mul hq.1
+    ((gStep_continuous k (δ j)).comp_aestronglyMeasurable hw.aestronglyMeasurable).mul hq.1
   have hBb (j : ℕ) : ∀ᵐ y ∂μ.prod ν, ‖dissipation j y‖ ≤ gradPower y := by
     refine Eventually.of_forall fun y => ?_
     have hstep := abs_deriv_centeredApprox_le k (δ j) (w y)

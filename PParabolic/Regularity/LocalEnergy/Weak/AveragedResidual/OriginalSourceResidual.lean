@@ -136,7 +136,8 @@ theorem _root_.PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionWitness.
           (∫ y, A y ∂(volume.restrict D).prod volume) ≤ 0 := by
   let Z := fun t => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (zu t)
   have hfull : PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p ho hb hp u Z du := hu.toFullEnergyWitness hp
-  have hUm := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr hU.value_memLp).1
+  have hUm := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr
+    hU.value_memLp).aestronglyMeasurable
   let f : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T → ℝ := fun y => g y.1 y.2 (U (y.1,y.2.val))
   have hreact (q : ℝ≥0∞) : MemLp f q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := (PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hb hUm q)
   have heq : PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p ho hb hp f Z du := by

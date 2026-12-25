@@ -73,7 +73,7 @@ private theorem map_timeMeasure_massRestartTime_le (hbc : b ≤ c) :
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime (hbc : b ≤ c) :
     Measure.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.massRestartTime hbc) (PParabolic.FunctionSpaces.Evolution.timeMeasure c T)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-  ⟨(Wiener.LocalEnergy.Singular.continuous_massRestartTime hbc).measurable,
+  ⟨(Wiener.LocalEnergy.Singular.continuous_massRestartTime hbc).measurable.aemeasurable,
     Measure.absolutelyContinuous_of_le (Wiener.LocalEnergy.Singular.map_timeMeasure_massRestartTime_le hbc)⟩
 
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_massRestartTime {X : Type*} [NormedAddCommGroup X]
@@ -147,9 +147,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_restart_
       (fun t => z (PParabolic.Regularity.Internal.LocalEnergy.Singular.massRestartTime hbc t)) (fun t => d (PParabolic.Regularity.Internal.LocalEnergy.Singular.massRestartTime hbc t)) := by
   have hq := PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime (T := T) hbc
   exact ⟨PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_massRestartTime hbc hw.1,PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_massRestartTime hbc hw.2.1,
-    hq.ae hw.2.2.1,
+    MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.1,
     PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_restart_distributional_derivative (hw.2.1.integrable p.dual.q_one_lt.le)
-      hw.2.2.2.1 hbc,hq.ae hw.2.2.2.2⟩
+      hw.2.2.2.1 hbc,MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.2.2⟩
 
 /-- The bottom datum after restart is the actual original closed L2 slice.
 There is no chosen representative at the new bottom and no new PDE premise. -/

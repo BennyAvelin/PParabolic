@@ -42,7 +42,7 @@ private theorem exists_local_mollification_geometry {n : ℕ} {D : Set (PParabol
     (((PParabolic.HilbertVec.ofVecL n).continuous.comp (continuous_id.sub continuous_const)).norm)
     continuous_const
   have hUb : Bornology.IsBounded U := by
-    apply ((PParabolic.HilbertVec.continuousLinearEquivVec n).lipschitz.isBounded_image
+    apply ((PParabolic.HilbertVec.continuousLinearEquivVec n).lipschitzWith.isBounded_image
       (Metric.isBounded_ball : Bornology.IsBounded (Metric.ball (PParabolic.HilbertVec.ofVec a) R))).subset
     intro y hy
     refine ⟨PParabolic.HilbertVec.ofVec y, ?_, PParabolic.HilbertVec.toVec_ofVec y⟩

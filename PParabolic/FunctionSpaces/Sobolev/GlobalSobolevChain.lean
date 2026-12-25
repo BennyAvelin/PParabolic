@@ -49,11 +49,11 @@ private theorem tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
   have hFmeas : ∀ n, AEMeasurable (F n) μ := by
     intro n
     exact (ENNReal.continuous_rpow_const.measurable.comp_aemeasurable
-      (((hf n).sub hg.1).enorm))
+      (((hf n).sub hg.aestronglyMeasurable).enorm))
   have hHmeas : AEMeasurable (fun x => ‖h x‖ₑ ^ r) μ :=
-    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hh.1.enorm
+    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hh.aestronglyMeasurable.enorm
   have hGmeas : AEMeasurable (fun x => ‖g x‖ₑ ^ r) μ :=
-    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hg.1.enorm
+    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hg.aestronglyMeasurable.enorm
   have hBound : ∀ n, F n ≤ᵐ[μ] B := by
     intro n
     filter_upwards [hbound n] with x hx
@@ -115,7 +115,9 @@ private theorem tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
   have heq : ∀ n, eLpNorm (fun x => f n x - g x) p μ =
       (∫⁻ x, F n x ∂μ) ^ (1 / r) := by
     intro n
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpTop]
+    have hm : AEStronglyMeasurable (fun x => f n x - g x) μ :=
+      (hf n).sub hg.aestronglyMeasurable
+    exact eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpTop hm
   rw [show (fun n => eLpNorm (fun x => f n x - g x) p μ) =
       fun n => (∫⁻ x, F n x ∂μ) ^ (1 / r) from by funext n; exact heq n]
   have hrootpos : 0 < 1 / r := one_div_pos.mpr hrpos
@@ -169,10 +171,23 @@ private theorem eLpNorm_comp_le_of_global_deriv_bound {α : Type*} [MeasurableSp
     (hG : ContDiff ℝ 1 G) (hG0 : G 0 = 0) {A : ℝ}
     (hA : ∀ t, |deriv G t| ≤ A) :
     eLpNorm (fun x => G (u x)) p μ ≤ ENNReal.ofReal A * eLpNorm u p μ := by
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-  filter_upwards with x
-  have hb := (PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG hA).dist_le_mul (u x) 0
-  simpa only [hG0, dist_zero_right, Real.coe_toNNReal _ (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)] using hb
+  have hA0 := PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA
+  have hGlip := PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG hA
+  by_cases hu : AEStronglyMeasurable u μ
+  · refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (hG.continuous.comp_aestronglyMeasurable hu) ?_ p
+    filter_upwards with x
+    simpa only [hG0, dist_zero_right, Real.coe_toNNReal _ hA0] using
+      hGlip.dist_le_mul (u x) 0
+  rcases hA0.eq_or_lt with hAz | hApos
+  · have hGz : (fun x => G (u x)) = 0 := by
+      funext x
+      have hb := hGlip.dist_le_mul (u x) 0
+      simpa [hG0, ← hAz] using hb
+    simp [hGz, ← hAz]
+  rw [eLpNorm_of_not_aestronglyMeasurable hu,
+    ENNReal.mul_top (ENNReal.ofReal_pos.mpr hApos).ne']
+  exact le_top
 
 /-- Physical Banach-valued gradients retain their actual target norm under
 multiplication by the bounded derivative. -/
@@ -182,7 +197,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_der
     {G : ℝ → ℝ} (hG : ContDiff ℝ 1 G) {A : ℝ} (hA : ∀ t, |deriv G t| ≤ A) :
     MemLp (fun x => deriv G (u x) • g x) p μ := by
   refine MemLp.of_le (hg.const_smul (𝕜 := ℝ) A) ?_ ?_
-  · exact ((hG.continuous_deriv (by norm_num)).comp_aestronglyMeasurable hu).smul hg.1
+  · exact ((hG.continuous_deriv (by norm_num)).comp_aestronglyMeasurable hu).smul hg.aestronglyMeasurable
   · filter_upwards with x
     simp only [Pi.smul_apply, norm_smul, Real.norm_eq_abs,
       abs_of_nonneg (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)]
@@ -192,9 +207,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_der
 theorem _root_.PParabolic.FunctionSpaces.Internal.eLpNorm_deriv_smul_le {α X : Type*} [MeasurableSpace α]
     [NormedAddCommGroup X] [NormedSpace ℝ X] {μ : Measure α} {p : ℝ≥0∞}
     (u : α → ℝ) (g : α → X) {G : ℝ → ℝ} {A : ℝ}
-    (hA : ∀ t, |deriv G t| ≤ A) :
+    (hA : ∀ t, |deriv G t| ≤ A)
+    (hm : AEStronglyMeasurable (fun x => deriv G (u x) • g x) μ) :
     eLpNorm (fun x => deriv G (u x) • g x) p μ ≤ ENNReal.ofReal A * eLpNorm g p μ := by
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm ?_ p
   filter_upwards with x
   rw [norm_smul, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right (hA _) (norm_nonneg _)
@@ -239,19 +255,21 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.comp_of_
   have hmemg : ∀ v d : PParabolic.Space n → ℝ, MemLp v p.q volume → MemLp d p.q volume →
       MemLp (fun x => deriv G (v x) * d x) p.q volume := by
     intro v d hv hd
-    exact PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.1 hd hG hA
+    exact PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.aestronglyMeasurable hd hG hA
   have hwu : Tendsto (fun k => eLpNorm (fun x => w k x - u x) p.q volume)
       atTop (𝓝 0) := PParabolic.Analysis.Internal.SpatialLpMollification.tendsto_eLpNorm_smooth_sub p hu
   have hDg : Tendsto (fun k => eLpNorm (fun x => Dw k x - gi x) p.q volume)
       atTop (𝓝 0) := PParabolic.Analysis.Internal.SpatialLpMollification.tendsto_eLpNorm_smooth_sub p hgi
   have hp0 : p.q ≠ 0 := (ENNReal.ofReal_pos.mpr p.pos).ne'
   obtain ⟨σ, hσ, hσae⟩ :=
-    (tendstoInMeasure_of_tendsto_eLpNorm hp0 (fun k => (hwm k).1) hu.1 hwu).exists_seq_tendsto_ae
+    (tendstoInMeasure_of_tendsto_eLpNorm hp0 hwu).exists_seq_tendsto_ae
   have hun : Tendsto (fun k => eLpNorm (fun x => un (σ k) x - G (u x)) p.q volume)
       atTop (𝓝 0) := by
     have hb (k : ℕ) : eLpNorm (fun x => un (σ k) x - G (u x)) p.q volume ≤
         ENNReal.ofReal A * eLpNorm (fun x => w (σ k) x - u x) p.q volume := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul ?_ ?_ p.q
+      · exact (hmemv _ (hwm (σ k))).aestronglyMeasurable.sub
+          (hmemv _ hu).aestronglyMeasurable
       filter_upwards with x
       simpa only [un, Real.dist_eq, Real.norm_eq_abs, Real.coe_toNNReal _ hM] using
         hGlip.dist_le_mul (w (σ k) x) (u x)
@@ -264,8 +282,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.comp_of_
     let B : ℕ → PParabolic.Space n → ℝ := fun k x =>
       (deriv G (w (σ k) x) - deriv G (u x)) * gi x
     have hBm (k : ℕ) : AEStronglyMeasurable (B k) volume :=
-      ((hGc.comp_aestronglyMeasurable (hwm (σ k)).1).sub
-        (hGc.comp_aestronglyMeasurable hu.1)).mul hgi.1
+      ((hGc.comp_aestronglyMeasurable (hwm (σ k)).aestronglyMeasurable).sub
+        (hGc.comp_aestronglyMeasurable hu.aestronglyMeasurable)).mul hgi.aestronglyMeasurable
     have hBb (k : ℕ) : ∀ᵐ x ∂volume, ‖B k x‖ ≤ ‖(2 * A) * gi x‖ := by
       filter_upwards with x
       have hb : |deriv G (w (σ k) x) - deriv G (u x)| ≤ 2 * A := by
@@ -289,6 +307,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.comp_of_
         (fun x => deriv G (w (σ k) x) * (Dw (σ k) x - gi x)) p.q volume ≤
         ENNReal.ofReal A * eLpNorm (fun x => Dw (σ k) x - gi x) p.q volume :=
       PParabolic.FunctionSpaces.Internal.eLpNorm_deriv_smul_le (w (σ k)) (fun x => Dw (σ k) x - gi x) hA
+        ((hGc.comp_aestronglyMeasurable (hwm (σ k)).aestronglyMeasurable).smul
+          ((hDm (σ k)).aestronglyMeasurable.sub hgi.aestronglyMeasurable))
     have hAt : Tendsto (fun k => eLpNorm
         (fun x => deriv G (w (σ k) x) * (Dw (σ k) x - gi x)) p.q volume)
         atTop (𝓝 0) := by
@@ -306,9 +326,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.comp_of_
         dsimp only [gn, B]
         ring
       rw [heq]
-      exact eLpNorm_add_le
-        ((hGc.comp_aestronglyMeasurable (hwm (σ k)).1).mul
-          ((hDm (σ k)).1.sub hgi.1)) (hBm k) Fact.out
+      exact eLpNorm_add_le Fact.out
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa only [zero_add] using hAt.add hBt') (fun _ => zero_le) hsplit
   exact PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.of_tendsto_eLpNorm p
@@ -335,7 +353,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.global_sobolev_chain {n : ℕ}
     PParabolic.FunctionSpaces.HasWeakGradientOn Set.univ (fun x => G (u x))
       (fun x => (deriv G (u x) • g x).toVec) := by
   refine ⟨PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound hu hG hG0 hA,
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hu.1 hg hG hA, ?_⟩
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hu.aestronglyMeasurable hg hG hA, ?_⟩
   intro i
   exact PParabolic.FunctionSpaces.Internal.HasWeakPartialDerivOn.comp_of_global_deriv_bound p hu (hg.eval_piLp i) (hw i) hG hG0 hA
 

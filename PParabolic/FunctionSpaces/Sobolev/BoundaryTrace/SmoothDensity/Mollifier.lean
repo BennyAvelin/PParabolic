@@ -41,7 +41,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.fderiv_smooth_lo
   let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   let F := D.indicator (fun y => χ y * u.toFun y)
   let H := fun y => χ y * u.grad y i + u.toFun y * fderiv ℝ χ y (PParabolic.FunctionSpaces.Internal.basisVec i)
-  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hD.measurableSet).2
+  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2
     (PParabolic.FunctionSpaces.Internal.BoundaryTrace.memLp_compactSmooth_mul p u.memLp hχ hcχ)
   let κ := PParabolic.Analysis.Internal.SpatialLpMollification.kernel n r
   let θ : PParabolic.Space n → ℝ := fun y => κ (a - y)
@@ -50,6 +50,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.fderiv_smooth_lo
   have hθ : ContDiff ℝ (⊤ : ℕ∞) θ := hκ.comp (contDiff_const.sub contDiff_id)
   have hcθ : HasCompactSupport θ := hcκ.comp_homeomorph (Homeomorph.subLeft a)
   have hsθ : ∀ y ∈ tsupport θ, ‖a - y‖ ≤ r.val := by
+    change tsupport θ ⊆ {y | ‖a - y‖ ≤ r.val}
     apply closure_minimal
     · intro y hy
       exact PParabolic.Analysis.Internal.SpatialLpMollification.norm_le_radius_of_kernel_ne_zero r hy
@@ -79,8 +80,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.fderiv_smooth_lo
       (hcont : Continuous c) (hc : HasCompactSupport c) :
       Integrable (fun y => f y * c y) (volume.restrict D) := by
     have hm : MemLp (fun y => c y * f y) p.q (volume.restrict D) :=
-      hf.mul' ((hcont.memLp_of_hasCompactSupport hc).restrict D :
-      MemLp c ∞ (volume.restrict D))
+      ((hcont.memLp_of_hasCompactSupport hc).restrict D :
+        MemLp c ∞ (volume.restrict D)).fun_mul hf
     simpa only [mul_comm] using MemLp.integrable (Fact.out : 1 ≤ p.q) hm
   have hA : Integrable (fun y => u.toFun y * (χ y * fderiv ℝ κ (a-y) (PParabolic.FunctionSpaces.Internal.basisVec i)))
       (volume.restrict D) := hInt u.memLp (hχ.continuous.mul hDκ) hcDκ.mul_left

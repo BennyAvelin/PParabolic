@@ -239,7 +239,7 @@ private theorem dd2_sliceTest_memLp
     {a b : ℝ} (q : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.MixedGraph p hD)
     (hq : MemLp q p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b)) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime a b) :
     MemLp ((PParabolic.FunctionSpaces.Internal.Evolution.timeSlice s t).indicator q) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-  MeasureTheory.MemLp.indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice s t) hq
+  hq.indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice s t).nullMeasurableSet
 
 private theorem dd2_slice_derivative_indicator_integral
     {n : ℕ} {p : PParabolic.Exponent} {D : Set (PParabolic.Space n)} {hD : IsOpen D} {a b : ℝ}
@@ -609,7 +609,7 @@ private theorem dd2PositivePartGradientMask
           (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
             (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
           (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-            (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0) := by
+            (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0) := by
   obtain ⟨L, hL⟩ := PParabolic.Existence.Internal.Resolutivity.Dirichlet.exists_dd2_smooth_lift_sobolev_profile p hD hDb H
   let Z : PParabolic.Sobolev p hD := PParabolic.FunctionSpaces.Internal.sourceMixedGraphToSobolev p hD w + L t
   let Qz : PParabolic.Sobolev p hD := PParabolic.FunctionSpaces.Internal.sourceMixedGraphToSobolev p hD q
@@ -665,7 +665,7 @@ private theorem dd2PositivePartGradientMask
         (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
           (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
         (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-          (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0) := by
+          (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0) := by
     apply Lp.ext
     exact (PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass_gradient_ae Z).trans
       (MeasureTheory.MemLp.coeFn_toLp _).symm
@@ -705,7 +705,7 @@ private theorem dd2DissipationPositivePartGradientMask
             (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
               (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
             (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-              (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0) := by
+              (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0) := by
   filter_upwards [hQsource] with τ hQ
   obtain ⟨Z, hZvalue, hZgradient, hMask⟩ :=
     dd2PositivePartGradientMask p hD hDb (w₁ τ - w₂ τ)
@@ -779,7 +779,7 @@ private theorem dd2DissipationStep
             (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
               (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
             (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-              (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0)) := by
+              (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0)) := by
   have hQsourceGraph : ∀ᵐ τ ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b,
       (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (q τ) : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
         (fun x => max ((PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (w₁ τ - w₂ τ) : PParabolic.Space n → ℝ) x +
@@ -1185,7 +1185,7 @@ private theorem dd2_fluxDifference_eq_positiveSetIntegral
           (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
             (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
           (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-            (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0)) :
+            (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0)) :
     (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd2LiftedFluxPairing p F w₁ τ q - PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd2LiftedFluxPairing p G w₂ τ q =
       ∫ x in {x | 0 < (Zpath.interior τ : PParabolic.Space n → ℝ) x},
         inner ℝ
@@ -1226,7 +1226,7 @@ private theorem dd2_fluxDifference_eq_positiveSetIntegral
           (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd2LiftedGradient p F w₁ τ x -
             PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd2LiftedGradient p G w₂ τ x))) := by
     have htoLp := (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-      (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0).coeFn_toLp
+      (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0).coeFn_toLp
     filter_upwards [hqgradient, htoLp, hZvalue, hZgradient] with x hxq hto hxv hxg
     have hq : PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd2GraphGradient p q x =
         if 0 < (Z.val.fst : PParabolic.Space n → ℝ) x then
@@ -1319,7 +1319,7 @@ private theorem dd2_orderedLift_positiveSetMask
             (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
               (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
             (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-              (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0) := by
+              (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0) := by
   let W : PParabolic.FunctionSpaces.Evolution.HPath D a (a + H) := S₁.path - S₂.path
   let w : PParabolic.FunctionSpaces.Evolution.Time a (a + H) → PParabolic.MixedGraph p hD :=
     S₁.correction - S₂.correction
@@ -1443,7 +1443,7 @@ private theorem dd2_orderedLift_dissipation_properties
             (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (Z.val.fst : PParabolic.Space n → ℝ)
               (Z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n))
             (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-              (Lp.memLp Z.val.fst).1 (Lp.memLp Z.val.snd) 0)) :
+              (Lp.memLp Z.val.fst).aestronglyMeasurable (Lp.memLp Z.val.snd) 0)) :
     Integrable (fun τ => dd2OrderedLiftDissipationDensity p hD hDb hH S₁ S₂ L τ)
         (PParabolic.FunctionSpaces.Evolution.timeMeasure a (a + H)) ∧
     (∀ s t : PParabolic.FunctionSpaces.Evolution.ClosedTime a (a + H), s.val ≤ t.val →

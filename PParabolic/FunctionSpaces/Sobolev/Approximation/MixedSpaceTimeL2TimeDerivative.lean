@@ -88,17 +88,17 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
   let F : PParabolic.Space n × ℝ → ℝ := U.indicator f
   let G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := U.indicator g
   let H : PParabolic.Space n × ℝ → ℝ := U.indicator h
-  have hf2U : MemLp f 2 μ := MemLp.of_bound hf.1 M (by
+  have hf2U : MemLp f 2 μ := MemLp.of_bound hf.aestronglyMeasurable M (by
     filter_upwards [hfM] with z hz
     simpa only [Real.norm_eq_abs] using hz)
   have hf1U : MemLp f 1 μ := hf2U.mono_exponent (by norm_num)
-  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hUm).2 hf
-  have hF2 : MemLp F 2 volume := (memLp_indicator_iff_restrict hUm).2 hf2U
-  have hF1 : MemLp F 1 volume := (memLp_indicator_iff_restrict hUm).2 hf1U
-  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hUm).2 hg
-  have hH2 : MemLp H 2 volume := (memLp_indicator_iff_restrict hUm).2 hh
+  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 hf
+  have hF2 : MemLp F 2 volume := (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 hf2U
+  have hF1 : MemLp F 1 volume := (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 hf1U
+  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 hg
+  have hH2 : MemLp H 2 volume := (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 hh
   have hH1 : MemLp H 1 volume :=
-    (memLp_indicator_iff_restrict hUm).2 (hh.mono_exponent (by norm_num))
+    (memLp_indicator_iff_restrict hUm.nullMeasurableSet).2 (hh.mono_exponent (by norm_num))
   have htimeMargin : 0 < min ((α - b) / 2) ((T - β) / 2) := by
     apply lt_min <;> positivity
   let margin : ℝ := min ((α - b) / 2) ((T - β) / 2)
@@ -148,7 +148,7 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
     rw [heq]
     change eLpNorm (U.indicator (fun z => w i z - f z)) q volume =
       eLpNorm (fun z => w i z - f z) q (volume.restrict U)
-    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm
+    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet
   have hgradNormEq (i : ℕ) :
       eLpNorm
         (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (w i) - G) p.q volume =
@@ -178,7 +178,7 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
       eLpNorm (fun z =>
         PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (w i) z - g z)
         p.q (volume.restrict U)
-    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm
+    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet
   have htimeNormEq (i : ℕ) :
       eLpNorm
         (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (w i) - H) 1 volume =
@@ -205,7 +205,7 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
       eLpNorm (fun z =>
         PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (w i) z - h z)
         1 (volume.restrict U)
-    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm
+    exact eLpNorm_indicator_eq_eLpNorm_restrict hUm.nullMeasurableSet
   have hvalp : Tendsto (fun i => eLpNorm (w i - F) p.q volume) atTop (𝓝 0) := by
     apply hval0.congr
     intro i
@@ -231,7 +231,7 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
     have hwi : MemLp (w i) p.q volume :=
       (hws0 i).1.continuous.memLp_of_hasCompactSupport (hws0 i).2.1
     have hwiμ : MemLp (w i) p.q μ := hwi.mono_measure Measure.restrict_le_self
-    exact (hwiμ.sub hf).1
+    exact (hwiμ.sub hf).aestronglyMeasurable
   have hvalue2 : Tendsto (fun i => eLpNorm (w i - f) 2 μ) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.tendsto_eLpNorm_of_exponent_le hp2q (by
       have hpqReal : (2 : ℝ) ≤ p.q.toReal := by simpa [p.q_toReal] using hp.le
@@ -569,8 +569,8 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
     have ht := PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution
       (volume : Measure (PParabolic.Space n)) p hGprod
       (hκcont m).continuous (hκcompact m) (hκnonneg m) (hκmass m)
-    change MemLp (fun z => ∫ s : ℝ, κ m s • G (z.1, z.2 - s)) p.q
-      ((volume : Measure (PParabolic.Space n)).prod volume)
+    unfold PParabolic.FunctionSpaces.Evolution.timeKernelConvolutionVector
+    rw [Measure.volume_eq_prod]
     exact ht.1
   have hconvHmem (m : ℕ) : MemLp
       (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution (κ m) H) 2 volume := by
@@ -600,8 +600,8 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
   have hvalueGlobal : Tendsto (fun m => eLpNorm (v m - F) p.q volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (show (1 : ℝ≥0∞) ≤ p.q from Fact.out)
-      (fun m => (hvMem m).sub (hconvFmem m) |>.1)
-      (fun m => (hconvFmem m).sub hF |>.1)
+      (fun m => (hvMem m).sub (hconvFmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvFmem m).sub hF |>.aestronglyMeasurable)
       hstageValueError hconvF
     apply hsum.congr
     intro m
@@ -613,8 +613,8 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
       (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v m) - G) p.q volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (show (1 : ℝ≥0∞) ≤ p.q from Fact.out)
-      (fun m => (hgradVMem m).sub (hconvGmem m) |>.1)
-      (fun m => (hconvGmem m).sub hG |>.1)
+      (fun m => (hgradVMem m).sub (hconvGmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvGmem m).sub hG |>.aestronglyMeasurable)
       hstageGradientError hconvG
     apply hsum.congr
     intro m
@@ -626,8 +626,8 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
       (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (v m) - H) 2 volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
-      (fun m => (htimeVMem m).sub (hconvHmem m) |>.1)
-      (fun m => (hconvHmem m).sub hH2 |>.1)
+      (fun m => (htimeVMem m).sub (hconvHmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvHmem m).sub hH2 |>.aestronglyMeasurable)
       hstageTimeError hconvH
     apply hsum.congr
     intro m
@@ -770,13 +770,10 @@ theorem exists_smooth_mixed_space_time_approximation_L2_time
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgradientFinal
       (fun _ => zero_le)
     intro m
-    apply eLpNorm_mono
+    have hm : MemLp (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v m) - g) p.q μ :=
+      ((hgradVMem m).restrict U).sub hg
+    apply eLpNorm_mono ((hm.eval_piLp i).aestronglyMeasurable)
     intro z
-    have heq : fderiv ℝ (v m) z
-          (PParabolic.FunctionSpaces.Internal.basisVec i, 0) - g z i =
-        (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v m) z - g z) i := by
-      simp [PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient]
-    rw [heq]
     exact PiLp.norm_apply_le
       (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v m) z - g z) i
   have htimeFinal' : Tendsto (fun m =>

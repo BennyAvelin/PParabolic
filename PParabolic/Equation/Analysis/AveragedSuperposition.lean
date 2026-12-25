@@ -158,10 +158,12 @@ private theorem tendsto_integral_norm_superposition_sub
   have ht' := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp ht
   have heq (j : ℕ) : (eLpNorm (fun x => f x (zj j x) - f x (z x)) 1 μ).toReal =
       ∫ x, ‖f x (zj j x) - f x (z x)‖ ∂μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
-    exact (integral_norm_eq_lintegral_enorm
-      ((PParabolic.Analysis.Internal.aestronglyMeasurable_superposition hm (hg.mono fun _ hx => hx.1) (hzj j)).sub
-        (PParabolic.Analysis.Internal.aestronglyMeasurable_superposition hm (hg.mono fun _ hx => hx.1) hzm))).symm
+    have hm' := (PParabolic.Analysis.Internal.aestronglyMeasurable_superposition hm
+      (hg.mono fun _ hx => hx.1) (hzj j)).sub
+      (PParabolic.Analysis.Internal.aestronglyMeasurable_superposition hm (hg.mono fun _ hx => hx.1) hzm)
+    rw [eLpNorm_one_eq_lintegral_eNorm (show AEStronglyMeasurable
+      (fun x => f x (zj j x) - f x (z x)) μ from hm')]
+    exact (integral_norm_eq_lintegral_enorm hm').symm
   simpa only [Function.comp_def, heq, ENNReal.toReal_zero] using ht'
 
 /-- For finite `μ` and `b < T`, assuming `hm` gives measurable Carathéodory

@@ -75,7 +75,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_difference
     exact PParabolic.Regularity.Internal.Necessity.clipped_H_primitive_nonneg (PParabolic.FunctionSpaces.spatialMeasure D) threshold hcn _
   refine ⟨threshold,a,z,hc,ha,hz,hJ,hzv,hzg,hiz,hnnpair,hid,?_⟩
   have hgrad := hu.ae_sobolev_difference hp hv hJ
-  have hfm := hf.1.prodMk_right
+  have hfm := hf.aestronglyMeasurable.prodMk_right
   have hfb := PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections (ae_le_lpNorm_exponent_top hf)
   have hfn := PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hf0
   have hmix := PParabolic.Regularity.Internal.Necessity.ae_forced_mixed_equation hn p ho hb hp zu zv du dv f hequ heqv

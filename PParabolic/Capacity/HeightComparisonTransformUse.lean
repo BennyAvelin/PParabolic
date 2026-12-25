@@ -190,7 +190,7 @@ private theorem compactCapacity_eq_continuation_total {n : ℕ} (hn : 2 ≤ n)
   have hmass : μ (Subtype.val ⁻¹' d.compactSet) = μ Set.univ := by
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (hsupp hz) (Set.mem_univ z))
+    exact iff_of_true (hsupp hz) (Set.mem_univ z)
   rw [← hμeq]
   exact hcap.trans hmass
 

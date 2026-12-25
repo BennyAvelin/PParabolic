@@ -38,7 +38,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_graph
   change ‖(P t).val.snd‖ ≤ K.toReal
   rw [Lp.norm_def]
   apply ENNReal.toReal_mono hK
-  apply eLpNorm_le_of_ae_bound
+  apply eLpNorm_le_of_ae_bound (Lp.aestronglyMeasurable (P t).val.snd)
   filter_upwards [hval t] with x hx
   rw [hx, Real.norm_eq_abs]
   exact hM (v t x)

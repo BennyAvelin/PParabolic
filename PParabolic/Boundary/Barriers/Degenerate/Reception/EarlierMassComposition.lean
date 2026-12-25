@@ -640,8 +640,9 @@ private theorem original_degenerate_plateau_receiver_contradiction
       simpa [Measure.restrict_apply_univ] using hh
     exact hWpos.ne' hzero
   let : NeBot (ae (volume.restrict W)) := ae_neBot.mpr hWne
+  have hWsub : W ⊆ PParabolic.euclideanBall (2*L) := inter_subset_left
   have hlowW : ∀ᵐ x ∂volume.restrict W, 2 ≤ u (x,q) :=
-    ae_mono (Measure.restrict_mono (fun _ hx => hx.1) le_rfl) hlowU
+    ae_mono (Measure.restrict_mono hWsub le_rfl) hlowU
   have hhighW : ∀ᵐ x ∂volume.restrict W, u (x,q) < 2 := by
     filter_upwards [ae_restrict_mem hWopen.measurableSet] with x hx
     exact hδball hx.2

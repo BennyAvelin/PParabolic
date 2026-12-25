@@ -177,7 +177,8 @@ private theorem overlap_cutoff_positivePart
   let P := fun t => PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass (Z t)
   have hP : MemLp P p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     hZ.of_le_mul (c := 1)
-      (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hZ.1)
+      (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable
+        hZ.aestronglyMeasurable)
       (Eventually.of_forall fun t => by
         simpa only [one_mul] using plateau_positivePart_norm_le p ho (Z t))
   let M := PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.cutoffMultiplier (p := p) (ho := ho) hn hb χ hχ hcχ hsχ

@@ -112,36 +112,8 @@ private theorem average_bound {A B X : Type*} [MeasurableSpace A] [MeasurableSpa
     (p : Exponent) {F : A × B → X}
     (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) p.q μ ≤ C) :
-    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
-    (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-    (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal, one_div]
-  apply (ENNReal.rpow_inv_le_iff p.pos).2
-  calc
-    ∫⁻ t, ‖∫ s, F (t, s) ∂ν‖ₑ ^ p.val ∂μ ≤
-        ∫⁻ t, ∫⁻ s, ‖F (t, s)‖ₑ ^ p.val ∂ν ∂μ := by
-      apply lintegral_mono_ae
-      filter_upwards [hF.prodMk_left] with t ht
-      have hn : ‖∫ s, F (t, s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t, s)) p.q ν :=
-        (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le (show 1 ≤ p.q from Fact.out) ht)
-      convert ENNReal.rpow_le_rpow hn p.pos.le using 1
-      rw [eLpNorm_eq_eLpNorm'
-        (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top),
-        p.q_toReal, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-    _ = ∫⁻ s, ∫⁻ t, ‖F (t, s)‖ₑ ^ p.val ∂μ ∂ν :=
-      lintegral_lintegral_swap (hF.enorm.pow_const _)
-    _ ≤ ∫⁻ _s, C ^ p.val ∂ν := by
-      apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
-      rw [eLpNorm_eq_eLpNorm'
-        (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal] at hs
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-      exact ENNReal.rpow_le_rpow hs p.pos.le
-    _ = C ^ p.val := by simp
+    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C :=
+  PParabolic.Analysis.Internal.SpatialLpMollification.eLpNorm_probability_average_le p hF hC
 
 private noncomputable def torusKernelMeasure {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
     (r : Radius) : Measure (FlatTorus n ℓ) :=
@@ -166,7 +138,7 @@ private theorem torusKernelMeasure_isProbability {n : ℕ} {ℓ : ℝ} [Fact (0 
   constructor
   change Measure.map (quotient ℓ)
       (volume.withDensity (fun x => ENNReal.ofReal (kernel n r x))) Set.univ = 1
-  rw [Measure.map_apply (quasiMeasurePreserving_quotient ℓ).measurable MeasurableSet.univ,
+  rw [Measure.map_apply (measurePreserving_quotient_cell ℓ (0 : Space n)).measurable MeasurableSet.univ,
     preimage_univ]
   exact measure_univ
 
@@ -175,7 +147,7 @@ private theorem torusKernelMeasure_absolutelyContinuous {n : ℕ} {ℓ : ℝ}
     torusKernelMeasure (n := n) (ℓ := ℓ) r ≪ torusVolume n ℓ := by
   have hsrc : volume.withDensity (fun x => ENNReal.ofReal (kernel n r x)) ≪ volume :=
     withDensity_absolutelyContinuous volume _
-  have hq := (quasiMeasurePreserving_quotient ℓ).mono_left hsrc
+  have hq := MeasureTheory.QuasiMeasurePreserving.mono_left (quasiMeasurePreserving_quotient ℓ) hsrc
   simpa [torusKernelMeasure] using hq.absolutelyContinuous
 
 private theorem measurePreserving_sub_torus {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
@@ -218,7 +190,7 @@ private theorem periodicSmooth_integral_representation {n : ℕ} {ℓ : ℝ}
           (fun x => ENNReal.ofReal (kernel n r x))) := by
     change (∫ y, f (z - y) ∂(Measure.map (quotient ℓ)
         (volume.withDensity (fun x => ENNReal.ofReal (kernel n r x))))) = _
-    exact integral_map (quasiMeasurePreserving_quotient ℓ).measurable.aemeasurable (hmeas z)
+    exact integral_map (measurePreserving_quotient_cell ℓ (0 : Space n)).measurable.aemeasurable (hmeas z)
   have hden (z : FlatTorus n ℓ) :
       (∫ x, f (z - quotient ℓ x) ∂(volume.withDensity
           (fun x => ENNReal.ofReal (kernel n r x)))) =
@@ -269,7 +241,7 @@ private theorem periodicSmooth_congr_ae {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
   have hshift : Measure.QuasiMeasurePreserving (fun y : FlatTorus n ℓ => z - y)
       (torusKernelMeasure (ℓ := ℓ) (sequenceRadius k)) (torusVolume n ℓ) :=
     (measurePreserving_torus_sub_left z).quasiMeasurePreserving.mono_left hνac
-  filter_upwards [hshift.ae_eq hfg] with y hy
+  filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae_eq_comp hshift hfg] with y hy
   exact hy
 
 private theorem memLp_continuous_torus {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
@@ -466,7 +438,10 @@ private theorem periodicSmooth_continuous_tendsto_sub {n : ℕ} {ℓ : ℝ} [Fac
       simpa only [dist_eq_norm] using hdist
     have hbound : eLpNorm (periodicSmooth k f - f) p.q μ ≤
         eLpNorm (fun _ : FlatTorus n ℓ => α) p.q μ :=
-      eLpNorm_mono_ae_real (Eventually.of_forall hpoint)
+      eLpNorm_mono_ae_real
+        (((continuous_of_continuous_quotient_lift
+          (periodicSmooth_contDiff p (hf.memLp_of_hasCompactSupport (HasCompactSupport.of_compactSpace f)) k).continuous).sub hf).aestronglyMeasurable)
+        (Eventually.of_forall hpoint)
     exact hbound.trans_lt hαsmall
   filter_upwards [herror] with k hk
   simpa [μ] using hk.le
@@ -850,7 +825,7 @@ theorem tendsto_periodicSmooth_sub {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
             (periodicSmooth k (g : FlatTorus n ℓ → E) z - (g : FlatTorus n ℓ → E) z) +
               ((g : FlatTorus n ℓ → E) z - f z)
           abel
-        _ ≤ _ := eLpNorm_add_le (hSg.sub hg.1) (hg.1.sub hf.1) Fact.out
+        _ ≤ _ := eLpNorm_add_le Fact.out
     have htotal : eLpNorm (periodicSmooth k f - f) p.q μ ≤ η + (η + η) := by
       calc
         eLpNorm (periodicSmooth k f - f) p.q μ =
@@ -862,7 +837,7 @@ theorem tendsto_periodicSmooth_sub {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
             (periodicSmooth k f z - periodicSmooth k (g : FlatTorus n ℓ → E) z) +
               (periodicSmooth k (g : FlatTorus n ℓ → E) z - f z)
           abel
-        _ ≤ _ := eLpNorm_add_le (hSf.sub hSg) (hSg.sub hf.1) Fact.out
+        _ ≤ _ := eLpNorm_add_le Fact.out
         _ ≤ η + (η + η) := add_le_add hfirst (hsecond.trans (add_le_add hk happroxRev))
     exact hsum ▸ htotal
   filter_upwards [herror] with k hk

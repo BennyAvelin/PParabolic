@@ -227,7 +227,7 @@ theorem actual_q_global_profile {n : ℕ}
     have hk : MemLp k p.dual.q ν :=
       forward_kernel_memLp p.dual hτ t
     let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
-    have hkw : MemLp (fun s => k s • w s) 1 ν := hwT.smul hk
+    have hkw : MemLp (fun s => k s • w s) 1 ν := hk.smul hwT
     have hki : Integrable (fun s => k s • w s) ν := memLp_one_iff_integrable.mp hkw
     let W : FunctionSpaces.ZeroTraceClass p d.domain.geometry.1 :=
       ∫ s, k s • w s ∂ν

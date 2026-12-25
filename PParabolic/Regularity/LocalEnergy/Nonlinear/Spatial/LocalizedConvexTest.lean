@@ -118,7 +118,7 @@ theorem memLp_localizedConvexTest_and_integrable_pairing {n : ℕ}
         J hJ2 hconv (abs_deriv_deriv_le_of_hasDerivAt hJG hGbound))
   have hstrong : AEStronglyMeasurable test (timeMeasure δ τ) := by
     change AEStronglyMeasurable (fun t => E.symm (VMap (u t))) (timeMeasure δ τ)
-    exact hcont.comp_aestronglyMeasurable hu.1
+    exact hcont.comp_aestronglyMeasurable hu.aestronglyMeasurable
   have htest : MemLp test p.q (timeMeasure δ τ) := by
     apply hV.of_le hstrong
     filter_upwards with t

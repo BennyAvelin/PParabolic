@@ -19,7 +19,7 @@ open scoped ENNReal
 open Classical
 
 /-- The intersection of the source cube with the chosen open orthant. -/
-@[expose] def _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.orthantBox {n : ℕ} (x : PParabolic.Space n) (r : ℝ) (s : Fin n → ℝ) : Set (PParabolic.Space n) :=
+@[expose] noncomputable def _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.orthantBox {n : ℕ} (x : PParabolic.Space n) (r : ℝ) (s : Fin n → ℝ) : Set (PParabolic.Space n) :=
   Set.univ.pi (fun i => if s i = -1 then Ioo (x i-r) (x i) else Ioo (x i) (x i+r))
 
 private theorem volume_orthantBox {n : ℕ} (x : PParabolic.Space n) {r : ℝ} (hr : 0 < r)

@@ -34,7 +34,7 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.exists_truncate
       (∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64), x ∉ PParabolic.euclideanBall 2 → a0 x = 0) ∧
       (∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64), a0 x ≤ a x) ∧
       (∫ x in PParabolic.euclideanBall 2, a0 x) = ∫ x in PParabolic.euclideanBall 2, a x := by
-  have hm := (Lp.memLp a).indicator (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet
+  have hm := (Lp.memLp a).indicator (PParabolic.Analysis.isOpen_euclideanBall 2).measurableSet.nullMeasurableSet
   let a0 := hm.toLp ((PParabolic.euclideanBall 2).indicator (a : PParabolic.Space n → ℝ))
   have he : (a0 : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 64)]
       (PParabolic.euclideanBall 2).indicator (a : PParabolic.Space n → ℝ) := hm.coeFn_toLp

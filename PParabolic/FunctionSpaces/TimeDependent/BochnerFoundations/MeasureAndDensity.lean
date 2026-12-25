@@ -73,7 +73,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_comp
     have hnorm : eLpNorm (fun x : α => F x) q μ =
         eLpNorm F q μ.completion :=
       (eLpNorm_comp_measurePreserving hsm hm).symm
-    have hf : MemLp (fun x : α => F x) q μ := ⟨hsm, hnorm.trans_lt (Lp.memLp f).2⟩
+    have hf : MemLp (fun x : α => F x) q μ :=
+      (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le (Fact.out : 1 ≤ q))).2
+        (hnorm.trans_lt (Lp.memLp f).eLpNorm_lt_top)
     refine ⟨hf.toLp _, ?_⟩
     apply Lp.ext
     exact (Lp.coeFn_compMeasurePreserving _ hm).trans hf.coeFn_toLp
@@ -127,10 +129,10 @@ private theorem localize_smooth
         ContDiff ℝ (⊤ : ℕ∞) φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ U := by
   obtain ⟨δ, hδpos, hδ⟩ :=
     hgLp.eLpNorm_indicator_le (p := q) (Fact.out : 1 ≤ q)
-      hq hε
+      hq (ENNReal.ofReal_pos.mpr hε)
   obtain ⟨K, hKU, hK_compact, hK_closed, hμK⟩ :=
     hUopen.measurableSet.exists_isCompact_isClosed_sdiff_lt (μ := MeasureTheory.volume)
-      hUfinite ((ENNReal.ofReal_pos.mpr hδpos).ne')
+      hUfinite hδpos.ne'
   rcases exists_compact_closed_between hK_compact hUopen hKU with
     ⟨L, hL_compact, hL_closed, hKL, hLU⟩
   obtain ⟨η, hη_one, hη_zero, hη_range⟩ :=
@@ -154,14 +156,14 @@ private theorem localize_smooth
   have hφLp : MemLp φ q (volume.restrict U) :=
     (hφ_cont.continuous.memLp_of_hasCompactSupport hφ_compact).restrict U
   refine ⟨φ, hφLp, ?_, hφ_cont, hφ_compact, hφ_tsupport⟩
-  have hμsmall : (volume.restrict U) (U \ K) ≤ ENNReal.ofReal δ := by
+  have hμsmall : (volume.restrict U) (U \ K) ≤ δ := by
     rw [MeasureTheory.Measure.restrict_apply (hUopen.measurableSet.diff hK_closed.measurableSet)]
     simpa [Set.inter_eq_self_of_subset_left (Set.sdiff_subset : U \ K ⊆ U)] using hμK.le
-  have hindicator := hδ (U \ K) (hUopen.measurableSet.diff hK_closed.measurableSet) hμsmall
+  have hindicator := hδ (U \ K) (hUopen.measurableSet.diff hK_closed.measurableSet).nullMeasurableSet hμsmall
   calc
     MeasureTheory.eLpNorm (g - φ) q (volume.restrict U)
         ≤ MeasureTheory.eLpNorm ((U \ K).indicator g) q (volume.restrict U) := by
-          refine MeasureTheory.eLpNorm_mono_ae ?_
+          refine MeasureTheory.eLpNorm_mono_ae (hgLp.sub hφLp).aestronglyMeasurable ?_
           have hmem : ∀ᵐ x ∂ (volume.restrict U), x ∈ U := by
             exact MeasureTheory.ae_restrict_mem hUopen.measurableSet
           filter_upwards [hmem] with x hxU
@@ -214,7 +216,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_scal
         simp only [Pi.add_apply, Pi.sub_apply, sub_add_sub_cancel]
       _ ≤ eLpNorm (F - g) q (volume.restrict (Ioo b T)) +
           eLpNorm (g - φ) q (volume.restrict (Ioo b T)) :=
-        eLpNorm_add_le (hF.1.sub hgLp.1) (hgLp.1.sub hφLp.1) Fact.out
+        eLpNorm_add_le Fact.out
       _ ≤ _ := add_le_add hgerr hφerr
   have hnorm : eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => φ t.val - f t) q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) = eLpNorm (F - φ) q (volume.restrict (Ioo b T)) := by

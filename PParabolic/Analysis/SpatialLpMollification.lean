@@ -79,9 +79,9 @@ private theorem average_bound (p : PParabolic.Exponent) {F : A × B → X}
     (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) p.q μ ≤ C) :
     eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal
     (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-    (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal, one_div]
+    (show p.q ≠ ∞ from ENNReal.ofReal_ne_top) hF.integral_prod_right', p.q_toReal, one_div]
   apply (ENNReal.rpow_inv_le_iff p.pos).2
   calc
     ∫⁻ t, ‖∫ s, F (t, s) ∂ν‖ₑ ^ p.val ∂μ ≤
@@ -90,23 +90,31 @@ private theorem average_bound (p : PParabolic.Exponent) {F : A × B → X}
       filter_upwards [hF.prodMk_left] with t ht
       have hn : ‖∫ s, F (t, s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t, s)) p.q ν :=
         (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le (show 1 ≤ p.q from Fact.out) ht)
+          (by simpa only [eLpNorm_one_eq_lintegral_eNorm ht] using
+            eLpNorm_le_eLpNorm_of_exponent_le (μ := ν) (f := fun s => F (t, s))
+               (show 1 ≤ p.q from Fact.out))
       convert ENNReal.rpow_le_rpow hn p.pos.le using 1
       rw [eLpNorm_eq_eLpNorm'
         (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top),
+        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top) ht,
         p.q_toReal, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
     _ = ∫⁻ s, ∫⁻ t, ‖F (t, s)‖ₑ ^ p.val ∂μ ∂ν :=
       lintegral_lintegral_swap (hF.enorm.pow_const _)
     _ ≤ ∫⁻ _s, C ^ p.val ∂ν := by
       apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
+      filter_upwards [hC, hF.prodMk_right] with s hs hsm
       rw [eLpNorm_eq_eLpNorm' (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal] at hs
+        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top) hsm, p.q_toReal] at hs
       rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
       exact ENNReal.rpow_le_rpow hs p.pos.le
     _ = C ^ p.val := by simp only [lintegral_const, measure_univ, mul_one]
+
+/-- The probability-average estimate used by this averaging construction. -/
+theorem _root_.PParabolic.Analysis.Internal.SpatialLpMollification.eLpNorm_probability_average_le (p : PParabolic.Exponent) {F : A × B → X}
+    (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
+    (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) p.q μ ≤ C) :
+    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C :=
+  average_bound p hF hC
 end Average
 
 private theorem kernel_probability {κ : PParabolic.Space n → ℝ} (hc : Continuous κ)
@@ -156,14 +164,8 @@ theorem _root_.PParabolic.Analysis.Internal.SpatialLpMollification.memLp_convolu
     (hf : MemLp f p.q volume) {κ : PParabolic.Space n → ℝ} (hc : Continuous κ)
     (hs : HasCompactSupport κ) (hn : ∀ s, 0 ≤ κ s) (hi : ∫ s, κ s = 1) :
     MemLp (κ ⋆[lsmul ℝ ℝ, volume] f) p.q volume := by
-  let ν := volume.withDensity (fun s => ENNReal.ofReal (κ s))
-  have : IsProbabilityMeasure ν := Wiener.SpatialLpMollification.kernel_probability hc hs hn hi
-  constructor
-  · have hm := (Wiener.SpatialLpMollification.translation_product p hf ν).integral_prod_right'
-    dsimp only [ν] at hm
-    change AEStronglyMeasurable (fun t => ∫ s, κ s • f (t - s)) volume
-    simpa only [Wiener.SpatialLpMollification.kernel_integral hc hn] using hm
-  · exact (PParabolic.Analysis.Internal.SpatialLpMollification.eLpNorm_convolution_le p hf hc hs hn hi).trans_lt hf.eLpNorm_lt_top
+  exact (memLp_iff_eLpNorm_of_pos (p := p.q) (ENNReal.ofReal_pos.mpr p.pos)).2
+    ((PParabolic.Analysis.Internal.SpatialLpMollification.eLpNorm_convolution_le p hf hc hs hn hi).trans_lt hf.eLpNorm_lt_top)
 
 /-- Assuming `hf` is in `Lp`, the convolution integral of a compactly supported
 continuous kernel exists at every time. -/
@@ -264,7 +266,7 @@ private theorem contDiff_rawKernel (n : ℕ) (r : PParabolic.Analysis.Internal.S
     ContDiff ℝ (⊤ : ℕ∞) (PParabolic.Analysis.Internal.SpatialLpMollification.rawKernel n r) := by
   apply Real.smoothTransition.contDiff.comp
   exact contDiff_const.sub ((contDiff_const.mul
-    (ContDiff.sum fun i _ => (contDiff_apply ℝ ℝ i).pow 2)).div_const _)
+    (ContDiff.sum fun i _ => (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).pow 2)).div_const _)
 
 private theorem norm_le_radius_of_rawKernel_ne_zero {n : ℕ} (r : PParabolic.Analysis.Internal.SpatialLpMollification.Radius) {x : PParabolic.Space n}
     (hx : PParabolic.Analysis.Internal.SpatialLpMollification.rawKernel n r x ≠ 0) : ‖x‖ ≤ r.val := by

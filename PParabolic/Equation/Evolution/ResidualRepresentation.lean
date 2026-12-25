@@ -61,13 +61,13 @@ theorem exists_reaction_residual_representation
       (hn := hn) (p := p) (ho := ho) (hb := hb) (b := b) (T := T)
   let residual : Lp Vstar p.dual.q (timeMeasure b T) := d + AF Xi - AR r
   have hresidualMem : MemLp residual p.dual.q (timeMeasure b T) := Lp.memLp residual
-  let residualRep : Time b T → Vstar := hresidualMem.1.mk residual
+  let residualRep : Time b T → Vstar := hresidualMem.aestronglyMeasurable.mk residual
   have hresidualStrong : StronglyMeasurable residualRep :=
-    hresidualMem.1.stronglyMeasurable_mk
+    hresidualMem.aestronglyMeasurable.stronglyMeasurable_mk
   have hresidualRepMem : MemLp residualRep p.dual.q (timeMeasure b T) :=
-    hresidualMem.ae_eq hresidualMem.1.ae_eq_mk
+    hresidualMem.ae_eq hresidualMem.aestronglyMeasurable.ae_eq_mk
   have hresidualRepAe : residualRep =ᵐ[timeMeasure b T] residual :=
-    hresidualMem.1.ae_eq_mk.symm
+    hresidualMem.aestronglyMeasurable.ae_eq_mk.symm
   have hphysical := (hmaps Xi r).2
   have hpairings : ∀ᵐ t ∂timeMeasure b T, ∀ v : V,
       Integrable (fun x => inner ℝ (Xi (x, t)) (v.gradientLp x))
@@ -174,11 +174,11 @@ theorem exists_homogeneous_residual_representation
   let R : Lp (DirichletDual hn p ho hb) p.dual.q (timeMeasure δ τ) :=
     hd.toLp d + AF F
   have hRmem : MemLp R p.dual.q (timeMeasure δ τ) := Lp.memLp R
-  let R0 : Time δ τ → DirichletDual hn p ho hb := hRmem.1.mk R
-  have hR0strong : StronglyMeasurable R0 := hRmem.1.stronglyMeasurable_mk
+  let R0 : Time δ τ → DirichletDual hn p ho hb := hRmem.aestronglyMeasurable.mk R
+  have hR0strong : StronglyMeasurable R0 := hRmem.aestronglyMeasurable.stronglyMeasurable_mk
   have hR0mem : MemLp R0 p.dual.q (timeMeasure δ τ) :=
-    hRmem.ae_eq hRmem.1.ae_eq_mk
-  have hR0ae : R0 =ᵐ[timeMeasure δ τ] R := hRmem.1.ae_eq_mk.symm
+    hRmem.ae_eq hRmem.aestronglyMeasurable.ae_eq_mk
+  have hR0ae : R0 =ᵐ[timeMeasure δ τ] R := hRmem.aestronglyMeasurable.ae_eq_mk.symm
   have hpairings : ∀ᵐ t ∂timeMeasure δ τ, ∀ φ : DirichletSpace hn p ho hb,
       Integrable (fun x => inner ℝ
         (Equation.pFlux p ((u t).val.snd x)) (φ.gradientLp x))

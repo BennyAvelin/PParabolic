@@ -835,18 +835,18 @@ theorem exists_terminal_flux_evolution_with_dual_bounds
       have hvMap : MemLp vR 2 (Measure.map κ μQT) := by
         rw [hmap]
         exact hvRestrict
-      have h := hvMap.comp_of_map hqSpace.measurable.aemeasurable
+      have h := hvMap.comp_of_map (QuasiMeasurePreserving.aemeasurable hqSpace)
       exact h
     have hGShort : MemLp GT p.q μQT := by
       have hGMap : MemLp GvR p.q (Measure.map κ μQT) := by
         rw [hmap]
         exact hGRestrict
-      have h := hGMap.comp_of_map hqSpace.measurable.aemeasurable
+      have h := hGMap.comp_of_map (QuasiMeasurePreserving.aemeasurable hqSpace)
       exact h
     refine ⟨?_, ?_, ?_, hvShort, hGShort, ?_, ?_, ?_, ?_⟩
     · refine ⟨hJoint.1.comp_quasiMeasurePreserving hqSpace,
         hJoint.2.1.comp_quasiMeasurePreserving hqSpace, ?_⟩
-      filter_upwards [hqTime.ae hJoint.2.2] with t ht
+      filter_upwards [QuasiMeasurePreserving.ae hqTime hJoint.2.2] with t ht
       refine ⟨?_, ?_⟩
       · simpa [vT, VT, ι, vR, V] using ht.1
       · simpa [GT, zT, ι, GvR, zR] using ht.2
@@ -854,14 +854,14 @@ theorem exists_terminal_flux_evolution_with_dual_bounds
         hTτ.le (Lp.memLp zR)
     · exact PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion
         hTτ.le (Lp.memLp dR)
-    · filter_upwards [hqTime.ae hvalueR] with t ht
+    · filter_upwards [QuasiMeasurePreserving.ae hqTime hvalueR] with t ht
       simpa only [zT, VT,
         PParabolic.FunctionSpaces.Evolution.HPath.interior_restrictHorizon] using ht
     · have hdInt : Integrable dR μI :=
         (Lp.memLp dR).integrable p.dual.q_one_lt.le
       exact PParabolic.FunctionSpaces.Internal.Evolution.HasDistributionalTimeDerivative.restrictHorizon
         hdInt hderivR hTτ.le
-    · filter_upwards [hqTime.ae htimeSource] with t ht
+    · filter_upwards [QuasiMeasurePreserving.ae hqTime htimeSource] with t ht
       intro η
       exact ht η
     · intro φ

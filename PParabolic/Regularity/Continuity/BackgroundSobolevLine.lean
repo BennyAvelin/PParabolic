@@ -38,7 +38,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α E : Type*} [MeasurableSpace �
   have hupper : ∀ k, eLpNorm (F k) r μ ≤
       eLpNorm f r μ + eLpNorm (fun x => F k x - f x) r μ := by
     intro k
-    refine (le_of_eq ?_).trans (eLpNorm_add_le hf ((hF k).sub hf) hr)
+    refine (le_of_eq ?_).trans (eLpNorm_add_le hr)
     congr 1
     funext x
     simp only [Pi.add_apply, add_sub_cancel]
@@ -57,7 +57,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α E : Type*} [MeasurableSpace �
         funext x
         abel
       _ ≤ eLpNorm (F k) r μ + eLpNorm (fun x => f x - F k x) r μ :=
-        eLpNorm_add_le (hF k) (hf.sub (hF k)) hr
+        eLpNorm_add_le hr
       _ = _ := by rw [hneg]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun k => eLpNorm f r μ - eLpNorm (fun x => F k x - f x) r μ)
@@ -350,14 +350,14 @@ private theorem one_dimensional_smooth_compact_sobolev
     have hm : MemLp (deriv f) p.q volume :=
       (hf.continuous_deriv (by norm_num)).memLp_of_hasCompactSupport (hfc.deriv)
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      hqne0 (ENNReal.ofReal_ne_top) hm.2
+      hqne0 (ENNReal.ofReal_ne_top) hm.eLpNorm_lt_top
     simpa [A, PParabolic.Exponent.q_toReal] using ht
   have hBfinite : B < ⊤ := by
     let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
     have hm : MemLp f pTwo.q volume :=
       hf.continuous.memLp_of_hasCompactSupport hfc
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (by norm_num [pTwo, PParabolic.Exponent.q]) (ENNReal.ofReal_ne_top) hm.2
+      (by norm_num [pTwo, PParabolic.Exponent.q]) (ENNReal.ofReal_ne_top) hm.eLpNorm_lt_top
     simpa [B, pTwo, PParabolic.Exponent.q, PParabolic.Exponent.q_toReal] using ht
   have hAne : A ≠ ⊤ := ne_of_lt hAfinite
   have hBne : B ≠ ⊤ := ne_of_lt hBfinite
@@ -620,7 +620,7 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
       by_cases hx : x ∈ D
       · simp [F, hx]
       · simp [F, hx, hfzero k x hx]
-    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD]
+    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD.nullMeasurableSet]
     exact u.tendsto_approx
   have hgradient (i : Fin 1) : Tendsto
       (fun k => eLpNorm (fun x => gseq k x i - G x i) p.q volume)
@@ -632,7 +632,7 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
       by_cases hx : x ∈ D
       · simp [G, hx]
       · simp [G, hx, hgzero k x i hx]
-    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD]
+    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD.nullMeasurableSet]
     exact u.tendsto_approx_grad i
   refine ⟨?_, hvalue, ?_⟩
   · intro k
@@ -666,13 +666,13 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
   let fseq : ℕ → PParabolic.Space 1 → ℝ := fun k => u.approx k
   let gseq : ℕ → PParabolic.Space 1 → PParabolic.Space 1 := fun k x i =>
     (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)
-  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hD).2 u.toW1pFunction.memLp
+  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hG : PParabolic.FunctionSpaces.Internal.GradMemLpOn Set.univ p.q G := by
     intro i
     change MemLp (D.indicator (fun y => u.toW1pFunction.grad y i)) p.q
       (volume.restrict Set.univ)
     rw [Measure.restrict_univ]
-    exact (memLp_indicator_iff_restrict hD).2 (u.toW1pFunction.gradMemLp i)
+    exact (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp i)
   have hfseq (k : ℕ) : MemLp (fseq k) p.q volume :=
     (u.approx_smooth k).continuous.memLp_of_hasCompactSupport (u.approx_hasCompactSupport k)
   have hgseq (k : ℕ) : PParabolic.FunctionSpaces.Internal.GradMemLpOn Set.univ p.q (gseq k) := by
@@ -702,7 +702,7 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
       by_cases hx : x ∈ D
       · simp [F, hx]
       · simp [F, hx, hfzero k x hx]
-    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD]
+    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD.nullMeasurableSet]
     exact u.tendsto_approx
   have hgradient (i : Fin 1) : Tendsto
       (fun k => eLpNorm (fun x => gseq k x i - G x i) p.q volume) atTop (𝓝 0) := by
@@ -712,7 +712,7 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
       by_cases hx : x ∈ D
       · simp [G, hx]
       · simp [G, hx, hgzero k x i hx]
-    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD]
+    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hD.nullMeasurableSet]
     exact u.tendsto_approx_grad i
   have hF' : MemLp F p.q (volume.restrict Set.univ) := by
     simpa only [Measure.restrict_univ] using hF
@@ -750,10 +750,10 @@ private theorem w10p_one_dimensional_zero_extension_mollification
         (D.indicator (fun y => u.toW1pFunction.grad y 0)) x) := by
   let F : PParabolic.Space 1 → ℝ := D.indicator u.toW1pFunction.toFun
   let G : PParabolic.Space 1 → ℝ := D.indicator (fun y => u.toW1pFunction.grad y 0)
-  have hFp : MemLp F p.q volume := (memLp_indicator_iff_restrict hD).2 u.toW1pFunction.memLp
+  have hFp : MemLp F p.q volume := (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 u.toW1pFunction.memLp
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hF2 : MemLp F pTwo.q volume := by
-    have ht := (memLp_indicator_iff_restrict hD).2 hL2
+    have ht := (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 hL2
     simpa [pTwo, PParabolic.Exponent.q] using ht
   have hp2 : pTwo.q = 2 := by simp [pTwo, PParabolic.Exponent.q]
   have hweak := PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extension_weak_gradient hD p u
@@ -814,13 +814,13 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
   let G : PParabolic.Space 1 → ℝ := D.indicator (fun y => u.toW1pFunction.grad y 0)
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hFp : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hD).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hF2 : MemLp F 2 volume := by
-    have ht := (memLp_indicator_iff_restrict hD).2 hL2
+    have ht := (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 hL2
     simpa only [F, pTwo, PParabolic.Exponent.q] using ht
   have hGp : MemLp G p.q volume := by
     change MemLp (D.indicator (fun x => u.toW1pFunction.grad x 0)) p.q volume
-    exact (memLp_indicator_iff_restrict hD).2 (u.toW1pFunction.gradMemLp 0)
+    exact (memLp_indicator_iff_restrict hD.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   have hvalue : Tendsto (fun k => eLpNorm
       (fun x => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) F x - F x) p.q volume)
@@ -845,7 +845,7 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
       (fun k => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) F) atTop F :=
     tendstoInMeasure_of_tendsto_eLpNorm
-      (ENNReal.ofReal_pos.mpr p.pos).ne' hmeas hFp.aestronglyMeasurable hvalue
+      (ENNReal.ofReal_pos.mpr p.pos).ne' hvalue
   have hmeasG (k : ℕ) : AEStronglyMeasurable
       (PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) G) volume :=
@@ -902,14 +902,14 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
   let G : PParabolic.Space 1 → ℝ := D.indicator (fun z => u.toW1pFunction.grad z 0)
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hFp : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hF2 : MemLp F 2 volume := by
-    have ht := (memLp_indicator_iff_restrict hDmeas).2 hL2
+    have ht := (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
     simpa only [F, pTwo, PParabolic.Exponent.q] using ht
   have hp2 : pTwo.q = 2 := by simp [pTwo, PParabolic.Exponent.q]
   have hGp : MemLp G p.q volume := by
     change MemLp (D.indicator (fun z => u.toW1pFunction.grad z 0)) p.q volume
-    exact (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp 0)
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   have hweak := PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extension_weak_gradient hDmeas p u
   let fk : ℕ → PParabolic.Space 1 → ℝ := fun k =>
     PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) F
@@ -969,13 +969,15 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
     exact ENNReal.ofReal_ne_top
   have hnormG' : Tendsto (fun k => eLpNorm' (gk k) p.val volume) atTop
       (𝓝 (eLpNorm' G p.val volume)) := by
-    simpa only [eLpNorm_eq_eLpNorm' hpq0 hpqtop, p.q_toReal] using hnormG
+    simpa only [fun k => eLpNorm_eq_eLpNorm' hpq0 hpqtop (hmeasG k),
+      eLpNorm_eq_eLpNorm' hpq0 hpqtop hGp.aestronglyMeasurable, p.q_toReal] using hnormG
   have hnormF2' : Tendsto (fun k => eLpNorm' (fk k) (2 : ℝ) volume) atTop
       (𝓝 (eLpNorm' F 2 volume)) := by
     have h2ne0 : (2 : ℝ≥0∞) ≠ 0 := by norm_num
     have h2top : (2 : ℝ≥0∞) ≠ ⊤ := by norm_num
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
-    simpa only [eLpNorm_eq_eLpNorm' h2ne0 h2top, h2real] using hnormF2
+    simpa only [fun k => eLpNorm_eq_eLpNorm' h2ne0 h2top (hmeasF k),
+      eLpNorm_eq_eLpNorm' h2ne0 h2top hF2.aestronglyMeasurable, h2real] using hnormF2
   let Aseq : ℕ → ℝ≥0∞ := fun k => ∫⁻ y, ‖gk k y‖ₑ ^ p.val
   let A : ℝ≥0∞ := ∫⁻ y, ‖G y‖ₑ ^ p.val
   let Bseq : ℕ → ℝ≥0∞ := fun k => ∫⁻ y, ‖fk k y‖ₑ ^ (2 : ℝ)
@@ -994,12 +996,12 @@ theorem _root_.PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extensio
     simpa only [← hBseq, ← hB] using hnormF2'.ennrpow_const (2 : ℝ)
   have hAfinite : A < ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      hpq0 hpqtop hGp.2
+      hpq0 hpqtop hGp.eLpNorm_lt_top
     simpa only [A, p.q_toReal] using ht
   have hBfinite : B < ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
       (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-      hF2.2
+      hF2.eLpNorm_lt_top
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
     simpa only [h2real] using ht
   have hAroot_ne : A ^ (1 / p.val) ≠ ⊤ :=
@@ -1229,12 +1231,12 @@ theorem _root_.PParabolic.Regularity.Internal.one_dimensional_zero_trace_slice_s
     exact isOpen_Ioo.preimage (continuous_apply 0)
   have hDmeas : MeasurableSet D := hDopen.measurableSet
   have hFp : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hGp : MemLp G p.q volume := by
     change MemLp (D.indicator (fun x => u.toW1pFunction.grad x 0)) p.q volume
-    exact (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp 0)
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   have hF2 : MemLp F 2 volume := by
-    have h := (memLp_indicator_iff_restrict hDmeas).2 hL2
+    have h := (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
     simpa only [F, pTwo, PParabolic.Exponent.q] using h
   have hweak := PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extension_weak_gradient hDmeas p u
   have happrox := Wiener.w10p_one_dimensional_zero_extension_mollification hDmeas p u hL2
@@ -1244,7 +1246,7 @@ theorem _root_.PParabolic.Regularity.Internal.one_dimensional_zero_trace_slice_s
     change MemLp (D.indicator (fun y => u.toW1pFunction.grad y i)) p.q
       (volume.restrict Set.univ)
     rw [Measure.restrict_univ]
-    exact (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp i)
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp i)
   let fk : ℕ → PParabolic.Space 1 → ℝ := fun k =>
     PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) F
   let gk : ℕ → PParabolic.Space 1 → ℝ := fun k =>
@@ -1315,13 +1317,15 @@ theorem _root_.PParabolic.Regularity.Internal.one_dimensional_zero_trace_slice_s
     have hpqtop : p.q ≠ ⊤ := by
       rw [PParabolic.Exponent.q]
       exact ENNReal.ofReal_ne_top
-    simpa only [eLpNorm_eq_eLpNorm' hpq0 hpqtop, p.q_toReal] using hnormG_p
+    simpa only [fun k => eLpNorm_eq_eLpNorm' hpq0 hpqtop (hmeasG k),
+      eLpNorm_eq_eLpNorm' hpq0 hpqtop hGp.aestronglyMeasurable, p.q_toReal] using hnormG_p
   have hnormF_2' : Tendsto (fun k => eLpNorm' (fk k) (2 : ℝ) volume) atTop
       (𝓝 (eLpNorm' F 2 volume)) := by
     have h2ne0 : (2 : ℝ≥0∞) ≠ 0 := by norm_num
     have h2top : (2 : ℝ≥0∞) ≠ ⊤ := by norm_num
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
-    simpa only [eLpNorm_eq_eLpNorm' h2ne0 h2top, h2real] using hnormF_2
+    simpa only [fun k => eLpNorm_eq_eLpNorm' h2ne0 h2top (hmeasF k),
+      eLpNorm_eq_eLpNorm' h2ne0 h2top hF2.aestronglyMeasurable, h2real] using hnormF_2
   have hA(k : ℕ) : (∫⁻ x, ‖gk k x‖ₑ ^ p.val) =
       eLpNorm' (gk k) p.val volume ^ p.val :=
     lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
@@ -1346,12 +1350,12 @@ theorem _root_.PParabolic.Regularity.Internal.one_dimensional_zero_trace_slice_s
     exact ENNReal.ofReal_ne_top
   have hA0finite : (∫⁻ x, ‖G x‖ₑ ^ p.val) < ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      hpq0 hpqtop hGp.2
+      hpq0 hpqtop hGp.eLpNorm_lt_top
     simpa only [p.q_toReal] using ht
   have hB0finite : (∫⁻ x, ‖F x‖ₑ ^ (2 : ℝ)) < ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
       (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-      hF2.2
+      hF2.eLpNorm_lt_top
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
     simpa only [h2real] using ht
   have hcne : ENNReal.ofReal (1 + 2 / p.conjugate) ^ p.val ≠ ⊤ :=
@@ -1388,7 +1392,7 @@ theorem _root_.PParabolic.Regularity.Internal.one_dimensional_zero_trace_slice_s
     simpa only [s, Cseq, hderivIntegral] using hsmooth
   have hmeasure : TendstoInMeasure volume fk atTop F :=
     tendstoInMeasure_of_tendsto_eLpNorm
-      (ENNReal.ofReal_pos.mpr p.pos).ne' hmeasF hFp.aestronglyMeasurable happrox.1
+      (ENNReal.ofReal_pos.mpr p.pos).ne' happrox.1
   obtain ⟨σ, hσ, hae⟩ := hmeasure.exists_seq_tendsto_ae
   have hfatou : (∫⁻ x, ‖F x‖ₑ ^ s) ≤ C := by
     calc

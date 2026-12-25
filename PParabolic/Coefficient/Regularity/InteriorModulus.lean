@@ -280,8 +280,8 @@ private theorem compact_modulus_of_contraction {n : ℕ} (p : Exponent) (ν Λ :
   have hinterval (i : ℕ) : ∃ k : ℝ, ∀ᵐ z ∂volume.restrict (S i), k ≤ u z ∧ u z ≤ k+ωj i := by
     induction i with
     | zero =>
-      refine ⟨-M, (ae_restrict_of_ae_restrict_of_subset
-        (fun z hz => hfit 0 ⟨subset_closure hz.1, Ioo_subset_Icc_self hz.2⟩) hbound).mono ?_⟩
+      have hS0 : S 0 ⊆ U := (Set.prod_mono subset_closure Ioo_subset_Icc_self).trans (hfit 0)
+      refine ⟨-M, (ae_restrict_of_ae_restrict_of_subset hS0 hbound).mono ?_⟩
       intro z hz
       have ha := abs_le.mp hz
       have heq : ωj 0 = ω := by simp only [ωj,pow_zero,one_mul]
@@ -338,8 +338,7 @@ open Regularity.Internal.LocalEnergy.Degenerate
 open Regularity.Internal.Resolutivity.Regularity (dr86Cube_eq_ball)
 
 -- Use the structural estimates for forward positivity and the receiving time band.
-open private exists_backward_lower_iteration_on_backward
-  from PParabolic.Regularity.Coefficient.Harnack.Plateau
+open PParabolic.Coefficient.Harnack (exists_backward_lower_iteration_on_backward)
 
 /-- In dimension at least two and for p < 2, the normalized singular lower bound on the terminal
 window supplies the physical positivity estimate for structural weak supersolutions. -/
@@ -925,7 +924,7 @@ private theorem exists_interval_section_ae_eq {U : Set (Space 1 × ℝ)} (hU : I
   exact ((hslice'.and (ae_restrict_mem measurableSet_Icc)).mono
     fun _ h => ⟨h.2, h.1⟩).exists
 
-private def intervalLiftCompact (K : Set (Space 1 × ℝ)) : Set (Space 2 × ℝ) :=
+private noncomputable def intervalLiftCompact (K : Set (Space 1 × ℝ)) : Set (Space 2 × ℝ) :=
   (fun q : ℝ × (Space 1 × ℝ) => intervalSection q.1 q.2) '' (Icc (-1/2 : ℝ) (1/2) ×ˢ K)
 
 private theorem isCompact_interval_lift_compact {K : Set (Space 1 × ℝ)} (hK : IsCompact K) :
@@ -1041,7 +1040,7 @@ theorem intervalLiftOperator_structure (p : Exponent) (ν Λ : ℝ)
     IsPStructure p (min ν 1 / (2:ℝ)^p.val) (Λ + 1) (intervalLiftOperator p A) := by
   have hprojm : Measurable intervalProjection :=
     measurable_snd.comp intervalCoordinates_measurePreserving.measurable
-  have hlift : Measure.QuasiMeasurePreserving intervalProjection
+  have hlift : QuasiMeasurePreserving intervalProjection
       (volume : Measure (Space 2 × ℝ)) volume :=
     Measure.quasiMeasurePreserving_snd.comp intervalCoordinates_measurePreserving.quasiMeasurePreserving
   have hcont {z : Space 2 × ℝ}
@@ -1564,7 +1563,7 @@ private theorem interval_lift_energy_box {p : Exponent} {V : Set (Space 1)} (hV 
       (continuous_const (y := (0:ℝ))))
   have hGm : AEStronglyMeasurable (intervalLiftGradient G)
       (cylinderMeasure (intervalSpatialDomain V) a b) :=
-    hGcont.comp_aestronglyMeasurable (h.gradient_memLp.1.comp_snd.comp_measurePreserving he)
+    hGcont.comp_aestronglyMeasurable (h.gradient_memLp.aestronglyMeasurable.comp_snd.comp_measurePreserving he)
   refine ⟨(h.value_memLp.comp_snd μ).comp_measurePreserving he,
     ((h.gradient_memLp.comp_snd μ).comp_measurePreserving he).congr_norm hGm
       (Eventually.of_forall fun z => (interval_lift_gradient_norm G z).symm), ?_⟩

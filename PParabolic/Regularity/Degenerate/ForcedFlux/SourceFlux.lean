@@ -141,7 +141,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_raw_differ
     have hnraw : ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T, 0 ≤ A y-V y :=
       hJ.mono fun _ h => sub_nonneg.mpr h.2.1
     exact Hf (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) (fun y => A y-V y)
-      (hrawA.value_memLp.1.sub hrawV.value_memLp.1) hnraw (fun y => Gu y-Gv y) hflux hzero
+      (hrawA.value_memLp.aestronglyMeasurable.sub hrawV.value_memLp.aestronglyMeasurable) hnraw (fun y => Gu y-Gv y) hflux hzero
       _ (T-b) hMpos (sub_pos.mpr hbt) (fun k hk => (hbands hMpos k hk).2.1)
       (fun k hk => (hbands hMpos k hk).2.2)
 end Wiener.Necessity

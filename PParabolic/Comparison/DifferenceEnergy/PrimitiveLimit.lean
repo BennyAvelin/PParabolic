@@ -37,8 +37,8 @@ theorem _root_.PParabolic.Comparison.Internal.tendsto_source_power_primitive {n 
   have hbav (k : ℕ) : ∀ᵐ y ∂μ,
       0 ≤ PParabolic.Analysis.Internal.movingTimeAverage (s k) (fun r => f (y.1,r)) y.2 ∧
       PParabolic.Analysis.Internal.movingTimeAverage (s k) (fun r => f (y.1,r)) y.2 ≤ max 1 M :=
-    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ (hav k).1 (Eventually.of_forall
-      (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.1 (max 1 M) hfb (hs k)))
+    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ (hav k).aestronglyMeasurable (Eventually.of_forall
+      (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.aestronglyMeasurable (max 1 M) hfb (hs k)))
   have hd : Continuous (deriv eta) := heta.continuous_deriv (by simp)
   obtain ⟨B,hB⟩ := hd.norm.bddAbove_range_of_hasCompactSupport hc.deriv.norm
   have ht := PParabolic.Comparison.Internal.tendsto_integral_bounded_power μ hav hf hell hbav hfb

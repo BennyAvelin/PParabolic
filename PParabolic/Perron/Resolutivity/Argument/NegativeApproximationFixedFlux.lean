@@ -23,7 +23,7 @@ open scoped ENNReal Topology
 private theorem source_lp_eNorm {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
     (v : Lp (PParabolic.HilbertVec n) p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)) :
     eLpNorm v p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) = ENNReal.ofReal ‖v‖ := by
-  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp v).2.ne]
+  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp v).eLpNorm_ne_top]
 
 /-- Assuming `h6d` gives the positive background estimates, the flux error for each fixed
 negative increment tends to zero as the positive index tends to infinity. -/

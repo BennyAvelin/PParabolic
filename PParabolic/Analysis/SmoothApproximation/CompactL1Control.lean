@@ -77,7 +77,7 @@ private theorem memLp_bounded_pointwise_smul {α X : Type*} [MeasurableSpace α]
     {c : α → ℝ} {f : α → X} (hc : AEStronglyMeasurable c μ) (hf : MemLp f q μ)
     {C : ℝ} (hC : 0 ≤ C) (hb : ∀ᵐ x ∂μ, |c x| ≤ C) :
     MemLp (fun x => c x • f x) q μ := by
-  apply (hf.norm.const_mul C).of_le (hc.smul hf.1)
+  apply (hf.norm.const_mul C).of_le (hc.smul hf.aestronglyMeasurable)
   filter_upwards [hb] with x hx
   change ‖c x • f x‖ ≤ ‖C*‖f x‖‖
   rw [norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg hC (norm_nonneg _))]
@@ -102,7 +102,7 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_compact_multiplier_s
   have hsmall : Tendsto (fun k => eLpNorm (fun x => χ x*(a k x-f x)) p.q (μ.restrict K)) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
     intro k
-    exact (eLpNorm_mono (fun x => by
+    exact (eLpNorm_mono (hmulm k).aestronglyMeasurable (fun x => by
       rw [norm_mul,Real.norm_eq_abs,abs_of_nonneg (hχ01 x).1]
       exact mul_le_of_le_one_left (norm_nonneg _) (hχ01 x).2)).trans
         (eLpNorm_restrict_le _ _ _ _)
@@ -113,7 +113,7 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_compact_multiplier_s
   intro k
   simp only [sub_zero]
   have he := eLpNorm_indicator_eq_eLpNorm_restrict (f := fun x => χ x*(a k x-f x))
-    (p := (1 : ℝ≥0∞)) (μ := μ) hK.measurableSet
+    (p := (1 : ℝ≥0∞)) (μ := μ) hK.measurableSet.nullMeasurableSet
   have hfunc : K.indicator (fun x => χ x*(a k x-f x)) = fun x => χ x*(a k x-f x) := by
     funext x
     by_cases hx : x ∈ K
@@ -126,13 +126,14 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero {�
     [NormedAddCommGroup X] [NormedSpace ℝ X] {μ : Measure α} {q : ℝ≥0∞}
     {c : ℕ → α → ℝ} {f : ℕ → α → X} {C : ℝ}
     (hb : ∀ k, ∀ᵐ x ∂μ, |c k x| ≤ C)
+    (hm : ∀ k, AEStronglyMeasurable (fun x => c k x • f k x) μ)
     (hl : Tendsto (fun k => eLpNorm (f k) q μ) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => c k x • f k x) q μ) atTop (𝓝 0) := by
   have ht := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hl (Or.inr ENNReal.ofReal_ne_top)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [mul_zero] using ht) (fun _ => zero_le)
   intro k
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hm k)
   filter_upwards [hb k] with x hx
   rw [norm_smul,Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
@@ -146,7 +147,7 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_add_zero {α X : Typ
     Tendsto (fun k => eLpNorm (fun x => f k x+g k x) q μ) atTop (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [add_zero] using hlf.add hlg) (fun _ => zero_le)
-  exact fun k => eLpNorm_add_le (hf k) (hg k) hq
+  exact fun _ => eLpNorm_add_le hq
 
 end Wiener
 end

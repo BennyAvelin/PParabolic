@@ -51,16 +51,16 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.moving_power_gradient_li
   have hGs (k : ℕ) : MemLp (Gs k) p.q μ := PParabolic.Comparison.Internal.memLp_vector_average _ p hG (hs k)
   have hfb : ∀ᵐ y ∂μ, 0 ≤ f y ∧ f y ≤ max 1 M := PParabolic.Comparison.Internal.source_time_extension_range D b T M w hb
   have hfsb (k : ℕ) : ∀ᵐ y ∂μ, 0 ≤ fs k y ∧ fs k y ≤ max 1 M :=
-    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ (hfs k).1
-      (Eventually.of_forall (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.1 (max 1 M) hfb (hs k)))
+    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ (hfs k).aestronglyMeasurable
+      (Eventually.of_forall (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.aestronglyMeasurable (max 1 M) hfb (hs k)))
   obtain ⟨F,hF,hF0,⟨C,hC⟩,hFeq⟩ := PParabolic.Comparison.Internal.Necessity.exists_bounded_power_extension (ell-1) (max 1 M) (by linarith)
   let Hs := fun k y => deriv F (fs k y) • Gs k y
   let H := fun y => deriv F (f y) • G y
   have hHs (k : ℕ) : MemLp (Hs k) p.q μ :=
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hfs k).1 (hGs k) hF hC
-  have hH : MemLp H p.q μ := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hf.1 hG hF hC
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hfs k).aestronglyMeasurable (hGs k) hF hC
+  have hH : MemLp H p.q μ := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hf.aestronglyMeasurable hG hF hC
   have hHt : Tendsto (fun k => eLpNorm (fun y => Hs k y-H y) p.q μ) atTop (𝓝 0) :=
-    PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p (fun k => (hfs k).1) hf.1 hGs hG
+    PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p (fun k => (hfs k).aestronglyMeasurable) hf.aestronglyMeasurable hGs hG
       (PParabolic.Comparison.Internal.tendsto_source_scalar_average p D b T w hw hs hst)
       (PParabolic.Comparison.Internal.tendsto_source_vector_average p D b T g hg hs hst) hF hC
   obtain ⟨B,hB⟩ := heta.norm.bddAbove_range_of_hasCompactSupport hc.norm
@@ -72,8 +72,8 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.moving_power_gradient_li
     ((heta.comp continuous_snd).aestronglyMeasurable.const_mul ell) _ heb
   let Ws := fun k y => e y • Hs k y
   let W := fun y => e y • H y
-  have hWs (k : ℕ) : MemLp (Ws k) p.q μ := (hHs k).smul hem
-  have hW : MemLp W p.q μ := hH.smul hem
+  have hWs (k : ℕ) : MemLp (Ws k) p.q μ := hem.smul (hHs k)
+  have hW : MemLp W p.q μ := hem.smul hH
   have hWt : Tendsto (fun k => eLpNorm (fun y => Ws k y-W y) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hHt (C := |ell| *max 1 B)
     intro k
@@ -81,6 +81,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.moving_power_gradient_li
     dsimp only [Ws,W]
     rw [← smul_sub,norm_smul]
     exact mul_le_mul_of_nonneg_right hy (norm_nonneg _)
+    exact fun k => ((hWs k).sub hW).aestronglyMeasurable
   have heqs (k : ℕ) : Ws k =ᵐ[μ] PParabolic.Comparison.Internal.Necessity.movingPowerTestGradient b T (s k) ell eta w g := by
     filter_upwards [hfsb k] with y hy
     dsimp only [Ws,e,Hs]

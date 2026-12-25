@@ -43,7 +43,7 @@ private theorem continuous_source_closed_path_slices {n : ℕ} {D : Set (PParabo
     have hlim : Tendsto (fun k => eLpNorm
         (fun x => U (x,(s k).val) - U (x,t.val)) 2 (PParabolic.FunctionSpaces.spatialMeasure D)) atTop (𝓝 0) := by
       apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-        (by norm_num) (by simp) (fun k => (hm (s k)).1) (hm t) (memLp_const M)
+        (by norm_num) (by simp) (fun k => (hm (s k)).aestronglyMeasurable) (hm t) (memLp_const M)
       · intro k
         filter_upwards [ae_restrict_mem hD] with x hx
         simpa only [Real.norm_eq_abs, abs_of_nonneg hM] using

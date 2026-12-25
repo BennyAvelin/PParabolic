@@ -65,7 +65,7 @@ theorem _root_.PParabolic.Analysis.Internal.LpDuality.conjugate_memLp_of_indicat
           (PParabolic.Analysis.Internal.LpDuality.scalarRadialTruncation
             r.dual.q.toReal n g) r.q μ) ^ r.q.toReal = _
       exact PParabolic.Analysis.Internal.LpDuality.eLpNorm_scalarRadialTruncation_rpow_eq_scalarTruncatedMoment
-        r n g
+        r n g hgAE
     have hJtop : J ≠ ∞ := by
       rw [← hmomentNorm]
       exact ENNReal.rpow_ne_top_of_nonneg ENNReal.toReal_nonneg hh.eLpNorm_ne_top
@@ -152,8 +152,8 @@ theorem _root_.PParabolic.Analysis.Internal.LpDuality.conjugate_memLp_of_indicat
   have hbound' : eLpNorm g r.dual.q μ ≤ ENNReal.ofReal ‖T‖ := by
     rwa [hqExponent] at hbound
   have hgMem : MemLp g r.dual.q μ :=
-    ⟨hgMeas.aestronglyMeasurable,
-      lt_of_le_of_lt hbound' ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans r.dual.q_one_lt)).2
+      (hbound'.trans_lt ENNReal.ofReal_lt_top)
   exact ⟨hgMem, hbound'⟩
 
 end Wiener.LpDuality

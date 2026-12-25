@@ -141,11 +141,11 @@ theorem box_mass_comparison {n : ℕ}
 
   have hJOneEnergyIntegrable : Integrable (fun z => ‖JOne z‖ ^ p.val)
       (volume.restrict U) := by
-    have h := (integrable_norm_rpow_iff hJOne.1 p.q_ne_zero p.q_lt_top.ne).mpr hJOne
+    have h := (integrable_norm_rpow_iff hJOne.aestronglyMeasurable p.q_ne_zero p.q_lt_top.ne).mpr hJOne
     simpa only [p.q_toReal] using h
   have hJLambdaEnergyIntegrable : Integrable (fun z => ‖JLambda z‖ ^ p.val)
       (volume.restrict U) := by
-    have h := (integrable_norm_rpow_iff hJLambda.1 p.q_ne_zero p.q_lt_top.ne).mpr hJLambda
+    have h := (integrable_norm_rpow_iff hJLambda.aestronglyMeasurable p.q_ne_zero p.q_lt_top.ne).mpr hJLambda
     simpa only [p.q_toReal] using h
   have hJOneEnergyNonneg : 0 ≤ᵐ[volume.restrict U] fun z => ‖JOne z‖ ^ p.val :=
     ae_of_all _ fun z => Real.rpow_nonneg (norm_nonneg _) _

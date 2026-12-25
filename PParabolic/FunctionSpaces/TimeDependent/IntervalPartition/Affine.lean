@@ -55,7 +55,15 @@ private theorem closed_path_bound {E : Type*} [NormedAddCommGroup E]
     have h := enorm_ae_le_eLpNormEssSup
       (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
     filter_upwards [h] with t ht
-    have he : ‖U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)‖ₑ ≤ ENNReal.ofReal K := ht.trans hbudget
+    have he : ‖U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)‖ₑ ≤ ENNReal.ofReal K := by
+      have hm : AEStronglyMeasurable
+          (fun t : PParabolic.FunctionSpaces.Evolution.Time b T =>
+            U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
+          (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
+        (U.continuous.comp
+        (PParabolic.FunctionSpaces.Internal.Evolution.continuous_timeToClosed b T)).aestronglyMeasurable
+      rw [eLpNorm_exponent_top hm] at hbudget
+      exact ht.trans hbudget
     exact (ENNReal.ofReal_le_ofReal_iff hK).mp (by simpa only [ofReal_norm] using he)
   have hd := Measure.dense_of_ae hae
   have hall (t : PParabolic.FunctionSpaces.Evolution.Time b T) : ‖U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)‖ ≤ K := by

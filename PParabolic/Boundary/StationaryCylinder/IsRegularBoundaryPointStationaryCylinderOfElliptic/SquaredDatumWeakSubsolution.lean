@@ -122,7 +122,7 @@ private theorem c_te_e2a_radial_subsolution_signed {n : ℕ}
     MemLp.of_eval_piLp g.gradMemLp
   have hdatumSm : AEStronglyMeasurable
       (fun x => (2 : ℝ) • PParabolic.HilbertVec.ofVec x) μ :=
-    hgLp.1.congr (ae_of_all μ fun x => hg x)
+    hgLp.aestronglyMeasurable.congr (ae_of_all μ fun x => hg x)
   have hgradDatumLp : MemLp
       (fun x => (2 : ℝ) • PParabolic.HilbertVec.ofVec x) p.q μ :=
     hgLp.congr_norm hdatumSm

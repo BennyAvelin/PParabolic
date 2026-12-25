@@ -205,8 +205,7 @@ theorem continue_pasted_weak_test {n : ℕ}
   have hunionAE : Set.union P F =ᵐ[volume] Q := by
     filter_upwards [hnotSeam] with z hzseam
     rcases z with ⟨x, t⟩
-    change ((x, t) ∈ Set.union P F) = ((x, t) ∈ Q)
-    apply propext
+    change ((x, t) ∈ Set.union P F) ↔ ((x, t) ∈ Q)
     simp only [P, F, Q, Set.mem_prod, Set.mem_Ioo]
     constructor
     · rintro (⟨hx, hb, htτ⟩ | ⟨hx, hτt, htS⟩)
@@ -346,14 +345,14 @@ theorem continue_pasted_profile_sections {n : ℕ}
   have hwpast : MemLp wPast p.q μ := by
     change MemLp (Set.indicator (Iio τ) w) p.q μ
     exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q)
-      (s := Iio τ) measurableSet_Iio).2 hwPastRestricted
+      (s := Iio τ) measurableSet_Iio.nullMeasurableSet).2 hwPastRestricted
   have hwFutureRestricted : MemLp ray.wv p.q (μ.restrict (Ioi τ)) := by
     rw [hFutureMeasure]
     exact hwv
   have hwfuture : MemLp wFuture p.q μ := by
     change MemLp (Set.indicator (Ioi τ) ray.wv) p.q μ
     exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q)
-      (s := Ioi τ) measurableSet_Ioi).2 hwFutureRestricted
+      (s := Ioi τ) measurableSet_Ioi.nullMeasurableSet).2 hwFutureRestricted
   have hwSum : MemLp (wPast + wFuture) p.q μ := hwpast.add hwfuture
   have hseamNull : μ {τ} = 0 := by
     exact measure_singleton τ
@@ -527,11 +526,11 @@ theorem continue_pasted_gradient_memLp {n : ℕ}
   have hGpastInd : MemLp Gpast p.q μ := by
     change MemLp (Set.indicator P G) p.q μ
     exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q) (s := P)
-      hPmeas).2 hGpast
+      hPmeas.nullMeasurableSet).2 hGpast
   have hKfutureInd : MemLp Kfuture p.q μ := by
     change MemLp (Set.indicator F ray.K) p.q μ
     exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q) (s := F)
-      hFmeas).2 hKfuture
+      hFmeas.nullMeasurableSet).2 hKfuture
   have hsum : MemLp (Gpast + Kfuture) p.q μ := hGpastInd.add hKfutureInd
   have hseamNull : volume (D.carrier ×ˢ ({τ} : Set ℝ)) = 0 := by
     rw [Measure.volume_eq_prod, Measure.prod_prod]
@@ -655,11 +654,11 @@ theorem continue_pasted_value_memLp {n : ℕ}
     have huPastInd : MemLp Upast p.q μ := by
       change MemLp (Set.indicator P u) p.q μ
       exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q)
-        (s := P) hPmeas).2 (by simpa only [hPmeasure] using huPast)
+        (s := P) hPmeas.nullMeasurableSet).2 (by simpa only [hPmeasure] using huPast)
     have hvFutureInd : MemLp Vfuture p.q μ := by
       change MemLp (Set.indicator F ray.v) p.q μ
       exact (memLp_indicator_iff_restrict (μ := μ) (p := p.q)
-        (s := F) hFmeas).2 (by simpa only [hFmeasure] using hvFuture)
+        (s := F) hFmeas.nullMeasurableSet).2 (by simpa only [hFmeasure] using hvFuture)
     have hsum : MemLp (Upast + Vfuture) p.q μ := huPastInd.add hvFutureInd
     have hseamNull : volume (D.carrier ×ˢ ({τ} : Set ℝ)) = 0 := by
       rw [Measure.volume_eq_prod, Measure.prod_prod]
@@ -1331,6 +1330,7 @@ private theorem continue_pasted_graph_profile_bound {n : ℕ}
       ‖w‖ ≤ C_D * ‖w.val.snd‖)
     (wτ : ℝ → PParabolic.FunctionSpaces.ZeroTraceClass p D.geometry.1)
     (H : PParabolic.Space n × ℝ → PParabolic.HilbertVec n)
+    (hwτMeas : AEStronglyMeasurable wτ (volume.restrict (Ioi b)))
     (hwτGradient : ∀ᵐ t ∂volume.restrict (Ioi b),
       ((wτ t).val.snd : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[
         PParabolic.FunctionSpaces.spatialMeasure D.carrier] fun x => H (x,t))
@@ -1369,7 +1369,8 @@ private theorem continue_pasted_graph_profile_bound {n : ℕ}
   have hGraphAE : ∀ᵐ t ∂ν, ‖wτ t‖ ≤ C_D * ‖Wgrad t‖ :=
     Eventually.of_forall fun t => hGraph (wτ t)
   have hwNorm : eLpNorm wτ p.q ν ≤ ENNReal.ofReal C_D * eLpNorm Wgrad p.q ν := by
-    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hGraphAE p.q
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (hwτMeas.mono_measure (Measure.restrict_mono_set volume Ioo_subset_Ioi_self)) hGraphAE p.q
   have hHbudget : (∫⁻ z, ‖H z‖ₑ ^ p.val ∂volume.restrict Q) ≤ B + A := by
     have hnormEq (z : PParabolic.Space n × ℝ) :
         ‖H z‖ₑ ^ p.val = ENNReal.ofReal (‖H z‖ ^ p.val) := by
@@ -1388,7 +1389,7 @@ private theorem continue_pasted_graph_profile_bound {n : ℕ}
     rw [hprod]
     exact hHbudget
   have hHnorm : eLpNorm H p.q (μ.prod ν) ≤ (B + A) ^ (1 / p.val) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hHmeas,
       p.q_toReal, one_div]
     exact ENNReal.rpow_le_rpow hHbudgetProd (inv_nonneg.mpr p.pos.le)
   calc
@@ -1505,7 +1506,7 @@ theorem continue_pasted_energy {n : ℕ}
   have hglobalWeak : PParabolic.IsWeakSupersolutionWith p (D.carrier ×ˢ Ioi b) U H := by
     exact ⟨hraw, hglobalWeakTest⟩
   have hprofileBound := continue_pasted_graph_profile_bound p D C_D hGraph
-    (fun t => if t < τ then w t else ray.wv t) H hwτGradient hHmem B A
+    (fun t => if t < τ then w t else ray.wv t) H hwτ.aestronglyMeasurable hwτGradient hHmem B A
     (by simpa [A, B] using hGradientBudget)
   refine ⟨(fun t => if t < τ then w t else ray.wv t), rfl, hwτ, ?_, ?_,
     hglobalWeak, hboundU, hHmem, ?_, ?_, ?_⟩

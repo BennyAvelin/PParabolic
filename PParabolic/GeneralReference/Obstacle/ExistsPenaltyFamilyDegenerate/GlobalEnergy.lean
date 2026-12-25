@@ -204,7 +204,7 @@ theorem energy_global {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
     simpa only [PParabolic.Exponent.q_toReal] using (henergyGlobal j).1
   let K (j : ℕ) : ℝ≥0∞ := ENNReal.ofReal C * eLpNorm (G j) p.q (volume.restrict Ω)
   have hK (j : ℕ) : K j < ∞ :=
-    ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hGmem j).2
+    ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hGmem j).eLpNorm_lt_top
   have hprofiles (j : ℕ) : ∀ T : ℝ, b < T →
       ∃ w : ℝ → PParabolic.FunctionSpaces.ZeroTraceClass p D.geometry.1,
         MemLp w p.q (volume.restrict (Ioo b T)) ∧
@@ -271,7 +271,7 @@ theorem energy_global {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
       PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
         hGmeasQ Gclass hgrad
     have hbound : eLpNorm w p.q ν ≤ ENNReal.ofReal C * eLpNorm Gclass p.q ν := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul hwMem.aestronglyMeasurable _ p.q
       exact Eventually.of_forall fun t => hCbound (w t)
     refine ⟨w, hwMem, ?_, hwval⟩
     calc
@@ -319,10 +319,10 @@ theorem energy_global {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
         eLpNorm (fun t : ℝ => (w j t).val.fst) p.q (volume.restrict (Ioi b)) :=
       PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
         hmeasProd (fun t => (w j t).val.fst) (hval j)
-    refine ⟨huMeas j, ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     rw [← hΩmeasure]
     rw [hnormEq]
-    exact hwfirst'.2
+    exact hwfirst'.eLpNorm_lt_top
   have hstripAverage (j : ℕ) :
       Tendsto (fun δ : ℝ => (ENNReal.ofReal δ)⁻¹ *
         ∫⁻ t in Ioo b (b + δ), ∫⁻ x in D.carrier,
@@ -336,8 +336,7 @@ theorem energy_global {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
   have henergy := henergyGlobal j
   have hmassBound : a * M j ≤ a * B := mul_le_mul_of_nonneg_left (hBbound j) ha
   refine ⟨henergy.1, henergy.2, henergy.2.trans hmassBound, huMem j, hGmem j, ?_⟩
-  refine ⟨huMeas j, ?_⟩
-  exact ⟨⟨w j, hw j, hval j⟩, hstripAverage j⟩
+  exact ⟨huMeas j, ⟨w j, hw j, hval j⟩, hstripAverage j⟩
 
 end PParabolic.Internal.TierC.ExistsPenaltyFamilyDegenerate
 end

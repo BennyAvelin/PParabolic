@@ -849,7 +849,7 @@ private theorem ae_time_affine_iff (hs : 0 < s) (F : Time (T a) (T c) → Prop) 
   have hm : Measure.map (energyTimeAffine z₀.2 s hs a c) (timeMeasure a c) =
       ENNReal.ofReal s⁻¹ • timeMeasure (T a) (T c) := by
     apply (MeasurableEmbedding.subtype_coe (measurableSet_Ioo (a := T a) (b := T c))).map_injective
-    rw [Measure.map_smul]
+    rw [Measure.map_smul _ measurable_subtype_coe.aemeasurable]
     simp only [timeMeasure]
     rw [map_comap_subtype_coe measurableSet_Ioo, Measure.map_map measurable_subtype_coe (energyTimeAffine z₀.2 s hs a c).measurable]
     change Measure.map (affineTime z₀.2 s ∘ (Subtype.val : Time a c → ℝ)) _ = _

@@ -161,7 +161,7 @@ private theorem compare_raw_cap_auxiliary_fixed_width_port
     PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.memLp_spatial_backwardTimeAverage
       (volume.restrict D) p hHsrcExt hδ
   have hWmeas : AEStronglyMeasurable W μ :=
-    (continuous_id.max continuous_const).comp_aestronglyMeasurable hWsource.1
+    (continuous_id.max continuous_const).comp_aestronglyMeasurable hWsource.aestronglyMeasurable
   have hηjoint : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ => η y.2) μ :=
     (hη.continuous.comp continuous_snd).aestronglyMeasurable
   have hfmeas : AEStronglyMeasurable f μ := by
@@ -189,8 +189,9 @@ private theorem compare_raw_cap_auxiliary_fixed_width_port
       _ ≤ k := hcapK
   let Msk : Set (PParabolic.Space n × ℝ) := {y | 0 < W y ∧ W y ≤ k}
   have hMsk : NullMeasurableSet Msk μ := by
-    apply (nullMeasurableSet_lt aemeasurable_const hWmeas.aemeasurable).inter
-    exact nullMeasurableSet_le hWmeas.aemeasurable aemeasurable_const
+    change NullMeasurableSet ({y | (0 : ℝ) < W y} ∩ {y | W y ≤ k}) μ
+    exact (nullMeasurableSet_lt aemeasurable_const hWmeas.aemeasurable).inter
+      (nullMeasurableSet_le hWmeas.aemeasurable aemeasurable_const)
   have hηtop : MemLp (fun y : PParabolic.Space n × ℝ => η y.2) ∞ μ := by
     apply memLp_top_of_bound hηjoint 1
     filter_upwards [] with y
@@ -198,13 +199,13 @@ private theorem compare_raw_cap_auxiliary_fixed_width_port
     exact (hη01 y.2).2
   have hGmem : MemLp G p.q μ := by
     have hIndAes : AEStronglyMeasurable (Msk.indicator Havg) μ :=
-      hHavgMem.1.indicator₀ hMsk
+      hHavgMem.aestronglyMeasurable.indicator₀ hMsk
     have hInd : MemLp (Msk.indicator Havg) p.q μ := by
       apply hHavgMem.norm.mono' hIndAes
       filter_upwards [] with y
       by_cases hy : y ∈ Msk <;> simp [hy]
     have hsmul : MemLp (fun y => η y.2 • Msk.indicator Havg y) p.q μ :=
-      hInd.smul (p := ∞) (q := p.q) (r := p.q) hηtop
+      hηtop.smul hInd
     have heq : G =ᵐ[μ] fun y => η y.2 • Msk.indicator Havg y := by
       filter_upwards [] with y
       by_cases hy : 0 < W y ∧ W y ≤ k
@@ -477,21 +478,21 @@ theorem signedCapDistribution_of_backward_residual :
     (memLp_spatial_backwardTimeAverage μx p.dual hR0 (hs j)).mono_measure hμ
   have hFconv : Tendsto (fun j => eLpNorm (fun y => Fs j y-F y) p.dual.q μ) atTop (𝓝 0) := by
     apply FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p.dual
-      (fun j => ((hFs j).sub hF).1)
+      (fun j => ((hFs j).sub hF).aestronglyMeasurable)
     intro i
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p.dual (hF.eval_piLp i) hs hst
   have hRconv := PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p.dual hR hs hst
   have hθtop : MemLp (fun y : Space n × ℝ => θ y.2) ∞ μ :=
     (hθ.continuous.memLp_of_hasCompactSupport hcθ : MemLp θ ∞ (volume.restrict (Ioo b T))).comp_snd μx
-  have hval : MemLp (fun y => θ y.2*C y) p.q μ := hCE.value_memLp.smul hθtop
-  have hgrad : MemLp (fun y => θ y.2 • GC y) p.q μ := hCE.gradient_memLp.smul hθtop
+  have hval : MemLp (fun y => θ y.2*C y) p.q μ := hθtop.fun_mul hCE.value_memLp
+  have hgrad : MemLp (fun y => θ y.2 • GC y) p.q μ := hθtop.smul hCE.gradient_memLp
   have hcapdual : MemLp C p.dual.q μ := by
-    apply MemLp.of_bound hCE.value_memLp.1 k
+    apply MemLp.of_bound hCE.value_memLp.aestronglyMeasurable k
     exact Eventually.of_forall fun y => by
       change ‖min k (max (Q y) 0)‖ ≤ k
       rw [Real.norm_eq_abs,abs_of_nonneg (le_min hk.le (le_max_right _ _))]
       exact min_le_left _ _
-  have hvaldual : MemLp (fun y => θ y.2*C y) p.dual.q μ := hcapdual.smul hθtop
+  have hvaldual : MemLp (fun y => θ y.2*C y) p.dual.q μ := hθtop.fun_mul hcapdual
   have hFlim := PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_integral_inner_of_strong_pair
     p hF hgrad hFs (fun _ => hgrad) hFconv (by simp)
   have hRlim := tendsto_integral_reaction_pairing p hR hval hRs (fun _ => hval) hRconv (by simp)

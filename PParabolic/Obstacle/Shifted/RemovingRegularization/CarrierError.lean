@@ -78,9 +78,7 @@ def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24StageCarrier {n
 private theorem c24_memLp_congr_ae {α : Type*} {E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] (μ : Measure α) (q : ℝ≥0∞) (f g : α → E)
     (hfg : f =ᵐ[μ] g) (hf : MemLp f q μ) : MemLp g q μ := by
-  refine ⟨hf.1.congr hfg, ?_⟩
-  rw [← eLpNorm_congr_ae hfg]
-  exact hf.2
+  exact hf.ae_eq hfg
 
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierError_memLp {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) (hp : p.val ≤ 2)

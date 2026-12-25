@@ -16,6 +16,8 @@ The library develops weak space-time formulations, function spaces, solution con
 
 The [references](REFERENCES.md) list the works cited in the catalogue. The p-Laplace results are cited from the posted [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1). The coefficient Wiener criteria and Perron resolutivity belong to the forthcoming revision of arXiv:2610.26466.
 
+The project uses Lean v4.37.1 and the Mathlib revision in the [Lake manifest](../lake-manifest.json). See the [build and audit instructions](../README.md#build-and-verify) and the [Palomar entries](../README.md#palomar-entries).
+
 ## How the areas fit together
 
 The equation and function-space modules provide the weak formulations and energy classes used in solution construction. Comparison and regularity results control those solutions and their limits. The supersolution and obstacle theories supply potentials and measures from which capacities are defined. Perron theory constructs upper and lower envelopes for boundary data. In dimension at least two and for exponents in the Wiener range, the Wiener criteria characterize regularity at the origin of a bounded open set with the origin on its boundary. The examples include applications of these criteria to explicit space-time domains.

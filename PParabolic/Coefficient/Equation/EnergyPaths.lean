@@ -187,7 +187,7 @@ private theorem sobolev_nonpos_of_smooth_tensors {n : ℕ} (p : Exponent)
         apply Lp.ext
         exact hθm.coeFn_toLp.trans
           ((Filter.EventuallyEq.of_eq hzero).trans (Lp.coeFn_zero _ _ _).symm)
-      rw [hzeroLp, map_zero]
+      rw [hzeroLp, L.map_zero]
     · exact htest z φ hφ hcφ hsφ hφ₀ heq θ hθ hcθ hsθ hθ₀ hθm
   · apply restrict_simple_approx_preserves_convergence w S hS₀ s hm hs hlim
       {t | t.val ∈ Icc a c} (measurableSet_Icc.preimage measurable_subtype_coe)
@@ -464,10 +464,9 @@ private theorem time_slice_integral_eq {b T : ℝ} (s t : ClosedTime b T) (hst :
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-  have hx' : x ∈ Ioo s.val t.val := (Iff.of_eq hx).mpr h
+  have hx' : x ∈ Ioo s.val t.val := hx.mpr h
   exact ⟨s.property.1.trans_lt hx'.1, hx'.2.trans_le t.property.2⟩
 
 private theorem tendsto_time_translate {q : ℝ≥0∞} [Fact (1 ≤ q)] (hq : q ≠ (⊤ : ℝ≥0∞))
@@ -529,7 +528,7 @@ theorem _root_.PParabolic.Coefficient.Internal.separableBochnerTime {X : Type*} 
   let : Fact (1 ≤ q) := ⟨hq⟩
   have hrestrict {w : ℝ → X} (hw : MemLp w q (volume.restrict (Ioo b T))) :
       MemLp ((Ioo b T).indicator w) q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).2 hw
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hw
   refine ⟨?_, ?_, ?_⟩
   · intro z d hz hd hder
     let u : Time b T → X := fun t => z t.val
@@ -766,7 +765,7 @@ theorem _root_.PParabolic.Coefficient.Internal.bochnerTimeDifferenceQuotients
   let : Fact (1 ≤ q) := ⟨hq⟩
   have extend {w : ℝ → X} (hw : MemLp w q (volume.restrict (Ioo b T))) :
       MemLp ((Ioo b T).indicator w) q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).2 hw
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hw
   constructor
   · intro z d hz hd hder a c hba _ hcT
     obtain ⟨Z, _, hZ, hinc⟩ := bochnerTimePrimitive b T hbt q hq hqf z d hz hd hder
@@ -920,7 +919,7 @@ private theorem time_zero_extend_memLp {X : Type*} [NormedAddCommGroup X]
     MemLp (IntervalPartition.zeroExtend f) q volume := by
   have hres : MemLp (IntervalPartition.zeroExtend f) q (volume.restrict (Ioo b T)) :=
     time_mem_lp_iff.mp (by simpa only [time_zero_extend_coe] using hf)
-  rw [← memLp_indicator_iff_restrict measurableSet_Ioo] at hres
+  rw [← memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet] at hres
   exact hres.ae_eq (Eventually.of_forall fun x => by
     by_cases hx : x ∈ Ioo b T <;> simp [hx, IntervalPartition.zeroExtend])
 
@@ -1324,9 +1323,9 @@ private theorem time_cylinder_inclusion_map_slice {n : ℕ} (D : Set (Space n)) 
     apply Measure.restrict_congr_set
     filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)]
       with x hx
-    change (x ∈ Ioc s.val t.val ∩ Ioo b T) = (x ∈ Ioo s.val t.val)
-    exact propext ⟨fun h => (Iff.of_eq hx).mpr h.1,
-      fun h => ⟨(Iff.of_eq hx).mp h, s.property.1.trans_lt h.1, h.2.trans_le t.property.2⟩⟩
+    change (x ∈ Ioc s.val t.val ∩ Ioo b T) ↔ (x ∈ Ioo s.val t.val)
+    exact ⟨fun h => hx.mpr h.1,
+      fun h => ⟨hx.mp h, s.property.1.trans_lt h.1, h.2.trans_le t.property.2⟩⟩
   rw [htime, spaceTimeCylinder, Measure.volume_eq_prod, ← Measure.prod_restrict]
 
 private theorem ae_time_space_of_prod_local {n : ℕ} {D : Set (Space n)} {b T : ℝ}
@@ -1561,7 +1560,7 @@ theorem _root_.PParabolic.Coefficient.Internal.positivePartEnergyComparison {n :
   have hlocal (E : Set (Time b T)) (hE : MeasurableSet E) (J : Set ℝ) (hJ : IsCompact J)
       (hJI : J ⊆ Ioo b T) (hEJ : E ⊆ Subtype.val ⁻¹' J) : (∫ τ in E, f τ ∂ν) ≤ 0 := by
     let wE := E.indicator w
-    have hwE : MemLp wE p.q ν := hw.indicator hE
+    have hwE : MemLp wE p.q ν := hw.indicator hE.nullMeasurableSet
     have hwE₀ : ∀ᵐ τ ∂ν, ∀ᵐ x ∂μ, 0 ≤ (wE τ).val.fst x := by
       filter_upwards [hw₀] with τ hτ
       by_cases h : τ ∈ E
@@ -1721,7 +1720,7 @@ theorem _root_.PParabolic.Coefficient.Internal.mixed_profile_of_bounded_slices
     fun t => WithLp.toLp 1 (w t.val, P t)
   have hL : MemLp L p.q (timeMeasure b T) := by
     refine (hw'.norm.add hp.norm).mono' (WithLp.prod_continuous_toLp 1 _ _ |>.comp_aestronglyMeasurable
-      (hw'.1.prodMk hp.1)) ?_
+      (hw'.aestronglyMeasurable.prodMk hp.aestronglyMeasurable)) ?_
     exact Eventually.of_forall fun t => (WithLp.prod_norm_eq_of_L1 (L t)).le
   have hgraph : ∀ᵐ t ∂timeMeasure b T, ∃ Z : MixedGraph p D.isOpen, Z.val = L t := by
     filter_upwards [hP, hws'] with t ht hs
@@ -1729,7 +1728,7 @@ theorem _root_.PParabolic.Coefficient.Internal.mixed_profile_of_bounded_slices
   obtain ⟨Z, hZ⟩ := Filter.skolem.mp hgraph
   have hZ' : (fun t => (Z t).val) =ᵐ[timeMeasure b T] L := hZ
   have hZm : AEStronglyMeasurable Z (timeMeasure b T) := Topology.IsEmbedding.aestronglyMeasurable_comp_iff Topology.IsEmbedding.subtypeVal
-    |>.mp (hL.1.congr hZ'.symm)
+    |>.mp (hL.aestronglyMeasurable.congr hZ'.symm)
   exact ⟨Z, hL.congr_norm hZm (hZ'.symm.fun_comp norm),
     hZ.mono fun t ht => congrArg (fun w : WithLp 1 (SobolevZero p D.isOpen × ValueLp D.carrier) =>
       w.snd) ht,
@@ -1765,8 +1764,9 @@ theorem _root_.PParabolic.Coefficient.Internal.carrier_gradient_memLp
   have hg : AEStronglyMeasurable (fun z : Space n × Time b T => G (z.1,z.2.val))
       (spaceTimeMeasure D.carrier b T) := by
     rw [← carrier_slab_measure_local] at hG
-    have hm : MemLp G 0 (cylinderMeasure D.carrier b T) := memLp_zero_iff_aestronglyMeasurable.mpr hG
-    exact (memLp_spaceTimeMeasure_iff.mpr hm).1
+    rw [← Equation.Internal.LocalEnergy.Weak.map_spaceTimeMeasure D.carrier b T] at hG
+    exact hG.comp_aemeasurable
+      (Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime b T).measurable.aemeasurable
   have hGslab := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_memLp_of_time_sections
     D.carrier b T p.q p.q_lt_top.ne _ hg
     (fun t => J (w t.val)) (J.comp_memLp' hw')
@@ -2198,7 +2198,7 @@ private theorem carrier_level_memLp {n : ℕ} (p : Exponent) {D : Set (Space n)}
     (hb : Bornology.IsBounded D) {c : ℝ} (hc : 0 ≤ c) {b T : ℝ}
     {Z : Time b T → MixedGraph p hD} (hZ : MemLp Z p.q (timeMeasure b T)) :
     MemLp (fun τ => carrierLevel p hD hc (Z τ)) p.q (timeMeasure b T) :=
-  hZ.of_le ((carrier_level_continuous p hD hb hc).comp_aestronglyMeasurable hZ.1)
+  hZ.of_le ((carrier_level_continuous p hD hb hc).comp_aestronglyMeasurable hZ.aestronglyMeasurable)
     (Eventually.of_forall fun τ => carrier_level_norm_le p hD hc (Z τ))
 
 private theorem carrier_ordered_part_local {n : ℕ} (p : Exponent) (D : ReferenceDomain n) {b T : ℝ}

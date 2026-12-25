@@ -5,6 +5,8 @@ Authors: Benny Avelin
 -/
 module
 
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+
 public import PParabolic.Equation.Weak.Basic.Profiles
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Gelfand
 public import PParabolic.Coefficient.Equation.MixedSlab
@@ -180,18 +182,17 @@ private theorem eLpNorm_shifted_field_le :
   intro G ha hG
   let Da : Point n → ℝ := fun z => ‖a z‖ ^ r
   let DG : Point n → ℝ := fun z => ‖G z‖ ^ r
-  have hDa := (Real.continuous_rpow_const hr.le).comp_aestronglyMeasurable ha.aestronglyMeasurable.norm
-  have hDG := (Real.continuous_rpow_const hr.le).comp_aestronglyMeasurable hG.aestronglyMeasurable.norm
+  have hFlux := memLp_shiftedField p (ν := ν) (Λ := Λ) A hμ a ha hG
   calc
     _ ≤ eLpNorm (C • (Da + DG)) p.dual.q μ :=
-      eLpNorm_mono_ae_real (hbound.mono fun z hz => hz (G z))
+      eLpNorm_mono_ae_real hFlux.aestronglyMeasurable (hbound.mono fun z hz => hz (G z))
     _ = ENNReal.ofReal C * eLpNorm (Da + DG) p.dual.q μ := by
       rw [eLpNorm_const_smul, ← ofReal_norm, Real.norm_of_nonneg hC.le]
     _ ≤ ENNReal.ofReal C * (eLpNorm Da p.dual.q μ + eLpNorm DG p.dual.q μ) :=
-      mul_le_mul_of_nonneg_left (eLpNorm_add_le hDa hDG p.dual.q_one_lt.le) bot_le
+      mul_le_mul_of_nonneg_left (eLpNorm_add_le p.dual.q_one_lt.le) bot_le
     _ = _ := by
-      rw [show eLpNorm Da p.dual.q μ = _ from (eLpNorm_norm_rpow a hr).trans (by rw [hqr]),
-        show eLpNorm DG p.dual.q μ = _ from (eLpNorm_norm_rpow G hr).trans (by rw [hqr])]
+      rw [show eLpNorm Da p.dual.q μ = _ from (eLpNorm_norm_rpow a ha.aestronglyMeasurable hr).trans (by rw [hqr]),
+        show eLpNorm DG p.dual.q μ = _ from (eLpNorm_norm_rpow G hG.aestronglyMeasurable hr).trans (by rw [hqr])]
 end
 
 /-- The shifted gradient coercivity coefficient in `eq:resol-coefficient-correction` (forthcoming
@@ -583,7 +584,7 @@ private theorem integral_norm_rpow_eq_lp_pow {n : ℕ} (p : Exponent)
     (∫ z, ‖f z‖ ^ p.val ∂μ) = ‖f‖ ^ p.val := by
   have he := lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne
     (Lp.aestronglyMeasurable f)
-  rw [← toReal_eLpNorm (Lp.aestronglyMeasurable f), ← Lp.norm_def, p.q_toReal] at he
+  rw [← toReal_eLpNorm, ← Lp.norm_def, p.q_toReal] at he
   rw [he, Real.rpow_inv_rpow (integral_nonneg (fun _ => by positivity)) p.pos.ne']
 
 set_option maxHeartbeats 1500000 in
@@ -680,7 +681,7 @@ private theorem exists_shifted_flux_implicit_cell {n : ℕ} (p : Exponent) {ν �
   have hdiag (v : V) : c * ‖G v‖ ^ p.val - D * (1 + ‖j v‖) ≤ B v v := by
     have haI : Integrable (fun z => ‖a z‖ ^ p.val) μ := by
       simpa only [p.q_toReal] using
-        (integrable_norm_rpow_iff ha.1 p.q_ne_zero p.q_lt_top.ne).mpr ha
+        (integrable_norm_rpow_iff ha.aestronglyMeasurable p.q_ne_zero p.q_lt_top.ne).mpr ha
     have hGI : Integrable (fun z => ‖G v z‖ ^ p.val) μ := by
       simpa only [p.q_toReal] using
         (integrable_norm_rpow_iff (Lp.aestronglyMeasurable (G v)) p.q_ne_zero p.q_lt_top.ne).mpr
@@ -735,7 +736,7 @@ private theorem exists_constant_cell_profile {α β X : Type*}
     rw [Lp.norm_def (S f), eLpNorm_congr_ae (hs f)]
     change (eLpNorm ((⇑f) ∘ Prod.fst) q (μ.prod m)).toReal = _
     rw [← eLpNorm_map_measure hm measurable_fst.aemeasurable, Measure.map_fst_prod,
-      eLpNorm_smul_measure_of_ne_top hq, smul_eq_mul, ENNReal.toReal_mul,
+      eLpNorm_smul_measure_of_ne_top hq _ _ (Lp.aestronglyMeasurable f), smul_eq_mul, ENNReal.toReal_mul,
       ← ENNReal.toReal_rpow, ← Lp.norm_def f, ENNReal.toReal_div, ENNReal.toReal_one, one_div]
   let L : Lp X q μ →ₗ[ℝ] Lp X q (μ.prod m) :=
     { toFun := S
@@ -1128,7 +1129,7 @@ private theorem ae_slab_state_flux_memLp {n : ℕ} (p : Exponent) {ν Λ : ℝ}
     with t hm hc hg ha hrm hrc hrb
   have haLp : MemLp (fun x => background (x,t)) p.q μ := MemLp.ae_eq ha (Lp.memLp (a t))
   have hr := sub_pos.mpr p.one_lt
-  have hp := haLp.norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := haLp.norm_rpow_div (q := ENNReal.ofReal (p.val - 1)) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le,
     show p.q / ENNReal.ofReal (p.val - 1) = p.dual.q from (ENNReal.ofReal_div_of_pos hr).symm] at hp
   intro v
@@ -1570,7 +1571,7 @@ private theorem abs_integral_inner_le_norm_powers {T E : Type*} [MeasurableSpace
   rw [← Real.norm_eq_abs]
   refine (norm_integral_le_integral_norm _).trans ((integral_mono_ae ?_ (hf.norm.integrable_mul hu.norm)
     (Eventually.of_forall fun z => norm_inner_le_norm (𝕜 := ℝ) (f z) (u z))).trans ?_)
-  · exact ((hf.norm.integrable_mul hu.norm).mono' (hf.1.inner hu.1)
+  · exact ((hf.norm.integrable_mul hu.norm).mono' (hf.aestronglyMeasurable.inner hu.aestronglyMeasurable)
       (Eventually.of_forall fun z => norm_inner_le_norm (𝕜 := ℝ) (f z) (u z))).norm
   · simpa only [one_div, Pi.mul_apply] using integral_mul_norm_le_Lp_mul_Lq hrs hf hu
 
@@ -1869,7 +1870,9 @@ private theorem map_time_slice_measure_subtype_val {b c : ℝ} (s z : ClosedTime
   calc
     volume ((A ∩ Ioc s.val z.val) ∩ Ioo b c) =
         volume ((A ∩ Ioo s.val z.val) ∩ Ioo b c) :=
-      measure_congr ((EventuallyEq.rfl.inter hset).inter EventuallyEq.rfl)
+      measure_congr (by
+        filter_upwards [hset] with y hy
+        simp only [mem_inter_iff, hy])
     _ = volume (A ∩ Ioo s.val z.val) := by
       rw [inter_eq_left.mpr]
       exact inter_subset_right.trans (Ioo_subset_Ioo s.property.1 z.property.2)
@@ -2934,9 +2937,9 @@ private theorem exists_continuous_iterated_shifted_nemytskii {n : ℕ} (p : Expo
       (sub_nonneg.mpr p.one_lt.le) hx
     have hfin : ENNReal.ofReal C * (eLpNorm a p.q (μ.prod m) ^ (p.val-1) +
         eLpNorm (e.symm v) p.q (μ.prod m) ^ (p.val-1)) ≠ ⊤ := ENNReal.mul_ne_top
-      ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨ht _ ha.2.ne, ht _ (Lp.eLpNorm_ne_top _)⟩)
+      ENNReal.ofReal_ne_top (ENNReal.add_ne_top.mpr ⟨ht _ ha.eLpNorm_lt_top.ne, ht _ (Lp.eLpNorm_ne_top _)⟩)
     have hb := ENNReal.toReal_mono hfin hh
-    rw [ENNReal.toReal_mul, ENNReal.toReal_add (ht _ ha.2.ne) (ht _ (Lp.eLpNorm_ne_top _)),
+    rw [ENNReal.toReal_mul, ENNReal.toReal_add (ht _ ha.eLpNorm_lt_top.ne) (ht _ (Lp.eLpNorm_ne_top _)),
       ENNReal.toReal_ofReal hC.le, ← ENNReal.toReal_rpow, ← ENNReal.toReal_rpow,
       ← Lp.norm_def, ← Lp.norm_def] at hb
     simpa only [B, LinearIsometryEquiv.norm_map] using hb
@@ -3037,14 +3040,13 @@ private theorem tendsto_toLp_of_uniform_bound_of_tendstoInMeasure {T H : Type*}
     (fun j => (hf j).aestronglyMeasurable) hg _ h
   have hc : UnifIntegrable (fun _ : ℕ => fun _ : T => M) q μ :=
     unifIntegrable_const (show 1 ≤ q from Fact.out) hq (memLp_const M)
+  apply unifIntegrable_iff.2
   intro ε hε
-  obtain ⟨δ,hδ,he⟩ := hc hε
-  refine ⟨δ,hδ,fun j s hs hμ => ?_⟩
-  apply le_trans (eLpNorm_mono_ae ?_) (he j s hs hμ)
-  filter_upwards [hM j] with t ht
-  by_cases hh : t ∈ s
-  · simpa only [Set.indicator_of_mem hh,Real.norm_eq_abs] using ht.trans (le_abs_self M)
-  · simp only [Set.indicator_of_notMem hh,norm_zero,le_refl]
+  obtain ⟨δ, hδ, he⟩ := unifIntegrable_iff.1 hc ε hε
+  refine ⟨δ, hδ, fun j s hμ => ?_⟩
+  apply le_trans (eLpNorm_mono_ae (hf j).aestronglyMeasurable.restrict ?_) (he j s hμ)
+  filter_upwards [ae_mono Measure.restrict_le_self (hM j)] with t ht
+  simpa only [Real.norm_eq_abs] using ht.trans (le_abs_self M)
 
 /-- For the bounded pivot profiles of `thm:coefficient-comparison` (forthcoming revision of
 arXiv:2610.26466), the same Hilbert representative can be placed in any finite time exponent. -/
@@ -3093,10 +3095,10 @@ public theorem ae_norm_le_eLpNorm_top {T H : Type*}
     {f : T → H} (h : MemLp f ⊤ μ) :
     ∀ᵐ t ∂μ, ‖f t‖ ≤ (eLpNorm f ⊤ μ).toReal := by
   have hb : ∀ᵐ t ∂μ, ‖f t‖ₑ ≤ eLpNorm f ⊤ μ := by
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top h.aestronglyMeasurable]
     exact ae_le_eLpNormEssSup
   exact hb.mono fun t ht => by
-    simpa only [toReal_enorm] using ENNReal.toReal_mono h.2.ne ht
+    simpa only [toReal_enorm] using ENNReal.toReal_mono h.eLpNorm_lt_top.ne ht
 
 /-- For the physical time convention in `thm:coefficient-comparison` (forthcoming revision of
 arXiv:2610.26466), moving between the real open interval and the actual-time subtype preserves
@@ -3330,14 +3332,10 @@ private theorem exists_bounded_slab_value_profile {n : ℕ} {D : Set (Space n)}
   let μ := spatialMeasure D
   let m : Measure ℝ := volume.restrict (Ioo b c)
   let M := (eLpNorm f ⊤ (μ.prod m)).toReal
-  have hM : ∀ᵐ z ∂μ.prod m, ∀ _ : ℝ, |f z| ≤ M := by
-    have hb : ∀ᵐ z ∂μ.prod m, ‖f z‖ₑ ≤ eLpNorm f ⊤ (μ.prod m) := by
-      rw [eLpNorm_exponent_top]
-      exact ae_le_eLpNormEssSup
-    filter_upwards [hb] with z hz
-    intro _
-    have he := ENNReal.toReal_mono hf.2.ne hz
-    rwa [toReal_enorm, Real.norm_eq_abs] at he
+  have hf' : MemLp f ⊤ (μ.prod m) := hf
+  have hM : ∀ᵐ z ∂μ.prod m, ∀ _ : ℝ, |f z| ≤ M :=
+    (ae_norm_le_eLpNorm_top hf').mono fun _ hz _ => by
+      simpa only [Real.norm_eq_abs] using hz
   obtain ⟨B,C,hC,_,hB⟩ := exists_continuous_iterated_reaction (D := D) (b := b) (c := c) hDb
     (fun z _ => f z) (fun _ => hf.aestronglyMeasurable) (ae_of_all _ fun _ => continuous_const) M hM
   have hsec := hB 0
@@ -3572,10 +3570,10 @@ private theorem exists_uniform_shifted_mesh_slope_norm_bound_aux {n : ℕ} (p : 
   have hM : 0 ≤ M := add_nonneg ENNReal.toReal_nonneg (le_max_right _ _)
   have hq₀ : ∀ᵐ z ∂m, ‖source z‖ ≤ M₀ := by
     have hb : ∀ᵐ z ∂m, ‖source z‖ₑ ≤ eLpNorm source ⊤ m := by
-      rw [eLpNorm_exponent_top]
+      rw [eLpNorm_exponent_top hq.aestronglyMeasurable]
       exact ae_le_eLpNormEssSup
     filter_upwards [hb] with z hz
-    exact (toReal_enorm _).symm.trans_le (ENNReal.toReal_mono hq.2.ne hz)
+    exact (toReal_enorm _).symm.trans_le (ENNReal.toReal_mono hq.eLpNorm_lt_top.ne hz)
   let S := (M^2 * μ.real univ) ^ (2:ℝ)⁻¹ + |α| * H
   have hS : 0 ≤ S := by
     have hH₀ : 0 ≤ H := (norm_nonneg _).trans (hH 0 0)
@@ -4126,7 +4124,7 @@ private theorem raw_energy_of_mixed_profile {n : ℕ} (p : Exponent) {D : Set (S
   let : Fact (1 ≤ p.q) := ⟨p.q_one_lt.le⟩
   obtain ⟨U, F, _, _, hsec, hnorm⟩ :=
     FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives
-      p hD b c Z hZ.1
+      p hD b c Z hZ.aestronglyMeasurable
   obtain ⟨hu, hf, _, _⟩ := (hnorm p.q p.q_lt_top.ne hZ).2.2 rfl
   let e : Space n × Time b c → Space n × ℝ := Prod.map id Subtype.val
   have he : MeasurableEmbedding e :=
@@ -4692,7 +4690,7 @@ private noncomputable def mixedGraphProductEquiv {n : ℕ} (p : Exponent)
     {D : Set (Space n)} (hD : IsOpen D) :
     MixedGraph p hD ≃L[ℝ] PParabolic.Comparison.Internal.zeroTraceL2Graph p hD := by
   let E := WithLp.prodContinuousLinearEquiv 1 ℝ (ZeroTraceClass p hD) (ValueLp D)
-  refine E.ofSubmodules (MixedGraph p hD)
+  refine ContinuousLinearEquiv.ofSubmodules E (MixedGraph p hD)
     (PParabolic.Comparison.Internal.zeroTraceL2Graph p hD) ?_
   ext z
   constructor
@@ -4862,7 +4860,7 @@ private theorem time_zero_extend_memLp {X : Type*} [NormedAddCommGroup X]
     MemLp (IntervalPartition.zeroExtend f) q volume := by
   have hres : MemLp (IntervalPartition.zeroExtend f) q (volume.restrict (Ioo b T)) :=
     memLp_timeMeasure_iff.mp (by simpa only [time_zero_extend_coe] using hf)
-  rw [← memLp_indicator_iff_restrict measurableSet_Ioo] at hres
+  rw [← memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet] at hres
   exact hres.ae_eq (Eventually.of_forall fun x => by
     by_cases hx : x ∈ Ioo b T <;> simp [hx, IntervalPartition.zeroExtend])
 
@@ -5281,7 +5279,7 @@ private theorem mixed_residual_slice_nonpos {n : ℕ} (p : Exponent) {D : Set (S
   let K := timeSlice (Time.toClosed l) (Time.toClosed r)
   have hK : MeasurableSet K := measurableSet_timeSlice _ _
   let w := K.indicator s
-  have hw : MemLp w p.q (timeMeasure b c) := hs.indicator hK
+  have hw : MemLp w p.q (timeMeasure b c) := hs.indicator hK.nullMeasurableSet
   have hwpos : ∀ᵐ t ∂timeMeasure b c, ∀ᵐ x ∂spatialMeasure D, 0 ≤ (w t).val.snd x := by
     filter_upwards [hpos] with t ht
     by_cases htK : t ∈ K
@@ -5360,7 +5358,7 @@ private theorem closed_order_of_positive_part_energy {n : ℕ} {D : Set (Space n
         rw [hclosure]
         exact hcont.mono (Icc_subset_Icc_right hr.2.le)
       have hb : b ∈ closure (Ioo b r) := hclosure.symm ▸ ⟨le_rfl, hr.1.le⟩
-      have hle : Φ r ≤ Φ b := le_on_closure
+      have hle : Φ r ≤ Φ b := le_on_closure (s := Ioo b r)
         (fun l hl => hmono ⟨hl.1, hl.2.trans hr.2⟩ hr hl.2.le) continuousOn_const hcont' hb
       exact hle.trans_eq hΦb
     have hclosure : closure (Ioo b c) = Icc b c := closure_Ioo hbc.ne

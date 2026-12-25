@@ -41,9 +41,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.integral_timeSliceMe
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
-  have hx' : x ∈ Ioo s.val t.val ↔ x ∈ Ioc s.val t.val := Iff.of_eq hx
+  have hx' : x ∈ Ioo s.val t.val ↔ x ∈ Ioc s.val t.val := hx
   constructor
   · exact And.right
   · intro h

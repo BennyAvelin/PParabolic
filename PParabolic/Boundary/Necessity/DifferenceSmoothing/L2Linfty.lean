@@ -137,7 +137,7 @@ private theorem exists_distribution_time_energy_constant :
       exact mul_le_mul_of_nonneg_right ((le_abs_self _).trans (hdrho z)) hz
     have hI := integral_mono_ae hiRsmall (hiEsmall.const_mul L) hpoint
     rw [integral_const_mul] at hI
-    have hmono := setIntegral_mono_set hE hE0 (hsub ht).eventuallyLE
+    have hmono := setIntegral_mono_set hE hE0 (hsub ht).eventuallySubset
     have hR : (∫ z in s..t, deriv rho z*E z) ≤ L*(∫ z in Ioo s T, E z) := by
       rw [intervalIntegral.integral_of_le ht.1.le,integral_Ioc_eq_integral_Ioo]
       exact hI.trans (mul_le_mul_of_nonneg_left hmono hL.le)
@@ -175,7 +175,7 @@ private theorem exists_distribution_time_energy_constant :
           have hrho1 : rho t = 1 := PParabolic.Regularity.Internal.LocalEnergy.Moser.bottomCutoff_one hsr ht.1.le
           rw [hrho1,one_mul]
         _ ≤ _ := setIntegral_mono_set hiρG hρG0
-          (show Ioo r T ⊆ Ioo s T from fun _ ht => ⟨hsr.trans ht.1,ht.2⟩).eventuallyLE
+          (show Ioo r T ⊆ Ioo s T from fun _ ht => ⟨hsr.trans ht.1,ht.2⟩).eventuallySubset
     have heq : L/k = A/(k*(r-s)) := by dsimp only [L];rw [div_div,mul_comm (r-s) k]
     exact hsmall.trans (heq ▸ hfull)
 
@@ -514,9 +514,9 @@ private theorem exists_zeroTrace_power_spatial_gain_constant
     rw [hmoment d hd.le,hrd]
     exact (ofReal_integral_eq_lintegral_ofReal hiell (hf0.mono fun _ hx => Real.rpow_nonneg hx _)).symm
   have hzmem : MemLp z.toFun (ENNReal.ofReal d) (volume.restrict D) := by
-    refine ⟨z.memLp.1,?_⟩
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hd).ne'
-      ENNReal.ofReal_ne_top,ENNReal.toReal_ofReal hd.le,hm]
+    apply (memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.mpr hd).ne').2
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hd).ne'
+      ENNReal.ofReal_ne_top z.memLp.aestronglyMeasurable, ENNReal.toReal_ofReal hd.le, hm]
     exact ENNReal.rpow_lt_top_of_nonneg (one_div_nonneg.mpr hd.le) ENNReal.ofReal_ne_top
   have hi := HC D hD d hd1 hdp z hzmem
   have hnex : (∫⁻ x in D, ‖z.toFun x‖ₑ^(p.val+p.val*d/(n:ℝ))) =
@@ -921,7 +921,7 @@ private theorem exists_original_difference_unit_bound
     simpa only [Real.rpow_two] using (PParabolic.Comparison.Internal.Necessity.difference_power_value_integrable p n D 0 1 u v Gu Gv hu hv hL2 hb0 2 (by norm_num)).mono_measure
       ((hmunu 0).trans (hsub 0))
   have hmeas : AEStronglyMeasurable (fun y => v y-u y) mu := by
-    have hvmeas := hv.value_memLp.1.sub hu.value_memLp.1
+    have hvmeas := hv.value_memLp.aestronglyMeasurable.sub hu.value_memLp.aestronglyMeasurable
     exact hvmeas.mono_measure ((hmunu 0).trans (hsub 0))
   exact ae_le_exp_of_nonneg_log_integral_envelope hmeas hmunu hnn hbase hEi hellp
     (PParabolic.Regularity.Internal.LocalEnergy.Moser.Iteration.tendsto_affineExponent ha (by linarith only [hrs])) (Eventually.of_forall hQ) hQlim
@@ -1328,7 +1328,7 @@ private theorem ae_antitone_of_distribution
   let : IsFiniteMeasure (volume.restrict (Ioo b T)) :=
     isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   have hW2 : MemLp W p2.q volume := by
-    apply (memLp_indicator_iff_restrict measurableSet_Ioo).mpr
+    apply (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr
     apply MemLp.of_bound hY.aestronglyMeasurable (max B 0)
     filter_upwards [hB] with s hs
     rw [Real.norm_of_nonneg hs.1]
@@ -1348,9 +1348,6 @@ private theorem ae_antitone_of_distribution
   have hε : Tendsto (fun k => (ε k).val) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
   let Ws : ℕ → ℝ → ℝ := fun k => PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε k) W
-  have hm (k : ℕ) : MemLp (Ws k) p2.q volume :=
-    PParabolic.Analysis.Internal.memLp_convolution p2 hW2 (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeKernel _).continuous
-      (PParabolic.FunctionSpaces.Internal.Evolution.hasCompactSupport_timeKernel _) (PParabolic.FunctionSpaces.Internal.Evolution.timeKernel_nonneg _) (PParabolic.FunctionSpaces.Internal.Evolution.integral_timeKernel _)
   have hconv : Tendsto (fun k => eLpNorm (fun t => Ws k t-W t) p2.q volume) atTop (𝓝 0) := by
     apply PParabolic.Analysis.Internal.tendsto_eLpNorm_convolution_sub p2 hW2
       (fun k => (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeKernel (ε k)).continuous)
@@ -1361,7 +1358,7 @@ private theorem ae_antitone_of_distribution
       (congrArg (fun S : Set ℝ => s ∈ S) (PParabolic.FunctionSpaces.Internal.Evolution.support_timeKernel (ε k))).mp hs
     exact (abs_lt.mpr hh).le
   obtain ⟨σ,hσ,hlim⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p2.pos).ne' (fun k => (hm k).1) hW2.1 hconv).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p2.pos).ne' hconv).exists_seq_tendsto_ae
   have hεσ : Tendsto (fun k => (ε (σ k)).val) atTop (𝓝 0) := hε.comp hσ.tendsto_atTop
   filter_upwards [ae_restrict_of_ae hlim,ae_restrict_mem measurableSet_Ioo] with s hslim hs
   filter_upwards [ae_restrict_of_ae hlim,ae_restrict_mem measurableSet_Ioo] with t htlim ht
@@ -1698,8 +1695,13 @@ private theorem exists_original_difference_L2_to_Linfty_norm_constant
   have hnnsub : ∀ᵐ t ∂volume.restrict (Ioo s T), ∀ᵐ x ∂volume.restrict D,
       0 ≤ v (x,t)-u (x,t) := ae_mono (Measure.restrict_mono
         (show Ioo s T ⊆ Ioo b T from fun _ ht => ⟨hmem.1.trans ht.1,ht.2⟩) le_rfl) hnnt
-  filter_upwards [hs,hnnsub] with t ht hnnt
-  rw [eLpNorm_exponent_top]
+  have hm : ∀ᵐ t ∂volume.restrict (Ioo b T),
+      AEStronglyMeasurable (fun x => v (x,t)-u (x,t)) (volume.restrict D) := by
+    exact (hv.value_memLp.aestronglyMeasurable.sub hu.value_memLp.aestronglyMeasurable).prodMk_right
+  have hm' := ae_mono (Measure.restrict_mono
+    (show Ioo s T ⊆ Ioo b T from fun _ ht => ⟨hmem.1.trans ht.1, ht.2⟩) le_rfl) hm
+  filter_upwards [hs, hnnsub, hm'] with t ht hnnt hmeas
+  rw [eLpNorm_exponent_top hmeas]
   apply eLpNormEssSup_le_of_ae_bound
   filter_upwards [ht,hnnt] with x hx hxn
   simpa only [Real.norm_eq_abs,abs_of_nonneg hxn] using hx

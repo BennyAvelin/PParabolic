@@ -266,7 +266,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_
         p.pos.le).trans_eq (mul_one _))
       (mul_nonneg p.pos.le (Real.rpow_nonneg h0 _)) (by positivity)
   have hWB : MemLp (fun y => w y • B y) p.q μ := by
-    apply hB.of_le_mul (hwm.smul hB.1) (c := ρ^(1-p.val)*p.val)
+    apply hB.of_le_mul (hwm.smul hB.aestronglyMeasurable) (c := ρ^(1-p.val)*p.val)
     filter_upwards [hwb] with y hy
     change ‖w y • B y‖ ≤ _
     rw [norm_smul]
@@ -662,7 +662,7 @@ private theorem exists_raw_smooth_negative_power_distribution_constant
   have hφ0 : ∀ᵐ y : PParabolic.Space n × ℝ ∂μ, 0 ≤ φ y.1 := ae_of_all _ fun y => (hφ01 y.1).1
   have hφ1 : ∀ᵐ y : PParabolic.Space n × ℝ ∂μ, φ y.1 ≤ 1 := ae_of_all _ fun y => (hφ01 y.1).2
   have hAi : Integrable A μ := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_negative_power_gradient p hρ
-    (hE.value_memLp.1.add_const ρ) hE.gradient_memLp hφm hvρ hφ0 hφ1
+    (hE.value_memLp.aestronglyMeasurable.add_const ρ) hE.gradient_memLp hφm hvρ hφ0 hφ1
   have hgrad : MemLp (fun y : PParabolic.Space n × ℝ => PParabolic.FunctionSpaces.smoothSpatialGradient φ y.1) p.q μ := by
     obtain ⟨L,hL⟩ := (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient (hφ.of_le (by norm_num))).norm.bddAbove_range_of_hasCompactSupport
       (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.hasCompactSupport_spatialGradient hcφ).norm
@@ -672,7 +672,7 @@ private theorem exists_raw_smooth_negative_power_distribution_constant
   have hSi : Integrable S μ := by
     simpa only [PParabolic.Exponent.q_toReal] using hgrad.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
   have hBi : Integrable B μ := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_negative_power_flux p hρ
-    (hE.value_memLp.1.add_const ρ) hE.gradient_memLp hgrad hφm hvρ hφ0 hφ1
+    (hE.value_memLp.aestronglyMeasurable.add_const ρ) hE.gradient_memLp hgrad hφm hvρ hφ0 hφ1
   have hθm : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ => θ y.2) μ :=
     (hθ.continuous.comp continuous_snd).aestronglyMeasurable
   have hθB : ∀ᵐ y : PParabolic.Space n × ℝ ∂μ, ‖θ y.2‖ ≤ 1 :=
@@ -786,7 +786,8 @@ private theorem bounded_lipschitz_integral_l2_bound {α : Type*} [MeasurableSpac
     _ ≤ ∫⁻ x, ‖c (f x)*w x-c (g x)*w x‖ₑ ∂μ := enorm_integral_le_lintegral_enorm _
     _ ≤ ∫⁻ x, ENNReal.ofReal (K : ℝ)*‖f x-g x‖ₑ ∂μ := lintegral_mono_ae hd
     _ = ENNReal.ofReal (K : ℝ)*eLpNorm (fun x => f x-g x) 1 μ := by
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,eLpNorm_one_eq_lintegral_enorm]
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      exact congrArg (ENNReal.ofReal (K : ℝ) * ·) (eLpNorm_one_eq_lintegral_eNorm (hf.sub hg)).symm
     _ ≤ ENNReal.ofReal (K : ℝ)*(eLpNorm (fun x => f x-g x) 2 μ*(μ univ)^((1:ℝ)/2)) :=
       mul_le_mul' le_rfl hcomp
     _ = _ := by ac_rfl
@@ -851,7 +852,7 @@ private theorem bounded_lipschitz_right_trace {n : ℕ} (D : Set (PParabolic.Spa
   have hmp := (measurePreserving_add_left (volume : Measure ℝ) s).quasiMeasurePreserving.restrict hmaps
   apply bounded_lipschitz_averaged_trace (volume.restrict D) c K hc B hB
     (fun z => u (z.1,s+z.2)) (fun x => u (x,s)) w (sub_pos.mpr hst)
-    hs.1.1 hw hw01 (hmp.ae hp.prodMk_right)
+    hs.1.aestronglyMeasurable hw hw01 (hmp.ae hp.prodMk_right)
   simpa only [one_mul] using hs.2
 
 /-- The left source slice gives the corresponding terminal energy trace. -/
@@ -875,7 +876,7 @@ private theorem bounded_lipschitz_left_trace {n : ℕ} (D : Set (PParabolic.Spac
   have hmp := (Measure.measurePreserving_sub_left (volume : Measure ℝ) t).quasiMeasurePreserving.restrict hmaps
   apply bounded_lipschitz_averaged_trace (volume.restrict D) c K hc B hB
     (fun z => u (z.1,t-z.2)) (fun x => u (x,t)) w (sub_pos.mpr hst)
-    ht.1.1 hw hw01 (hmp.ae hp.prodMk_right)
+    ht.1.aestronglyMeasurable hw hw01 (hmp.ae hp.prodMk_right)
   simpa only [neg_one_mul,sub_eq_add_neg] using ht.2
 
 /-- Negative moments propagate between the prescribed Raw Lebesgue
@@ -926,7 +927,7 @@ private theorem exists_raw_smooth_negative_power_endpoint_constant
     ((hφ.continuous.comp continuous_fst).aemeasurable.pow_const p.val).aestronglyMeasurable
   have hJ : Integrable (fun y : PParabolic.Space n × ℝ => c (u y)*w y.1) μ := by
     apply (integrable_const (ρ^(2-p.val))).mono'
-      ((hc.continuous.comp_aestronglyMeasurable hE.value_memLp.1).mul hwm)
+      ((hc.continuous.comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable).mul hwm)
     filter_upwards with y
     change ‖c (u y)*w y.1‖ ≤ _
     rw [norm_mul,Real.norm_of_nonneg (Real.rpow_nonneg (hφ01 y.1).1 _)]
@@ -935,7 +936,7 @@ private theorem exists_raw_smooth_negative_power_endpoint_constant
   let F : ℝ → ℝ := fun a => ∫ x in D, c (u (x,a))*w x
   have hF : Integrable F (volume.restrict (Ioo s t)) := hJ.integral_prod_right
   have humeas : AEStronglyMeasurable u (volume.restrict (D ×ˢ Ioo s t)) := by
-    simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod] using hE.value_memLp.1
+    simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod] using hE.value_memLp.aestronglyMeasurable
   have hright := bounded_lipschitz_right_trace D hDf hst u humeas hs w hw hw01 c K hc _ hcB
   have hleft := bounded_lipschitz_left_trace D hDf hst u humeas ht w hw hw01 c K hc _ hcB
   let Igrad : ℝ := ∫ x in D, ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖^p.val
@@ -1161,9 +1162,9 @@ private theorem exists_raw_sobolev_negative_power_endpoint_constant
       (ae_of_all _ fun _ => zero_le_one) (ae_of_all _ fun _ => le_rfl)
       hgradLp (Lp.memLp z.val.snd) hg
     simpa only [PParabolic.Exponent.q_toReal,one_mul] using hh
-  refine ⟨hI s hs.1.1 hsnon,hI t ht.1.1 htnon,?_⟩
-  apply le_of_tendsto_of_tendsto' (hE t ht.1.1 htnon)
-    ((hE s hs.1.1 hsnon).add (hgrad.const_mul (C*(t-s))))
+  refine ⟨hI s hs.1.aestronglyMeasurable hsnon,hI t ht.1.aestronglyMeasurable htnon,?_⟩
+  apply le_of_tendsto_of_tendsto' (hE t ht.1.aestronglyMeasurable htnon)
+    ((hE s hs.1.aestronglyMeasurable hsnon).add (hgrad.const_mul (C*(t-s))))
   intro j
   exact henergy n U u G hu D hD hcD s t hst hQ M hbound ρ hρ (φ j)
     (hφ j).1 (hφ j).2.1 (hφ j).2.2.1 (hφ j).2.2.2 hs ht
@@ -1207,12 +1208,12 @@ private theorem exists_raw_sobolev_negative_power_extended_endpoint_constant
     linarith only [hijR]
   have hρlim : Tendsto ρ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
   have hwm : AEMeasurable (fun x => (z.val.fst x)^p.val) (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    (Lp.memLp z.val.fst).1.aemeasurable.pow_const _
+    (Lp.memLp z.val.fst).aestronglyMeasurable.aemeasurable.pow_const _
   have hlims := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.negative_power_regularization_lintegral (PParabolic.FunctionSpaces.spatialMeasure D)
-    (fun x => u (x,s)) (fun x => (z.val.fst x)^p.val) p.val hp hs.1.1.aemeasurable hwm hsnon
+    (fun x => u (x,s)) (fun x => (z.val.fst x)^p.val) p.val hp hs.1.aestronglyMeasurable.aemeasurable hwm hsnon
     ρ hρpos hρanti hρlim
   have hlimt := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.negative_power_regularization_lintegral (PParabolic.FunctionSpaces.spatialMeasure D)
-    (fun x => u (x,t)) (fun x => (z.val.fst x)^p.val) p.val hp ht.1.1.aemeasurable hwm htnon
+    (fun x => u (x,t)) (fun x => (z.val.fst x)^p.val) p.val hp ht.1.aestronglyMeasurable.aemeasurable hwm htnon
     ρ hρpos hρanti hρlim
   have henon (a : ℝ) (hn : ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ u (x,a)) (j : ℕ) :
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ (u (x,a)+ρ j)^(2-p.val)*(z.val.fst x)^p.val := by
@@ -1245,7 +1246,8 @@ private theorem raw_bounded_state_range {n : ℕ} {U : Set (PParabolic.Space n �
     {u : PParabolic.Space n × ℝ → ℝ} (hb : MemLp u ∞ (volume.restrict U))
     (hn : ∀ᵐ y ∂volume.restrict U, 0 ≤ u y) :
     ∃ M : ℝ, ∀ᵐ y ∂volume.restrict U, 0 ≤ u y ∧ u y ≤ M := by
-  have htop : eLpNormEssSup u (volume.restrict U) < (∞ : ℝ≥0∞) := hb.2
+  have htop : eLpNormEssSup u (volume.restrict U) < (∞ : ℝ≥0∞) := by
+    simpa only [eLpNorm_exponent_top hb.aestronglyMeasurable] using hb.eLpNorm_lt_top
   obtain ⟨C,hC⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp htop
   refine ⟨(C : ℝ),?_⟩
   filter_upwards [hn,hC] with y hy hcy
@@ -1554,7 +1556,7 @@ private theorem exists_raw_smooth_negative_power_retained_endpoint_constant
     ((hφ.continuous.comp continuous_fst).aemeasurable.pow_const p.val).aestronglyMeasurable
   have hJ : Integrable (fun y : PParabolic.Space n × ℝ => c (u y)*w y.1) μ := by
     apply (integrable_const (ρ^(2-p.val))).mono'
-      ((hc.continuous.comp_aestronglyMeasurable hE.value_memLp.1).mul hwm)
+      ((hc.continuous.comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable).mul hwm)
     filter_upwards with y
     change ‖c (u y)*w y.1‖ ≤ _
     rw [norm_mul,Real.norm_of_nonneg (Real.rpow_nonneg (hφ01 y.1).1 _)]
@@ -1563,14 +1565,14 @@ private theorem exists_raw_smooth_negative_power_retained_endpoint_constant
   let F : ℝ → ℝ := fun a => ∫ x in D, c (u (x,a))*w x
   have hF : Integrable F (volume.restrict (Ioo s t)) := hJ.integral_prod_right
   have humeas : AEStronglyMeasurable u (volume.restrict (D ×ˢ Ioo s t)) := by
-    simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod] using hE.value_memLp.1
+    simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod] using hE.value_memLp.aestronglyMeasurable
   have hright := bounded_lipschitz_right_trace D hDf hst u humeas hs w hw hw01 c K hc _ hcB
   have hleft := bounded_lipschitz_left_trace D hDf hst u humeas ht w hw hw01 c K hc _ hcB
   let Igrad : ℝ := ∫ x in D, ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖^p.val
   have hIgrad0 : 0 ≤ Igrad := integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _
   let A := fun y : PParabolic.Space n × ℝ => (u y+ρ)^(-p.val)*‖G y‖^p.val*φ y.1^p.val
   have hAi : Integrable A μ := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_negative_power_gradient p hρ
-    (hE.value_memLp.1.add_const ρ) hE.gradient_memLp
+    (hE.value_memLp.aestronglyMeasurable.add_const ρ) hE.gradient_memLp
     ((hφ.continuous.comp continuous_fst).aestronglyMeasurable)
     (hbound.mono fun _ hy => le_add_of_nonneg_left hy.1)
     (ae_of_all _ fun y => (hφ01 y.1).1) (ae_of_all _ fun y => (hφ01 y.1).2)
@@ -1753,7 +1755,7 @@ private theorem exists_compact_sobolev_product_profile
     ⟨(v t).val,PParabolic.Sobolev.mem_zeroTraceGraph_of_compact_ae_support p ho (v t) hK hKD (hsupport t)⟩
   have hwcsm : AEStronglyMeasurable wc μ := by
     have hvpair : AEStronglyMeasurable (fun t => (v t).val) μ :=
-      continuous_subtype_val.comp_aestronglyMeasurable hv.1
+      continuous_subtype_val.comp_aestronglyMeasurable hv.aestronglyMeasurable
     exact (Topology.IsEmbedding.aestronglyMeasurable_comp_iff
       (f := wc) (g := (Subtype.val : PParabolic.FunctionSpaces.ZeroTraceClass p ho → PParabolic.FunctionSpaces.SobolevLpPair p D))
       Topology.IsEmbedding.subtypeVal).mp hvpair
@@ -2131,8 +2133,7 @@ private theorem exists_raw_sobolev_negative_power_retained_endpoint_constant
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ (u (x,a)+ρ)^(2-p.val)*v x^p.val := by
     filter_upwards [hn,hv0] with x hx hvx
     exact mul_nonneg (Real.rpow_nonneg (add_nonneg hx hρ.le) _) (Real.rpow_nonneg hvx _)
-  have hconv := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun j => (hφLp j).1) (Lp.memLp z.val.fst).1 hv
+  have hconv := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hv
   obtain ⟨σ,hσ,hσae⟩ := hconv.exists_seq_tendsto_ae
   have hprod : ∀ᵐ y : PParabolic.Space n × ℝ ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D s t,
       Tendsto (fun j => φ (σ j) y.1) atTop (𝓝 (z.val.fst y.1)) :=
@@ -2143,8 +2144,8 @@ private theorem exists_raw_sobolev_negative_power_retained_endpoint_constant
   let g := fun y : PParabolic.Space n × ℝ => ENNReal.ofReal ((p.val-2)/2)*
     ENNReal.ofReal ((u y+ρ)^(-p.val)*‖G y‖^p.val*(z.val.fst y.1)^p.val)
   have hfm (j : ℕ) : AEMeasurable (f j) (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D s t) := by
-    exact aemeasurable_const.mul (((hdata.value_memLp.1.aemeasurable.add_const ρ).pow_const _ |>.mul
-      (hdata.gradient_memLp.1.norm.aemeasurable.pow_const _)).mul
+    exact aemeasurable_const.mul (((hdata.value_memLp.aestronglyMeasurable.aemeasurable.add_const ρ).pow_const _ |>.mul
+      (hdata.gradient_memLp.aestronglyMeasurable.norm.aemeasurable.pow_const _)).mul
       (((hφ (σ j)).1.continuous.comp continuous_fst).aemeasurable.pow_const _)).ennreal_ofReal
   have hfg : ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D s t,
       Tendsto (fun j => f j y) atTop (𝓝 (g y)) := by
@@ -2153,8 +2154,8 @@ private theorem exists_raw_sobolev_negative_power_retained_endpoint_constant
       (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
         (tendsto_const_nhds.mul (hy.rpow_const (Or.inr p.pos.le))))
       (Or.inr ENNReal.ofReal_ne_top)
-  have hsEq := ofReal_integral_eq_lintegral_ofReal (hI s hs.1.1 hsnon) (hnon s hsnon _ hz0)
-  have htEq := ofReal_integral_eq_lintegral_ofReal (hI t ht.1.1 htnon) (hnon t htnon _ hz0)
+  have hsEq := ofReal_integral_eq_lintegral_ofReal (hI s hs.1.aestronglyMeasurable hsnon) (hnon s hsnon _ hz0)
+  have htEq := ofReal_integral_eq_lintegral_ofReal (hI t ht.1.aestronglyMeasurable htnon) (hnon t htnon _ hz0)
   have hgI : Integrable (fun x => ‖z.val.snd x‖^p.val) (PParabolic.FunctionSpaces.spatialMeasure D) := by
     simpa only [PParabolic.Exponent.q_toReal] using
       (Lp.memLp z.val.snd).integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
@@ -2167,15 +2168,15 @@ private theorem exists_raw_sobolev_negative_power_retained_endpoint_constant
     (fun j => ENNReal.ofReal ((∫ x, (u (x,s)+ρ)^(2-p.val)*(φ (σ j) x)^p.val ∂PParabolic.FunctionSpaces.spatialMeasure D)+
       C*(t-s)*(∫ x, ‖PParabolic.FunctionSpaces.smoothSpatialGradient (φ (σ j)) x‖^p.val ∂PParabolic.FunctionSpaces.spatialMeasure D)))
     _ _
-    (ENNReal.continuous_ofReal.continuousAt.tendsto.comp ((hE t ht.1.1 htnon).comp hσ.tendsto_atTop))
+    (ENNReal.continuous_ofReal.continuousAt.tendsto.comp ((hE t ht.1.aestronglyMeasurable htnon).comp hσ.tendsto_atTop))
     (ENNReal.continuous_ofReal.continuousAt.tendsto.comp
-      (((hE s hs.1.1 hsnon).add (hgrad.const_mul (C*(t-s)))).comp hσ.tendsto_atTop))
+      (((hE s hs.1.aestronglyMeasurable hsnon).add (hgrad.const_mul (C*(t-s)))).comp hσ.tendsto_atTop))
     (Eventually.of_forall fun j => by
       obtain ⟨B,hB⟩ := (hφ (σ j)).1.continuous.norm.bddAbove_range_of_hasCompactSupport
         (hφ (σ j)).2.1.norm
       have hBB : 0 ≤ max 0 B := le_max_left _ _
       have hbulk := integrable_negative_power_gradient_bounded p hρ
-        (hdata.value_memLp.1.add_const ρ) hdata.gradient_memLp
+        (hdata.value_memLp.aestronglyMeasurable.add_const ρ) hdata.gradient_memLp
         ((hφ (σ j)).1.continuous.comp continuous_fst).aestronglyMeasurable
         (hbound.mono fun _ hy => le_add_of_nonneg_left hy.1)
         (ae_of_all _ fun y => (hφ (σ j)).2.2.2 y.1)
@@ -2733,7 +2734,7 @@ private theorem exists_initial_trace_truncation_uniform_budget_constant (p : PPa
     rw [Real.norm_of_nonneg (Real.rpow_nonneg (hf01 x).1 _)]
     exact Real.rpow_le_one (hf01 x).1 (hf01 x).2 p.pos.le)
   have hi := (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le
-    (fun x => u (x,0)) htrace.1.1).mul_bdd hpm hpb
+    (fun x => u (x,0)) htrace.1.aestronglyMeasurable).mul_bdd hpm hpb
   have hinit : (∫ x in D, (min k (max (k-u (x,0)) 0))^2*(f x)^p.val) ≤
       k^2*(volume D).toReal := by
     have hbnd := integral_mono_ae hi (integrable_const (k^2)) (ae_of_all _ (fun x => by
@@ -2822,7 +2823,7 @@ private theorem exists_good_time_with_lintegral_budget
   have hPAE := (ae_restrict_iff' hE).mp hP
   have hEq : E' =ᵐ[μ] E := by
     filter_upwards [hPAE] with t ht
-    exact propext ⟨fun h => h.1,fun h => ⟨h,ht h⟩⟩
+    exact ⟨fun h => h.1, fun h => ⟨h, ht h⟩⟩
   have hmeasure : μ E' = μ E := measure_congr hEq
   obtain ⟨t,ht,hbound⟩ := exists_time_in_positive_set_with_lintegral_budget μ E' f B
     (hmeasure.symm ▸ hμ) (hmeasure.symm ▸ hμtop)
@@ -3062,7 +3063,7 @@ private theorem exists_raw_literal_separator_ae_decay_constant (p : PParabolic.E
   rw [heq,← ENNReal.ofReal_add hinit.le herr] at he
   refine ⟨he,?_⟩
   exact negative_moment_half_positive_set (PParabolic.FunctionSpaces.spatialMeasure D) A hA hApos
-    (fun x => u (x,t)) z.val.fst ht.2.1.1.aemeasurable hplateau p.val _ hp
+    (fun x => u (x,t)) z.val.fst ht.2.1.aestronglyMeasurable.aemeasurable hplateau p.val _ hp
     (add_pos_of_pos_of_nonneg hinit herr) he
 
 /-- A deliberately nonoptimal structural power bound for the physical
@@ -3164,7 +3165,7 @@ private theorem separatorProfile_lipschitz (L : ℝ) (hL : 0 < L) :
   have hscale : LipschitzWith K (fun r : ℝ => (2/L) * max (L-r) 0) := by
     have hs := (lipschitzWith_smul (2/L)).comp hbase
     have hnorm : ‖(2/L : ℝ)‖₊ = K := by
-      apply Subtype.ext
+      apply NNReal.coe_injective
       change ‖(2/L : ℝ)‖ = (K : ℝ)
       rw [Real.norm_eq_abs, abs_of_pos (div_pos (by positivity) hL), hK]
     simpa only [Function.comp_def, hnorm, one_mul, mul_one, smul_eq_mul] using hs
@@ -3930,7 +3931,7 @@ private theorem exists_separator_and_negative_moment_chain {n : ℕ} (_hn : 2 �
       inter_eq_left.mpr hA2]
   have hAmeas : NullMeasurableSet A (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 2)) :=
     (PParabolic.Analysis.isOpen_euclideanBall 1).measurableSet.nullMeasurableSet.inter
-      (nullMeasurableSet_eq_fun hψLp.1.aemeasurable aemeasurable_const)
+      (nullMeasurableSet_eq_fun hψLp.aestronglyMeasurable.aemeasurable aemeasurable_const)
   have hAseed : ENNReal.ofReal (δ/8)*volume (PParabolic.euclideanBall (n := n) 1) ≤ volume A :=
     (hpersist' tstar ⟨htpos,htstar.2⟩ hgood).trans (measure_mono fun x hx =>
       ⟨hx.1,hψone x hx.1 hx.2.le⟩)
@@ -4038,8 +4039,8 @@ private theorem exists_separator_and_negative_moment_chain {n : ℕ} (_hn : 2 �
     have hnon_t := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.nonneg_left_l2_slice (PParabolic.euclideanBall 2) tstar t ht.1 u hnonprod
       (hg.2.mono h23).1 (by simpa only [neg_one_mul,sub_eq_add_neg] using (hg.2.mono h23).2)
     have he := negative_power_regularization_lintegral_right_limit (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 2))
-      (fun x => u (x,t)) (fun x => (ψ x)^p.val) p.val _hp (hg.2.mono h23).1.1.aemeasurable
-      (hψLp.1.aemeasurable.pow_const _) hnon_t
+      (fun x => u (x,t)) (fun x => (ψ x)^p.val) p.val _hp (hg.2.mono h23).1.aestronglyMeasurable.aemeasurable
+      (hψLp.aestronglyMeasurable.aemeasurable.pow_const _) hnon_t
     have heq (ρ : ℝ) : (∫⁻ x in PParabolic.euclideanBall (n := n) 2,
         ENNReal.ofReal ((u (x,t)+ρ)^(2-p.val)*(ψ x)^p.val)) =
       ∫⁻ x, ENNReal.ofReal ((u (x,t)+ρ)^(2-p.val))*ENNReal.ofReal ((ψ x)^p.val)
@@ -4086,7 +4087,7 @@ private theorem exists_separator_and_negative_moment_chain {n : ℕ} (_hn : 2 �
     simp only [one_mul] at *
     have hplateau : ∀ x ∈ A, ψ x=1 := fun _ hx => hx.2
     have hh := negative_moment_half_positive_set (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 2)) A hAmeas
-      (by rw [hAμ];exact hApos) (fun x => u (x,t)) ψ (hg.2.mono h23).1.1.aemeasurable
+      (by rw [hAμ];exact hApos) (fun x => u (x,t)) ψ (hg.2.mono h23).1.aestronglyMeasurable.aemeasurable
       hplateau p.val (D t) _hp (hDpos t hst.le) he
     dsimp only at hh
     rw [hAμ] at hh

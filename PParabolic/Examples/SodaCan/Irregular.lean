@@ -1224,9 +1224,10 @@ private theorem soda_can_admissible_bound {n : ℕ} (hn : 2 ≤ n) (p : PParabol
           _ ≤ _ := hroot.le
       have hconstPos : 0 <
           2 * PParabolic.Examples.Internal.Examples.sodaCanIrregularCapacityConstant hn p hp / Cstar := by
-        unfold PParabolic.Examples.Internal.Examples.sodaCanIrregularCapacityConstant PParabolic.Examples.Internal.Examples.sodaCanCylinderConstant
-        have hcy := (soda_can_cylinder_constant_spec hn p hp).1
-        positivity
+        calc
+          0 < 2 * (PParabolic.Examples.Internal.Examples.sodaCanIrregularCapacityConstant hn p hp / Cstar) :=
+            mul_pos (by norm_num) hcoeff
+          _ = _ := by ring
       have haPowPos : 0 < a ^ (p.val - 1) := Real.rpow_pos_of_pos ha _
       have hdPowPos : 0 < d ^ ((n : ℝ) - p.val) := Real.rpow_pos_of_pos hd _
       have hfactor :

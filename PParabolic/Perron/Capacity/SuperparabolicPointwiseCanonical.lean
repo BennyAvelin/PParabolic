@@ -102,11 +102,11 @@ private theorem coordinateBox_zeroTrace_of_global_support {n : ℕ}
   let f : ℕ → PParabolic.Space n → ℝ := fun k x => F (m + a k • (x - m))
   let g : ℕ → PParabolic.Space n → PParabolic.Space n := fun k x => a k • u.grad (m + a k • (x - m))
   have hf (k : ℕ) : MemLp (f k) p.q volume := by
-    refine ⟨PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation hFm.1 m (zero_lt_one.trans (ha k)), ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     exact (PParabolic.Analysis.Internal.eLpNorm_centered_dilation_le m hFm (ha k).le).trans_lt hFm.eLpNorm_lt_top
   have hg (k : ℕ) (i : Fin n) : MemLp (fun x => g k x i) p.q volume := by
     have hm : MemLp (fun x => u.grad (m + a k • (x - m)) i) p.q volume := by
-      refine ⟨PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation (hG i).1 m (zero_lt_one.trans (ha k)), ?_⟩
+      apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
       exact (PParabolic.Analysis.Internal.eLpNorm_centered_dilation_le m (hG i) (ha k).le).trans_lt (hG i).eLpNorm_lt_top
     simpa only [g, Pi.smul_apply, smul_eq_mul] using hm.const_mul (a k)
   have hw (k : ℕ) : PParabolic.FunctionSpaces.HasWeakGradientOn B (f k) (g k) := by
@@ -618,7 +618,7 @@ private theorem null_rigidity_zeroTrace_source {n : ℕ} (hn : 2 ≤ n)
   have hHG : H =ᵐ[volume.restrict (PParabolic.spaceTimeCylinder B' s T)] G :=
     (huniq H hHΩ.1 hHΩ.2).1.symm.trans (huniq G hGΩ.1 hGΩ.2).1
   have hsol : PParabolic.Equation.LocalEnergy.Weak.IsLocalWeakSolution p B' s T h G := by
-    refine ⟨⟨hEG.value_memLp.1, hEG.gradient_memLp.1, ?_⟩, ?_⟩
+    refine ⟨⟨hEG.value_memLp.aestronglyMeasurable, hEG.gradient_memLp.aestronglyMeasurable, ?_⟩, ?_⟩
     · intro D hD hc hDB a d hsa had hdT
       exact (PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.restrict (h := hEG) (subset_closure.trans hDB)
         (fun _ ht => ⟨hsa.trans ht.1, ht.2.trans hdT⟩))
@@ -730,7 +730,7 @@ private theorem zeroTrace_solution_energy_path {n : ℕ} (hn : 2 ≤ n) (p : PPa
       |u (x,t.val)| ≤ M :=
     (ae_restrict_iff_subtype measurableSet_Ioo).mp (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hbound)
   have hH : MemLp (fun t => PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (w t)) ∞ (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-    have hm := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hwLp).1
+    have hm := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hwLp).aestronglyMeasurable
     apply MemLp.of_bound hm (measureUnivNNReal (PParabolic.FunctionSpaces.spatialMeasure D) ^ (2 : ℝ≥0∞).toReal⁻¹ * M)
     filter_upwards [hu, hrawbound] with t ht hMt
     apply Lp.norm_le_of_ae_bound hM

@@ -250,7 +250,7 @@ private theorem lp_parametric_joint_time_identity
       (∫ z, F (Z z.1) z.2*fderiv ℝ φ z (0,1) ∂μ.prod (volume.restrict (Ioo b T))) =
         -(∫ z, deriv (F (Z z.1)) z.2*φ z ∂μ.prod (volume.restrict (Ioo b T))) := by
   borelize ↥(Lp ℝ p.q ν)
-  exact parametric_joint_time_identity μ b T hbt Z hZ.1 F hF C B hFB hlip
+  exact parametric_joint_time_identity μ b T hbt Z hZ.aestronglyMeasurable F hF C B hFB hlip
 
 /-- Time-first Lp section selection on a finite product, with the spatial
 parameter retained as the outer measurable variable. -/
@@ -348,7 +348,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.capped_back
     have hvs : MemLp (fun t => V (x,t)) p2.q ν := (Lp.memLp (Z x)).ae_eq hx
     have hvx : MemLp (fun t => v0 (x,t)) p2.q volume := by
       rw [hv0x]
-      exact (memLp_indicator_iff_restrict measurableSet_Ioo).2 hvs
+      exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hvs
     have hvB : ∀ᵐ t ∂volume, ‖v0 (x,t)‖ ≤ B := by
       filter_upwards [(ae_restrict_iff' measurableSet_Ioo).mp hBx] with t ht
       rw [congrFun (hv0x x) t]

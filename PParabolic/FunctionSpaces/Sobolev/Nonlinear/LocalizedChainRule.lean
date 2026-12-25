@@ -290,7 +290,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
   obtain ⟨C, hC, hgrowth⟩ :=
     Wiener.LocalEnergy.Nonlinear.Spatial.localizedChainRuleVMap_growth p ho hb q hq hK hKD hqK j hj hconv hM
   apply ((hz.norm.const_mul C).add (memLp_const C)).of_le
-    ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.continuous_localizedChainRuleVMap p ho hb q hq hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hz.1)
+    ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.continuous_localizedChainRuleVMap p ho hb q hq hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hz.aestronglyMeasurable)
   filter_upwards with t
   have hrhs : ‖((fun s => C * ‖z s‖) + (fun _ : α => C)) t‖ =
       C * ‖z t‖ + C := by

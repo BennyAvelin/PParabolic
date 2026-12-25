@@ -94,7 +94,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepPro
   rw [Wiener.Evolution.uniformStepProductProfile_eq_sum_indicator]
   exact memLp_finsetSum _ fun k _ =>
     ((Lp.memLp (a k)).comp_fst (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).indicator
-      ((PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hbt hK k).preimage measurable_snd)
+      ((PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hbt hK k).preimage measurable_snd).nullMeasurableSet
 
 variable [Fact (1 ≤ q)]
 

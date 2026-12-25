@@ -2011,7 +2011,7 @@ private theorem buildOriginalTailEvolutionHorizon
       (fun t : PParabolic.FunctionSpaces.Evolution.Time b (T) => PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (zT t))
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b (T)) :=
     (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).continuous.comp_aestronglyMeasurable
-      hzT.1
+      hzT.aestronglyMeasurable
   have hHbound : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b (T),
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
         |PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (zT t) x| ≤ a := by

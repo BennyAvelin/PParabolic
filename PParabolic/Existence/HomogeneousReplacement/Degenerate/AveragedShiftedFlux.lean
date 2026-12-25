@@ -74,7 +74,7 @@ theorem exists_joint_shifted_flux_profile
     dsimp only [Z]
     exact memLp_finsetSum _ fun k _ =>
       (memLp_const (μ := FunctionSpaces.Evolution.timeMeasure b T)
-        (p := p.q) (z k)).indicator (hQ k)
+        (p := p.q) (z k)).indicator (hQ k).nullMeasurableSet
   let active : FunctionSpaces.Evolution.Time b T → Finset (Fin N) := fun t =>
     Finset.univ.filter (fun k => t ∈ Q k)
   let stateCell : Finset (Fin N) → Set (FunctionSpaces.Evolution.Time b T) := fun s =>
@@ -125,7 +125,7 @@ theorem exists_joint_shifted_flux_profile
     exact memLp_finsetSum _ fun s _ =>
       ((Lp.memLp (stateValue s).gradientLp).comp_fst
         (FunctionSpaces.Evolution.timeMeasure b T)).indicator
-          ((hstate_measurable s).preimage measurable_snd)
+          ((hstate_measurable s).preimage measurable_snd).nullMeasurableSet
   have hG_eq : G = fun xt => (Z xt.2).gradientLp xt.1 := by
     funext xt
     have hsum : G xt = (stateValue (active xt.2)).gradientLp xt.1 := by
@@ -160,7 +160,7 @@ theorem exists_joint_shifted_flux_profile
     hF.coeFn_toLp
   have hraw_sections :=
     FunctionSpaces.Internal.LocalEnergy.Caccioppoli.ae_spatial_sections hraw
-  refine ⟨hZ, hF, Fprofile, ?_, ?_, ?_, hF.1⟩
+  refine ⟨hZ, hF, Fprofile, ?_, ?_, ?_, hF.aestronglyMeasurable⟩
   · change StronglyMeasurable (e Fclass)
     exact Lp.stronglyMeasurable (e Fclass)
   · change MemLp (e Fclass) p.dual.q (FunctionSpaces.Evolution.timeMeasure b T)
@@ -239,7 +239,7 @@ theorem exists_cell_average_shifted_flux_profile
       (eLpNorm G p.dual.q (FunctionSpaces.Evolution.timeMeasure b T)).toReal ≤
         (eLpNorm Fprofile p.dual.q (FunctionSpaces.Evolution.timeMeasure b T)).toReal := by
     apply ENNReal.toReal_mono hprofile_mem.eLpNorm_ne_top
-    exact eLpNorm_mono hG_le
+    exact eLpNorm_mono hG.aestronglyMeasurable hG_le
   have hG_power : Integrable (fun t => ‖G t‖ ^ p.dual.q.toReal)
       (FunctionSpaces.Evolution.timeMeasure b T) :=
     hG.integrable_norm_rpow p.dual.q_ne_zero p.dual.q_lt_top.ne
@@ -487,7 +487,7 @@ theorem exists_shifted_flux_integral_power_bound (p : Exponent) (hp2 : 2 < p.val
     exact memLp_finsetSum _ fun s _ =>
       ((Lp.memLp (stateValue s).gradientLp).comp_fst
         (FunctionSpaces.Evolution.timeMeasure b T)).indicator
-          ((hstate_measurable s).preimage measurable_snd)
+          ((hstate_measurable s).preimage measurable_snd).nullMeasurableSet
   have hG_eq : Gstep = fun xt => (Z xt.2).gradientLp xt.1 := by
     funext xt
     have hsum : Gstep xt = (stateValue (active xt.2)).gradientLp xt.1 := by
@@ -657,8 +657,8 @@ private theorem toReal_eLpNorm_rpow_eq_integral_norm_rpow {α E : Type*} [Measur
     [NormedAddCommGroup E] {μ : Measure α} (p : Exponent) (f : α → E)
     (hf : MemLp f p.q μ) :
     (eLpNorm f p.q μ).toReal ^ p.val = ∫ x, ‖f x‖ ^ p.val ∂μ := by
-  rw [toReal_eLpNorm hf.aestronglyMeasurable,
-    lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hf.aestronglyMeasurable,
+  change lpNorm f p.q μ ^ p.val = _
+  rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hf.aestronglyMeasurable,
     p.q_toReal]
   exact Real.rpow_inv_rpow
     (integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _)

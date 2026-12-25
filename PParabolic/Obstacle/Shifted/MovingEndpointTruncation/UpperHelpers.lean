@@ -228,7 +228,7 @@ private noncomputable def rn174bTimeRestrict_c19_upper_helpers {n : ℕ} {p : PP
     (d : PParabolic.ShiftedObstacleData n p) (u : d.X) (t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) : d.X := by
   let hmem : MemLp ((Set.Ioc (0 : ℝ) t.val).indicator (fun s : ℝ => u.1 s))
       p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-    (Lp.memLp u).indicator measurableSet_Ioc
+    (Lp.memLp u).indicator measurableSet_Ioc.nullMeasurableSet
   exact hmem.toLp ((Set.Ioc (0 : ℝ) t.val).indicator (fun s : ℝ => u.1 s))
 
 attribute [local irreducible] rn174bTimeRestrict_c19_upper_helpers
@@ -244,7 +244,7 @@ private theorem rn174bTimeRestrict_ae {n : ℕ} {p : PParabolic.Exponent}
       (Set.Ioc (0 : ℝ) t.val).indicator (fun s : ℝ => u.1 s) := by
   let hmem : MemLp ((Set.Ioc (0 : ℝ) t.val).indicator (fun s : ℝ => u.1 s))
       p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-    (Lp.memLp u).indicator measurableSet_Ioc
+    (Lp.memLp u).indicator measurableSet_Ioc.nullMeasurableSet
   unfold rn174bTimeRestrict_c19_upper_helpers
   exact hmem.coeFn_toLp
 
@@ -438,7 +438,8 @@ private theorem rn174b_neg_inclusion_source {n : ℕ} (p : PParabolic.Exponent)
     (fun t : ℝ => PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD ((-u).1 t)) =ᵐ[PParabolic.FunctionSpaces.timeMeasure T]
       fun t => -(PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (u.1 t)) := by
   have hnegMap : PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD T (-u) =
-      -PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD T u := map_neg _ _
+      -PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD T u :=
+    (PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD T).toLinearMap.toAddMonoidHom.map_neg u
   have hmapAE : (fun t : ℝ =>
       (PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD T (-u) : ℝ → PParabolic.FunctionSpaces.ValueLp D) t) =ᵐ[
         PParabolic.FunctionSpaces.timeMeasure T] fun t =>
@@ -1013,11 +1014,10 @@ private theorem rn174b_restrictedPairing {n : ℕ} {p : PParabolic.Exponent}
       apply setIntegral_congr_set
       filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ))
         (a := (0 : ℝ)) (b := t.val)] with r hr
-      apply propext
       change (r ∈ Set.Ioo (0 : ℝ) d.T ∧ r ∈ Set.Ioc 0 t.val) ↔
         r ∈ Set.Ioc 0 t.val
       have hio : r ∈ Set.Ioo (0 : ℝ) t.val ↔ r ∈ Set.Ioc 0 t.val :=
-        Iff.of_eq hr
+        hr
       constructor
       · exact And.right
       · intro h

@@ -63,8 +63,8 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_zeroTr
   let F := U.indicator f
   let G := U.indicator g
   let H := U.indicator h
-  have hFp : MemLp F p.q volume := (memLp_indicator_iff_restrict hU).mpr hf
-  have hGp : MemLp G p.q volume := (memLp_indicator_iff_restrict hU).mpr hg
+  have hFp : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr hf
+  have hGp : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr hg
   have hF1 : Integrable F volume := (integrable_indicator_iff hU).mpr
     hf1source
   have hH1 : Integrable H volume := (integrable_indicator_iff hU).mpr hh
@@ -152,14 +152,18 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_zeroTr
   have hS (k : ℕ) := PParabolic.Equation.Internal.finiteSpatialSectionProfile_full_error_le hD.measurableSet hba hcT
     (show p.q ≠ ∞ from ENNReal.ofReal_ne_top) (s k) (fun z => z.1.2)
     (fun i => PParabolic.FunctionSpaces.smoothSpatialGradient (v k i))
-    (fun i => (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (hv k i).1 (hv k i).2.1).1) (hvg0 k)
+    (fun i => (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (hv k i).1
+      (hv k i).2.1).aestronglyMeasurable) (hvg0 k)
     (fun i => (hv k i).2.2.2.2.2.2.1) (fun t => (Z t).1.2) hgv hZgv hZg0
+  have hdiffMeas (k : ℕ) : AEStronglyMeasurable (fun t => (s k t).1 - (Z t).1)
+      (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
+    (s k).stronglyMeasurable.aestronglyMeasurable.fst.sub hZp.aestronglyMeasurable
   simp_rw [PParabolic.Equation.Internal.finiteSpatialSectionProfile_real_eq] at hR hR1
   have hRlim : Tendsto (fun k => eLpNorm
       (fun z => PParabolic.Equation.Internal.finiteSpatialTimeProfile (A k) (v k) z-F z) p.q volume) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsp (fun _ => zero_le)
     intro k
-    exact (hR k).2.trans (eLpNorm_mono (fun t => norm_fst_le ((s k t).1-(Z t).1)))
+    exact (hR k).2.trans (eLpNorm_mono (hdiffMeas k).fst (fun t => norm_fst_le ((s k t).1-(Z t).1)))
   have hR1lim : Tendsto (fun k => eLpNorm
       (fun z => PParabolic.Equation.Internal.finiteSpatialTimeProfile (A k) (v k) z-F z) 1 volume) atTop (𝓝 0) := by
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hs1
@@ -174,11 +178,11 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_zeroTr
     intro k
     calc
       _ ≤ eLpNorm (fun z => PParabolic.Equation.Internal.finiteSpatialSectionProfile (A k) (fun i => PParabolic.FunctionSpaces.smoothSpatialGradient (v k i)) z-G z) p.q volume := by
-        apply eLpNorm_mono
+        apply eLpNorm_mono ((hSp k j).sub (hGp.eval_piLp j)).aestronglyMeasurable
         intro z
-        simpa only [PiLp.sub_apply,PParabolic.Equation.Internal.finiteSpatialSectionProfile_gradient_coord] using
+        simpa only [Pi.sub_apply, PiLp.sub_apply,PParabolic.Equation.Internal.finiteSpatialSectionProfile_gradient_coord] using
           PiLp.norm_apply_le (PParabolic.Equation.Internal.finiteSpatialSectionProfile (A k) (fun i => PParabolic.FunctionSpaces.smoothSpatialGradient (v k i)) z-G z) j
-      _ ≤ _ := (hS k).2.trans (eLpNorm_mono (fun t => norm_snd_le ((s k t).1-(Z t).1)))
+      _ ≤ _ := (hS k).2.trans (eLpNorm_mono (hdiffMeas k).snd (fun t => norm_snd_le ((s k t).1-(Z t).1)))
   obtain ⟨a',c',φ,hba',ha'c',hc'T,hφ,hφF,hφG,hφH,hφpos⟩ :=
     PParabolic.Regularity.Internal.exists_smooth_mixed_approximation_of_finite_spatial_selections p b T a c hba hac hcT
       hFp hGp hF1 hH1 hM hFM htimeF (fun k => {z // z ∈ (s k).range}) A v K
@@ -201,9 +205,9 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_zeroTr
     apply eLpNorm_congr_ae
     filter_upwards [he] with z hz
     rw [hz]
-  have hFeq : F =ᵐ[volume.restrict U] f := indicator_ae_eq_restrict hU
-  have hGeq : G =ᵐ[volume.restrict U] g := indicator_ae_eq_restrict hU
-  have hHeq : H =ᵐ[volume.restrict U] h := indicator_ae_eq_restrict hU
+  have hFeq : F =ᵐ[volume.restrict U] f := indicator_ae_eq_restrict hU.nullMeasurableSet
+  have hGeq : G =ᵐ[volume.restrict U] g := indicator_ae_eq_restrict hU.nullMeasurableSet
+  have hHeq : H =ᵐ[volume.restrict U] h := indicator_ae_eq_restrict hU.nullMeasurableSet
   exact ⟨a',c',φ,hba',ha'c',hc'T,hφ,restrict_limit hFeq hφF,
     fun j => restrict_limit (hGeq.fun_comp fun z => z j) (hφG j),restrict_limit hHeq hφH,hφpos⟩
 

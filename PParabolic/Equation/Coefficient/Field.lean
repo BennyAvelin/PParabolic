@@ -147,7 +147,7 @@ theorem memLp_flux {μ : Measure (Space n × ℝ)} (hμ : μ ≤ volume)
     MemLp (fun z => A z (G z)) p.dual.q μ := by
   rw [Exponent.dual_q]
   apply ((Equation.Internal.memLp_pFlux p hG).const_smul Λ).mono
-    (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.1)
+    (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.aestronglyMeasurable)
   filter_upwards [ae_mono hμ hA.growth] with z hz
   simpa only [Pi.smul_apply, norm_smul, Real.norm_eq_abs, abs_of_pos hA.Λ_pos,
     Equation.Internal.norm_pFlux] using hz (G z)

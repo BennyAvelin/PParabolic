@@ -124,7 +124,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.capped_pr
         rw [PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.backwardTimeAverage_eq_reflected]
         simp [fr]
       rw [hpoint]
-      exact eLpNorm_comp_measurePreserving (hd j).1 hρ
+      exact eLpNorm_comp_measurePreserving (hd j).aestronglyMeasurable hρ
     have hfull : Tendsto (fun j => eLpNorm (fun z => B j f z-ext f z)
         p.q μfull) atTop (𝓝 0) := by simpa only [heq] using hforward
     have hrestricted (j : ℕ) :
@@ -156,7 +156,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.capped_pr
       (fun z => PParabolic.HilbertVec.ofVec (fun i => B j (fun y => G y i) z)-G z) p.q μ)
       atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun j => ((hgradMem j).sub hE.gradient_memLp).1)
+      (fun j => ((hgradMem j).sub hE.gradient_memLp).aestronglyMeasurable)
     intro i
     exact hgradCoord i
   have hηmeas : AEStronglyMeasurable (fun z : PParabolic.Space n × ℝ => η z.2) μ :=
@@ -180,7 +180,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.capped_pr
       exact (PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.memLp_spatial_backwardTimeAverage μx p
         (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension_memLp H hHmem) (hs j)).mono_measure hμ
     have hsm : AEStronglyMeasurable (Hs j) μ :=
-      (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hBmem.1
+      (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hBmem.aestronglyMeasurable
     apply MemLp.of_bound hsm k
     filter_upwards [] with z
     change ‖min k (max (B j H z) 0)‖ ≤ k
@@ -193,6 +193,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.capped_pr
   have hHsConv : Tendsto (fun j => eLpNorm (fun z => Hs j z-H z) p.q μ)
       atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hval (C := 1)
+      (hf := fun j => ((hHs j).sub hHmem).aestronglyMeasurable)
     intro j
     filter_upwards [hHcap] with z hz
     have hLip := (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).dist_le_mul
@@ -242,34 +243,32 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.capped_pr
     simpa only [Gs] using hgradMem j
   have hGconv : Tendsto (fun j => eLpNorm (fun z => Gs j z-G z) p.q μ)
       atTop (𝓝 0) := by simpa only [Gs] using hgrad
-  have hVmem (j : ℕ) : MemLp (fun z => η z.2*Hs j z) p.q μ := by
-    have hh := (hHs j).smul (p := ∞) (q := p.q) (r := p.q) hηmem
-    change MemLp (fun z => η z.2*Hs j z) p.q μ at hh
-    exact hh
-  have hVlim : MemLp (fun z => η z.2*H z) p.q μ := by
-    have hh := hHmem.smul (p := ∞) (q := p.q) (r := p.q) hηmem
-    change MemLp (fun z => η z.2*H z) p.q μ at hh
-    exact hh
+  have hVmem (j : ℕ) : MemLp (fun z => η z.2*Hs j z) p.q μ :=
+    hηmem.fun_mul (hHs j)
+  have hVlim : MemLp (fun z => η z.2*H z) p.q μ :=
+    hηmem.fun_mul hHmem
   have hVconv : Tendsto (fun j => eLpNorm
       (fun z => η z.2*Hs j z-η z.2*H z) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hHsConv (C := 1)
+      (hf := fun j => ((hVmem j).sub hVlim).aestronglyMeasurable)
     intro j
     filter_upwards [] with z
     have hmul : η z.2*Hs j z-η z.2*H z = η z.2*(Hs j z-H z) := by ring
-    rw [hmul,norm_mul,Real.norm_eq_abs]
+    rw [Pi.sub_apply, hmul, norm_mul, Real.norm_eq_abs]
     simpa only [NNReal.coe_one,one_mul] using
       (mul_le_mul_of_nonneg_right (abs_le.mpr ⟨by linarith [(hη01 z.2).1],
         (hη01 z.2).2⟩) (norm_nonneg (Hs j z-H z)))
   have hWmem (j : ℕ) : MemLp (fun z => η z.2 • Gs j z) p.q μ :=
-    (hGshs j).smul (p := ∞) (q := p.q) (r := p.q) hηmem
-  have hWlim : MemLp (fun z => η z.2 • G z) p.q μ := hE.gradient_memLp.smul (p := ∞) (q := p.q) (r := p.q) hηmem
+    hηmem.smul (hGshs j)
+  have hWlim : MemLp (fun z => η z.2 • G z) p.q μ := hηmem.smul hE.gradient_memLp
   have hWconv : Tendsto (fun j => eLpNorm
       (fun z => η z.2 • Gs j z-η z.2 • G z) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hGconv (C := 1)
+      (hf := fun j => ((hWmem j).sub hWlim).aestronglyMeasurable)
     intro j
     filter_upwards [] with z
     have hsmul : η z.2 • Gs j z-η z.2 • G z = η z.2 • (Gs j z-G z) := by rw [smul_sub]
-    rw [hsmul,norm_smul,Real.norm_eq_abs]
+    rw [Pi.sub_apply, hsmul, norm_smul, Real.norm_eq_abs]
     simpa only [NNReal.coe_one,one_mul] using
       (mul_le_mul_of_nonneg_right (abs_le.mpr ⟨by linarith [(hη01 z.2).1],
         (hη01 z.2).2⟩) (norm_nonneg (Gs j z-G z)))

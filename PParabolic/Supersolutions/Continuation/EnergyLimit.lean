@@ -308,8 +308,8 @@ theorem exists_energy_gradient_of_ordered_limit {n : ℕ}
       (∫⁻ z, ‖H z‖ₑ ^ p.val ∂volume.restrict Q) < ⊤ :=
     lt_of_le_of_lt hPowerBudget he
   have hHmem : MemLp H p.q (volume.restrict Q) := by
-    refine ⟨hHmeas, ?_⟩
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne,
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hHmeas,
       p.q_toReal, one_div]
     exact ENNReal.rpow_lt_top_of_nonneg (inv_nonneg.mpr p.pos.le) hPowerFinite.ne
 

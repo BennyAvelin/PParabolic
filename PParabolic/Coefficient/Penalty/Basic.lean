@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 public import PParabolic.Coefficient.Penalty.Definitions
 import PParabolic.Equation.Weak.Testing.TestDerivatives
@@ -286,7 +287,7 @@ private theorem bounded_riesz_pairing_limit {n : ℕ} (hn : 2 ≤ n) (p : Expone
       ∃ C : ℝ, ∀ i, MemLp (G i) p.q (volume.restrict K) ∧ lpNorm (G i) p.q (volume.restrict K) ≤ C := by
     obtain ⟨C,hC,hb⟩ := hG K hK hKU
     refine ⟨C, fun i => ⟨(hb i).1, ?_⟩⟩
-    rw [← toReal_eLpNorm (hb i).1.1]
+    rw [← toReal_eLpNorm]
     exact ENNReal.toReal_le_of_le_ofReal hC (hb i).2
   have hAe := ae_mono (Measure.restrict_le_self (s := U))
     ((IsPStructure.continuous (p := p) (ν := ν) (Λ := Λ) (𝒜 := A)).and
@@ -333,7 +334,7 @@ private theorem bounded_riesz_pairing_limit {n : ℕ} (hn : 2 ≤ n) (p : Expone
     let L : Internal.RieszVectorField n := fun z => A z (H z)
     obtain ⟨C, _, hC, _, hFm⟩ := hF K hK hKU
     have hfm : TendstoInMeasure m F atTop L := by
-      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.1).mpr
+      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.aestronglyMeasurable).mpr
       intro σ hσ
       obtain ⟨τ, hτ, hlimG⟩ := ((hlocal K hK hKU).2.2.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
       refine ⟨τ, hτ, ?_⟩
@@ -995,7 +996,7 @@ private theorem showalter_zero_dimensional_existence (p : Exponent) (ν Λ : ℝ
       (φ.property.1.of_le (by simp)).comp (contDiff_const.prodMk contDiff_id)
     have hder (t : ℝ) : deriv φ₀ t = testTimeDerivative φ.val (0, t) :=
       ((φ.property.1.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt t
-        ((hasDerivAt_const t (0 : Space 0)).prodMk (hasDerivAt_id t))).deriv
+        (HasDerivAt.prodMk (hasDerivAt_const t (0 : Space 0)) (hasDerivAt_id t))).deriv
     have hφb : φ₀ b = 0 := by
       change φ.val (0, b) = 0
       apply image_eq_zero_of_notMem_tsupport
@@ -1968,7 +1969,7 @@ private theorem bounded_slab_mixed_profile {n : ℕ} (p : Exponent)
   have hPu := (ae_timeMeasure_iff (b := b) (T := T)).mpr hYu
   have hP₂ : MemLp P 2 m := (memLp_timeMeasure_iff (b := b) (T := T)).mpr hY
   have hP : MemLp P ∞ m := by
-    refine MemLp.of_bound hP₂.1 ((μ univ ^ (2 : ℝ)⁻¹ * ENNReal.ofReal M).toReal) ?_
+    refine MemLp.of_bound hP₂.aestronglyMeasurable ((μ univ ^ (2 : ℝ)⁻¹ * ENNReal.ofReal M).toReal) ?_
     filter_upwards [hPu, (ae_timeMeasure_iff (b := b) (T := T)).mpr (ae_spatial_sections hbound)]
       with t htu htbound
     rw [Lp.norm_def]
@@ -1977,7 +1978,7 @@ private theorem bounded_slab_mixed_profile {n : ℕ} (p : Exponent)
       filter_upwards [htu, htbound] with x hx hxb
       change P t x = u (x,t.val) at hx
       simpa only [hx, Real.norm_eq_abs] using hxb
-    simpa only [ENNReal.toReal_ofNat] using eLpNorm_le_of_ae_bound (p := 2) hsec
+    simpa only [ENNReal.toReal_ofNat] using eLpNorm_le_of_ae_bound (p := 2) (Lp.aestronglyMeasurable (P t)) hsec
   obtain ⟨Z, hZ, hinc, _⟩ := mixed_profile_of_bounded_slices p D htrace P hP
     (hPu.mono fun _ ht => ht.symm)
   refine ⟨Z, hZ, MemLp.ae_eq (Filter.EventuallyEq.symm hinc) hP, ?_⟩
@@ -3384,12 +3385,11 @@ private theorem penalty_ray_zero_lateral {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
   have hprod : μ.prod m = volume.restrict (continuation D b) := Measure.prod_restrict _ _
   let F (t : ℝ) := (V t).val.snd
   have hF : MemLp F p.q m := by
-    have hcont : Continuous fun z : SobolevZero p D.isOpen => z.val.snd :=
-      (WithLp.continuous_snd p.q _ _).comp continuous_subtype_val
     have hGp : MemLp G p.q (μ.prod m) := hprod.symm ▸ hG
     have he := Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
       hGp.aestronglyMeasurable F (hVa.mono fun _ ht => ht.2)
-    exact ⟨hcont.comp_aestronglyMeasurable hVm, he ▸ hGp.2⟩
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, ← he]
+    exact hGp.eLpNorm_lt_top
   let : NeZero n := ⟨by omega⟩
   obtain ⟨C, _, hnorm⟩ := ZeroTraceClass.exists_graph_gradient_bound p D.isOpen D.isBounded
   exact ⟨V, hF.of_le_mul hVm (Eventually.of_forall fun t => hnorm (V t)), hVa⟩
@@ -4003,6 +4003,7 @@ private theorem penalty_profile_norm_bound {n : ℕ} (p : Exponent) (D : Referen
     (hGint : IntegrableOn (fun z => ‖G z‖ ^ p.val) (continuation D b))
     (henergy : gradientEnergy p (continuation D b) G ≤ C)
     (w : ℝ → SobolevZero p D.isOpen)
+    (hw : AEStronglyMeasurable w (volume.restrict (Ioi b)))
     (hrep : ∀ᵐ t ∂volume.restrict (Ioi b),
       ((w t).val.snd : Space n → HilbertVec n) =ᵐ[spatialMeasure D.carrier] fun x => G (x,t))
     (hP : ∀ v : SobolevZero p D.isOpen, ‖v‖ ≤ P * ‖v.val.snd‖) :
@@ -4024,7 +4025,7 @@ private theorem penalty_profile_norm_bound {n : ℕ} (p : Exponent) (D : Referen
       (inv_nonneg.mpr p.pos.le))
   calc
     eLpNorm w p.q m ≤ ENNReal.ofReal P * eLpNorm F p.q m := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul hw _ p.q
       exact Eventually.of_forall fun t => hP (w t)
     _ = ENNReal.ofReal P * eLpNorm G p.q μ := by rw [hF]
     _ ≤ _ := mul_le_mul_right hbound (ENNReal.ofReal P)
@@ -4085,7 +4086,7 @@ private theorem penalty_ordered_limit_profile_local {n : ℕ} (hn : 2 ≤ n) (p 
   have hK : K < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
   have hwnorm (j : ℕ) : eLpNorm (w j) p.q (volume.restrict (Ioi b)) ≤ K :=
     penalty_profile_norm_bound p D b C P (G j) (hGmeas j)
-      (hGint j) (henergy j) (w j) ((hrep j).mono fun _ ht => ht.2) hP
+      (hGint j) (henergy j) (w j) (hw j).aestronglyMeasurable ((hrep j).mono fun _ ht => ht.2) hP
   have hfinite (j : ℕ) (T : ℝ) :
       eLpNorm (w j) p.q (volume.restrict (Ioo b T)) ≤ K :=
     (eLpNorm_mono_measure (w j)

@@ -219,7 +219,7 @@ private theorem rn106_memLp_zeroExtend {X : Type*} [NormedAddCommGroup X]
     · rw [indicator_of_notMem ht, PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend,
         dif_neg ht]
   rw [← hzero]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hrest
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hrest
 
 private theorem rn106_local_compact_translation_limits
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]

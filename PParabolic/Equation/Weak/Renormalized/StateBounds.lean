@@ -102,7 +102,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.averag
     (hh : 0 < h) (had : a ≤ d) (hehc : e+h ≤ c) :
     ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D d e, PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.averagedValue h a c V y ∈ Icc m M := by
   have havg := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.averaged_hasEnergyOn hb hE hh d e
-  apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.ae_prod_mem_Icc_of_fibers havg.value_memLp.1
+  apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.ae_prod_mem_Icc_of_fibers havg.value_memLp.aestronglyMeasurable
   filter_upwards [PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.averagedValue_range_on_fibers hb hE hr] with x hx
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
   exact hx h t hh (had.trans_lt ht.1)

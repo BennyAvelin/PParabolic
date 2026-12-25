@@ -89,7 +89,7 @@ private theorem difference_cap_test {n : ℕ} {p : Exponent} {D : Set (Space n)}
   have hμ : μ ≤ μ₀ := Measure.prod_mono le_rfl Measure.restrict_le_self
   have hf₀ : MemLp f₀ p.dual.q μ₀ := by
     rw [show f₀ = (univ ×ˢ Ioo a b).indicator F from rfl,
-      memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo),
+      memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet,
       show μ₀ = (volume.restrict D).prod volume from rfl,
       ← Measure.prod_restrict, Measure.restrict_univ]
     exact hF
@@ -346,7 +346,7 @@ private theorem continuous_local_order {n : ℕ} {p : Exponent} {ν Λ : ℝ}
       (IsFiniteMeasure ((volume.restrict V).prod (volume.restrict (Ioo a T))))
     obtain ⟨B, hB⟩ := hC.bddAbove_image (huc.sub hvc).norm
     have hw₂ : MemLp (-w) 2 μ := by
-      apply MemLp.of_bound hw.value_memLp.neg.1 B
+      apply MemLp.of_bound hw.value_memLp.neg.aestronglyMeasurable B
       rw [cylinder_measure_eq]
       filter_upwards [ae_restrict_mem (hV.measurableSet.prod measurableSet_Ioo)] with y hy
       rw [Pi.neg_apply, norm_neg]
@@ -814,13 +814,13 @@ private theorem compact_correction_energy {n : ℕ} {p : Exponent}
   have hQ : MeasurableSet Q := hE.measurableSet.prod measurableSet_Ioo
   have hfm : MemLp f p.q volume := by
     have hl := h.value_memLp
-    rw [cylinder_measure_eq, ← memLp_indicator_iff_restrict hQ] at hl
+    rw [cylinder_measure_eq, ← memLp_indicator_iff_restrict hQ.nullMeasurableSet] at hl
     rwa [indicator_eq_self.mpr (hf.trans hKQ)] at hl
   have hGm : MemLp G p.q volume := by
     have hl := h.gradient_memLp
-    rw [cylinder_measure_eq, ← memLp_indicator_iff_restrict hQ] at hl
+    rw [cylinder_measure_eq, ← memLp_indicator_iff_restrict hQ.nullMeasurableSet] at hl
     rwa [indicator_eq_self.mpr (hG.trans hKQ)] at hl
-  refine ⟨hfm.1.mono_measure Measure.restrict_le_self, hGm.1.mono_measure Measure.restrict_le_self, ?_⟩
+  refine ⟨hfm.aestronglyMeasurable.mono_measure Measure.restrict_le_self, hGm.aestronglyMeasurable.mono_measure Measure.restrict_le_self, ?_⟩
   intro D hD hcD a b hab hDU
   have hm : cylinderMeasure D a b ≤ volume := by
     rw [cylinder_measure_eq]
@@ -3816,7 +3816,7 @@ private noncomputable def relevantCells {n : ℕ}
     closure (dyadicCellDomain B k i) ∩
       closure (PParabolic.Analysis.Comparison.spatialBox B.innerLo B.innerHi) ≠ ∅
 
-private def cellSlab {n : ℕ}
+private noncomputable def cellSlab {n : ℕ}
     {U : Set (PParabolic.Space n × ℝ)} {v : PParabolic.Space n × ℝ → ℝ}
     {z : PParabolic.Space n × ℝ} (B : LocalBoxFrame U v z)
     (k : ℕ) (i : PParabolic.Analysis.DyadicCellIndex n k) :
@@ -3824,7 +3824,7 @@ private def cellSlab {n : ℕ}
   PParabolic.spaceTimeCylinder (dyadicCellDomain B k i)
     B.innerBottomTime B.innerTopTime
 
-private def selectedCellUnion {n : ℕ}
+private noncomputable def selectedCellUnion {n : ℕ}
     {U : Set (PParabolic.Space n × ℝ)} {v : PParabolic.Space n × ℝ → ℝ}
     {z : PParabolic.Space n × ℝ} (B : LocalBoxFrame U v z)
     (k : ℕ) : Set (PParabolic.Space n × ℝ) :=
@@ -4198,7 +4198,7 @@ private theorem integral_rate_tendstoInMeasure {n : ℕ}
       simp
     rw [heq]
     exact hLp
-  exact tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hAES aestronglyMeasurable_const hLp'
+  exact tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hLp'
 
 /-- A strict negative trace puts the positive part of every available
 spatial slice in the zero-trace space on the cell. -/
@@ -4288,11 +4288,11 @@ private theorem kks_affine_cell_rate {n : ℕ} (p : Exponent)
       FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart hrLp 0
   have hg : MemLp H p.q m := hE.gradient_memLp
   have hlevel : NullMeasurableSet {z | 0 < r z} m :=
-    nullMeasurableSet_lt aemeasurable_const hE.value_memLp.1.aemeasurable
+    nullMeasurableSet_lt aemeasurable_const hE.value_memLp.aestronglyMeasurable.aemeasurable
   have hgpos : MemLp Hpos p.q m := by
     refine hg.mono ?_ (Eventually.of_forall fun z => ?_)
     · have hmeas : AEStronglyMeasurable ({z | 0 < r z}.indicator H) m :=
-        hg.1.indicator₀ hlevel
+        hg.aestronglyMeasurable.indicator₀ hlevel
       exact hmeas
     · by_cases hz : 0 < r z <;> simp [Hpos, hz]
   have hIf := hf.integrable_norm_rpow p.q_ne_zero ENNReal.ofReal_ne_top
@@ -4460,10 +4460,10 @@ private theorem kks_dyadic_cutoff_convergence {n : ℕ} (hn : 1 ≤ n) (p : Expo
   have hgB (k : ℕ) : eLpNorm (g k) p.q m ≤ ENNReal.ofReal D := by
     calc
       _ ≤ eLpNorm H p.q m + eLpNorm (G k) p.q m :=
-        eLpNorm_sub_le hHm.1 (hGm k).1.1 p.q_one_lt.le
+        eLpNorm_sub_le p.q_one_lt.le
       _ ≤ ENNReal.ofReal D := by
         dsimp only [D]
-        rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hL, ENNReal.ofReal_toReal hHm.2.ne]
+        rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hL, ENNReal.ofReal_toReal hHm.eLpNorm_ne_top]
         exact add_le_add_right (hGm k).2 _
   have hpower (k : ℕ) :
       Integrable (fun y => ‖g k y‖ ^ p.val) m ∧

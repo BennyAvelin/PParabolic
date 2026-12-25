@@ -81,7 +81,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_cutoff_mul_sub
     {f : α → X} (hf : MemLp f q μ) :
     Tendsto (fun k => eLpNorm (fun x => χ k x • f x-f x) q μ) atTop (𝓝 0) := by
   apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-    hq0 hqtop (fun k => (hχ k).smul hf.1) hf hf
+    hq0 hqtop (fun k => (hχ k).smul hf.aestronglyMeasurable) hf hf
   · intro k
     exact Eventually.of_forall fun x => by
       change ‖χ k x • f x‖ ≤ ‖f x‖

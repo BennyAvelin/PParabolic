@@ -180,7 +180,9 @@ private theorem source_height_q_data {n : ℕ}
       eLpNorm (fun t => (wq t).val.fst) p.q ν :=
     PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
       hqMeasProd (fun t => (wq t).val.fst) hqSections
-  have hqMemProd : MemLp q p.q (μx.prod ν) := ⟨hqMeasProd, hqNorm ▸ hWv.2⟩
+  have hqMemProd : MemLp q p.q (μx.prod ν) := by
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, hqNorm]
+    exact hWv.eLpNorm_lt_top
   have hqMem : MemLp q p.q (volume.restrict U) := by
     rw [← hUprod]
     exact hqMemProd
@@ -278,7 +280,7 @@ private theorem source_height_r_tendsto_zero {n : ℕ}
     · exact Eventually.of_forall fun _ => bot_le
     · filter_upwards [self_mem_nhdsWithin] with τ hτ
       exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ h2p
-        ((hfmem τ hτ).1)
+        (hfmem τ hτ).aestronglyMeasurable
   have hdiff2Real : Tendsto (fun τ : ℝ =>
       (eLpNorm (PParabolic.FunctionSpaces.Evolution.forwardExponentialAverage τ q - q) 2 μQ).toReal) l (𝓝 0) := by
     exact (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp hdiff2
@@ -434,10 +436,7 @@ private theorem source_height_w_tendsto {n : ℕ}
             abel
         _ ≤ eLpNorm (fun z => lambda • HOne τ z) p.q μ +
               eLpNorm (HLambda τ) p.q μ := by
-            exact eLpNorm_sub_le
-              (((hAOne τ hτ).sub hJOne).const_smul lambda).aestronglyMeasurable
-              ((hALambda τ hτ).sub hJLambda).aestronglyMeasurable
-              p.q_one_lt.le
+            exact eLpNorm_sub_le p.q_one_lt.le
         _ ≤ ‖lambda‖ₑ * eLpNorm (HOne τ) p.q μ +
               eLpNorm (HLambda τ) p.q μ := by
             exact add_le_add (eLpNorm_const_smul_le (c := lambda)
@@ -578,14 +577,14 @@ private theorem source_height_fixed_cutoff_nonneg {n N : ℕ}
   have hW0 : MemLp W₀ p.q (volume.restrict U) := by
     exact (hJOne.const_smul lambda).sub hJLambda
   have hV₀ : MemLp V₀ p.q (volume.restrict U) := by
-    exact hW0.smul hthetaTop
+    exact hthetaTop.smul hW0
   have hVmem (τ : ℝ) (hτ : 0 < τ) : MemLp (Vτ τ) p.q
       (volume.restrict U) := by
     rw [hUset]
     change MemLp ((fun z : Space n × ℝ => θ z.2) •
       regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda) p.q
       (volume.restrict (D ×ˢ Ioi d.bottom))
-    exact (hWdata.1 τ hτ).smul hthetaTop'
+    exact hthetaTop'.smul (hWdata.1 τ hτ)
   have hWlimit : Tendsto (fun τ : ℝ => eLpNorm
       (regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda - W₀) p.q
       (volume.restrict U)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
@@ -602,7 +601,7 @@ private theorem source_height_fixed_cutoff_nonneg {n N : ℕ}
         (volume.restrict U)) (𝓝[>] (0 : ℝ)) (𝓝 0) := hWlimit
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper
     · exact Eventually.of_forall fun _ => bot_le
-    · filter_upwards [] with τ
+    · filter_upwards [self_mem_nhdsWithin] with τ hτ
       calc
         eLpNorm (Vτ τ - V₀) p.q (volume.restrict U) =
             eLpNorm (fun z => θ z.2 •
@@ -613,9 +612,14 @@ private theorem source_height_fixed_cutoff_nonneg {n N : ℕ}
           simp [Vτ, V₀, smul_sub]
         _ ≤ eLpNorm (regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda - W₀)
             p.q (volume.restrict U) := by
+          have hWmem : MemLp (regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda)
+              p.q (volume.restrict U) := by
+            rw [hUset]
+            exact hWdata.1 τ hτ
           apply eLpNorm_mono_ae
+            (hthetaTop.aestronglyMeasurable.smul (hWmem.sub hW0).aestronglyMeasurable)
           filter_upwards [] with z
-          rw [norm_smul]
+          simp only [Pi.smul_apply', Pi.sub_apply, norm_smul]
           calc
             ‖θ z.2‖ * ‖regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda z - W₀ z‖ ≤
                 1 * ‖regularizedGradientDifference p d lambda τ hlambda.1 JOne JLambda z - W₀ z‖ :=

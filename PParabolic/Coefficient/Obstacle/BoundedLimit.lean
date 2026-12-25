@@ -110,17 +110,16 @@ theorem gradient_cauchy_of_band {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     filter_upwards [heq, ae_mono hkm hlim] with z hz h
     simpa only [← hz.1, ← hz.2] using h
   obtain ⟨B, hB, hBm, hunif⟩ := tendstoUniformlyOn_of_ae_tendsto'
-    (fun i => (hum i).stronglyMeasurable_mk) hvm.stronglyMeasurable_mk hlim'
-    (ENNReal.ofReal_pos.mp hr)
+    (fun i => (hum i).stronglyMeasurable_mk.aestronglyMeasurable) hlim' hr
   let S := K ∩ Bᶜ
   have hS : MeasurableSet S := hK.measurableSet.inter hB.compl
   let H (i : ℕ) := S.indicator (G i)
   have hH (L : Set (Point n)) (hL : IsCompact L) (hLU : L ⊆ U) :
       ∃ C : ℝ, ∀ i, MemLp (H i) p.q (volume.restrict L) ∧ lpNorm (H i) p.q (volume.restrict L) ≤ C := by
     obtain ⟨C, hC, h⟩ := hG L hL hLU
-    refine ⟨C, fun i => ⟨(h i).1.indicator hS, ?_⟩⟩
-    rw [← toReal_eLpNorm ((h i).1.indicator hS).1]
-    exact ENNReal.toReal_le_of_le_ofReal hC ((eLpNorm_indicator_le _).trans (h i).2)
+    refine ⟨C, fun i => ⟨(h i).1.indicator hS.nullMeasurableSet, ?_⟩⟩
+    rw [← toReal_eLpNorm]
+    exact ENNReal.toReal_le_of_le_ofReal hC ((eLpNorm_indicator_le _ hS.nullMeasurableSet).trans (h i).2)
   have hfield := (IsPStructure.continuous (p := p) (ν := ν) (Λ := Λ) (𝒜 := A)).and
     (IsPStructure.strictMono (p := p) (ν := ν) (Λ := Λ) (𝒜 := A))
   have hd : ∀ L : Set (Point n), IsCompact L → L ⊆ U →
@@ -290,7 +289,7 @@ theorem bounded_weak_supersolution_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     let L : VectorField n := fun z => A z (H z)
     obtain ⟨C, _, hC, _, hFm⟩ := hF K hK hKU
     have hfm : TendstoInMeasure m F atTop L := by
-      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.1).mpr
+      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.aestronglyMeasurable).mpr
       intro σ hσ
       obtain ⟨τ, hτ, hlimG⟩ := ((hlocal K hK hKU).2.2.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
       refine ⟨τ, hτ, ?_⟩

@@ -230,7 +230,7 @@ private theorem reaction_work_collar
   let c (k : Fin N) : ℝ := ∫ x, f k x (u k.succ x)*u k.succ x ∂PParabolic.FunctionSpaces.spatialMeasure D
   have hcoeff (k : Fin N) : |c k| ≤ |M| * Real.sqrt ((PParabolic.FunctionSpaces.spatialMeasure D).real univ) * Kbound := by
     have hu := (Lp.memLp (u k.succ)).integrable (by norm_num : (1:ℝ≥0∞)≤2)
-    have hi := (PParabolic.Equation.IsBoundedNonincreasingReaction.Internal.integrable_mul_value (hf := (hf k)) (Lp.memLp (u k.succ)).1 (Lp.memLp (u k.succ)))
+    have hi := (PParabolic.Equation.IsBoundedNonincreasingReaction.Internal.integrable_mul_value (hf := (hf k)) (Lp.aestronglyMeasurable (u k.succ)) (Lp.memLp (u k.succ)))
     have hL := PParabolic.Equation.Internal.integral_abs_le_measure_rpow_mul_norm_toLp (Lp.memLp (u k.succ))
     rw [Lp.toLp_coeFn] at hL
     change (∫ x, |u k.succ x| ∂PParabolic.FunctionSpaces.spatialMeasure D) ≤
@@ -321,8 +321,8 @@ private theorem l2_product_set_limit {α : Type*} [MeasurableSpace α] {μ : Mea
     (hglim : Tendsto (fun j => (hg j).toLp (g j)) atTop (𝓝 (hG.toLp G)))
     (s : Set α) :
     Tendsto (fun j => ∫ x in s, f j x*g j x ∂μ) atTop (𝓝 (∫ x in s, F x*G x ∂μ)) := by
-  have hfg (j : ℕ) : MemLp (fun x => f j x*g j x) 1 μ := (hg j).mul' (hf j)
-  have hFG : MemLp (fun x => F x*G x) 1 μ := hG.mul' hF
+  have hfg (j : ℕ) : MemLp (fun x => f j x*g j x) 1 μ := (hf j).mul' (hg j)
+  have hFG : MemLp (fun x => F x*G x) 1 μ := hF.mul' hG
   let B := (ContinuousLinearMap.mul ℝ ℝ).holderL μ 2 2 1
   have hprod : Tendsto (fun j => B ((hf j).toLp (f j)) ((hg j).toLp (g j))) atTop
       (𝓝 (B (hF.toLp F) (hG.toLp G))) :=
@@ -346,7 +346,7 @@ private theorem l2_product_set_limit {α : Type*} [MeasurableSpace α] {μ : Mea
   have hnorm := (Lp.tendsto_Lp_iff_tendsto_eLpNorm''
     (fun j x => f j x*g j x) hfg
       (fun x => F x*G x) hFG).mp hprod
-  exact tendsto_setIntegral_of_L1' _ (hF.1.mul hG.1)
+  exact tendsto_setIntegral_of_L1' _
     (Eventually.of_forall fun j => (hf j).integrable_mul (hg j)) hnorm s
 
 private theorem energy_limsup_of_upper {e a r v c : ℕ → ℝ} {A R V : ℝ}
@@ -509,7 +509,14 @@ private theorem shortened_energy_upper
   have hshort : (∫ τ, V τ ∂PParabolic.FunctionSpaces.Evolution.timeSliceMeasure (PParabolic.FunctionSpaces.Evolution.initialTime hbt) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)) ≤
       ∫ τ, V τ ∂PParabolic.FunctionSpaces.Evolution.timeSliceMeasure (PParabolic.FunctionSpaces.Evolution.initialTime hbt) e := by
     apply setIntegral_mono_set hV.integrableOn (Eventually.of_forall fun τ => by
-      exact Real.rpow_nonneg (norm_nonneg _) _) (Eventually.of_forall fun τ hτ => ⟨hτ.1,hτ.2.trans ht⟩)
+      exact Real.rpow_nonneg (norm_nonneg _) _) ?_
+    exact Eventually.of_forall (fun τ => by
+      change τ ∈ PParabolic.FunctionSpaces.Internal.Evolution.timeSlice
+          (PParabolic.FunctionSpaces.Evolution.initialTime hbt) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) →
+        τ ∈ PParabolic.FunctionSpaces.Internal.Evolution.timeSlice
+          (PParabolic.FunctionSpaces.Evolution.initialTime hbt) e
+      intro hτ
+      exact ⟨hτ.1, hτ.2.trans ht⟩)
   have htelescope := finite_energy_prefix hp (PParabolic.FunctionSpaces.Internal.Evolution.uniformStep b T N) (PParabolic.FunctionSpaces.Internal.Evolution.uniformStep_pos hbt hN)
     u w f huw heq k
   have hprefixV := integral_step_prefix hbt hN (fun i => ‖w i‖^p.val) k

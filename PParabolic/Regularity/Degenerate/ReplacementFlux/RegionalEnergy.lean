@@ -53,7 +53,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_regional_power_en
   obtain ⟨C,hC,H⟩ := PParabolic.Regularity.Internal.Necessity.exists_full_time_power_energy_constant p
   refine ⟨C,hC,?_⟩
   intro n hn D B ho hD hB hBD hp b T hbt P z d hE heq M hM hr beta eps gamma hb hb1 heps hg chi hchi hc hs h01 V G hraw hsections K A1 A2 hK hgrad hi1 hi2 ha1 ha2
-  have hv := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).1
+  have hv := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).aestronglyMeasurable
   have hvr : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T, 0 ≤ V (y.1,y.2.val) ∧ V (y.1,y.2.val) ≤ M := by
     have hsr : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ V (x,t.val) ∧ V (x,t.val) ≤ M := by
       filter_upwards [hsections,hr] with t ht hrt

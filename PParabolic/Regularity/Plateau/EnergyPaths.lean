@@ -116,7 +116,7 @@ private theorem raw_scalar_energy_residual_nonneg
         ((ψ t).gradientLp x) ∂PParabolic.FunctionSpaces.spatialMeasure D := by
   let g := fun t => (z t).val.snd
   have hg : MemLp g p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) :=
-    hz.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hz.1)
+    hz.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hz.aestronglyMeasurable)
       (Eventually.of_forall (fun t => WithLp.norm_snd_le _ (z t).val))
   let K := PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)
   let F := fun t => K (PParabolic.Equation.Internal.pFluxLp p (g t))
@@ -137,7 +137,7 @@ private theorem raw_scalar_energy_residual_nonneg
   have hnonneg : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, 0 ≤ f t := by
     apply ae_nonneg_of_forall_setIntegral_nonneg hi
     intro E hEmeas _hEfinite
-    have hψE := hψ.indicator hEmeas
+    have hψE := hψ.indicator hEmeas.nullMeasurableSet
     have hposE : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
         0 ≤ (E.indicator ψ t).scalarLp x := by
       filter_upwards [hpos] with t ht
@@ -682,7 +682,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.fullEnergyWitness_rest
       (fun t => d (PParabolic.Regularity.Internal.LocalEnergy.Singular.massRestartTime hba t)) := by
   exact ⟨PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_massRestartTime hba h.1,
     PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_massRestartTime hba h.2.1,
-    (PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime hba).ae h.2.2.1,
+    QuasiMeasurePreserving.ae
+      (PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime hba) h.2.2.1,
     PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_restart_distributional_derivative
       (h.2.1.integrable p.dual.q_one_lt.le) h.2.2.2 hba⟩
 
@@ -698,7 +699,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.fullEnergyWitness_rest
       (fun t => d (PParabolic.Existence.Evolution.horizonTimeInclusion hcT t)) := by
   exact ⟨PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT h.1,
     PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT h.2.1,
-    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT).ae h.2.2.1,
+    QuasiMeasurePreserving.ae
+      (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT) h.2.2.1,
     PParabolic.FunctionSpaces.Internal.Evolution.HasDistributionalTimeDerivative.restrictHorizon
       (h.2.1.integrable p.dual.q_one_lt.le) h.2.2.2 hcT⟩
 
@@ -728,8 +730,10 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.localSourceEnergyPaths
   refine ⟨PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.spatialRestrictPath hED P',
     (fun t => PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.Comparison.restrictSobolev p ho hoE hED (z' t)),
     (fun t => PParabolic.Regularity.Internal.LocalEnergy.Singular.Comparison.restrictDual hED (d' t)),PParabolic.Regularity.Internal.LocalEnergy.fullEnergyWitness_spatial_restrict he hED,?_⟩
-  have hs := (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT).ae
-    ((PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime hba).ae hshare)
+  have hs := QuasiMeasurePreserving.ae
+    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT)
+    (QuasiMeasurePreserving.ae
+      (PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_massRestartTime hba) hshare)
   filter_upwards [hs] with t ht
   refine ⟨?_,?_⟩
   · have ht' : (fun x => v (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure E]
@@ -971,8 +975,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.raw_supersolution_cong
   · intro E hoE hcE a c hac hsub
     have hμ : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E a c ≤ volume.restrict U := by
       rw [PParabolic.Regularity.LocalEnergy.Singular.Lower.cylinderMeasure_eq_restrict]
-      exact Measure.restrict_mono (fun y hy =>
-        hsub ⟨subset_closure hy.1,hy.2.1.le,hy.2.2.le⟩) le_rfl
+      have hsub' : E ×ˢ Ioo a c ⊆ U :=
+        fun y hy => hsub ⟨subset_closure hy.1, hy.2.1.le, hy.2.2.le⟩
+      exact Measure.restrict_mono hsub' le_rfl
     exact (PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.congr_ae (h := (h.1.2.2 E hoE hcE a c hac hsub))
       (ae_mono hμ hv) EventuallyEq.rfl)
   · intro φ hφ
@@ -1039,6 +1044,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.plateau_source_represe
       rw [hvx]
       exact hx
     intro ρ _hρ hρr
-    exact ae_mono (Measure.restrict_mono (fun x hx => hx.trans hρr) le_rfl) hbottom
+    have hρsub : PParabolic.euclideanBall (n := n) ρ ⊆ PParabolic.euclideanBall r :=
+      fun _ hx => hx.trans hρr
+    exact ae_mono (Measure.restrict_mono hρsub le_rfl) hbottom
 
 end Wiener.LocalEnergy

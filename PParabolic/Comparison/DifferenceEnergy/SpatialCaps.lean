@@ -47,9 +47,9 @@ theorem _root_.PParabolic.Comparison.Internal.exists_w10p_compact_mixed_caps {n 
   have hag : Tendsto (fun k => eLpNorm (fun x => ga k x-gu x)
       p.q (volume.restrict D)) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun k => ((hga k).sub hgu).1) u.tendsto_approx_grad
+      (fun k => ((hga k).sub hgu).aestronglyMeasurable) u.tendsto_approx_grad
   have ht := PParabolic.FunctionSpaces.Internal.Replacement.Order.local_positivePart_tendsto p hD u.memLp hgu
-    u.hasWeakGradient (fun k => (a k).memLp.1) (fun k => (hga k).1)
+    u.hasWeakGradient (fun k => (a k).memLp.aestronglyMeasurable) (fun k => (hga k).aestronglyMeasurable)
     u.tendsto_approx hag
   have hvgrad (k : ℕ) (x : PParabolic.Space n) : PParabolic.HilbertVec.ofVec ((v k).grad x) =
       PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (u.approx k) (ga k) x := by
@@ -81,20 +81,20 @@ theorem _root_.PParabolic.Comparison.Internal.exists_w10p_compact_mixed_caps {n 
     { toFun := fun x => min (up x) (v k x)
       grad := fun x i => up.grad x i - if 0 < up x-v k x then up.grad x i-(v k).grad x i else 0
       memLp := up.memLp.mono'
-        (up.memLp.1.inf (v k).memLp.1) (Eventually.of_forall fun x => by
+        (up.memLp.aestronglyMeasurable.inf (v k).memLp.aestronglyMeasurable) (Eventually.of_forall fun x => by
           rw [Real.norm_eq_abs]
           rw [abs_of_nonneg (le_min (le_max_right _ _) (le_max_right _ _))]
           exact min_le_left _ _)
       gradMemLp := fun i => (up.gradMemLp i).sub
         (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-          (up.memLp.1.sub (v k).memLp.1) ((up.gradMemLp i).sub ((v k).gradMemLp i)) 0)
+          (up.memLp.aestronglyMeasurable.sub (v k).memLp.aestronglyMeasurable) ((up.gradMemLp i).sub ((v k).gradMemLp i)) 0)
       hasWeakGradient := PParabolic.Comparison.Internal.min_weakGradient p D hD up (v k) }
   obtain ⟨σ,hσ,_,hcK,hL2⟩ := PParabolic.Comparison.Internal.exists_w10p_compact_caps_L2 p u hu2 hu0
   refine ⟨fun k => c (σ k),fun k => tsupport (u.approx (σ k)),?_,?_,?_,?_⟩
   · intro k
     refine ⟨(u.approx_hasCompactSupport _),u.approx_support_subset _,
       PParabolic.Comparison.Internal.compact_caps_support_subset _ _,?_,?_⟩
-    · apply hu2.mono' (c (σ k)).memLp.1
+    · apply hu2.mono' (c (σ k)).memLp.aestronglyMeasurable
       filter_upwards [hu0] with x hx
       change ‖min (max (u x) 0) (max (u.approx (σ k) x) 0)‖ ≤ u x
       rw [Real.norm_eq_abs,abs_of_nonneg (le_min (le_max_right _ _) (le_max_right _ _))]
@@ -109,7 +109,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_w10p_compact_mixed_caps {n 
       apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
         (hposv.comp hσ.tendsto_atTop) (fun _ => zero_le)
       intro k
-      apply eLpNorm_mono
+      apply eLpNorm_mono (((c (σ k)).memLp.sub up.memLp).aestronglyMeasurable)
       intro x
       change ‖min (up x) (v (σ k) x)-up x‖ ≤ ‖v (σ k) x-up x‖
       by_cases hvx : v (σ k) x ≤ up x
@@ -124,7 +124,8 @@ theorem _root_.PParabolic.Comparison.Internal.exists_w10p_compact_mixed_caps {n 
     have hci : Tendsto (fun k => eLpNorm
         (fun x => (c (σ k)).grad x i-up.grad x i) p.q (volume.restrict D)) atTop (𝓝 0) :=
       tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hcg
-        (fun _ => zero_le) (fun k => eLpNorm_mono (fun x =>
+        (fun _ => zero_le) (fun k => eLpNorm_mono
+          (((c (σ k)).gradMemLp i).sub (up.gradMemLp i)).aestronglyMeasurable (fun x =>
           PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec ((c (σ k)).grad x)-PParabolic.HilbertVec.ofVec (up.grad x)) i))
     apply hci.congr
     intro k

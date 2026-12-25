@@ -22,7 +22,7 @@ namespace Wiener
     (A : ℝ) (hA : ∀ s, |deriv F s| ≤ A) (z : PParabolic.Comparison.Internal.zeroTraceL2Graph p hD) :
     PParabolic.Comparison.Internal.zeroTraceL2Graph p hD := by
   let hv := PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound (Lp.memLp z.val.1.val.fst) hF hF0 hA
-  let hg := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.1.val.fst).1
+  let hg := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.1.val.fst).aestronglyMeasurable
     (Lp.memLp z.val.1.val.snd) hF hA
   let h2 := PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound (Lp.memLp z.val.2) hF hF0 hA
   let P : PParabolic.FunctionSpaces.SobolevLpPair p D := WithLp.toLp p.q
@@ -57,7 +57,7 @@ theorem _root_.PParabolic.Comparison.Internal.mixedGraphComposition_gradient {n 
     (A : ℝ) (hA : ∀ s, |deriv F s| ≤ A) (z : PParabolic.Comparison.Internal.zeroTraceL2Graph p hD) :
     ((PParabolic.Comparison.Internal.mixedGraphComposition p hD F hF hF0 A hA z).val.1.val.snd : PParabolic.Space n → PParabolic.HilbertVec n)
       =ᵐ[volume.restrict D] (fun x => deriv F (z.val.2 x) • z.val.1.val.snd x) := by
-  have he := (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.1.val.fst).1
+  have he := (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.1.val.fst).aestronglyMeasurable
     (Lp.memLp z.val.1.val.snd) hF hA).coeFn_toLp
   refine he.trans ?_
   filter_upwards [z.property] with x hx

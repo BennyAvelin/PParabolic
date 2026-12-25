@@ -90,9 +90,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.integ
   have hV0 := ae_mono (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure_mono (subset_closure.trans hUD)
     (fun _ ht => ⟨hba.trans ht.1, ht.2.trans hcT⟩)) hnonneg
   obtain ⟨K, hK⟩ := (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient hφ).norm.bddAbove_range_of_hasCompactSupport (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.hasCompactSupport_spatialGradient hcφ).norm
-  refine ⟨PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.integrable_entropy_principal p he hE.value_memLp.1 hE.gradient_memLp
+  refine ⟨PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.integrable_entropy_principal p he hE.value_memLp.aestronglyMeasurable hE.gradient_memLp
     (hφ.continuous.comp continuous_fst).aestronglyMeasurable ?_,
-    PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.integrable_entropy_cross p he hE.value_memLp.1 hV0 hE.gradient_memLp (K := K)
+    PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.integrable_entropy_cross p he hE.value_memLp.aestronglyMeasurable hV0 hE.gradient_memLp (K := K)
       ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient hφ).comp continuous_fst).aestronglyMeasurable ?_⟩
   · filter_upwards with y
     rw [abs_of_nonneg (hφ01 y.1).1]

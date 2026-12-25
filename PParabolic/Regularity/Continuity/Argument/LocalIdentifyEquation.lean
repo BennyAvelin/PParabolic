@@ -67,8 +67,7 @@ private theorem localLp_limit_eq_measure_limit
     filter_upwards with j
     exact eLpNorm_congr_ae ((hf j).coeFn_toLp.sub EventuallyEq.rfl)
   have hmeasureF : TendstoInMeasure μ f atTop (↑F_lim : α → E) :=
-    tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-      (fun j => (hf j).1) (Lp.aestronglyMeasurable F_lim) hstrong
+    tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hstrong
   have hEq : g =ᵐ[μ] (↑F_lim : α → E) := tendstoInMeasure_ae_unique hmeasure hmeasureF
   have hF_lim : MemLp (↑F_lim : α → E) p.q μ := Lp.memLp F_lim
   refine ⟨(memLp_congr_ae hEq.symm).mp hF_lim, ?_⟩
@@ -113,10 +112,7 @@ private theorem localLp_cauchy_inMeasure {α E : Type*} [MeasurableSpace α]
     simp [d]
   have hmeasure : TendstoInMeasure μ d
       (atTop ×ˢ atTop) (fun _ => (0 : E)) :=
-    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm
-      (p := p.q) p.q_ne_zero
-      (fun ij => ((hf ij.1).sub (hf ij.2)).1) aestronglyMeasurable_const
-      hzero
+    MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hzero
   intro ε hε
   simpa only [d, sub_zero] using (tendstoInMeasure_iff_norm.mp hmeasure ε hε)
 
@@ -305,7 +301,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
       _ = (2 : ℝ) ^ (2 - p.val) * ‖d x‖ ^ (p.val - 1) := by rw [← hd']
       _ = (2 : ℝ) ^ (2 - p.val) * ‖g x‖ := by rw [hg]
   have hsmall := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) hpoint p.dual.q
+    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) (Lp.aestronglyMeasurable E) hpoint p.dual.q
   have hqpos : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hexp : p.dual.q * ENNReal.ofReal (p.val - 1) = p.q := by
     rw [PParabolic.Exponent.dual_q, PParabolic.Exponent.q,
@@ -313,7 +309,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
     congr 1
     dsimp [PParabolic.Exponent.conjugate]
     field_simp [ne_of_gt hqpos]
-  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d hqpos
+  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d (Lp.aestronglyMeasurable d) hqpos
   rw [hexp] at hpow
   have hsmall' : (eLpNorm g p.dual.q μ).toReal ≤ ‖d‖ ^ (p.val - 1) := by
     rw [hpow, ← ENNReal.toReal_rpow, Lp.norm_def]
@@ -680,7 +676,7 @@ private theorem local_shifted_equation_limit_on_interior_compact {n : ℕ} (hn :
     exists_global_strong_localLp_limit_of_cauchy p U₀ hU₀ gk hbound hCauchy
   have hRaw : PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen p U₀ v H := by
     have hvAEM : AEStronglyMeasurable v (volume.restrict U₀) :=
-      hv.1.mono_measure (Measure.restrict_mono hU₀C le_rfl)
+      hv.aestronglyMeasurable.mono_measure (Measure.restrict_mono hU₀C le_rfl)
     refine ⟨hvAEM, hHm, ?_⟩
     intro D hD hDc b T hbT hsubset
     let K := closure (PParabolic.spaceTimeCylinder D b T)
@@ -1486,7 +1482,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_shifte
     Wiener.Resolutivity.Argument.exists_global_strong_localLp_limit_of_cauchy p U hU gk hbound hCauchy
   have hRaw : PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen p U v H := by
     have hvAEM : AEStronglyMeasurable v (volume.restrict U) :=
-      hv.1.mono_measure (Measure.restrict_mono hUQ le_rfl)
+      hv.aestronglyMeasurable.mono_measure (Measure.restrict_mono hUQ le_rfl)
     refine ⟨hvAEM,hHm,?_⟩
     intro D hD hDc b T hbT hsubset
     let K := closure (PParabolic.spaceTimeCylinder D b T)

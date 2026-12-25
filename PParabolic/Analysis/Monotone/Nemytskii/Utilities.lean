@@ -115,9 +115,10 @@ open MeasureTheory
 private lemma eLpNorm_norm_rpow_div_eq
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {D : Type*} [NormedAddCommGroup D] (u : Ω → D)
-    {p α : ℝ} (hα : 0 < α) (hp : 0 < p) :
+    {p α : ℝ} (hα : 0 < α) (hp : 0 < p)
+    (hu : AEStronglyMeasurable u μ) :
     eLpNorm (‖u ·‖ ^ α) ↱(p / α) μ = (eLpNorm u ↱p μ) ^ α := by
-  simp only [eLpNorm_norm_rpow, hα]
+  rw [eLpNorm_norm_rpow u hu hα]
   rw [←ENNReal.ofReal_mul, div_mul_cancel₀ _ hα.ne']
   positivity
 
@@ -136,7 +137,8 @@ private lemma memLp_norm_rpow_div_of_memLp
     {α : ℝ} (hα : 0 < α)
     {u : Ω → E} {p : ℝ} (hup : MemLp u ↱p μ) :
     MemLp (‖u ·‖ ^ α) ↱(p / α) μ := by
-  convert hup.norm_rpow_div ↱α using 1
+  convert hup.norm_rpow_div (q := ↱α) (Or.inr (ENNReal.ofReal_pos.mpr hα).ne')
+    ENNReal.ofReal_ne_top using 1
   · simp [ENNReal.toReal_ofReal hα.le]
   · rw [ENNReal.ofReal_div_of_pos hα]
 
@@ -165,7 +167,7 @@ lemma _root_.PParabolic.Analysis.Internal.Real.HolderConjugate.integrable_memLp_
     {g : Ω → E} (hgq : MemLp g ↱q μ)
     {l : Ω → E} (hlp : MemLp l ↱p μ) :
     Integrable (fun ω : Ω => ⟪g ω, l ω⟫) μ := by
-  apply ((Real.HolderConjugate.integrable_memLp_mul_memLp (hpq := hpq) hgq.norm hlp.norm)).mono' (hgq.left.inner hlp.left)
+  apply ((Real.HolderConjugate.integrable_memLp_mul_memLp (hpq := hpq) hgq.norm hlp.norm)).mono' (hgq.aestronglyMeasurable.inner hlp.aestronglyMeasurable)
   filter_upwards with ω
   rw [Real.norm_eq_abs]
   exact abs_real_inner_le_norm (g ω) (l ω)

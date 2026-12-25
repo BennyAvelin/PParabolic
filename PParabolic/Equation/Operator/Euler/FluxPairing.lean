@@ -60,12 +60,13 @@ theorem _root_.PParabolic.Equation.Internal.memLp_pFlux {α : Type*} [Measurable
     (p : PParabolic.Exponent) {F : α → PParabolic.HilbertVec n} (hF : MemLp F p.q μ) :
     MemLp (fun x => PParabolic.Equation.pFlux p (F x)) (ENNReal.ofReal p.conjugate) μ := by
   have hr : 0 < p.val - 1 := sub_pos.mpr p.one_lt
-  have hp := hF.norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := hF.norm_rpow_div (q := ENNReal.ofReal (p.val - 1))
+    (Or.inr (ENNReal.ofReal_pos.mpr hr).ne') ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hp
   have he : p.q / ENNReal.ofReal (p.val - 1) = ENNReal.ofReal p.conjugate := by
     exact (ENNReal.ofReal_div_of_pos hr).symm
   rw [he] at hp
-  refine hp.congr_norm ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hF.1) ?_
+  refine hp.congr_norm ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hF.aestronglyMeasurable) ?_
   exact ae_of_all μ fun x => by
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _), PParabolic.Equation.Internal.norm_pFlux]
 
@@ -78,7 +79,7 @@ theorem _root_.PParabolic.Equation.Internal.integrable_pFlux_inner {α : Type*} 
   have : ENNReal.HolderConjugate p.q (ENNReal.ofReal p.conjugate) := hc.ennrealOfReal
   have hflux := PParabolic.Equation.Internal.memLp_pFlux p hF
   have hint := hflux.norm.integrable_mul hG.norm
-  exact hint.mono' (hflux.1.inner hG.1)
+  exact hint.mono' (hflux.aestronglyMeasurable.inner hG.aestronglyMeasurable)
     (ae_of_all μ fun x => norm_inner_le_norm _ _)
 
 end Wiener

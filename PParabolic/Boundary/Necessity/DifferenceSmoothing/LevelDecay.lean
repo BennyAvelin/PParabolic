@@ -99,7 +99,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.exists_level_L2_decay_cons
       eta heta hetaC hetaS heta0
   obtain ⟨hI, hE, _⟩ := henergy 0 contDiff_const HasCompactSupport.zero (by simp) (fun _ => le_rfl)
   obtain ⟨hu₂, hv₂⟩ := difference_originals_memLp_two p n D b T u v Gu Gv hu hv hL2
-  have hwm : AEStronglyMeasurable w (μ.prod ν) := (hv₂.sub hu₂).1
+  have hwm : AEStronglyMeasurable w (μ.prod ν) := (hv₂.sub hu₂).aestronglyMeasurable
   have hw0 : ∀ᵐ y ∂μ.prod ν, 0 ≤ w y := hbounded.choose_spec.mono fun _ hy => hy.1
   have hwnn : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, 0 ≤ w (x,t) := by
     rw [← Measure.prod_swap] at hw0

@@ -56,7 +56,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α]
   have hupper : ∀ k, eLpNorm (F k) r μ ≤
       eLpNorm f r μ + eLpNorm (fun x => F k x - f x) r μ := by
     intro k
-    refine (le_of_eq ?_).trans (eLpNorm_add_le hf ((hF k).sub hf) hr)
+    refine (le_of_eq ?_).trans (eLpNorm_add_le hr)
     congr 1
     funext x
     simp only [Pi.add_apply]
@@ -74,7 +74,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α]
       eLpNorm f r μ = eLpNorm (fun x => F k x + (f x - F k x)) r μ := by
         congr 1; funext x; ring
       _ ≤ eLpNorm (F k) r μ + eLpNorm (fun x => f x - F k x) r μ :=
-        eLpNorm_add_le (hF k) (hf.sub (hF k)) hr
+        eLpNorm_add_le hr
       _ = _ := by rw [hneg]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun k => eLpNorm f r μ - eLpNorm (fun x => F k x - f x) r μ)
@@ -113,20 +113,19 @@ private theorem approx_fderiv_eLpNorm_le_sum {n : ℕ} {D : Set (PParabolic.Spac
   calc
     eLpNorm (fderiv ℝ (u.approx k)) r volume ≤
         eLpNorm (fun x => ∑ i, ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume :=
-      eLpNorm_mono fun x => (clm_norm_le_sum_basisVec _).trans_eq
+      eLpNorm_mono hcont.aestronglyMeasurable fun x => (clm_norm_le_sum_basisVec _).trans_eq
         (Real.norm_of_nonneg (Finset.sum_nonneg fun i _ => norm_nonneg _)).symm
     _ ≤ ∑ i, eLpNorm (fun x => ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume := by
       rw [hsum_eq]
-      exact eLpNorm_sum_le
-        (fun i _ => ((hcont.clm_apply continuous_const).norm).aestronglyMeasurable)
-        hr
+      exact eLpNorm_sum_le hr
     _ = ∑ i, eLpNorm (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) r
         (volume.restrict D) := by
       apply Finset.sum_congr rfl
       intro i hi
       have heq := eLpNorm_restrict_eq_of_support_subset (p := r) (μ := volume)
-        (fderiv_coord_support_subset (u.approx_support_subset k) i)
-      simpa only [eLpNorm_norm] using heq.symm
+        ((hcont.clm_apply continuous_const).aestronglyMeasurable)
+         (fderiv_coord_support_subset (u.approx_support_subset k) i)
+      simpa only [eLpNorm_norm _ ((hcont.clm_apply continuous_const).aestronglyMeasurable)] using heq.symm
 
 
 /-- The supported smooth Sobolev inequality passes to the actual zero-trace witness.
@@ -166,13 +165,13 @@ private theorem W10pFunction.memLp_of_sobolev_exponents {n : ℕ} {D : Set (PPar
       exact ((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply
         continuous_const |>.aestronglyMeasurable
     · exact (u.toW1pFunction.gradMemLp i).aestronglyMeasurable
-    · exact (u.toW1pFunction.gradMemLp i).2.ne
+    · exact (u.toW1pFunction.gradMemLp i).eLpNorm_ne_top
     · exact u.tendsto_approx_grad i
   have hG : Tendsto G atTop (𝓝 L) := by
     simpa [G, L] using tendsto_finsetSum Finset.univ (fun i _ => hcoord i)
   have hLtop : L ≠ ⊤ := by
     simp only [L]
-    exact ENNReal.sum_ne_top.2 fun i _ => (u.toW1pFunction.gradMemLp i).2.ne
+    exact ENNReal.sum_ne_top.2 fun i _ => (u.toW1pFunction.gradMemLp i).eLpNorm_ne_top
   have hLlt : L < L + 1 := ENNReal.lt_add_right hLtop (by simp)
   have hGevent : ∀ᶠ k in atTop, G k ≤ L + 1 :=
     ((tendsto_order.1 hG).2 _ hLlt).mono fun _ h => h.le
@@ -207,18 +206,15 @@ private theorem W10pFunction.memLp_of_sobolev_exponents {n : ℕ} {D : Set (PPar
       u.toW1pFunction.toFun := by
     apply tendstoInMeasure_of_tendsto_eLpNorm (show p.q ≠ 0 by
       simp [PParabolic.Exponent.q, ENNReal.ofReal_eq_zero, not_le.mpr p.pos])
-    · intro k
-      exact (u.approx_smooth k).continuous.aestronglyMeasurable
-    · exact u.toW1pFunction.memLp.aestronglyMeasurable
-    · exact u.tendsto_approx
+    exact u.tendsto_approx
   have hnorm : eLpNorm u.toW1pFunction.toFun q (volume.restrict D) ≤ C * (K * (L + 1)) :=
     eLpNorm_le_of_tendstoInMeasure happBound htendMeasure
       (fun k => (u.approx_smooth k).continuous.aestronglyMeasurable)
-  refine ⟨u.toW1pFunction.memLp.aestronglyMeasurable, hnorm.trans_lt ?_⟩
+  refine memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hnorm.trans_lt ?_)
   exact ENNReal.mul_lt_top (by simp [C])
     (ENNReal.mul_lt_top hKfin (ENNReal.add_lt_top.2 ⟨by
       simp only [L]
-      exact ENNReal.sum_lt_top.2 fun i _ => (u.toW1pFunction.gradMemLp i).2, by simp⟩))
+      exact ENNReal.sum_lt_top.2 fun i _ => (u.toW1pFunction.gradMemLp i).eLpNorm_lt_top, by simp⟩))
 
 /-- Literal lower gradient exponent, midway between the strict threshold
 (together with one) and the smaller of the original exponent and two. -/

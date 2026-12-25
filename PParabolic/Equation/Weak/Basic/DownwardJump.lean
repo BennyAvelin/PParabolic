@@ -9,6 +9,7 @@ public import PParabolic.Equation.Weak.Basic.Adapters
 import PParabolic.FunctionSpaces.Sobolev.GlobalSobolevChain
 import PParabolic.FunctionSpaces.Sobolev.CompactSobolevLocality
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+import Mathlib.Analysis.Calculus.Deriv.Prod
 namespace Wiener
 end Wiener
 namespace Wiener.LocalEnergy
@@ -73,7 +74,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.testTimeDerivative_
     (hφ : ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) φ) (x : PParabolic.Space n) (t : ℝ) :
     PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative φ (x,t) = deriv (fun r => φ (x,r)) t := by
   have h := ((hφ.differentiable (by simp)).differentiableAt.hasFDerivAt).comp_hasDerivAt t
-    ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
+    (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))
   exact h.deriv.symm
 
 /-- Joint compact support gives compact support for each actual time section. -/

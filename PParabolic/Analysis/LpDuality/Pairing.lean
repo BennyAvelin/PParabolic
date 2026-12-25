@@ -39,7 +39,7 @@ theorem _root_.PParabolic.Analysis.Internal.LpDuality.pairing_simple {α : Type*
     Integrable (fun x => g x * Lp.simpleFunc.toSimpleFunc u x) μ ∧
       T (u : Lp ℝ p μ) = ∫ x, g x * Lp.simpleFunc.toSimpleFunc u x ∂μ
   have hP : ∀ u : Lp.simpleFunc ℝ p μ, P u := by
-    refine Lp.simpleFunc.induction hp0 hpTop ?_ ?_
+    refine Lp.simpleFunc.induction hpTop ?_ ?_
     · intro c s hs hμs
       let u := Lp.simpleFunc.indicatorConst p hs hμs.ne c
       have happrox := Lp.simpleFunc.toSimpleFunc_indicatorConst (p := p)

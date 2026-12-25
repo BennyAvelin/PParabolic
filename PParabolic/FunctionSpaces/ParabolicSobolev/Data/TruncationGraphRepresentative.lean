@@ -655,7 +655,7 @@ private theorem homtrunc_A4_global {n : ℕ} (p : PParabolic.Exponent)
       (fun x => (β.derivative (z.val.fst x) • z.val.snd x).toVec) := by
   classical
   have hu : AEStronglyMeasurable (z.val.fst : PParabolic.Space n → ℝ) :=
-    (Lp.memLp z.val.fst).1
+    (Lp.memLp z.val.fst).aestronglyMeasurable
   have hvalueMeas : AEStronglyMeasurable (fun x => β.value (z.val.fst x)) volume :=
     β.continuous_value.comp_aestronglyMeasurable hu
   have hderivAemeas : AEMeasurable (fun x => β.derivative (z.val.fst x)) volume :=

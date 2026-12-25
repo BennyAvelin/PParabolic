@@ -212,7 +212,9 @@ private theorem c24GraphFamilyPathBound {n : ℕ} {p : PParabolic.Exponent}
   have hlin : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolTimeInclusion d
       (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierFamilyX d hp z δ - PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierFamilyX d hp z σ) =
       PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolTimeInclusion d (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierFamilyX d hp z δ) -
-        PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolTimeInclusion d (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierFamilyX d hp z σ) := map_sub _ _ _
+        PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolTimeInclusion d (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24CarrierFamilyX d hp z σ) :=
+    (PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p
+      (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius) d.T).map_sub _ _
   have hpa₁ := (z δ).base.path_agrees.holds
   have hpa₂ := (z σ).base.path_agrees.holds
   rw [c24GraphBaseW (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24DataAt d hp δ) (z δ)] at hpa₁
@@ -267,7 +269,7 @@ private theorem c24GraphFamilyPathBound {n : ℕ} {p : PParabolic.Exponent}
     exact hp
   have hnorm : ‖f‖ = ‖fN‖ := by
     change ‖f‖ = ‖(Lp.memLp f).norm.toLp (fun t => ‖f t‖)‖
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable f), ← Lp.norm_def]
   calc
     ‖f‖ = ‖fN‖ := hnorm
     _ ≤ ‖c • one‖ := Lp.norm_le_norm_of_ae_le hle
@@ -417,7 +419,7 @@ private theorem c24GraphReferenceSequence_tendsto :
   apply tendsto_comap_iff.mpr
   apply tendsto_nhdsWithin_iff.mpr
   constructor
-  · apply tendsto_subtype_rng.mpr
+  · apply NNReal.tendsto_coe.mp
     exact tendsto_one_div_add_atTop_nhds_zero_nat
   · exact Eventually.of_forall (fun k => (c24GraphReferenceSequence k).property.1)
 private theorem c24GraphParameterNeBot : NeBot C24Limit :=
@@ -523,7 +525,7 @@ private theorem c24GraphSequence_tendsto (δseq : ℕ → C24Parameter)
 
 private theorem c24GraphReferenceSequence_val_tendsto :
     Tendsto (fun k => (c24GraphReferenceSequence k).val) atTop (𝓝 (0 : NNReal)) := by
-  apply tendsto_subtype_rng.mpr
+  apply NNReal.tendsto_coe.mp
   exact tendsto_one_div_add_atTop_nhds_zero_nat
 
 private theorem c24GraphFamilyXLimit {n : ℕ} {p : PParabolic.Exponent}

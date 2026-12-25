@@ -212,7 +212,7 @@ private theorem cData_C12_step1_product_bound
   have hNormBound : ∀ k,
       ‖(hProductMem k).toLp (f k)‖ ≤ epsilon k * ‖hhOne.toLp h‖ := by
     intro k
-    have hENorm := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hBounds k) (1 : ℝ≥0∞)
+    have hENorm := eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hProductMem k).aestronglyMeasurable (hBounds k) (1 : ℝ≥0∞)
     have hfinite : ENNReal.ofReal (epsilon k) * eLpNorm h 1 μ ≠ ∞ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top hhOne.eLpNorm_ne_top
     have hreal := ENNReal.toReal_mono hfinite hENorm

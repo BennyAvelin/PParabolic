@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import PParabolic.Capacity.Infrastructure.Necessity.FiniteCubeUnionHeightMass
 public import PParabolic.Capacity.Infrastructure.Necessity.HeightComparisonFutureGradientIdentities
 import PParabolic.Capacity.Infrastructure.Necessity.FiniteCubeSymmetricAfterCutoffParagraph

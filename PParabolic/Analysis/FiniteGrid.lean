@@ -120,20 +120,20 @@ private theorem exists_finite_grid_cover_box {n N : ℕ} [NeZero n] [NeZero N]
       with x hbox hIoo
     have hboxIcc : x ∈ boxCell ν ↔
         x ∈ BoxIntegral.Box.Icc (BoxIntegral.unitPartition.box N ν.1) :=
-      Iff.of_eq hbox
+      hbox
     have hIooIcc : x ∈ BoxIntegral.Box.Ioo (BoxIntegral.unitPartition.box N ν.1) ↔
         x ∈ BoxIntegral.Box.Icc (BoxIntegral.unitPartition.box N ν.1) :=
-      Iff.of_eq hIoo
+      hIoo
     have hIooCell : x ∈ BoxIntegral.Box.Ioo
           (BoxIntegral.unitPartition.box N ν.1) ↔ x ∈ cell ν := by
       rw [← hcellEq ν]
-    exact propext (hboxIcc.trans (hIooIcc.symm.trans hIooCell))
+    exact hboxIcc.trans (hIooIcc.symm.trans hIooCell)
   have hcellAEall : ∀ᵐ x ∂volume, ∀ ν : ι,
       (x ∈ boxCell ν ↔ x ∈ cell ν) := by
     rw [MeasureTheory.ae_all_iff]
     intro ν
     filter_upwards [hcellAE ν] with x hx
-    exact Iff.of_eq hx
+    exact hx
   let P := BoxIntegral.unitPartition.prepartition N B
   have hboxUnion : (⋃ ν : ι, boxCell ν) = P.toPrepartition.iUnion := by
     ext x
@@ -162,7 +162,6 @@ private theorem exists_finite_grid_cover_box {n N : ℕ} [NeZero n] [NeZero N]
       (BoxIntegral.Box.coe_ae_eq_Icc B).symm
   have hunionAE : (⋃ ν : ι, boxCell ν) =ᵐ[volume] ⋃ ν : ι, cell ν := by
     filter_upwards [hcellAEall] with x hx
-    apply propext
     change (x ∈ (⋃ ν : ι, boxCell ν)) ↔ (x ∈ (⋃ ν : ι, cell ν))
     simp only [Set.mem_iUnion]
     constructor

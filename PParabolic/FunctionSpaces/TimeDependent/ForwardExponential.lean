@@ -211,8 +211,10 @@ private theorem forward_exponential_strong_full
   have henergy (s : ℝ) :
       (∫⁻ t, ‖f (t+s)-f t‖ₑ ^ p.val ∂volume) =
         (eLpNorm (fun t => f (t+s)-f t) p.q volume) ^ p.val := by
-    rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos,
-      ← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
+    have hfmeas := hf.aestronglyMeasurable
+    exact PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p
+      ((hfmeas.comp_measurePreserving
+        (measurePreserving_add_right (μ := (volume : Measure ℝ)) s)).sub hfmeas)
   have henergy_tendsto : Tendsto
       (fun s : ℝ => ∫⁻ t, ‖f (t+s)-f t‖ₑ ^ p.val ∂volume) (𝓝 0) (𝓝 0) := by
     have h := (ENNReal.continuous_rpow_const (y := p.val)).continuousAt.tendsto.comp htrans
@@ -224,8 +226,6 @@ private theorem forward_exponential_strong_full
       (∫⁻ t, ‖F τ (t,s)‖ₑ ^ p.val ∂volume) ≤ (2 * eLpNorm f p.q volume) ^ p.val := by
     apply Eventually.of_forall
     intro τ s
-    have hshift := hf.comp_measurePreserving
-      (measurePreserving_add_right (μ := (volume : Measure ℝ)) s)
     have hdiff :
         (f ∘ (fun t : ℝ => t+s)) - f = fun t => f (t+s)-f t := by
       funext t
@@ -235,7 +235,7 @@ private theorem forward_exponential_strong_full
       rw [← hdiff]
       calc
         _ ≤ eLpNorm (f ∘ (fun t : ℝ => t+s)) p.q volume + eLpNorm f p.q volume :=
-          eLpNorm_sub_le hshift.1 hf.aestronglyMeasurable (show 1 ≤ p.q from Fact.out)
+          eLpNorm_sub_le (show 1 ≤ p.q from Fact.out)
         _ = _ := by rw [eLpNorm_comp_measurePreserving hf.aestronglyMeasurable
           (measurePreserving_add_right (μ := (volume : Measure ℝ)) s), two_mul]
     change (∫⁻ t, ‖f (t+s)-f t‖ₑ ^ p.val ∂volume) ≤
@@ -276,8 +276,12 @@ private theorem forward_exponential_strong_full
       (fun t => ∫ s, F τ (t,s) ∂ν τ) p.q volume)
       (𝓝[>] (0:ℝ)) (𝓝 0) := by
     have h := (ENNReal.continuous_rpow_const (y := 1/p.val)).continuousAt.tendsto.comp haverage
-    simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos),
-      eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal] using h
+    simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos)] at h
+    apply h.congr'
+    filter_upwards [hFmeas, hprob] with τ hτmeas hτprob
+    let _ : IsProbabilityMeasure (ν τ) := hτprob
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne
+      hτmeas.integral_prod_right', p.q_toReal]
   have hfuture : ∀ᶠ τ in 𝓝[>] (0:ℝ),
       (fun t => ∫ s, F τ (t,s) ∂ν τ) =ᵐ[volume]
         fun t => (∫ s in Ioi t, (τ⁻¹ * Real.exp ((t-s)/τ)) • f s) - f t := by
@@ -304,16 +308,15 @@ private theorem forward_exponential_strong_full
         rw [lintegral_prod _ (hgm.enorm.pow_const _), lintegral_lintegral_swap (hgm.enorm.pow_const _)]
         have he (s : ℝ) : (∫⁻ t, ‖g (t,s)‖ₑ ^ p.val ∂volume) =
             (eLpNorm f p.q volume) ^ p.val := by
-          rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos,
-            ← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
-          change (eLpNorm (f ∘ (fun t : ℝ => t+s)) p.q volume) ^ p.q.toReal = _
-          rw [eLpNorm_comp_measurePreserving hf.aestronglyMeasurable
-            (measurePreserving_add_right (μ := (volume : Measure ℝ)) s)]
+          have htr := measurePreserving_add_right (μ := (volume : Measure ℝ)) s
+          change (∫⁻ t, ‖(f ∘ (fun t : ℝ => t+s)) t‖ₑ ^ p.val ∂volume) = _
+          rw [PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p
+            (hf.aestronglyMeasurable.comp_measurePreserving htr),
+            eLpNorm_comp_measurePreserving hf.aestronglyMeasurable htr]
         simp only [he, lintegral_const, measure_univ, mul_one]
-      refine ⟨hgm,?_⟩
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal, henergy]
-      exact ENNReal.rpow_lt_top_of_nonneg (one_div_pos.mpr p.pos).le
-        (ENNReal.rpow_ne_top_of_nonneg p.pos.le hf.eLpNorm_ne_top)
+      apply (memLp_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne hgm).mpr
+      rw [p.q_toReal, henergy]
+      exact ENNReal.rpow_lt_top_of_nonneg p.pos.le hf.eLpNorm_ne_top
     have hshiftInt : ∀ᵐ t ∂volume, Integrable (fun s => f (t+s)) ντ := by
       have hpow : Integrable (fun z : ℝ × ℝ => ‖f (z.1+z.2)‖ ^ p.val) (volume.prod ντ) := by
         have hi := hshiftMem.norm_rpow p.q_ne_zero p.q_lt_top.ne
@@ -355,7 +358,7 @@ theorem tendsto_forward_exponential_average
       p.q (volume.restrict (Ioo a c))) (𝓝[>] (0:ℝ)) (𝓝 0) := by
   let f : ℝ → X := (Ioi b).indicator w
   have hf : MemLp f p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioi).mpr hw
+    (memLp_indicator_iff_restrict measurableSet_Ioi.nullMeasurableSet).mpr hw
   have hfull := PParabolic.FunctionSpaces.Evolution.forward_exponential_strong_full p f hf
   have hrestrict (τ : ℝ) : eLpNorm
       (fun t => (∫ s in Ioi t, (τ⁻¹ * Real.exp ((t-s)/τ)) • w s) - w t)
@@ -397,7 +400,7 @@ theorem eLpNorm_forward_exponential_average_le
       eLpNorm w p.q (volume.restrict (Ioi b)) := by
   let f : ℝ → X := (Ioi b).indicator w
   have hf : MemLp f p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioi).mpr hw
+    (memLp_indicator_iff_restrict measurableSet_Ioi.nullMeasurableSet).mpr hw
   let ν : Measure ℝ := volume.withDensity (fun r =>
     ENNReal.ofReal (Capacity.Internal.forwardExponentialKernel τ r))
   letI : IsProbabilityMeasure ν := PParabolic.Capacity.Internal.isProbabilityMeasure_forwardExponentialKernel τ hτ
@@ -473,7 +476,7 @@ theorem eLpNorm_forward_exponential_average_le
     _ ≤ eLpNorm f p.q volume := havg
     _ = eLpNorm w p.q (volume.restrict (Ioi b)) := by
       rw [show f = (Ioi b).indicator w from rfl,
-        eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioi]
+        eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioi.nullMeasurableSet]
 
 /--
 The shared literal
@@ -545,7 +548,7 @@ private theorem source_height_future_average_memLp
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
   have hfext : MemLp Fext p.q (μ.prod volume) := by
     change MemLp (S.indicator f) p.q (μ.prod volume)
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi), hmeasure]
+    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet, hmeasure]
     exact hf
   have hle : volume.restrict U ≤ μ.prod volume := by
     rw [← hmeasure]
@@ -576,8 +579,12 @@ private theorem probability_averages_e_Lp_norm_tendsto_zero
   have h := PParabolic.FunctionSpaces.Evolution.tendsto_probability_average_energy_zero
     μ l ν hprob p F M hM hF hglobal hconcentration
   have hr := (ENNReal.continuous_rpow_const (y := 1/p.val)).continuousAt.tendsto.comp h
-  simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal] using hr
+  simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos)] at hr
+  apply hr.congr'
+  filter_upwards [hF, hprob] with i hi hiProb
+  let _ : IsProbabilityMeasure (ν i) := hiProb
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne
+    hi.integral_prod_right', p.q_toReal]
 
 private theorem tendsto_product_time_forward_translate_sub
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -585,76 +592,65 @@ private theorem tendsto_product_time_forward_translate_sub
     (hf : MemLp f p.q (μ.prod volume)) :
     Tendsto (fun s : ℝ => eLpNorm (fun z => f (z.1,z.2+s)-f z)
       p.q (μ.prod volume)) (𝓝 0) (𝓝 0) := by
-  let P : ℝ → α → ℝ≥0∞ := fun s x =>
-    ∫⁻ t, ‖f (x,t+s)-f (x,t)‖ₑ ^ p.val
-  let B : α → ℝ≥0∞ := fun x =>
-    (2:ℝ≥0∞)^p.val * ∫⁻ t, ‖f (x,t)‖ₑ ^ p.val
-  have hshift (s : ℝ) : MemLp (fun z => f (z.1,z.2+s)-f z)
-      p.q (μ.prod volume) := by
-    have hh := hf.comp_measurePreserving
-      (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ s)
-    have he : (f ∘ (fun z : α × ℝ => (z.1,z.2+s))) - f =
-        (fun z => f (z.1,z.2+s)-f z) := by funext z; rfl
-    rw [← he]
-    exact hh.sub hf
+  let P : ℝ → α → ℝ≥0∞ := fun s x => ∫⁻ t, ‖f (x,t+s)-f (x,t)‖ₑ ^ p.val
+  let B : α → ℝ≥0∞ := fun x => (2:ℝ≥0∞)^p.val * ∫⁻ t, ‖f (x,t)‖ₑ ^ p.val
+  have hshift := PParabolic.Capacity.Internal.Necessity.time_translate_sub_aestronglyMeasurable μ hf.aestronglyMeasurable
   have hPm (s : ℝ) : AEMeasurable (P s) μ :=
-    ((hshift s).1.enorm.pow_const _).lintegral_prod_right'
-  have hp0 : 0 ≤ p.q.toReal := by simpa only [p.q_toReal] using p.pos.le
+    ((hshift s).eNorm.pow_const _).lintegral_prod_right'
   have hBfin : ∫⁻ x, B x ∂μ ≠ ∞ := by
     rw [lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg p.pos.le (by norm_num)),
-      ← lintegral_prod _ (hf.1.enorm.pow_const _), lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos,
-      ← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
-    exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hp0 (by norm_num))
-      (ENNReal.rpow_ne_top_of_nonneg hp0 hf.eLpNorm_ne_top)
+      ← lintegral_prod _ (hf.aestronglyMeasurable.eNorm.pow_const _),
+      PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p hf.aestronglyMeasurable]
+    exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg p.pos.le (by norm_num))
+      (ENNReal.rpow_ne_top_of_nonneg p.pos.le hf.eLpNorm_ne_top)
   have hbound (s : ℝ) : P s ≤ᵐ[μ] B := by
     filter_upwards [PParabolic.Comparison.Internal.ae_memLp_time_fibers μ p hf] with x hx
-    have he (g : ℝ → E) : (∫⁻ t, ‖g t‖ₑ ^ p.val) =
-        (eLpNorm g p.q volume)^p.val := by
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos, ← p.q_toReal,
-        ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
+    have hxmeas := hx.aestronglyMeasurable
+    have htr := measurePreserving_add_right (μ := (volume : Measure ℝ)) s
+    have hshiftx : AEStronglyMeasurable (fun t => f (x,t+s)-f (x,t)) volume :=
+      (hxmeas.comp_measurePreserving htr).sub hxmeas
     have hnorm : eLpNorm (fun t => f (x,t+s)-f (x,t)) p.q volume ≤
         2 * eLpNorm (fun t => f (x,t)) p.q volume := by
-      have htr := measurePreserving_add_right (μ := (volume : Measure ℝ)) s
-      have hxs := hx.comp_measurePreserving htr
       have heq : ((fun t => f (x,t)) ∘ (fun t => t+s)) - (fun t => f (x,t)) =
           (fun t => f (x,t+s)-f (x,t)) := by funext t; rfl
       rw [← heq]
       calc
         _ ≤ eLpNorm ((fun t => f (x,t)) ∘ (fun t => t+s)) p.q volume +
             eLpNorm (fun t => f (x,t)) p.q volume :=
-          eLpNorm_sub_le hxs.1 hx.1 (show 1 ≤ p.q from Fact.out)
-        _ = _ := by rw [eLpNorm_comp_measurePreserving hx.1 htr, two_mul]
+          eLpNorm_sub_le (show 1 ≤ p.q from Fact.out)
+        _ = _ := by rw [eLpNorm_comp_measurePreserving hxmeas htr, two_mul]
     change (∫⁻ t, ‖f (x,t+s)-f (x,t)‖ₑ ^ p.val) ≤
       (2:ℝ≥0∞)^p.val * ∫⁻ t, ‖f (x,t)‖ₑ ^ p.val
-    rw [he,he,← ENNReal.mul_rpow_of_nonneg _ _ p.pos.le]
+    rw [PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p hshiftx,
+      PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p hxmeas, ← ENNReal.mul_rpow_of_nonneg _ _ p.pos.le]
     exact ENNReal.rpow_le_rpow hnorm p.pos.le
   have hpoint : ∀ᵐ x ∂μ, Tendsto (fun s => P s x) (𝓝 0) (𝓝 0) := by
     filter_upwards [PParabolic.Comparison.Internal.ae_memLp_time_fibers μ p hf] with x hx
-    have hn : Tendsto (fun s : ℝ => -s) (𝓝 0) (𝓝 0) := by
-      simpa using continuous_neg.tendsto (0:ℝ)
+    have hn : Tendsto (fun s : ℝ => -s) (𝓝 0) (𝓝 0) := by simpa using continuous_neg.tendsto (0:ℝ)
     have ht := (PParabolic.Analysis.Internal.tendsto_eLpNorm_translate_sub p hx).comp hn
     have ht' := (ENNReal.continuous_rpow_const (y := p.val)).continuousAt.tendsto.comp ht
-    have he (s : ℝ) : P s x =
-        (eLpNorm (fun t => f (x,t+s)-f (x,t)) p.q volume)^p.val := by
-      dsimp [P]
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos, ← p.q_toReal,
-        ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
+    have he (s : ℝ) : P s x = (eLpNorm (fun t => f (x,t+s)-f (x,t)) p.q volume)^p.val := by
+      have htr := measurePreserving_add_right (μ := (volume : Measure ℝ)) s
+      have hxmeas := hx.aestronglyMeasurable
+      exact PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p
+        ((hxmeas.comp_measurePreserving htr).sub hxmeas)
     simpa only [Function.comp_def, neg_zero, sub_neg_eq_add,
       ENNReal.zero_rpow_of_pos p.pos, ← he] using ht'
-  have hlin := tendsto_lintegral_filter_of_dominated_convergence'
-      (μ := μ) (l := 𝓝 (0:ℝ)) (F := P) (f := fun _ => 0) B
-      (Eventually.of_forall hPm) (Eventually.of_forall hbound) hBfin hpoint
+  have hlin := tendsto_lintegral_filter_of_dominated_convergence' (μ := μ) (l := 𝓝 (0:ℝ))
+    (F := P) (f := fun _ => 0) B (Eventually.of_forall hPm)
+    (Eventually.of_forall hbound) hBfin hpoint
   have heq (s : ℝ) : (∫⁻ x, P s x ∂μ) =
       ∫⁻ z, ‖f (z.1,z.2+s)-f z‖ₑ ^ p.val ∂(μ.prod volume) := by
     symm
-    exact lintegral_prod _ ((hshift s).1.enorm.pow_const _)
-  have henergy : Tendsto
-      (fun s : ℝ => ∫⁻ z, ‖f (z.1,z.2+s)-f z‖ₑ ^ p.val ∂(μ.prod volume))
+    exact lintegral_prod _ ((hshift s).eNorm.pow_const _)
+  have henergy : Tendsto (fun s : ℝ => ∫⁻ z, ‖f (z.1,z.2+s)-f z‖ₑ ^ p.val ∂(μ.prod volume))
       (𝓝 0) (𝓝 0) := by
     simpa only [lintegral_zero, ← heq] using hlin
   have hr := (ENNReal.continuous_rpow_const (y := 1/p.val)).continuousAt.tendsto.comp henergy
-  simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal] using hr
+  simp only [Function.comp_def, ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos)] at hr
+  apply hr.congr
+  intro s
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne (hshift s), p.q_toReal]
 
 private theorem time_shift_measurable {α : Type*} [MeasurableSpace α] :
     Measurable (fun z : (α × ℝ) × ℝ => (z.1.1, z.1.2 + z.2)) := by
@@ -729,17 +725,15 @@ private theorem probability_time_shear_memLp
     rw [lintegral_prod _ (hm.enorm.pow_const _), lintegral_lintegral_swap (hm.enorm.pow_const _)]
     have he (s : ℝ) : (∫⁻ z, ‖g (z,s)‖ₑ ^ p.val ∂(μ.prod volume)) =
         (eLpNorm f p.q (μ.prod volume)) ^ p.val := by
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos,
-        ← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
-      change (eLpNorm (f ∘ (fun z : α × ℝ => (z.1,z.2+s))) p.q
-        (μ.prod volume)) ^ p.q.toReal = _
-      rw [eLpNorm_comp_measurePreserving hf.aestronglyMeasurable
-        (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ s)]
+      have htr := PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ s
+      change (∫⁻ z, ‖(f ∘ (fun z : α × ℝ => (z.1,z.2+s))) z‖ₑ ^ p.val ∂(μ.prod volume)) = _
+      rw [PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p
+        (hf.aestronglyMeasurable.comp_measurePreserving htr),
+        eLpNorm_comp_measurePreserving hf.aestronglyMeasurable htr]
     simp only [he, lintegral_const, measure_univ, mul_one]
-  refine ⟨hm,?_⟩
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal, henergy]
-  exact ENNReal.rpow_lt_top_of_nonneg (one_div_pos.mpr p.pos).le
-    (ENNReal.rpow_ne_top_of_nonneg p.pos.le hf.eLpNorm_ne_top)
+  apply (memLp_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne hm).mpr
+  rw [p.q_toReal, henergy]
+  exact ENNReal.rpow_lt_top_of_nonneg p.pos.le hf.eLpNorm_ne_top
 
 private theorem forward_exponential_translate_difference_tendsto
     {α X : Type*} [MeasurableSpace α] [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -752,37 +746,33 @@ private theorem forward_exponential_translate_difference_tendsto
         ((Ioi 0).indicator (fun v => τ⁻¹ * Real.exp (-v/τ)) u))))
       p.q (μ.prod volume)) (𝓝[>] (0:ℝ)) (𝓝 0) := by
   let ν : ℝ → Measure ℝ := fun τ => volume.withDensity (fun s => ENNReal.ofReal
-    ((Ioi 0).indicator (fun u => τ⁻¹ * Real.exp (-u/τ)) s))
+      ((Ioi 0).indicator (fun u => τ⁻¹ * Real.exp (-u/τ)) s))
   let F : ℝ → (α × ℝ) × ℝ → X := fun _ w => f (w.1.1,w.1.2+w.2)-f w.1
   let M : ℝ≥0∞ := (2 * eLpNorm f p.q (μ.prod volume)) ^ p.val
   have hM : M ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg p.pos.le
     (ENNReal.mul_ne_top (by norm_num) hf.eLpNorm_ne_top)
-  have he (g : α × ℝ → X) :
-      (∫⁻ z, ‖g z‖ₑ ^ p.val ∂(μ.prod volume)) =
-        (eLpNorm g p.q (μ.prod volume)) ^ p.val := by
-    rw [eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne, p.q_toReal]
-    exact lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
-  have hbound (s : ℝ) : eLpNorm (fun z => f (z.1,z.2+s)-f z)
-      p.q (μ.prod volume) ≤ 2 * eLpNorm f p.q (μ.prod volume) := by
+  have he (τ s : ℝ) : (∫⁻ z, ‖F τ (z,s)‖ₑ ^ p.val ∂(μ.prod volume)) =
+      (eLpNorm (fun z => f (z.1,z.2+s)-f z) p.q (μ.prod volume)) ^ p.val :=
+    PParabolic.Capacity.Internal.Necessity.lintegral_eNorm_rpow_eq_eLpNorm_rpow p
+      (PParabolic.Capacity.Internal.Necessity.time_translate_sub_aestronglyMeasurable μ hf.aestronglyMeasurable s)
+  have hbound (s : ℝ) : eLpNorm (fun z => f (z.1,z.2+s)-f z) p.q (μ.prod volume) ≤
+      2 * eLpNorm f p.q (μ.prod volume) := by
     have hp := PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ s
-    have hshift := hf.comp_measurePreserving hp
     have heq : (f ∘ (fun z : α × ℝ => (z.1,z.2+s))) - f =
         (fun z => f (z.1,z.2+s)-f z) := by funext z; rfl
     rw [← heq]
     calc
       _ ≤ eLpNorm (f ∘ (fun z : α × ℝ => (z.1,z.2+s))) p.q (μ.prod volume) +
-          eLpNorm f p.q (μ.prod volume) :=
-        eLpNorm_sub_le hshift.1 hf.1 (show 1 ≤ p.q from Fact.out)
-      _ = _ := by rw [eLpNorm_comp_measurePreserving hf.1 hp, two_mul]
+          eLpNorm f p.q (μ.prod volume) := eLpNorm_sub_le (show 1 ≤ p.q from Fact.out)
+      _ = _ := by rw [eLpNorm_comp_measurePreserving hf.aestronglyMeasurable hp, two_mul]
   have hglobal : ∀ᶠ τ in 𝓝[>] (0:ℝ), ∀ s,
       (∫⁻ z, ‖F τ (z,s)‖ₑ ^ p.val ∂(μ.prod volume)) ≤ M := by
     apply Eventually.of_forall
     intro τ s
-    rw [he]
+    rw [he τ s]
     exact ENNReal.rpow_le_rpow (hbound s) p.pos.le
-  have hpow : Tendsto (fun s : ℝ =>
-      (eLpNorm (fun z => f (z.1,z.2+s)-f z) p.q (μ.prod volume)) ^ p.val)
-      (𝓝 0) (𝓝 0) := by
+  have hpow : Tendsto (fun s : ℝ => (eLpNorm (fun z => f (z.1,z.2+s)-f z)
+      p.q (μ.prod volume)) ^ p.val) (𝓝 0) (𝓝 0) := by
     have hc := (ENNReal.continuous_rpow_const (y := p.val)).continuousAt.tendsto.comp htranslate
     simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos p.pos] using hc
   have hconcentration : ∀ ε : ℝ≥0∞, 0 < ε → ∃ S : Set ℝ, MeasurableSet S ∧
@@ -801,7 +791,7 @@ private theorem forward_exponential_translate_difference_tendsto
       change dist s 0 < δ
       rw [Real.dist_eq, sub_zero]
       exact abs_lt.mpr hs'
-    rw [he]
+    rw [he τ s]
     exact hd hball
   have hprob : ∀ᶠ τ in 𝓝[>] (0:ℝ), IsProbabilityMeasure (ν τ) := by
     filter_upwards [self_mem_nhdsWithin] with τ hτ
@@ -809,8 +799,8 @@ private theorem forward_exponential_translate_difference_tendsto
   have hFmeas : ∀ᶠ τ in 𝓝[>] (0:ℝ),
       AEStronglyMeasurable (F τ) ((μ.prod volume).prod (ν τ)) := by
     filter_upwards [] with τ
-    have hm := PParabolic.FunctionSpaces.Evolution.vector_time_shift_aestronglyMeasurable μ (ν τ) f hf.1
-    exact hm.sub hf.1.comp_fst
+    have hm := PParabolic.FunctionSpaces.Evolution.vector_time_shift_aestronglyMeasurable μ (ν τ) f hf.aestronglyMeasurable
+    exact hm.sub hf.aestronglyMeasurable.comp_fst
   exact PParabolic.FunctionSpaces.Evolution.probability_averages_e_Lp_norm_tendsto_zero
     (μ.prod volume) (𝓝[>] (0:ℝ)) ν hprob p F M hM hFmeas hglobal hconcentration
 
@@ -901,7 +891,7 @@ theorem tendsto_forwardExponentialAverage_on_future
       rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
     have hfext : MemLp Fext p.q (μ.prod volume) := by
       change MemLp (S.indicator f) p.q (μ.prod volume)
-      rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi), hmeasure]
+      rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet, hmeasure]
       exact hf
     have hfull := PParabolic.FunctionSpaces.Evolution.source_height_future_average_tendsto_full μ p hfext
     have hle : volume.restrict U ≤ μ.prod volume := by

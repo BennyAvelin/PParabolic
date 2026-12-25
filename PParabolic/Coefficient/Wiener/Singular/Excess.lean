@@ -1392,7 +1392,7 @@ open PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized
 open PParabolic.Equation.Internal.LocalEnergy.Weak.Trace
   (productTest contDiff_productTest hasCompactSupport_productTest productTest_timeDerivative)
 open PParabolic.Analysis.Internal (movingTimeAverage)
-open private hasEnergyOn_comp from PParabolic.Regularity.Coefficient.Harnack.Tests
+open PParabolic.Coefficient.Harnack (hasEnergyOn_comp)
 
 open Set Filter MeasureTheory
 open scoped ENNReal Topology
@@ -1423,8 +1423,8 @@ open PParabolic.FunctionSpaces.Internal
 open PParabolic.FunctionSpaces.Internal.BoundaryTrace
   (boundarySurfaceMeasure exists_boundary_layer_moment_estimate)
 open PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.Comparison (restrictLp)
-open private restrictLp_ae from PParabolic.FunctionSpaces.Sobolev.Restriction.SobolevRestriction
-open private layer_lpNorm_of_moment from PParabolic.FunctionSpaces.Sobolev.BoundaryTrace.TraceKernel
+open Wiener.LocalEnergy.Singular.Comparison (restrictLp_ae)
+open Wiener.BoundaryTrace (layer_lpNorm_of_moment)
 open PParabolic.Equation.Internal.LocalEnergy.Weak
   (ae_timeMeasure_iff memLp_timeMeasure_iff)
 open PParabolic.Equation.Internal.LocalEnergy.Weak.Trace (tsupport_productTest productTest_spatialGradient)
@@ -1536,7 +1536,7 @@ private theorem excess_full_energy_from_lateral {n : ℕ} {p : Exponent}
     rw [excess_cylinder_measure]
     exact hloc.1
   refine ⟨Equation.Internal.LocalEnergy.Weak.hasEnergyOn_of_profile hD hbD z hz hw
-    ((Lp.memLp g).ae_eq hgK).1 ?_, ⟨s, hs, ?_⟩⟩
+    ((Lp.memLp g).ae_eq hgK).aestronglyMeasurable ?_, ⟨s, hs, ?_⟩⟩
   · filter_upwards [hsrep, hKrep] with t ht hk using ⟨ht.1, hk⟩
   · filter_upwards [hsrep, hKrep] with t ht hk using ⟨ht.1, hk⟩
 
@@ -1548,14 +1548,14 @@ private theorem excess_norm_restrict_strip {n : ℕ} {p : Exponent} {D S : Set (
   have ha := restrictLp_ae p ℝ (inter_subset_left : D ∩ S ⊆ D) v
   change ‖v'‖ = _
   rw [Lp.norm_def, eLpNorm_congr_ae ha,
-    ← toReal_eLpNorm ((Lp.memLp v).indicator hS).aestronglyMeasurable,
-    eLpNorm_indicator_eq_eLpNorm_restrict hS, Measure.restrict_restrict hS, inter_comm S D]
+    ← toReal_eLpNorm,
+    eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, Measure.restrict_restrict hS, inter_comm S D]
 
 private theorem excess_lp_norm_indicator_le {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {p : ℝ≥0∞} {μ : Measure α} {S : Set α} (hS : MeasurableSet S) {f : α → E}
     (hf : MemLp f p μ) : lpNorm (S.indicator f) p μ ≤ lpNorm f p μ := by
-  rw [← toReal_eLpNorm (hf.indicator hS).aestronglyMeasurable, ← toReal_eLpNorm hf.aestronglyMeasurable]
-  exact ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_indicator_le f)
+  rw [← toReal_eLpNorm, ← toReal_eLpNorm]
+  exact ENNReal.toReal_mono hf.eLpNorm_ne_top (eLpNorm_indicator_le f hS.nullMeasurableSet)
 
 /-- A zero-trace spatial class has an Lp boundary strip bound of order
 its thickness, uniformly in the class. -/
@@ -1604,16 +1604,16 @@ private theorem excess_zero_trace_layer {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     have hl := layer_lpNorm_of_moment p hD φ hφ hcφ _ ht hC hδ
       (hlayer δ hδ hδsmall φ hφ hcφ)
     have hval : lpNorm φ p.q (spatialMeasure D) = ‖V.fst‖ := by
-      rw [← toReal_eLpNorm hv.aestronglyMeasurable, Lp.norm_def, eLpNorm_congr_ae hva]
+      rw [← toReal_eLpNorm, Lp.norm_def, eLpNorm_congr_ae hva]
     have hgrad : lpNorm (smoothSpatialGradient φ) p.q (spatialMeasure D) = ‖V.snd‖ := by
-      rw [← toReal_eLpNorm hg.aestronglyMeasurable, Lp.norm_def, eLpNorm_congr_ae hga]
+      rw [← toReal_eLpNorm, Lp.norm_def, eLpNorm_congr_ae hga]
     change ‖L V‖ ≤ (2 * C') * δ * ‖V‖
     change ‖restrictLp p ℝ inter_subset_left V.fst‖ ≤ _
     rw [excess_norm_restrict_strip (hS δ)]
     have hstrip : lpNorm ((S δ).indicator (V.fst : Space n → ℝ)) p.q (spatialMeasure D) =
         lpNorm ((S δ).indicator φ) p.q (spatialMeasure D) := by
-      rw [← toReal_eLpNorm ((Lp.memLp V.fst).indicator (hS δ)).aestronglyMeasurable,
-        ← toReal_eLpNorm (hv.indicator (hS δ)).aestronglyMeasurable,
+      rw [← toReal_eLpNorm,
+        ← toReal_eLpNorm,
         eLpNorm_congr_ae (hva.indicator)]
     rw [hstrip]
     simp only [norm_zero, mul_zero, zero_add] at hl
@@ -1667,7 +1667,7 @@ private theorem excess_backward_average_memLp_limit {n : ℕ} (p : Exponent)
   have hpoint : G' j ∘ ρ - F = (G' j - G) ∘ ρ := by
     funext z
     simp only [G, ρ, Function.comp_apply, Pi.sub_apply, neg_neg, Prod.mk.eta]
-  rw [hpoint, eLpNorm_comp_measurePreserving ((hG' j).sub hG).1 hρ]
+  rw [hpoint, eLpNorm_comp_measurePreserving ((hG' j).sub hG).aestronglyMeasurable hρ]
   rfl
 
 set_option maxHeartbeats 650000 in
@@ -1789,7 +1789,7 @@ private theorem excess_compact_chain {n : ℕ} {p : Exponent} {D : Set (Space n)
   let Jχ (z : Space n × ℝ) := χ z.1 * J (U z)
   have hJU : MemLp (fun z => J (U z)) 1 μ := by
     have hLip := FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hJc hJ1
-    apply hUi.norm.mono' (hJc.continuous.comp_aestronglyMeasurable hUi.1)
+    apply hUi.norm.mono' (hJc.continuous.comp_aestronglyMeasurable hUi.aestronglyMeasurable)
     filter_upwards with z
     have h := hLip.dist_le_mul (U z) 0
     simpa only [dist_zero_right, hJ0, Real.toNNReal_one, NNReal.coe_one, one_mul] using h
@@ -1814,7 +1814,7 @@ private theorem excess_compact_chain {n : ℕ} {p : Exponent} {D : Set (Space n)
     have hψc : MemLp ψ p.q μc := by
       obtain ⟨L, hL⟩ := hcφ.exists_bound_of_continuous hφ.continuous
       refine MemLp.of_bound (hφ.continuous.aestronglyMeasurable.mul
-        (hN.continuous.comp_aestronglyMeasurable hw.value_memLp.1)) L ?_
+        (hN.continuous.comp_aestronglyMeasurable hw.value_memLp.aestronglyMeasurable)) L ?_
       filter_upwards with z
       change ‖φ z * N (w z)‖ ≤ L
       rw [norm_mul, Real.norm_of_nonneg (hN0 _)]
@@ -1991,7 +1991,7 @@ private theorem excess_cutoff_bound {n : ℕ} {p : Exponent} {D : Set (Space n)}
   let μ := cylinderMeasure D a b
   let V (z : Space n × ℝ) := w z • smoothSpatialGradient χ z.1
   have hVm : MemLp V p.q μ := hw.of_le_mul (c := C / δ)
-    (hw.1.smul ((continuous_spatialGradient hχ).comp continuous_fst).aestronglyMeasurable)
+    (hw.aestronglyMeasurable.smul ((continuous_spatialGradient hχ).comp continuous_fst).aestronglyMeasurable)
     (Eventually.of_forall fun z => by
       change ‖w z • smoothSpatialGradient χ z.1‖ ≤ C / δ * ‖w z‖
       rw [norm_smul, mul_comm (C / δ)]
@@ -2008,7 +2008,7 @@ private theorem excess_cutoff_bound {n : ℕ} {p : Exponent} {D : Set (Space n)}
     exact hx.trans (congrArg (fun r : ℝ => r • smoothSpatialGradient χ x) hval)
   have hWbound (t : ℝ) : ‖W t‖ ≤ C * B * ‖s t‖ := by
     let m := (s t).val.fst
-    have hm : MemLp (S.indicator (m : Space n → ℝ)) p.q μx := (Lp.memLp m).indicator hS
+    have hm : MemLp (S.indicator (m : Space n → ℝ)) p.q μx := (Lp.memLp m).indicator hS.nullMeasurableSet
     have hnorm : (fun x => ‖(v t).val.fst x • smoothSpatialGradient χ x‖) ≤ᵐ[μx]
         fun x => ‖(C / δ) • S.indicator (m : Space n → ℝ) x‖ := by
       filter_upwards [ae_restrict_mem hD.measurableSet] with x hx
@@ -2023,10 +2023,11 @@ private theorem excess_cutoff_bound {n : ℕ} {p : Exponent} {D : Set (Space n)}
       rw [Lp.norm_toLp]
       calc
         _ ≤ (eLpNorm (fun x => (C / δ) • S.indicator (m : Space n → ℝ) x) p.q μx).toReal :=
-          ENNReal.toReal_mono (hm.const_smul (C / δ)).eLpNorm_ne_top (eLpNorm_mono_ae hnorm)
+          ENNReal.toReal_mono (hm.const_smul (C / δ)).eLpNorm_ne_top
+            (eLpNorm_mono_ae (memLp_cutoff_error (v t) hχ hcχ).aestronglyMeasurable hnorm)
         _ = _ := by
           change (eLpNorm ((C / δ) • S.indicator (m : Space n → ℝ)) p.q μx).toReal = _
-          rw [toReal_eLpNorm (hm.const_smul (C / δ)).aestronglyMeasurable]
+          rw [toReal_eLpNorm]
           change lpNorm ((C / δ) • S.indicator (m : Space n → ℝ)) p.q μx = _
           rw [lpNorm_const_smul, coe_nnnorm, Real.norm_of_nonneg (div_nonneg hC hδ.le)]
     calc
@@ -2034,13 +2035,17 @@ private theorem excess_cutoff_bound {n : ℕ} {p : Exponent} {D : Set (Space n)}
         hn'.trans (mul_le_mul_of_nonneg_left (hstrip (s t)) (div_nonneg hC hδ.le))
       _ = _ := by field_simp
   change eLpNorm V p.q (μx.prod μt) ≤ _
-  rw [Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hVm.1 W hW]
+  have hnormEq := Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
+    p.q_lt_top.ne hVm.aestronglyMeasurable W hW
+  have hWmeas : AEStronglyMeasurable W μt :=
+    aestronglyMeasurable_of_eLpNorm_ne_top (hnormEq ▸ hVm.eLpNorm_ne_top)
+  rw [hnormEq]
   have hnorm : (fun t => ‖W t‖) ≤ᵐ[μt] fun t => ‖(C * B) • s t‖ :=
     Eventually.of_forall fun t => by
       change ‖W t‖ ≤ ‖(C * B) • s t‖
       rw [norm_smul, Real.norm_of_nonneg (mul_nonneg hC hB)]
       exact hWbound t
-  exact (eLpNorm_mono_ae hnorm).trans_eq (by
+  exact (eLpNorm_mono_ae hWmeas hnorm).trans_eq (by
     change eLpNorm ((C * B) • s) p.q μt = _
     rw [eLpNorm_const_smul (C * B) s p.q μt, Real.enorm_of_nonneg (mul_nonneg hC hB)])
 
@@ -2137,17 +2142,17 @@ private theorem excess_local_sign {n : ℕ} {p : Exponent} {D : Set (Space n)} {
   have hφtop : MemLp φ ∞ μ' := hφ1.continuous.memLp_of_hasCompactSupport hcφ
   have hM : Integrable M μ' := by
     have hv := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
-      hw'.value_memLp.1 hw'.gradient_memLp hN hC
-    apply (Analysis.Internal.integrable_dual_inner p hF' (hv.smul hφtop)).congr
+      hw'.value_memLp.aestronglyMeasurable hw'.gradient_memLp hN hC
+    apply (Analysis.Internal.integrable_dual_inner p hF' (hφtop.smul hv)).congr
     filter_upwards with z
     change inner ℝ (F z) (φ z • (deriv N (w z) • Y z)) = M z
     rw [smul_smul]
   have hX : Integrable X μ' := by
     have hNv : MemLp (fun z => N (w z)) ∞ μ' :=
-      MemLp.of_bound (hN.continuous.comp_aestronglyMeasurable hw'.value_memLp.1) 1
+      MemLp.of_bound (hN.continuous.comp_aestronglyMeasurable hw'.value_memLp.aestronglyMeasurable) 1
         (Eventually.of_forall fun z => by simpa only [Real.norm_of_nonneg (hN0 _)] using hN1 (w z))
     exact Analysis.Internal.integrable_dual_inner p hF'
-      ((Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_testSpatialGradient_C1 hφ1 hcφ p.q μ').smul hNv)
+      (hNv.smul (Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_testSpatialGradient_C1 hφ1 hcφ p.q μ'))
   have hM0 : 0 ≤ ∫ z, M z ∂μ' := by
     apply integral_nonneg_of_ae
     filter_upwards [ae_mono hμ hmono] with z hz
@@ -2214,7 +2219,7 @@ private theorem excess_local_sign {n : ℕ} {p : Exponent} {D : Set (Space n)} {
       exact hηm.integrable le_top))
   have hfnv : Integrable (fun z => f z * nonlinearValue φ N w z) μ :=
     hI.norm.mono'
-      (hf.1.mul (hφ1.continuous.aestronglyMeasurable.mul
+      (hf.aestronglyMeasurable.mul (hφ1.continuous.aestronglyMeasurable.mul
         (hN.continuous.comp_aestronglyMeasurable hwμ)))
       (by
         filter_upwards [hf0] with z hz
@@ -2298,7 +2303,7 @@ private theorem excess_cutoff_limit {n : ℕ} (hn : 2 ≤ n) {p : Exponent}
     exact (by simpa only [mul_zero] using het.const_mul 3 :
       Tendsto (fun j => 3 * e j) atTop (𝓝 0)).eventually (gt_mem_nhds hp)
   let F' (j : ℕ) := (S j).indicator F
-  have hF' (j : ℕ) : MemLp (F' j) p.dual.q μ := hF.indicator (hS j)
+  have hF' (j : ℕ) : MemLp (F' j) p.dual.q μ := hF.indicator (hS j).nullMeasurableSet
   have hFt : Tendsto (fun j => eLpNorm (F' j) p.dual.q μ) atTop (𝓝 0) := by
     have hbd (j : ℕ) : ∀ᵐ z ∂μ, ‖F' j z‖ ≤ ‖F z‖ :=
       Eventually.of_forall fun z => norm_indicator_le_norm_self _ _
@@ -2309,7 +2314,7 @@ private theorem excess_cutoff_limit {n : ℕ} (hn : 2 ≤ n) {p : Exponent}
     have h := tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (μ := μ) (p := p.dual.q) (f := F') (g := (0 : Space n × ℝ → HilbertVec n)) (h := F)
       (ne_of_gt (ENNReal.ofReal_pos.mpr p.dual.pos)) p.dual.q_lt_top.ne
-      (fun j => (hF' j).1) MemLp.zero hF hbd hpt
+      (fun j => (hF' j).aestronglyMeasurable) MemLp.zero hF hbd hpt
     apply h.congr
     intro j
     congr 1
@@ -2362,12 +2367,12 @@ private theorem excess_cutoff_limit {n : ℕ} (hn : 2 ≤ n) {p : Exponent}
       p.real_holder_conjugate.symm (hF' j) (hV j).1
     have hH' : (∫ z, ‖F' j z‖ * ‖V j z‖ ∂μ) ≤
         (eLpNorm (F' j) p.dual.q μ).toReal * (eLpNorm (V j) p.q μ).toReal := by
-      have hNf := (toReal_eLpNorm (p := p.dual.q) (hF' j).1).trans
+      have hNf := (toReal_eLpNorm (p := p.dual.q)).trans
         (lpNorm_eq_integral_norm_rpow_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr p.dual.pos))
-          p.dual.q_lt_top.ne (hF' j).1)
-      have hNg := (toReal_eLpNorm (p := p.q) (hV j).1.1).trans
+          p.dual.q_lt_top.ne (hF' j).aestronglyMeasurable)
+      have hNg := (toReal_eLpNorm (p := p.q)).trans
         (lpNorm_eq_integral_norm_rpow_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-          p.q_lt_top.ne (hV j).1.1)
+          p.q_lt_top.ne (hV j).1.aestronglyMeasurable)
       rw [hNf, hNg, p.dual.q_toReal, p.q_toReal, p.dual_val]
       simpa only [one_div] using hHölder
     calc
@@ -2396,7 +2401,7 @@ private theorem excess_cutoff_limit {n : ℕ} (hn : 2 ≤ n) {p : Exponent}
     (f := fun z => J (w z) * deriv η z.2)
     (fun z => max (w z) 0 * ‖deriv η z.2‖)
     (Eventually.of_forall fun j => (hJ.comp_aestronglyMeasurable hwm).mul
-      (((hχ j).continuous.comp continuous_fst).aestronglyMeasurable.mul hηtop.1))
+      (((hχ j).continuous.comp continuous_fst).aestronglyMeasurable.mul hηtop.aestronglyMeasurable))
     (Eventually.of_forall fun j => Eventually.of_forall fun z => by
       rw [norm_mul, norm_mul, Real.norm_of_nonneg (hJbounds _).1, Real.norm_of_nonneg (hχ01 j _).1]
       exact mul_le_mul (hJbounds _).2
@@ -2649,8 +2654,9 @@ theorem integrated_excess (hn : 2 ≤ n)
       change (W (projIcc a b hab.le t.val) : Space n → ℝ) =ᵐ[μx] fun x => w (x,t.val)
       rw [projIcc_of_mem hab.le (show t.val ∈ Icc a b from (Time.toClosed t).property)]
       exact ht.symm
-    exact ⟨hwm, (Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
-      (by simp : (2 : ℝ≥0∞) ≠ ⊤) hwm W' hWs).trans_lt hW'.2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2
+      ((Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
+        (by simp : (2 : ℝ≥0∞) ≠ ⊤) hwm W' hWs).trans_lt hW'.eLpNorm_lt_top)
   let ε (j : ℕ) : ℝ := 1 / ((j : ℝ) + 1)
   have hε (j : ℕ) : 0 < ε j := by dsimp only [ε]; positivity
   have hεt : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat

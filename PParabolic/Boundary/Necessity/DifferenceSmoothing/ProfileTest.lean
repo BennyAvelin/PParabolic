@@ -220,7 +220,7 @@ private theorem steklov_profile_primitive {n : ℕ} (D : Set (PParabolic.Space n
     (hΦ s).differentiableAt).continuous
   have hΦi : Integrable (fun y => Φ (wh y)) μ :=
     (hw.integrable_sq.const_mul (A / 2)).mono'
-      (hΦc.comp_aestronglyMeasurable hw.1)
+      (hΦc.comp_aestronglyMeasurable hw.aestronglyMeasurable)
       (Eventually.of_forall fun y => norm_profile_primitive_le hF.continuous hlinear hΦ hΦ0 _)
   have hder : Continuous (deriv eta) := heta.continuous_deriv (by simp)
   obtain ⟨C, hC⟩ := hder.norm.bddAbove_range_of_hasCompactSupport hc.deriv.norm
@@ -249,7 +249,7 @@ private theorem steklov_profile_primitive {n : ℕ} (D : Set (PParabolic.Space n
     _ = ∫ x in D, ∫ t, timePair (x,t) := (integral_integral_swap htime).symm
     _ = ∫ x in D, -(∫ t, primitivePair (x,t)) := by
       apply integral_congr_ae
-      filter_upwards [hf.integrable_sq.prod_right_ae, hf.1.prodMk_left] with x hx hxm
+      filter_upwards [hf.integrable_sq.prod_right_ae, hf.aestronglyMeasurable.prodMk_left] with x hx hxm
       have hx2 := (memLp_two_iff_integrable_sq hxm).mpr hx
       exact integral_steklov_profile_fiber (hx2.locallyIntegrable (by norm_num)) hh hF.continuous hΦ heta hs
     _ = -(∫ x in D, ∫ t, primitivePair (x,t)) := integral_neg _
@@ -353,11 +353,11 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_moving_profile_
   have hGavg : MemLp (zeroExtendedAverageGradient b T h g) p.q μ :=
     memLp_vector_average _ p (memLp_zero_time_extension D b T p.q g hg) hh
   have hwh : MemLp wh 2 μ := memLp_two_raw_average _ hsource hh
-  have hFgrad := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwh.1 hGavg hF hA
+  have hFgrad := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwh.aestronglyMeasurable hGavg hF hA
   have hetaMem : MemLp (fun y : PParabolic.Space n × ℝ => eta y.2) ∞ μ :=
     memLp_top_of_bound (heta.continuous.comp continuous_snd).aestronglyMeasurable B
       (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact heB y.2)
-  have hgrad : MemLp grad p.q μ := (hFgrad.smul hetaMem).ae_eq
+  have hgrad : MemLp grad p.q μ := (hetaMem.smul hFgrad).ae_eq
     (Eventually.of_forall fun y => by
       change eta y.2 • (deriv F (wh y) • zeroExtendedAverageGradient b T h g y) = grad y
       rw [smul_smul]

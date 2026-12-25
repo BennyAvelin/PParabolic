@@ -74,7 +74,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c21_cut_compet
     · have hm' : r ∉ Set.Ioc (PParabolic.FunctionSpaces.Evolution.initialTime d.T_pos).val s.val := hm
       have hz : z.1 r = 0 := by simpa only [Set.indicator_of_notMem hm'] using hc
       exact hz.trans (if_neg hm).symm
-  have hp := Wiener.Resolutivity.Obstacle.c21_paste_pointwise r s.val d.T (u₀.1 r) (u₁.1 r) (z.1 r) hd (Iff.of_eq he) hcz
+  have hp := Wiener.Resolutivity.Obstacle.c21_paste_pointwise r s.val d.T (u₀.1 r) (u₁.1 r) (z.1 r) hd he hcz
   have hright : ((if r ∈ Set.Ioo (0 : ℝ) s.val then u₁.1 r else 0) +
       (if r ∈ Set.Ioo s.val d.T then u₀.1 r else 0)) =
       (Set.Ioo (0 : ℝ) s.val).indicator (fun r => u₁.1 r) r +

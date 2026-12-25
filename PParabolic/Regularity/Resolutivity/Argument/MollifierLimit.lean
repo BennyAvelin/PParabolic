@@ -47,57 +47,75 @@ private theorem tendsto_eLpNorm_smul_fixedCoefficient
     [NormedSpace ℝ E] {μ : Measure α} {l : Filter ι} {r : ℝ≥0∞}
     {f : ι → α → E} {f₀ : α → E} {b : α → ℝ} (C : ℝ) (_hC : 0 ≤ C)
     (hb : ∀ x, |b x| ≤ C)
+    (hm : AEStronglyMeasurable b μ)
     (hlim : Tendsto (fun i => eLpNorm (fun x => f i x - f₀ x) r μ) l (𝓝 0)) :
     Tendsto (fun i => eLpNorm (fun x => b x • f i x - b x • f₀ x) r μ)
       l (𝓝 0) := by
   apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := C) hlim
-  filter_upwards [] with i
-  filter_upwards [] with x
-  have he : b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) := by rw [← smul_sub]
-  rw [he, norm_smul, Real.norm_eq_abs]
-  calc
-    |b x| * ‖f i x - f₀ x‖ ≤ C * ‖f i x - f₀ x‖ :=
-      mul_le_mul_of_nonneg_right (hb x) (norm_nonneg _)
-    _ = C * ‖f i x - f₀ x‖ := rfl
+  · filter_upwards [] with i
+    filter_upwards [] with x
+    have he : b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) := by rw [← smul_sub]
+    rw [he, norm_smul, Real.norm_eq_abs]
+    calc
+      |b x| * ‖f i x - f₀ x‖ ≤ C * ‖f i x - f₀ x‖ :=
+        mul_le_mul_of_nonneg_right (hb x) (norm_nonneg _)
+      _ = C * ‖f i x - f₀ x‖ := rfl
+  · filter_upwards [(tendsto_order.1 hlim).2 ∞ ENNReal.zero_lt_top] with i h
+    have hi := aestronglyMeasurable_of_eLpNorm_lt_top h
+    convert hm.smul hi using 1
+    ext x
+    exact (show b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) by rw [← smul_sub])
 
 private theorem tendsto_eLpNorm_smul_fixedCoefficient_ae
     {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure α} {l : Filter ι} {r : ℝ≥0∞}
     {f : ι → α → E} {f₀ : α → E} {b : α → ℝ} (C : ℝ) (_hC : 0 ≤ C)
     (hb : ∀ᵐ x ∂μ, |b x| ≤ C)
+    (hm : AEStronglyMeasurable b μ)
     (hlim : Tendsto (fun i => eLpNorm (fun x => f i x - f₀ x) r μ) l (𝓝 0)) :
     Tendsto (fun i => eLpNorm (fun x => b x • f i x - b x • f₀ x) r μ)
       l (𝓝 0) := by
   apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := C) hlim
-  filter_upwards [] with i
-  filter_upwards [hb] with x hx
-  have he : b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) := by rw [← smul_sub]
-  rw [he, norm_smul, Real.norm_eq_abs]
-  calc
-    |b x| * ‖f i x - f₀ x‖ ≤ C * ‖f i x - f₀ x‖ :=
-      mul_le_mul_of_nonneg_right hx (norm_nonneg _)
-    _ = C * ‖f i x - f₀ x‖ := rfl
+  · filter_upwards [] with i
+    filter_upwards [hb] with x hx
+    have he : b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) := by rw [← smul_sub]
+    rw [he, norm_smul, Real.norm_eq_abs]
+    calc
+      |b x| * ‖f i x - f₀ x‖ ≤ C * ‖f i x - f₀ x‖ :=
+        mul_le_mul_of_nonneg_right hx (norm_nonneg _)
+      _ = C * ‖f i x - f₀ x‖ := rfl
+  · filter_upwards [(tendsto_order.1 hlim).2 ∞ ENNReal.zero_lt_top] with i h
+    have hi := aestronglyMeasurable_of_eLpNorm_lt_top h
+    convert hm.smul hi using 1
+    ext x
+    exact (show b x • f i x - b x • f₀ x = b x • (f i x - f₀ x) by rw [← smul_sub])
 
 private theorem tendsto_eLpNorm_scalar_smul_fixedVector
     {α ι E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure α} {l : Filter ι} {r : ℝ≥0∞}
     {f : ι → α → ℝ} {f₀ : α → ℝ} {W : α → E}
     (C : ℝ) (_hC : 0 ≤ C) (hW : ∀ x, ‖W x‖ ≤ C)
+    (hm : AEStronglyMeasurable W μ)
     (hlim : Tendsto (fun i => eLpNorm (fun x => f i x - f₀ x) r μ) l (𝓝 0)) :
     Tendsto (fun i => eLpNorm (fun x => f i x • W x - f₀ x • W x) r μ)
       l (𝓝 0) := by
   apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := C) hlim
-  filter_upwards [] with i
-  filter_upwards [] with x
-  have he : f i x • W x - f₀ x • W x = (f i x - f₀ x) • W x := by rw [← sub_smul]
-  simp only [he, norm_smul, Real.norm_eq_abs]
-  calc
-    |f i x - f₀ x| * ‖W x‖ ≤ C * |f i x - f₀ x| := by
-      calc
-        |f i x - f₀ x| * ‖W x‖ ≤ |f i x - f₀ x| * C :=
-          mul_le_mul_of_nonneg_left (hW x) (abs_nonneg _)
-        _ = C * |f i x - f₀ x| := by ring
-    _ = C * ‖f i x - f₀ x‖ := by rw [Real.norm_eq_abs]
+  · filter_upwards [] with i
+    filter_upwards [] with x
+    have he : f i x • W x - f₀ x • W x = (f i x - f₀ x) • W x := by rw [← sub_smul]
+    simp only [he, norm_smul, Real.norm_eq_abs]
+    calc
+      |f i x - f₀ x| * ‖W x‖ ≤ C * |f i x - f₀ x| := by
+        calc
+          |f i x - f₀ x| * ‖W x‖ ≤ |f i x - f₀ x| * C :=
+            mul_le_mul_of_nonneg_left (hW x) (abs_nonneg _)
+          _ = C * |f i x - f₀ x| := by ring
+      _ = C * ‖f i x - f₀ x‖ := by rw [Real.norm_eq_abs]
+  · filter_upwards [(tendsto_order.1 hlim).2 ∞ ENNReal.zero_lt_top] with i h
+    have hi := aestronglyMeasurable_of_eLpNorm_lt_top h
+    convert hi.smul hm using 1
+    ext x
+    exact (show f i x • W x - f₀ x • W x = (f i x - f₀ x) • W x by rw [← sub_smul])
 
 private theorem tendsto_integral_mul_strong_pair_filter
     {α ι : Type*} [MeasurableSpace α] {μ : Measure α} {l : Filter ι}
@@ -237,11 +255,11 @@ private theorem mollifier_left_limit {n : ℕ} (p : PParabolic.Exponent)
   have hghWeightedMem : ∀ᶠ h in 𝓝[>] (0 : ℝ),
       MemLp (fun z => ζ z • gh h z) p.q μ := by
     filter_upwards [hsmall] with h hh
-    exact ((base.per h hh).2.2.1).smul (p := ∞) (q := p.q) (r := p.q) hζTop
+    exact hζTop.smul (r := p.q) (base.per h hh).2.2.1
   have hghWeightedLimit : MemLp (fun z => ζ z • g z) p.q μ :=
-    hGC.smul (p := ∞) (q := p.q) (r := p.q) hζTop
+    hζTop.smul (r := p.q) hGC
   have hghWeightedConv := tendsto_eLpNorm_smul_fixedCoefficient
-    Cζ hCζ (fun z => by simpa only [Real.norm_eq_abs] using hζbound z) base.gradientLp
+    Cζ hCζ (fun z => by simpa only [Real.norm_eq_abs] using hζbound z) hζTop.aestronglyMeasurable base.gradientLp
   have hpairMem : ∀ᶠ h in 𝓝[>] (0 : ℝ),
       MemLp (Jh h) p.dual.q μ ∧ MemLp (fun z => ζ z • gh h z) p.q μ :=
     hJhMem.and hghWeightedMem
@@ -286,13 +304,13 @@ private theorem mollifier_square_limit_core {n : ℕ} (p : PParabolic.Exponent)
       (eventually_lt_nhds hh0).filter_mono nhdsWithin_le_nhds] with h hhpos hhlt
     exact ⟨hhpos,hhlt⟩
   have hVmem (h : ℝ) (hh : h ∈ Ioo 0 h0) : MemLp (b * wh h) 2 μ := by
-    have hm := ((base.per h hh).1).smul (p := ∞) (q := 2) (r := 2) hbTop
+    have hm := hbTop.smul (r := 2) (base.per h hh).1
     simpa only [smul_eq_mul] using hm
   have hVlim : MemLp (b * u) 2 μ := by
-    have hm := hUC.smul (p := ∞) (q := 2) (r := 2) hbTop
+    have hm := hbTop.smul (r := 2) hUC
     simpa only [smul_eq_mul] using hm
   have hVconv := tendsto_eLpNorm_smul_fixedCoefficient_ae
-    Cb hCb hbBound base.valueL2
+    Cb hCb hbBound hbTop.aestronglyMeasurable base.valueL2
   have hpairMem : ∀ᶠ h in 𝓝[>] (0 : ℝ),
       MemLp (wh h) 2 μ ∧ MemLp (b * wh h) 2 μ := by
     filter_upwards [hsmall] with h hh
@@ -339,9 +357,9 @@ private theorem mollifier_cross_limit_core {n : ℕ} (p : PParabolic.Exponent)
   have hJC : MemLp J p.dual.q μ := hJ.mono_measure
     (Measure.restrict_mono hCC' le_rfl)
   have hWmem (h : ℝ) (hh : h ∈ Ioo 0 h0) : MemLp (fun z => a h z • W z) p.q μ :=
-    hWTop.smul (p := p.q) (q := ∞) (r := p.q) (haSeq h hh)
+    (haSeq h hh).smul (r := p.q) hWTop
   have hWlim : MemLp (fun z => a0 z • W z) p.q μ :=
-    hWTop.smul (p := p.q) (q := ∞) (r := p.q) ha
+    ha.smul (r := p.q) hWTop
   have hsmall : ∀ᶠ h in 𝓝[>] (0 : ℝ), h ∈ Ioo 0 h0 := by
     filter_upwards [self_mem_nhdsWithin,
       (eventually_lt_nhds hh0).filter_mono nhdsWithin_le_nhds] with h hhpos hhlt
@@ -350,7 +368,7 @@ private theorem mollifier_cross_limit_core {n : ℕ} (p : PParabolic.Exponent)
     filter_upwards [hsmall] with h hh
     exact hWmem h hh
   have hWconv := tendsto_eLpNorm_scalar_smul_fixedVector
-    CW hCW hWbound haConv
+    CW hCW hWbound hWTop.aestronglyMeasurable haConv
   have hpairMem : ∀ᶠ h in 𝓝[>] (0 : ℝ),
       MemLp (Jh h) p.dual.q μ ∧ MemLp (fun z => a h z • W z) p.q μ := by
     filter_upwards [hsmall] with h hh
@@ -396,16 +414,15 @@ private theorem mollifier_cross_limit {n : ℕ} (p : PParabolic.Exponent)
   let : ENNReal.HolderTriple ∞ p.q p.q :=
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have haSeq (h : ℝ) (hh : h ∈ Ioo 0 h0) : MemLp (a h) p.q μ := by
-    have hm := ((base.per h hh).2.1).smul (p := ∞) (q := p.q) (r := p.q) hηTop
+    have hm := hηTop.smul (r := p.q) (base.per h hh).2.1
     change MemLp (a h) p.q μ
     simpa [a,smul_eq_mul] using hm
   have ha : MemLp a0 p.q μ := by
-    have hm := (base.uLp.mono_measure (Measure.restrict_mono hCC' le_rfl)).smul
-      (p := ∞) (q := p.q) (r := p.q) hηTop
+    have hm := hηTop.smul (r := p.q) (base.uLp.mono_measure (Measure.restrict_mono hCC' le_rfl))
     change MemLp a0 p.q μ
     simpa [a0,smul_eq_mul] using hm
   have haConv := tendsto_eLpNorm_smul_fixedCoefficient
-    Cη hCη (fun z => by simpa only [Real.norm_eq_abs] using hηbound z) base.valueLp
+    Cη hCη (fun z => by simpa only [Real.norm_eq_abs] using hηbound z) hηTop.aestronglyMeasurable base.valueLp
   have hcore := mollifier_cross_limit_core (n := n) (p := p) (C := C) (C' := C')
     (hCC' := hCC') (h0 := h0) (hh0 := hh0) (u := u) (g := g) (J := J)
     (wh := wh) (gh := gh) (Jh := Jh) base hJ W hWTop CW hCW hWbound a a0 ha haSeq haConv
@@ -480,10 +497,10 @@ private theorem testTimeCoefficient_bounds {n : ℕ} {C : Set (PParabolic.Space 
   let b : PParabolic.Space n × ℝ → ℝ := fun z => η.val z * PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val z
   have hbTop : MemLp b ∞ μ := by
     change MemLp (η.val * PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val) ∞ μ
-    exact hdtTop.mul (p := ∞) (q := ∞) (r := ∞) hηTop
+    exact hηTop.mul (p := ∞) (q := ∞) (r := ∞) hdtTop
   have hessEq : eLpNormEssSup b μ = ENNReal.ofReal (eLpNorm b ∞ μ).toReal := by
     calc
-      eLpNormEssSup b μ = eLpNorm b ∞ μ := (eLpNorm_exponent_top).symm
+      eLpNormEssSup b μ = eLpNorm b ∞ μ := (eLpNorm_exponent_top hbTop.aestronglyMeasurable).symm
       _ = ENNReal.ofReal (eLpNorm b ∞ μ).toReal :=
         (ENNReal.ofReal_toReal hbTop.eLpNorm_ne_top).symm
   let Cb : ℝ := (eLpNorm b ∞ μ).toReal

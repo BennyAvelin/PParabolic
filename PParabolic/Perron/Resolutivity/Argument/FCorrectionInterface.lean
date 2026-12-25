@@ -37,6 +37,8 @@ local instance _root_.PParabolic.Perron.Internal.Resolutivity.Argument.sourceEne
   @NormedSpace.toModule ℝ d.X (inferInstance : NormedField ℝ)
     (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataXNormed d).toSeminormedAddCommGroup (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataXSpace d)
 
+-- Elaborate the generated SizeOf instance separately from the structure.
+set_option genSizeOf false in
 /-- Smooth nonpositive obstacles on the fixed source cylinder. -/
 structure _root_.PParabolic.Perron.Internal.Resolutivity.Argument.SourceObstacle {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) where
   val : PParabolic.Space n × ℝ → ℝ
@@ -44,6 +46,8 @@ structure _root_.PParabolic.Perron.Internal.Resolutivity.Argument.SourceObstacle
   compact : HasCompactSupport val
   support : tsupport val ⊆ d.Q
   nonpos : ∀ z ∈ d.Q, val z ≤ 0
+
+deriving instance SizeOf for PParabolic.Perron.Internal.Resolutivity.Argument.SourceObstacle
 
 /-- The source q ranges over all nonpositive L-infinity equivalence classes. -/
 abbrev _root_.PParabolic.Perron.Internal.Resolutivity.Argument.SourceForce {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) :=
@@ -60,12 +64,15 @@ def _root_.PParabolic.Perron.Internal.Resolutivity.Argument.withObstacleAndForce
     q := q.val
     q_nonpos := q.property }
 
+set_option genSizeOf false in
 /-- The zero-trace energy element, its continuous L2 path, and its joint
 product maps. -/
 structure _root_.PParabolic.Perron.Internal.Resolutivity.Argument.SourceEnergy {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) where
   maps : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.CDataRegSolMaps d
   value : d.X
   path : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.C14RegSolPathType d
+
+deriving instance SizeOf for PParabolic.Perron.Internal.Resolutivity.Argument.SourceEnergy
 
 def _root_.PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductValue {n : ℕ} {p : PParabolic.Exponent} {d : PParabolic.ShiftedObstacleData n p}
     (u : PParabolic.Perron.Internal.Resolutivity.Argument.SourceEnergy d) : Lp ℝ p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := u.maps.P u.value
@@ -90,10 +97,13 @@ def _root_.PParabolic.Perron.Internal.Resolutivity.Argument.sourcePathIdentity {
   Nonempty (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.C14RegSolPathAgreement d u.value u.path) ∧
     u.path (PParabolic.FunctionSpaces.Evolution.initialTime d.T_pos) = 0
 
+set_option genSizeOf false in
 /-- One joint source value-gradient representation, with no path assumed. -/
 structure _root_.PParabolic.Perron.Internal.Resolutivity.Argument.SourceBochner {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) where
   maps : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.CDataRegSolMaps d
   value : d.X
+
+deriving instance SizeOf for PParabolic.Perron.Internal.Resolutivity.Argument.SourceBochner
 
 def _root_.PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue {n : ℕ} {p : PParabolic.Exponent} {d : PParabolic.ShiftedObstacleData n p}
     (u : PParabolic.Perron.Internal.Resolutivity.Argument.SourceBochner d) : Lp ℝ p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := u.maps.P u.value

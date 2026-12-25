@@ -197,7 +197,7 @@ private theorem c14RN219_flux_integral_norm_bounded {n : ℕ} {p : PParabolic.Ex
       ‖G (uSeq k - u₀)‖ ≤ Cg + ‖G u₀‖ := by
     calc
       ‖G (uSeq k - u₀)‖ = ‖G (uSeq k) - G u₀‖ := by
-        exact congrArg norm (map_sub G (uSeq k) u₀)
+        exact congrArg norm (G.map_sub (uSeq k) u₀)
       _ ≤ ‖G (uSeq k)‖ + ‖G u₀‖ := norm_sub_le _ _
       _ ≤ Cg + ‖G u₀‖ := add_le_add (hGk k) le_rfl
   let F : Lp (PParabolic.HilbertVec n) p.dual.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) →L[ℝ]

@@ -558,9 +558,9 @@ theorem has_full_energy_affine_time_lift {n : ℕ} (p : PParabolic.Exponent)
   have hRaw : PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen p U u G := by
     refine ⟨?_, ?_, ?_⟩
     · rw [show U = D ×ˢ Ioo a c by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact henergy.value_memLp.1
+      exact henergy.value_memLp.aestronglyMeasurable
     · rw [show U = D ×ˢ Ioo a c by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact henergy.gradient_memLp.1
+      exact henergy.gradient_memLp.aestronglyMeasurable
     · intro V hV hcV s T hst hsub
       have hVD : V ⊆ D := by
         intro x hx

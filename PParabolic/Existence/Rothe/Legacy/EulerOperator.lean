@@ -75,7 +75,7 @@ local instance _root_.PParabolic.Existence.Internal.instEulerOperatorf0455502 {n
 local instance _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerStrongDualContinuousENorm {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)}
     (hD : IsOpen D) : ContinuousENorm (StrongDual ℝ (PParabolic.MixedGraph p hD)) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 instance _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerDataDualContinuousENorm {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) : ContinuousENorm (StrongDual ℝ d.V) := by
@@ -786,7 +786,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_m
 theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_aestronglyMeasurable {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) (epsilon : ℝ) (he : 0 < epsilon) (v : d.V) :
     AEStronglyMeasurable (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB d epsilon he v) (PParabolic.FunctionSpaces.timeMeasure d.T) := by
-  exact (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_memLp d epsilon he v).1
+  exact (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_memLp d epsilon he v).aestronglyMeasurable
 
 private theorem cDataEulerB_integrable_aux {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) (epsilon : ℝ) (he : 0 < epsilon) (v : d.V)
@@ -959,7 +959,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_a
         PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerPenaltyTimeDual d epsilon he v t +
           PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerFluxTimeDual d v t := by
     filter_upwards [hsum] with t ht
-    simpa [PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB] using ht
+    simpa only [PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB.eq_def] using ht
   filter_upwards [hflux, hpen, hsumB] with t hflux_t hpen_t hB
   intro w
   rcases hflux_t w with ⟨hfluxInt, hfluxEq⟩

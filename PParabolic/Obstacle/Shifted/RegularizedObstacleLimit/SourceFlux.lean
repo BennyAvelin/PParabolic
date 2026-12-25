@@ -108,7 +108,7 @@ private theorem c14RN168_shiftedFlux_ae_bounded {n : ℕ} {p : PParabolic.Expone
   let g : PParabolic.Space n × ℝ → ℝ := fun y =>
     (‖d.aExtension y‖ + (d.delta : ℝ)) ^ r
   have hg : MemLp g p.dual.q μ := by
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm

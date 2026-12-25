@@ -89,7 +89,8 @@ private theorem exists_bounded_pivot_slices {D : Set (Space n)} (hD : Bornology.
   let C := (eLpNorm Ftime ∞ (spaceTimeMeasure D b c)).toReal
   have hC : ∀ᵐ y ∂spaceTimeMeasure D b c, ‖Ftime y‖ ≤ C := by
     filter_upwards [ae_le_eLpNormEssSup (f := Ftime) (μ := spaceTimeMeasure D b c)] with y hy
-    simpa [C, eLpNorm_exponent_top] using ENNReal.toReal_mono hFinfty.2.ne hy
+    rw [← eLpNorm_exponent_top hFinfty.aestronglyMeasurable] at hy
+    simpa only [C, toReal_eNorm] using ENNReal.toReal_mono hFinfty.eLpNorm_ne_top hy
   refine ⟨g, ?_, hrep⟩
   apply MemLp.of_bound (Lp.aestronglyMeasurable g)
     (↑(measureUnivNNReal μ ^ (2 : ℝ)⁻¹) * C)
@@ -128,7 +129,7 @@ theorem restricted_load_carrier (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExpo
   have htriple := source_function_space_A2 (D := d.domain.carrier)
     p d.domain.isOpen d.domain.isBounded
   have hF : MemLp (d.compactSet.indicator f) ∞ (volume.restrict (cylinder d.toReferenceCylinder)) :=
-    hf.indicator d.isCompact.isClosed.measurableSet
+    hf.indicator d.isCompact.isClosed.measurableSet.nullMeasurableSet
   have hFc : MemLp (d.compactSet.indicator f) ∞ (cylinderMeasure d.domain.carrier d.bottom d.top) :=
     (cylinder_measure_reference d.toReferenceCylinder).symm ▸ hF
   let slices := exists_bounded_pivot_slices d.domain.isBounded hFc p.dual.q
@@ -1907,10 +1908,8 @@ private theorem global_zero_lateral {p : Exponent} {D : ReferenceDomain n} {b : 
   have hGₜ : MemLp Gₜ p.q (volume.restrict (Ioi b)) := by
     have he := Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
       (hprod.symm ▸ hG.aestronglyMeasurable) Gₜ (hVa.mono fun _ ht => ht.2)
-    refine ⟨?_, he.symm ▸ (hprod.symm ▸ hG).2⟩
-    have hcont : Continuous fun z : SobolevZero p D.isOpen => z.val.snd :=
-      WithLp.continuous_snd p.q _ _ |>.comp continuous_subtype_val
-    exact hcont.comp_aestronglyMeasurable hVm
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (he.symm ▸ (hprod.symm ▸ hG).eLpNorm_lt_top)
   let : NeZero n := ⟨by omega⟩
   obtain ⟨C, hC, hGnorm⟩ :=
     ZeroTraceClass.exists_graph_gradient_bound p D.isOpen D.isBounded
@@ -2004,7 +2003,7 @@ theorem restricted_continuation_energy (hn : 2 ≤ n) (p : Exponent) (hp : IsWie
   have hK : MeasurableSet K := d.isCompact.measurableSet
   have hKsub : K ⊆ Q c := d.subset
   have hq : MemLp q ∞ volume := by
-    apply (memLp_indicator_iff_restrict hK).mpr
+    apply (memLp_indicator_iff_restrict hK.nullMeasurableSet).mpr
     exact hu.1.source_memLp.mono_measure (Measure.restrict_mono_set _ (hKsub.trans hsub))
   have hq0 : 0 ≤ᵐ[volume] q := by
     have hh := (ae_restrict_iff' hK).mp

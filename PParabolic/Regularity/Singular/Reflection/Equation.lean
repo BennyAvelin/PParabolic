@@ -30,18 +30,18 @@ variable {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent} {R a b T : ℝ}
 /-- The two independently constructed literal L² restrictions coincide. -/
 private theorem capRestrictedPath_eq_spatialRestrictPath (e : PParabolic.HilbertVec n) (a : ℝ)
     (u : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) (6*R)) b T) :
-    PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictedPath e a u = PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.spatialRestrictPath (fun _ hx => hx.1) u := by
+    PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictedPath e a u = PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.spatialRestrictPath (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball R e a) u := by
   apply ContinuousMap.ext
   intro t
   apply Lp.ext
   exact (PParabolic.Regularity.Internal.LocalEnergy.Singular.coeFn_capRestrictionL2 R e a (u t)).trans
-    (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.restrictValue_ae (fun _ hx => hx.1) (u t)).symm
+    (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.restrictValue_ae (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball R e a) (u t)).symm
 
 /-- Actual restricted fixed-V dual derivative. -/
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictedDual (R : ℝ) (e : PParabolic.HilbertVec n) (a : ℝ) :
     PParabolic.FunctionSpaces.Evolution.DirichletDual hn p (PParabolic.Analysis.isOpen_euclideanBall (6*R)) (PParabolic.Analysis.isBounded_euclideanBall (6*R)) →L[ℝ]
       PParabolic.FunctionSpaces.Evolution.DirichletDual hn p (PParabolic.Regularity.Internal.LocalEnergy.Singular.isOpen_reflectionCap R e a) (PParabolic.Regularity.Internal.LocalEnergy.Singular.isBounded_reflectionCap R e a) :=
-  PParabolic.Regularity.Internal.LocalEnergy.Singular.Comparison.restrictDual (fun _ hx => hx.1)
+  PParabolic.Regularity.Internal.LocalEnergy.Singular.Comparison.restrictDual (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball R e a)
 
 /-- Actual reflected fixed-V dual derivative: act on the reflected, zero-extended test. -/
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.capReflectedDual (hR : 0 < R) (e : PParabolic.HilbertVec n) (he : ‖e‖ = 1) (ha : R ≤ a) :
@@ -74,7 +74,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.cap_restricte
       (PParabolic.Regularity.Internal.LocalEnergy.Singular.isBounded_reflectionCap R e a) hp (fun _ => 0)
       (fun t => PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictedSobolev R e a (z t)) (fun t => PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictedDual R e a (d t)) := by
   rw [Wiener.LocalEnergy.Singular.capRestrictedPath_eq_spatialRestrictPath]
-  exact PParabolic.Regularity.Internal.LocalEnergy.Singular.Comparison.restrict_homogeneous_witness hp (fun _ hx => hx.1) h
+  exact PParabolic.Regularity.Internal.LocalEnergy.Singular.Comparison.restrict_homogeneous_witness hp (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball R e a) h
 
 /-- The original homogeneous evolution produces the reflected cap Sobolev
 profile, its actual fixed-V time derivative, and its all-test homogeneous PDE. -/
@@ -100,9 +100,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.cap_reflected
       have hsource : ((z t).scalarLp : PParabolic.Space n → ℝ)
           =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R))] (u.interior t : PParabolic.Space n → ℝ) := by
         exact ((z t).toValueLp_ae hp).symm.trans (by rw [ht])
-      have hQ : Measure.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a)
+      have hQ : MeasureTheory.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a)
           (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a)) (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R))) :=
-        ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable,
+        ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable.aemeasurable,
           Measure.absolutelyContinuous_of_le (PParabolic.Regularity.Internal.LocalEnergy.Singular.map_reflectionCap_le hR e he ha)⟩
       have hcomp : (fun x => (z t).scalarLp (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a x))
           =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a)]

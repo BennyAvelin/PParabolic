@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 public import PParabolic.Equation.Weak.Basic.Definitions
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
@@ -100,7 +101,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Upper.Energy.compactSe
     intro r x
     change HasDerivAt (fun s => f (x,s)) (fderiv ℝ f (x,r) (0,1)) r
     have hh := ((hf.differentiable (by simp)) (x,r)).hasFDerivAt.comp_hasDerivAt r
-      ((hasDerivAt_const r x).prodMk (hasDerivAt_id r))
+      (HasDerivAt.prodMk (hasDerivAt_const r x) (hasDerivAt_id r))
     simpa only [Function.comp_def,zero_prod,one_smul] using hh
   have hde : deriv (PParabolic.Regularity.Internal.LocalEnergy.Upper.Energy.compactSection f) = PParabolic.Regularity.Internal.LocalEnergy.Upper.Energy.compactSection df := funext fun t => (hd t).deriv
   refine ⟨contDiff_one_iff_deriv.mpr ⟨fun t => (hd t).differentiableAt,?_⟩,?_⟩

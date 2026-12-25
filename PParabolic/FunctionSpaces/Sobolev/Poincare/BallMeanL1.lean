@@ -240,15 +240,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SpatialLpMollification.eLpNorm
     {F : A × B → X} (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t,s)) 1 μ ≤ C) :
     eLpNorm (fun t => ∫ s, F (t,s) ∂ν) 1 μ ≤ C := by
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_eNorm hF.integral_prod_right']
   calc
     ∫⁻ t, ‖∫ s, F (t,s) ∂ν‖ₑ ∂μ ≤ ∫⁻ t, ∫⁻ s, ‖F (t,s)‖ₑ ∂ν ∂μ :=
       lintegral_mono (fun _ => enorm_integral_le_lintegral_enorm _)
     _ = ∫⁻ s, ∫⁻ t, ‖F (t,s)‖ₑ ∂μ ∂ν := lintegral_lintegral_swap hF.enorm
     _ ≤ ∫⁻ _s, C ∂ν := by
       apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
-      simpa only [eLpNorm_one_eq_lintegral_enorm] using hs
+      filter_upwards [hC, hF.prodMk_right] with s hs hm
+      simpa only [eLpNorm_one_eq_lintegral_eNorm hm] using hs
     _ = C := by simp only [lintegral_const, measure_univ, mul_one]
 
 private theorem normalized_kernel_probability {κ : PParabolic.Space n → ℝ}
@@ -294,14 +294,8 @@ private theorem memLp_convolution_l1 {f : PParabolic.Space n → X} (hf : MemLp 
     {κ : PParabolic.Space n → ℝ} (hc : Continuous κ) (hs : HasCompactSupport κ)
     (hn : ∀ s, 0 ≤ κ s) (hi : ∫ s, κ s = 1) :
     MemLp (κ ⋆[lsmul ℝ ℝ, volume] f) 1 volume := by
-  constructor
-  · let ν := volume.withDensity (fun s => ENNReal.ofReal (κ s))
-    have : IsProbabilityMeasure ν := normalized_kernel_probability hc hs hn hi
-    have hm := (translation_product_one hf ν).integral_prod_right'
-    dsimp only [ν] at hm
-    change AEStronglyMeasurable (fun t => ∫ s, κ s • f (t-s)) volume
-    simpa only [integral_normalized_kernel hc hn] using hm
-  · exact (PParabolic.FunctionSpaces.Internal.SpatialLpMollification.eLpNorm_convolution_le_l1 hf hc hs hn hi).trans_lt hf.eLpNorm_lt_top
+  apply (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2
+  exact (PParabolic.FunctionSpaces.Internal.SpatialLpMollification.eLpNorm_convolution_le_l1 hf hc hs hn hi).trans_lt hf.eLpNorm_lt_top
 
 variable [CompleteSpace X]
 
@@ -382,7 +376,7 @@ private theorem tendsto_integral_norm_smooth_sub_l1 {f : PParabolic.Space n → 
     have hm : AEStronglyMeasurable
         (fun t => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) f t-f t) volume :=
       ((PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hf (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).sub hf).aestronglyMeasurable
-    rw [integral_norm_eq_lintegral_enorm hm, eLpNorm_one_eq_lintegral_enorm]
+    rw [integral_norm_eq_lintegral_enorm hm, eLpNorm_one_eq_lintegral_eNorm hm]
   simp_rw [heq]
   have ht := (ENNReal.tendsto_toReal (by simp : (0 : ℝ≥0∞) ≠ ⊤)).comp
     (tendsto_eLpNorm_smooth_sub_l1 hf)

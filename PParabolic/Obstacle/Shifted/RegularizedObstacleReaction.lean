@@ -200,7 +200,7 @@ private theorem proveRN173C15_integral_sub
     _ = J (P (v - u)) := (hJint (v - u)).symm
     _ = J (P v) - J (P u) := by
       calc
-        J (P (v - u)) = J (P v - P u) := congrArg J (map_sub P v u)
+        J (P (v - u)) = J (P v - P u) := congrArg (fun w : Lp ℝ p.q _ => J w) (P.map_sub v u)
         _ = J (P v) - J (P u) := map_sub J (P v) (P u)
     _ = _ := congrArg₂ (fun a b : ℝ => a - b) (hJint v) (hJint u)
 

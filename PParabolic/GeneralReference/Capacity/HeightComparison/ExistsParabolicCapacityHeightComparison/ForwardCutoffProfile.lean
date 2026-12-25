@@ -578,7 +578,7 @@ theorem forward_cutoff_profile {n N : ℕ}
         ∫ s₀ in Ioi z.2,
           (τ⁻¹ * Real.exp ((z.2-s₀)/τ)) • HLambda (z.1,s₀))) p.q
       (volume.restrict Q)
-    exact (((hForwardHOne.const_smul lambda).sub hForwardHLambda).smul hθtop)
+    exact hθtop.smul ((hForwardHOne.const_smul lambda).sub hForwardHLambda)
   obtain ⟨α,β,haα,hαβ,hβc,hθoutside⟩ :=
     PParabolic.Capacity.Internal.Necessity.cutoff_exists_interior_time_support
       (n := n) a c hac θ hcθ hsθ (fun _ : Space n × ℝ => (1 : ℝ))

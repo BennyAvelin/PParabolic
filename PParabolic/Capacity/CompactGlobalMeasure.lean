@@ -113,7 +113,6 @@ theorem _root_.PParabolic.Capacity.Internal.Capacity.compact_finite_riesz_global
   have htotal : μglobal Set.univ = μglobal d.compactSet := by
     apply measure_congr
     filter_upwards [hglobalAE] with z hz
-    apply propext
     exact ⟨fun _ => hz,fun _ => Set.mem_univ z⟩
   have htotalFinite : μglobal Set.univ < ⊤ := htotal ▸ hKfinite
   let hfin : IsFiniteMeasure μglobal := ⟨htotalFinite⟩

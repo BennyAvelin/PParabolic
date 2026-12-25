@@ -78,13 +78,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyW
   have hnewd : MemLp (fun t => d t + e t) (ENNReal.ofReal p.conjugate)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     have he' : MemLp e (ENNReal.ofReal p.conjugate) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := he
-    -- Retain the original dual topology for measurability; compare only norms
-    -- with the normed-group subtraction lemma.
-    refine ⟨hdu.1.add he'.1, ?_⟩
-    have hs := (hdu.sub he'.neg).2
-    refine lt_of_le_of_lt (eLpNorm_mono_enorm fun t => ?_) hs
-    simp only [Pi.sub_apply, Pi.neg_apply, sub_neg_eq_add]
-    exact le_rfl
+    exact hdu.add he'
   refine ⟨hzu.add hwfull, hnewd, ?_, hadd⟩
   filter_upwards [hshare, hJ] with t hzu hJt
   change ((z t).val.fst + (w t).scalarLp : Lp ℝ p.q (PParabolic.FunctionSpaces.spatialMeasure D)) =ᵐ[_]

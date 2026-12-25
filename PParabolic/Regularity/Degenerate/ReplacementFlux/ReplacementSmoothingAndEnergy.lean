@@ -94,7 +94,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_replacement_with_
   intro u U f hcont hbound hshare hnonneg hf hf0 henergy
   obtain ⟨v,z,d,M,hM,hinit,hlat,hE,heq,hr,horder,V0,G0,hraw,hweak,hfi,hpo,hmass,hs0,hsmoothed,hweighted⟩ :=
     H R hR b T hbt u U f hcont hbound hshare hnonneg hf hf0 henergy
-  have hV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).1
+  have hV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).aestronglyMeasurable
   have hsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (4*R)),
       0 ≤ V0 (x,t.val) ∧ V0 (x,t.val) ≤ M := by
     filter_upwards [hs0,hr] with t ht htr

@@ -37,7 +37,7 @@ private theorem c18RestrictedMemLp {n : ℕ} {p : PParabolic.Exponent}
     (u : PParabolic.FunctionSpaces.Internal.sourceTimeV p hD T) (t : ℝ) :
     MemLp ((Set.Ioc 0 t).indicator (fun s : ℝ => u s)) p.q
       (PParabolic.FunctionSpaces.timeMeasure T) :=
-  (Lp.memLp u).indicator measurableSet_Ioc
+  (Lp.memLp u).indicator measurableSet_Ioc.nullMeasurableSet
 
 private noncomputable def c18RestrictedTest {n : ℕ} {p : PParabolic.Exponent}
     {D : Set (PParabolic.Space n)} (hD : IsOpen D) {T : ℝ}

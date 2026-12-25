@@ -253,7 +253,7 @@ private theorem bgs4_eLpNorm_lower_of_compact_support {n : ℕ} (p : PParabolic.
   have hμS : μS Set.univ < ⊤ := by
     change ((volume.restrict D).restrict S) Set.univ < ⊤
     rw [Measure.restrict_apply_univ S, Measure.restrict_apply hSmeas]
-    exact (measure_mono (fun x hx => hx.1)).trans_lt hS.measure_lt_top
+    exact (measure_mono Set.inter_subset_left).trans_lt hS.measure_lt_top
   have hμStop : μS Set.univ ≠ ⊤ := ne_of_lt hμS
   have hdpos : 0 < d := by linarith
   have hdq : ENNReal.ofReal d ≤ p.q := by
@@ -286,7 +286,7 @@ private theorem bgs4_eLpNorm_lower_of_compact_support {n : ℕ} (p : PParabolic.
     calc
       eLpNorm f (ENNReal.ofReal d) μ = eLpNorm (S.indicator f) (ENNReal.ofReal d) μ := by
         exact congrArg (fun g : PParabolic.Space n → ℝ => eLpNorm g (ENNReal.ofReal d) μ) hzero.symm
-      _ = eLpNorm f (ENNReal.ofReal d) μS := eLpNorm_indicator_eq_eLpNorm_restrict hSmeas
+      _ = eLpNorm f (ENNReal.ofReal d) μS := eLpNorm_indicator_eq_eLpNorm_restrict hSmeas.nullMeasurableSet
       _ ≤ eLpNorm f p.q μS * μS Set.univ ^
             (1 / (ENNReal.ofReal d).toReal - 1 / p.q.toReal) := hcomp
       _ ≤ eLpNorm f p.q μ * μS Set.univ ^
@@ -305,7 +305,7 @@ private theorem bgs4_cutoff_mul_tendsto {n : ℕ} {μ : Measure (PParabolic.Spac
     (hrtop : r ≠ ⊤) :
     Tendsto (fun k => eLpNorm (fun x => χ k x * w x - w x) r μ) atTop (𝓝 0) := by
   have hmul (k : ℕ) : AEStronglyMeasurable (fun x => χ k x * w x) μ :=
-    ((hχsmooth k).continuous.aestronglyMeasurable).mul hw.1
+    ((hχsmooth k).continuous.aestronglyMeasurable).mul hw.aestronglyMeasurable
   have hbound (k : ℕ) : ∀ᵐ x ∂μ, ‖χ k x * w x‖ ≤ ‖w x‖ := by
     filter_upwards with x
     rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hχrange k x).1]
@@ -331,19 +331,20 @@ private theorem bgs4_eLpNorm_add_four_le {α : Type*} [MeasurableSpace α]
   calc
     eLpNorm (fun x => (f x + g x + h x) + j x) r μ ≤
         eLpNorm (fun x => f x + g x + h x) r μ + eLpNorm j r μ :=
-      eLpNorm_add_le ((hf.add hg).add hh) hj hr
+      eLpNorm_add_le hr
     _ ≤ (eLpNorm (fun x => f x + g x) r μ + eLpNorm h r μ) + eLpNorm j r μ :=
-      add_le_add_left (eLpNorm_add_le (hf.add hg) hh hr) _
+      add_le_add_left (eLpNorm_add_le hr) _
     _ ≤ (eLpNorm f r μ + eLpNorm g r μ + eLpNorm h r μ) + eLpNorm j r μ := by
       gcongr
-      exact eLpNorm_add_le hf hg hr
+      exact eLpNorm_add_le hr
     _ = _ := by ring
 
 private theorem bgs4_eLpNorm_mul_le {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {r : ℝ≥0∞} {χ f : α → ℝ}
-    (hχ : ∀ x, χ x ∈ Set.Icc 0 1) :
+    (hχ : ∀ x, χ x ∈ Set.Icc 0 1)
+    (hm : AEStronglyMeasurable (fun x => χ x * f x) μ) :
     eLpNorm (fun x => χ x * f x) r μ ≤ eLpNorm f r μ := by
-  apply eLpNorm_mono
+  apply eLpNorm_mono hm
   intro x
   rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (hχ x).1]
   calc
@@ -424,7 +425,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
       have hDcont := (hχsmooth k).continuous_fderiv (by norm_num)
       have hDcoord : Continuous (fun x => fderiv ℝ (χ k) x (PParabolic.FunctionSpaces.Internal.basisVec i)) :=
         hDcont.clm_apply continuous_const
-      exact hDcoord.aestronglyMeasurable.mul u.memLp.1
+      exact hDcoord.aestronglyMeasurable.mul u.memLp.aestronglyMeasurable
     have hHmem : MemLp H p.q μ := by
       simpa only [H, mul_comm] using u.memLp.const_mul B
     have hbound (k : ℕ) : ∀ᵐ x ∂μ, ‖F k x‖ ≤ ‖H x‖ := by
@@ -455,7 +456,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
       (1 / (ENNReal.ofReal d).toReal - 1 / p.q.toReal)
     have hFsm (j : ℕ) : AEStronglyMeasurable (F j) μ := by
       exact ((hχsmooth k).continuous.aestronglyMeasurable).mul
-        ((u.approx_smooth j).continuous.aestronglyMeasurable.sub u.memLp.1)
+        ((u.approx_smooth j).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable)
     have hFsupp (j : ℕ) : Function.support (F j) ⊆ S := by
       intro x hx
       by_contra hxS
@@ -472,7 +473,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
             eLpNorm (F j) p.q μ * C := by simpa only [C, S, μ] using (hpair j).1
         _ ≤ eLpNorm (fun x => u.approx j x - u.toFun x) p.q μ * C :=
           mul_le_mul_of_nonneg_right
-            (Wiener.bgs4_eLpNorm_mul_le (fun x => hχrange k x) ) (zero_le)
+            (Wiener.bgs4_eLpNorm_mul_le (hχrange k)
+              ((hχsmooth k).continuous.aestronglyMeasurable.mul
+                ((u.approx_smooth j).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable))) (zero_le)
         _ = C * eLpNorm (fun x => u.approx j x - u.toFun x) p.q μ := mul_comm _ _
     have hlim : Tendsto
         (fun j => C * eLpNorm (fun x => u.approx j x - u.toFun x) p.q μ)
@@ -550,16 +553,14 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
             eLpNorm (fun x => χ k x * (u.approx (σ k) x - u.toFun x)) p.q μ +
               eLpNorm (fun x => χ k x * u.toFun x - u.toFun x) p.q μ := by
           rw [hvalueEq k]
-          apply eLpNorm_add_le
-          · exact ((hχsmooth k).continuous.aestronglyMeasurable).mul
-              ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.1)
-          · exact (((hχsmooth k).continuous.aestronglyMeasurable).mul u.memLp.1).sub u.memLp.1
-          · exact hqone
+          exact eLpNorm_add_le hqone
         _ ≤ ε k + eLpNorm (fun x => χ k x * u.toFun x - u.toFun x) p.q μ :=
           add_le_add
             ((Wiener.bgs4_eLpNorm_mul_le (r := p.q) (μ := μ)
               (χ := χ k) (f := fun x => u.approx (σ k) x - u.toFun x)
-              (hχrange k)).trans (le_of_lt (hσ k).1)) le_rfl
+              (hχrange k) ((hχsmooth k).continuous.aestronglyMeasurable.mul
+                ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable))).trans
+              (le_of_lt (hσ k).1)) le_rfl
     simpa only [zero_add] using hconv
   have hvalueD : Tendsto
       (fun k => eLpNorm (fun x => φ k x - u.toFun x) (ENNReal.ofReal d) μ)
@@ -579,11 +580,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
                 (ENNReal.ofReal d) μ +
               eLpNorm (fun x => χ k x * u.toFun x - u.toFun x) (ENNReal.ofReal d) μ := by
           rw [hvalueEq k]
-          apply eLpNorm_add_le
-          · exact ((hχsmooth k).continuous.aestronglyMeasurable).mul
-              ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.1)
-          · exact (((hχsmooth k).continuous.aestronglyMeasurable).mul u.memLp.1).sub u.memLp.1
-          · exact hdone
+          exact eLpNorm_add_le hdone
         _ ≤ ε k + eLpNorm (fun x => χ k x * u.toFun x - u.toFun x)
             (ENNReal.ofReal d) μ := add_le_add (le_of_lt (hσ k).2.1) le_rfl
     simpa only [zero_add] using hconv
@@ -615,8 +612,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
         ENNReal.ofReal B * eLpNorm
           (fun x => u.approx (σ k) x - u.toFun x) p.q μ := by
       apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+        ((((hχsmooth k).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable.mul
+          ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable))
       filter_upwards with x
-      rw [norm_mul, Real.norm_eq_abs]
+      rw [Pi.mul_apply, norm_mul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (hDχbound k x i) (norm_nonneg _)
     have hcrossBoundLim : Tendsto
         (fun k => ENNReal.ofReal B * ε k) atTop (𝓝 0) := by
@@ -632,21 +631,21 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_supportedSmooth_simulta
     have hasm (k : ℕ) : AEStronglyMeasurable (a k) μ := by
       exact ((hχsmooth k).continuous.aestronglyMeasurable).mul
         ((((u.approx_smooth (σ k)).continuous_fderiv (by norm_num)).clm_apply
-          continuous_const).aestronglyMeasurable.sub (u.gradMemLp i).1)
+          continuous_const).aestronglyMeasurable.sub (u.gradMemLp i).aestronglyMeasurable)
     have hbsm (k : ℕ) : AEStronglyMeasurable (b k) μ := by
-      exact (((hχsmooth k).continuous.aestronglyMeasurable).mul (u.gradMemLp i).1).sub
-        (u.gradMemLp i).1
+      exact (((hχsmooth k).continuous.aestronglyMeasurable).mul (u.gradMemLp i).aestronglyMeasurable).sub
+        (u.gradMemLp i).aestronglyMeasurable
     have hDsm (k : ℕ) : AEStronglyMeasurable
         (fun x => fderiv ℝ (χ k) x (PParabolic.FunctionSpaces.Internal.basisVec i)) μ := by
       exact (((hχsmooth k).continuous_fderiv (by norm_num)).clm_apply
         continuous_const).aestronglyMeasurable
-    have hcsm (k : ℕ) : AEStronglyMeasurable (c k) μ := hDsm k |>.mul u.memLp.1
+    have hcsm (k : ℕ) : AEStronglyMeasurable (c k) μ := hDsm k |>.mul u.memLp.aestronglyMeasurable
     have hesm (k : ℕ) : AEStronglyMeasurable (e k) μ := by
       exact hDsm k |>.mul
-        ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.1)
+        ((u.approx_smooth (σ k)).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable)
     have hbound : ∀ k, eLpNorm (a k) p.q μ ≤ ε k := by
       intro k
-      exact (Wiener.bgs4_eLpNorm_mul_le (hχrange k)).trans (le_of_lt ((hσ k).2.2 i))
+      exact (Wiener.bgs4_eLpNorm_mul_le (hχrange k) (hasm k)).trans (le_of_lt ((hσ k).2.2 i))
     have hsumBound (k : ℕ) :
         eLpNorm (fun x => ((a k x + b k x + c k x) + e k x)) p.q μ ≤
           ε k + eLpNorm (b k) p.q μ + eLpNorm (c k) p.q μ +

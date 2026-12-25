@@ -98,7 +98,7 @@ private theorem eLpNorm_increment_le_add_error {n : ℕ} {p : ℝ≥0∞}
       2 * eLpNorm error p volume := by
     calc
       _ ≤ eLpNorm error p volume + eLpNorm errorShift p volume :=
-        eLpNorm_sub_le he hes hp
+        eLpNorm_sub_le hp
       _ = 2 * eLpNorm error p volume := by rw [hs, two_mul]
   have hi : AEStronglyMeasurable (fun x => f (x + h) - f x) volume :=
     (hf.comp_measurePreserving (measurePreserving_add_right volume h)).sub hf
@@ -111,7 +111,7 @@ private theorem eLpNorm_increment_le_add_error {n : ℕ} {p : ℝ≥0∞}
       congrArg (fun g : PParabolic.Space n → ℝ => eLpNorm g p volume) hid
     _ ≤ eLpNorm (fun x => f (x + h) - f x) p volume +
         eLpNorm (error - errorShift) p volume :=
-      eLpNorm_add_le hi (he.sub hes) hp
+      eLpNorm_add_le hp
     _ ≤ eLpNorm (fun x => f (x + h) - f x) p volume +
         2 * eLpNorm (f - v) p volume := add_le_add_right hc _
 
@@ -138,10 +138,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.w10p_zero_extension_translatio
   let value := Wiener.w10pZeroTranslationValue u
   let grad (i : Fin n) := Wiener.w10pZeroTranslationGradientCoord u i
   have hvalue_mem : MemLp value p.q volume := by
-    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet).2
+    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2
       u.toW1pFunction.memLp
   have hgrad_mem (i : Fin n) : MemLp (grad i) p.q volume := by
-    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet).2
+    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2
       (u.toW1pFunction.gradMemLp i)
   have happ_mem (k : ℕ) : MemLp (u.approx k) p.q volume :=
     (u.approx_smooth k).continuous.memLp_of_hasCompactSupport (u.approx_hasCompactSupport k)
@@ -161,14 +161,14 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.w10p_zero_extension_translatio
         atTop (nhds 0) := by
     refine u.tendsto_approx.congr (fun k => ?_)
     rw [Wiener.translation_approx_sub_value_eq_indicator,
-      MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet]
+      MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet]
   have hgrad_error_tendsto (i : Fin n) :
       Tendsto (fun k => eLpNorm
         (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i) - grad i x)
         p.q volume) atTop (nhds 0) := by
     refine (u.tendsto_approx_grad i).congr (fun k => ?_)
     rw [Wiener.translation_approx_gradient_sub_coord_eq_indicator,
-      MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet]
+      MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet]
   let valueError : ℕ → ℝ≥0∞ := fun k =>
     eLpNorm (fun x => u.approx k x - value x) p.q volume
   let gradError (i : Fin n) : ℕ → ℝ≥0∞ := fun k =>
@@ -183,13 +183,13 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.w10p_zero_extension_translatio
   have hgrad_norm_eq (i : Fin n) : eLpNorm (grad i) p.q volume = gradNorm i := by
     change eLpNorm
       (Set.indicator U (fun x => u.toW1pFunction.grad x i)) p.q volume = gradNorm i
-    rw [MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet]
+    rw [MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hU.measurableSet.nullMeasurableSet]
   have hderiv_bound (k : ℕ) (i : Fin n) :
       eLpNorm (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) p.q volume ≤
         gradNorm i + gradError i k := by
     have hadd := eLpNorm_add_le
-      ((happgrad_mem k i).sub (hgrad_mem i)).aestronglyMeasurable
-      (hgrad_mem i).aestronglyMeasurable hpq
+      (f := (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) - grad i)
+      (g := grad i) (μ := volume) hpq
     have hfun : (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) =
         ((fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) - grad i + grad i) := by
       funext x

@@ -192,9 +192,9 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_compac
     · have hzK' : z ∉ K := fun hh => hzU (hKU hh)
       simp only [F,indicator_of_notMem hzK',indicator_of_notMem hzU]
   have hFmem : MemLp F p.q volume :=
-    (memLp_congr_ae hFae).2 ((memLp_indicator_iff_restrict hU.measurableSet).2 hf)
-  have hGmem : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).2 hg
-  have hHmem : MemLp H 1 volume := (memLp_indicator_iff_restrict hU.measurableSet).2
+    (memLp_congr_ae hFae).2 ((memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hf)
+  have hGmem : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hg
+  have hHmem : MemLp H 1 volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2
     (memLp_one_iff_integrable.mpr hh)
   have hFsupport : Function.support F ⊆ K := by
     intro z hz
@@ -274,7 +274,7 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_compac
     apply ht.congr
     intro k
     have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q)
-      (((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p (hgcm i) (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)).1).sub (hgcm i).1)
+      ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p (hgcm i) (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)).aestronglyMeasurable.sub (hgcm i).aestronglyMeasurable)
     change eLpNorm (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) (gc i) (e z)-gc i (e z))
       p.q volume = eLpNorm (fun y => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) (gc i) y-gc i y)
         p.q volume at he
@@ -292,7 +292,7 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_compac
     apply ht.congr
     intro k
     have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := 1)
-      (((PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hhcm (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)).1).sub hhcm.1)
+      ((PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hhcm (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)).aestronglyMeasurable.sub hhcm.aestronglyMeasurable)
     change eLpNorm (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) hc (e z)-hc (e z))
       1 volume = eLpNorm (fun y => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) hc y-hc y)
         1 volume at he
@@ -310,7 +310,7 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_compac
   refine ⟨L,a,hL,hLU,fun k => ⟨has k,hac k,had k,
     PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedJointSmoothSequence_abs_le p hFmem hFbound δ hδ k⟩,?_,?_,?_,?_⟩
   · have ht := PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global
-      (fun k => ((has k).continuous.aestronglyMeasurable).sub hFmem.1)
+      (fun k => ((has k).continuous.aestronglyMeasurable).sub hFmem.aestronglyMeasurable)
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedJointSmoothSequence_tendsto_value p hFmem δ hδ) U
     apply ht.congr
     intro k
@@ -318,13 +318,13 @@ theorem _root_.PParabolic.Regularity.Internal.exists_bounded_smooth_mixed_compac
   · intro i
     have ht := PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global
       (fun k => ((((has k).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable).sub
-        (hGmem.eval_piLp i).1) (hgradlim i) U
+        (hGmem.eval_piLp i).aestronglyMeasurable) (hgradlim i) U
     apply ht.congr
     intro k
     exact eLpNorm_congr_ae (EventuallyEq.rfl.sub (hGaeU.fun_comp (fun v : PParabolic.HilbertVec n => v i)))
   · have ht := PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global
       (fun k => ((((has k).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable).sub
-        hHmem.1) htimelim U
+        hHmem.aestronglyMeasurable) htimelim U
     apply ht.congr
     intro k
     exact eLpNorm_congr_ae (EventuallyEq.rfl.sub hHaeU)

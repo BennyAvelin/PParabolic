@@ -22,7 +22,7 @@ theorem _root_.PParabolic.Comparison.Internal.ae_memLp_time_fibers {α E : Type*
     [NormedAddCommGroup E] (μ : Measure α) [SigmaFinite μ] (p : PParabolic.Exponent)
     {f : α × ℝ → E} (hf : MemLp f p.q (μ.prod volume)) :
     ∀ᵐ x ∂μ, MemLp (fun t => f (x,t)) p.q volume := by
-  filter_upwards [hf.1.prodMk_left,(hf.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne).prod_right_ae]
+  filter_upwards [hf.aestronglyMeasurable.prodMk_left,(hf.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne).prod_right_ae]
     with x hx hi
   exact (integrable_norm_rpow_iff hx p.q_ne_zero p.q_lt_top.ne).mp hi
 

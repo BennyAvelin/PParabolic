@@ -8,6 +8,8 @@ public import PParabolic.Equation.Weak.RawOpen
 public import PParabolic.FunctionSpaces.TimeDependent.FullEnergy
 public import PParabolic.Analysis.Geometry.EuclideanBall
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import PParabolic.Existence.Rothe.Variational.GelfandEulerEstimate
 import PParabolic.FunctionSpaces.TimeDependent.HPathJointRepresentatives
 import PParabolic.FunctionSpaces.TimeDependent.TimeIntegral
@@ -388,7 +390,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_pr
     dsimp only [F,PParabolic.Regularity.Internal.LocalEnergy.Degenerate.plateauLayerProfile]
     rw [max_eq_left (by nlinarith only [ha0,ha1] : 0 ≤ 1-((R-r x)/ell a)^2)]
   have hdsec := hprof.congr_of_eventuallyEq hsec
-  have hj := hF.hasFDerivAt.comp_hasDerivAt t ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
+  have hj := hF.hasFDerivAt.comp_hasDerivAt t (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))
   have htime : PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative F (x,t) = deriv (fun a => F (x,a)) t := hj.deriv.symm
   dsimp only
   change PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative F (x,t) = _
@@ -1256,7 +1258,8 @@ private theorem continuous_bounded_toLp {α T E : Type*} [MeasurableSpace α]
   simp only [lintegral_zero] at hi
   have hh := hi.ennrpow_const (1/q.toReal)
   simp only [ENNReal.zero_rpow_of_pos (one_div_pos.mpr hqpos)] at hh
-  simpa only [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop,Pi.sub_apply] using hh
+  have heq (v : T) := eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop ((hm v).sub (hm t))
+  simpa only [heq, Pi.sub_apply] using hh
 /-- The literal positive-power profile has the global height bound b. -/
 private theorem extended_plateau_height_bound {p b z : ℝ} (hp : 2 < p) (hb : 0 ≤ b) :
     ‖b*(max (1-z^2) 0)^((p-1)/(p-2))‖ ≤ b := by

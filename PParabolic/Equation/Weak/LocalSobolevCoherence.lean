@@ -196,8 +196,8 @@ theorem _root_.PParabolic.Equation.Internal.SobolevFoundations.energy_overlap_un
     exact PiLp.ext hx
   let μ : Measure (PParabolic.Space n) := volume.restrict (D ∩ E)
   let ν : Measure ℝ := volume.restrict (Ioo (max b a) (min T c))
-  have hg : AEStronglyMeasurable G (μ.prod ν) := hGD.gradient_memLp.1
-  have hh : AEStronglyMeasurable H (μ.prod ν) := hHE.gradient_memLp.1
+  have hg : AEStronglyMeasurable G (μ.prod ν) := hGD.gradient_memLp.aestronglyMeasurable
+  have hh : AEStronglyMeasurable H (μ.prod ν) := hHE.gradient_memLp.aestronglyMeasurable
   have hmksections : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, hg.mk G (x,t) = hh.mk H (x,t) := by
     filter_upwards [hsections, PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hg.ae_eq_mk,
       PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hh.ae_eq_mk] with t ht hgt hht
@@ -253,7 +253,7 @@ private theorem coherent_local_energy {n : ℕ} (p : PParabolic.Exponent)
     simpa only [C, PParabolic.spaceTimeCylinder, prod_inter_prod, Ioo_inter_Ioo] using h
   obtain ⟨G, hGm, hGs⟩ := coherent_glue (volume : Measure (PParabolic.Space n × ℝ))
     (fun i : I => C i.val) (fun i => (hCo i.val).measurableSet) (fun i => f i.val)
-    (fun i => by change AEStronglyMeasurable _ (volume.restrict (PParabolic.spaceTimeCylinder _ _ _)); rw [← cylinderMeasure_volume]; exact (hf i.val).gradient_memLp.1)
+    (fun i => by change AEStronglyMeasurable _ (volume.restrict (PParabolic.spaceTimeCylinder _ _ _)); rw [← cylinderMeasure_volume]; exact (hf i.val).gradient_memLp.aestronglyMeasurable)
     (fun i j => hover i.val j.val)
   refine ⟨G, by rwa [← hcover] at hGm, ?_⟩
   intro r

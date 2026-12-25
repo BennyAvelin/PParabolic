@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Comp
 
 public import PParabolic.Equation.Weak.Testing.Steklov
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
@@ -114,7 +115,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.intervalInt
       deriv J (PParabolic.Analysis.Internal.movingTimeAverage h f t)) =ᵐ[volume]
       fun t => deriv (fun s => J (PParabolic.Analysis.Internal.movingTimeAverage h f s)) t := by
     filter_upwards [PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ae_hasDerivAt_movingTimeAverage hf hh] with t ht
-    have hchain := ((hJ.differentiable (by decide) _).hasDerivAt).comp t ht
+    have hchain := HasDerivAt.comp t (hJ.differentiable (by decide) _).hasDerivAt ht
     calc
       _ = deriv J (PParabolic.Analysis.Internal.movingTimeAverage h f t) * (h⁻¹ * (f (t+h) - f t)) :=
         mul_comm _ _
@@ -141,7 +142,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.integral_st
       deriv J (PParabolic.Analysis.Internal.movingTimeAverage h f t)) =ᵐ[volume]
       fun t => deriv (fun s => J (PParabolic.Analysis.Internal.movingTimeAverage h f s)) t := by
     filter_upwards [PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ae_hasDerivAt_movingTimeAverage hf hh] with t ht
-    have hchain := ((hJ.differentiable (by decide) _).hasDerivAt).comp t ht
+    have hchain := HasDerivAt.comp t (hJ.differentiable (by decide) _).hasDerivAt ht
     calc
       _ = deriv J (PParabolic.Analysis.Internal.movingTimeAverage h f t) * (h⁻¹ * (f (t+h) - f t)) :=
         mul_comm _ _

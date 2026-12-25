@@ -31,8 +31,8 @@ lemma _root_.PParabolic.Boundary.Internal.Necessity.eLpNorm_toReal_power_eq_inte
     simpa only [ENNReal.toReal_ofReal hr.le] using
       hf.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top
   have hpow : eLpNorm f (ENNReal.ofReal r) μ ^ r = ∫⁻ x, ‖f x‖ₑ^r ∂μ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hr).ne'
-      ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hr.le, ← ENNReal.rpow_mul,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ENNReal.ofReal_pos.mpr hr).ne'
+      ENNReal.ofReal_ne_top hf.aestronglyMeasurable, ENNReal.toReal_ofReal hr.le, ← ENNReal.rpow_mul,
       one_div_mul_cancel hr.ne', ENNReal.rpow_one]
   rw [ENNReal.toReal_rpow, hpow,
     PParabolic.FunctionSpaces.Internal.lintegral_gradient_rpow_eq_ofReal_integral μ f r hr.le hi,
@@ -112,7 +112,7 @@ private theorem exists_zeroTrace_nash_lower_gradient_constant
     filter_upwards [hf0,hfw] with x hx he
     rwa [← he]
   have hL1 : eLpNorm w.toFun 1 μ ≤ ENNReal.ofReal M := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    rw [eLpNorm_one_eq_lintegral_eNorm w.memLp.aestronglyMeasurable]
     calc
       _ = ∫⁻ x, ENNReal.ofReal (f x) ∂μ := by
         apply lintegral_congr_ae
@@ -120,7 +120,7 @@ private theorem exists_zeroTrace_nash_lower_gradient_constant
         rw [Real.enorm_eq_ofReal hx,← he]
       _ ≤ ENNReal.ofReal M := hmass
   have hw1 : MemLp w.toFun 1 μ :=
-    ⟨w.memLp.1,hL1.trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (hL1.trans_lt ENNReal.ofReal_lt_top)
   obtain ⟨hw2,hNash⟩ := H D hD w hw1
   have hwg : MemLp (fun x => PParabolic.HilbertVec.ofVec (w.grad x)) p.q μ :=
     MemLp.of_eval_piLp fun i => w.gradMemLp i
@@ -129,8 +129,8 @@ private theorem exists_zeroTrace_nash_lower_gradient_constant
       eLpNorm w.toFun 1 μ ^ (1-θ) ≠ ⊤ :=
     ENNReal.mul_ne_top
       (ENNReal.mul_ne_top ENNReal.coe_ne_top
-        (ENNReal.rpow_ne_top_of_nonneg hθ0.le hwg.2.ne))
-      (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.mpr hθ1.le) hw1.2.ne)
+        (ENNReal.rpow_ne_top_of_nonneg hθ0.le hwg.eLpNorm_ne_top))
+      (ENNReal.rpow_ne_top_of_nonneg (sub_nonneg.mpr hθ1.le) hw1.eLpNorm_ne_top)
   have hN := ENNReal.toReal_mono hRfin hNash
   simp only [ENNReal.toReal_mul,← ENNReal.toReal_rpow,ENNReal.coe_toReal] at hN
   have hUM : (eLpNorm w.toFun 1 μ).toReal ≤ M := by
@@ -527,7 +527,7 @@ private theorem scalar_power_decay_of_distribution
   let : IsFiniteMeasure (volume.restrict (Ioo b T)) :=
     isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   have hW2 : MemLp W p2.q volume := by
-    apply (memLp_indicator_iff_restrict measurableSet_Ioo).mpr
+    apply (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr
     apply MemLp.of_bound hY.aestronglyMeasurable (max B 0)
     filter_upwards [hB] with s hs
     rw [Real.norm_of_nonneg hs.1]
@@ -582,9 +582,6 @@ private theorem scalar_power_decay_of_distribution
   have hε : Tendsto (fun k => (ε k).val) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
   let Ws : ℕ → ℝ → ℝ := fun k => PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε k) W
-  have hm (k : ℕ) : MemLp (Ws k) p2.q volume :=
-    PParabolic.Analysis.Internal.memLp_convolution p2 hW2 (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeKernel _).continuous
-      (PParabolic.FunctionSpaces.Internal.Evolution.hasCompactSupport_timeKernel _) (PParabolic.FunctionSpaces.Internal.Evolution.timeKernel_nonneg _) (PParabolic.FunctionSpaces.Internal.Evolution.integral_timeKernel _)
   have hconv : Tendsto (fun k => eLpNorm (fun t => Ws k t-W t) p2.q volume) atTop (𝓝 0) := by
     apply PParabolic.Analysis.Internal.tendsto_eLpNorm_convolution_sub p2 hW2
       (fun k => (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeKernel (ε k)).continuous)
@@ -595,7 +592,7 @@ private theorem scalar_power_decay_of_distribution
       (congrArg (fun S : Set ℝ => s ∈ S) (PParabolic.FunctionSpaces.Internal.Evolution.support_timeKernel (ε k))).mp hs
     exact (abs_lt.mpr hh).le
   obtain ⟨σ,hσ,hlim⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p2.pos).ne' (fun k => (hm k).1) hW2.1 hconv).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p2.pos).ne' hconv).exists_seq_tendsto_ae
   have hεσ : Tendsto (fun k => (ε (σ k)).val) atTop (𝓝 0) := hε.comp hσ.tendsto_atTop
   apply (ae_restrict_iff' measurableSet_Ioo).mpr
   filter_upwards [hlim] with t ht htI

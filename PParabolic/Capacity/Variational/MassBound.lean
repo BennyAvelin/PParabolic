@@ -954,7 +954,6 @@ theorem exists_parabolicCapacity_le_mul_variationalCapacity_unitHeight {n : ℕ}
   have hmassIdentity : μ Set.univ = GeneralReference.parabolicCapacity hn p hpW d₁ := by
     have hsetAE : (Set.univ : Set U) =ᵐ[μ] (Subtype.val ⁻¹' d₁.compactSet) := by
       filter_upwards [hμsupportAE] with z hz
-      apply propext
       constructor
       · intro _
         exact hμsupport hz

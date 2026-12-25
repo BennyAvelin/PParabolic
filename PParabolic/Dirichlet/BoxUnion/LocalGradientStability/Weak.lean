@@ -38,22 +38,22 @@ private def lpMulCLM {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
   letI : ENNReal.HolderTriple ∞ r r :=
     (ENNReal.holderTriple_iff ∞ r r).2 (by simp)
   let L : Lp E r μ →ₗ[ℝ] Lp E r μ := {
-    toFun := fun u => ((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+    toFun := fun u => (hq.smul (r := r) (Lp.memLp u)).toLp
       (q • (u : α → E))
     map_add' := by
       intro u v
       apply Lp.ext
       filter_upwards [Lp.coeFn_add u v,
-        ((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).coeFn_toLp,
-        ((Lp.memLp v).smul (p := ∞) (q := r) (r := r) hq).coeFn_toLp,
-        ((Lp.memLp (u + v)).smul (p := ∞) (q := r) (r := r) hq).coeFn_toLp,
+        (hq.smul (r := r) (Lp.memLp u)).coeFn_toLp,
+        (hq.smul (r := r) (Lp.memLp v)).coeFn_toLp,
+        (hq.smul (r := r) (Lp.memLp (u + v))).coeFn_toLp,
         Lp.coeFn_add
-          (((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+          ((hq.smul (r := r) (Lp.memLp u)).toLp
             (q • (u : α → E)))
-          (((Lp.memLp v).smul (p := ∞) (q := r) (r := r) hq).toLp
+          ((hq.smul (r := r) (Lp.memLp v)).toLp
             (q • (v : α → E)))] with x huv hu hv huv' hout
       calc
-        ((Lp.memLp (u + v)).smul (p := ∞) (q := r) (r := r) hq).toLp
+        (hq.smul (r := r) (Lp.memLp (u + v))).toLp
             (q • ((u + v : Lp E r μ) : α → E)) x =
               (q • ((u + v : Lp E r μ) : α → E)) x := huv'
         _ = (q • (u : α → E)) x + (q • (v : α → E)) x := by
@@ -61,20 +61,19 @@ private def lpMulCLM {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
           rw [huv, Pi.add_apply]
           change q x • (u x + v x) = q x • u x + q x • v x
           exact smul_add _ _ _
-        _ = (((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
-            (q • (u : α → E)) + ((Lp.memLp v).smul (p := ∞) (q := r)
-              (r := r) hq).toLp (q • (v : α → E))) x := by
+        _ = ((hq.smul (r := r) (Lp.memLp u)).toLp
+            (q • (u : α → E)) + (hq.smul (r := r) (Lp.memLp v)).toLp (q • (v : α → E))) x := by
           rw [hout, Pi.add_apply, hu, hv]
     map_smul' := by
       intro c u
       apply Lp.ext
       filter_upwards [Lp.coeFn_smul c u,
-        ((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).coeFn_toLp,
-        ((Lp.memLp (c • u)).smul (p := ∞) (q := r) (r := r) hq).coeFn_toLp,
-        Lp.coeFn_smul c (((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+        (hq.smul (r := r) (Lp.memLp u)).coeFn_toLp,
+        (hq.smul (r := r) (Lp.memLp (c • u))).coeFn_toLp,
+        Lp.coeFn_smul c ((hq.smul (r := r) (Lp.memLp u)).toLp
           (q • (u : α → E)))] with x hcu hu hcu' hout
       calc
-        ((Lp.memLp (c • u)).smul (p := ∞) (q := r) (r := r) hq).toLp
+        (hq.smul (r := r) (Lp.memLp (c • u))).toLp
             (q • ((c • u : Lp E r μ) : α → E)) x =
               (q • ((c • u : Lp E r μ) : α → E)) x := hcu'
         _ = c • ((q • (u : α → E)) x) := by
@@ -82,32 +81,27 @@ private def lpMulCLM {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
           rw [hcu]
           change q x • (c • u x) = c • (q x • u x)
           exact smul_comm (q x) c (u x)
-        _ = (c • ((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+        _ = (c • (hq.smul (r := r) (Lp.memLp u)).toLp
             (q • (u : α → E))) x := by rw [hout, Pi.smul_apply, hu]
   }
   have hnorm (u : Lp E r μ) : ‖L u‖ ≤ C * ‖u‖ := by
-    change ‖((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+    change ‖(hq.smul (r := r) (Lp.memLp u)).toLp
       (q • (u : α → E))‖ ≤ C * ‖u‖
     rw [Lp.norm_toLp, Lp.norm_def]
     have hpoint : ∀ᵐ x ∂μ, ‖q x • u x‖ ≤ C * ‖u x‖ := by
       filter_upwards [] with x
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_right (hbound x) (norm_nonneg _)
-    have hmono := eLpNorm_mono_ae_real (p := r) hpoint
+    have hmono := eLpNorm_mono_ae_real (p := r) (hq.smul (r := r) (Lp.memLp u)).aestronglyMeasurable hpoint
     have htop : eLpNorm (fun x => C * ‖u x‖) r μ ≠ ∞ := by
-      have hmem : MemLp (fun x => C * ‖u x‖) r μ := by
-        have hn := (Lp.memLp u).norm
-        have hconst := hn.const_smul C
-        convert hconst using 1
-        ext x
-        simp [smul_eq_mul]
+      have hmem : MemLp (fun x => C * ‖u x‖) r μ := (Lp.memLp u).norm.const_smul C
       exact hmem.eLpNorm_ne_top
     calc
       (eLpNorm (fun x => q x • u x) r μ).toReal ≤
           (eLpNorm (fun x => C * ‖u x‖) r μ).toReal := ENNReal.toReal_mono htop hmono
       _ = C * ‖u‖ := by
         rw [show (fun x => C * ‖u x‖) = C • (fun x => ‖u x‖) by funext x; simp [smul_eq_mul],
-          eLpNorm_const_smul, Lp.norm_def, eLpNorm_norm]
+          eLpNorm_const_smul, Lp.norm_def, eLpNorm_norm _ (Lp.memLp u).aestronglyMeasurable]
         simp [Real.norm_eq_abs, abs_of_nonneg hC]
   exact L.mkContinuous C hnorm
 
@@ -118,42 +112,40 @@ private def lpScalarVectorCLM {α : Type*} [MeasurableSpace α] {n : ℕ}
   letI : ENNReal.HolderTriple r ∞ r :=
     (ENNReal.holderTriple_iff r ∞ r).2 (by simp)
   let L : Lp ℝ r μ →ₗ[ℝ] Lp (PParabolic.HilbertVec n) r μ := {
-    toFun := fun u => (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).toLp
+    toFun := fun u => ((Lp.memLp u).smul (r := r) hG).toLp
       ((u : α → ℝ) • G)
     map_add' := by
       intro u v
       apply Lp.ext
       filter_upwards [Lp.coeFn_add u v,
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).coeFn_toLp,
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp v)).coeFn_toLp,
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp (u + v))).coeFn_toLp,
+        ((Lp.memLp u).smul (r := r) hG).coeFn_toLp,
+        ((Lp.memLp v).smul (r := r) hG).coeFn_toLp,
+        ((Lp.memLp (u + v)).smul (r := r) hG).coeFn_toLp,
         Lp.coeFn_add
-          ((hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).toLp
+          (((Lp.memLp u).smul (r := r) hG).toLp
             ((u : α → ℝ) • G))
-          ((hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp v)).toLp
+          (((Lp.memLp v).smul (r := r) hG).toLp
             ((v : α → ℝ) • G))] with x huv hu hv huv' hout
       calc
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp (u + v))).toLp
+        ((Lp.memLp (u + v)).smul (r := r) hG).toLp
             (((u + v : Lp ℝ r μ) : α → ℝ) • G) x =
               (((u + v : Lp ℝ r μ) : α → ℝ) • G) x := huv'
         _ = (u : α → ℝ) x • G x + (v : α → ℝ) x • G x := by
           change (((u + v : Lp ℝ r μ) : α → ℝ) x) • G x = _
           rw [huv, Pi.add_apply, add_smul]
-        _ = (((hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).toLp
-            ((u : α → ℝ) • G)) + (hG.smul (p := r) (q := ∞) (r := r)
-            (Lp.memLp v)).toLp ((v : α → ℝ) • G)) x := by
+        _ = ((((Lp.memLp u).smul (r := r) hG).toLp
+            ((u : α → ℝ) • G)) + ((Lp.memLp v).smul (r := r) hG).toLp ((v : α → ℝ) • G)) x := by
           rw [hout, Pi.add_apply, hu, hv]
           rfl
     map_smul' := by
       intro c u
       apply Lp.ext
       filter_upwards [Lp.coeFn_smul c u,
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).coeFn_toLp,
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp (c • u))).coeFn_toLp,
-        Lp.coeFn_smul c ((hG.smul (p := r) (q := ∞) (r := r)
-          (Lp.memLp u)).toLp ((u : α → ℝ) • G))] with x hcu hu hcu' hout
+        ((Lp.memLp u).smul (r := r) hG).coeFn_toLp,
+        ((Lp.memLp (c • u)).smul (r := r) hG).coeFn_toLp,
+        Lp.coeFn_smul c (((Lp.memLp u).smul (r := r) hG).toLp ((u : α → ℝ) • G))] with x hcu hu hcu' hout
       calc
-        (hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp (c • u))).toLp
+        ((Lp.memLp (c • u)).smul (r := r) hG).toLp
             (((c • u : Lp ℝ r μ) : α → ℝ) • G) x =
               (((c • u : Lp ℝ r μ) : α → ℝ) • G) x := hcu'
         _ = c • (((u : α → ℝ) • G) x) := by
@@ -161,12 +153,11 @@ private def lpScalarVectorCLM {α : Type*} [MeasurableSpace α] {n : ℕ}
           rw [hcu]
           change (c * u x) • G x = c • (u x • G x)
           rw [mul_smul]
-        _ = (c • (hG.smul (p := r) (q := ∞) (r := r)
-            (Lp.memLp u)).toLp ((u : α → ℝ) • G)) x := by
+        _ = (c • ((Lp.memLp u).smul (r := r) hG).toLp ((u : α → ℝ) • G)) x := by
           rw [hout, Pi.smul_apply, hu]
   }
   have hnorm (u : Lp ℝ r μ) : ‖L u‖ ≤ C * ‖u‖ := by
-    change ‖(hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).toLp
+    change ‖((Lp.memLp u).smul (r := r) hG).toLp
       ((u : α → ℝ) • G)‖ ≤ C * ‖u‖
     rw [Lp.norm_toLp, Lp.norm_def]
     have hpoint : ∀ᵐ x ∂μ, ‖u x • G x‖ ≤ C * ‖u x‖ := by
@@ -175,21 +166,16 @@ private def lpScalarVectorCLM {α : Type*} [MeasurableSpace α] {n : ℕ}
       calc
         ‖u x‖ * ‖G x‖ = ‖G x‖ * ‖u x‖ := mul_comm _ _
         _ ≤ C * ‖u x‖ := mul_le_mul_of_nonneg_right (hbound x) (norm_nonneg _)
-    have hmono := eLpNorm_mono_ae_real (p := r) hpoint
+    have hmono := eLpNorm_mono_ae_real (p := r) ((Lp.memLp u).smul (r := r) hG).aestronglyMeasurable hpoint
     have htop : eLpNorm (fun x => C * ‖u x‖) r μ ≠ ∞ := by
-      have hmem : MemLp (fun x => C * ‖u x‖) r μ := by
-        have hn := (Lp.memLp u).norm
-        have hconst := hn.const_smul C
-        convert hconst using 1
-        ext x
-        simp [smul_eq_mul]
+      have hmem : MemLp (fun x => C * ‖u x‖) r μ := (Lp.memLp u).norm.const_smul C
       exact hmem.eLpNorm_ne_top
     calc
       (eLpNorm (fun x => u x • G x) r μ).toReal ≤
           (eLpNorm (fun x => C * ‖u x‖) r μ).toReal := ENNReal.toReal_mono htop hmono
       _ = C * ‖u‖ := by
         rw [show (fun x => C * ‖u x‖) = C • (fun x => ‖u x‖) by funext x; simp [smul_eq_mul],
-          eLpNorm_const_smul, Lp.norm_def, eLpNorm_norm]
+          eLpNorm_const_smul, Lp.norm_def, eLpNorm_norm _ (Lp.memLp u).aestronglyMeasurable]
         simp [Real.norm_eq_abs, abs_of_nonneg hC]
   exact L.mkContinuous C hnorm
 
@@ -210,9 +196,9 @@ private theorem lpMulCLM_apply_ae {α E : Type*} [MeasurableSpace α]
       fun x => q x • u x := by
   let : ENNReal.HolderTriple ∞ r r :=
     (ENNReal.holderTriple_iff ∞ r r).2 (by simp)
-  change (((Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq).toLp
+  change ((hq.smul (r := r) (Lp.memLp u)).toLp
     (q • (u : α → E)) : α → E) =ᵐ[μ] q • (u : α → E)
-  exact (Lp.memLp u).smul (p := ∞) (q := r) (r := r) hq |>.coeFn_toLp
+  exact hq.smul (r := r) (Lp.memLp u) |>.coeFn_toLp
 
 private theorem lpScalarVectorCLM_apply_ae {α : Type*} [MeasurableSpace α] {n : ℕ}
     {μ : Measure α} {r : ℝ≥0∞} [Fact (1 ≤ r)]
@@ -222,9 +208,9 @@ private theorem lpScalarVectorCLM_apply_ae {α : Type*} [MeasurableSpace α] {n 
       fun x => u x • G x := by
   let : ENNReal.HolderTriple r ∞ r :=
     (ENNReal.holderTriple_iff r ∞ r).2 (by simp)
-  change ((hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u)).toLp
+  change (((Lp.memLp u).smul (r := r) hG).toLp
     ((u : α → ℝ) • G) : α → PParabolic.HilbertVec n) =ᵐ[μ] (u : α → ℝ) • G
-  exact hG.smul (p := r) (q := ∞) (r := r) (Lp.memLp u) |>.coeFn_toLp
+  exact (Lp.memLp u).smul (r := r) hG |>.coeFn_toLp
 
 namespace Wiener.Resolutivity.Dirichlet
 
@@ -429,13 +415,13 @@ private theorem dd51WeakDerivative_memLp {n : ℕ} (p : PParabolic.Exponent)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := FG.comp_memLp' hH
   have hFluxWeighted : MemLp (fun t => eta t.val • FH (H t)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hFluxProf.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hEtaTime
+    hEtaTime.smul (r := p.dual.q) hFluxProf
   have hScalarWeighted : MemLp (fun t => deriv eta t.val • FZ (z t)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hScalarProf.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hEtaDerivTime
+    hEtaDerivTime.smul (r := p.dual.q) hScalarProf
   have hGradChiWeighted : MemLp (fun t => eta t.val • FG (H t)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hGradChiProf.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hEtaTime
+    hEtaTime.smul (r := p.dual.q) hGradChiProf
   change MemLp (fun t => -(eta t.val • FH (H t)) + deriv eta t.val • FZ (z t)
     - eta t.val • FG (H t)) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
   exact (hFluxWeighted.neg.add hScalarWeighted).sub hGradChiWeighted
@@ -808,10 +794,10 @@ private theorem dd51_tensor_equation_ext {n : ℕ} (p : PParabolic.Exponent)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := Fz.comp_memLp' hz
   have hFHθ : MemLp (fun t => theta t.val • FH (H t)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hFH.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hthetaTime
+    hthetaTime.smul (r := p.dual.q) hFH
   have hFzθ : MemLp (fun t => deriv theta t.val • Fz (z t)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hFz.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hthetaDerivTime
+    hthetaDerivTime.smul (r := p.dual.q) hFz
   let R : PParabolic.FunctionSpaces.Evolution.Time b T → StrongDual ℝ V :=
     fun t => theta t.val • FH (H t) - deriv theta t.val • Fz (z t)
   have hR : MemLp R p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
@@ -1105,10 +1091,10 @@ private theorem dd51_m3_hweak_from_cut_action {n : ℕ} (p : PParabolic.Exponent
     (ENNReal.holderTriple_iff ∞ p.dual.q p.dual.q).2 (by simp)
   have hAF : MemLp (fun t => theta t.val • F t) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hFmem.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hthetaTime
+    hthetaTime.smul (r := p.dual.q) hFmem
   have hBZ : MemLp (fun t => deriv theta t.val • Z t) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hZmem.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hthetaDerivTime
+    hthetaDerivTime.smul (r := p.dual.q) hZmem
   have hAFint : Integrable (fun t => theta t.val * F t)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     exact (hAF.integrable p.dual.q_one_lt.le).congr
@@ -1128,7 +1114,7 @@ private theorem dd51_m3_hweak_from_cut_action {n : ℕ} (p : PParabolic.Exponent
     (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_timeMeasure_iff).2 hphiReal
   have hfphi : MemLp (fun t => phi t.val • f t psi) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hfEval.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hphiTime
+    hphiTime.smul (r := p.dual.q) hfEval
   have hleftInt : Integrable (fun t => f t psi * phi t.val)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     exact (hfphi.integrable p.dual.q_one_lt.le).congr
@@ -1160,10 +1146,10 @@ private theorem dd51_m3_hweak_from_cut_action {n : ℕ} (p : PParabolic.Exponent
     (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_timeMeasure_iff).2 hdReal
   have hCZ : MemLp (fun t => c t.val • Z t) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hZmem.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hcTime
+    hcTime.smul (r := p.dual.q) hZmem
   have hDZ : MemLp (fun t => d t.val • Z t) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hZmem.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hdTime
+    hdTime.smul (r := p.dual.q) hZmem
   have hCZint : Integrable (fun t => c t.val * Z t)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     exact (hCZ.integrable p.dual.q_one_lt.le).congr

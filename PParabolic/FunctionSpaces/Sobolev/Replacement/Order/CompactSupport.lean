@@ -68,7 +68,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Replacement.Order.memLp_mul_co
     (ha : Continuous a) (hac : HasCompactSupport a) :
     MemLp (fun x => a x * f x) p.q (volume.restrict D) := by
   obtain ⟨C, hC⟩ := ha.norm.bddAbove_range_of_hasCompactSupport hac.norm
-  apply hf.of_le_mul (c := C) (ha.aestronglyMeasurable.mul hf.1)
+  apply hf.of_le_mul (c := C) (ha.aestronglyMeasurable.mul hf.aestronglyMeasurable)
   filter_upwards with x
   rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (hC (mem_range_self x)) (norm_nonneg _)
@@ -79,14 +79,17 @@ private theorem bounded_multiplier_tendsto {n : ℕ} (p : PParabolic.Exponent)
     (h : Tendsto (fun k => eLpNorm (fs k) p.q volume) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => a x * fs k x) p.q volume) atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := ha.norm.bddAbove_range_of_hasCompactSupport hac.norm
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+  have hsmall : ∀ᶠ k in atTop, eLpNorm (fs k) p.q volume < 1 :=
+    h.eventually_lt_const (by norm_num)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (by simpa only [mul_zero] using
       ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) h (Or.inr ENNReal.ofReal_ne_top))
-    (fun _ => zero_le)
-  intro k
+    (Eventually.of_forall fun _ => zero_le)
+  filter_upwards [hsmall] with k hk
   apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (ha.aestronglyMeasurable.mul (aestronglyMeasurable_of_eLpNorm_lt_top (hk.trans ENNReal.one_lt_top)))
   filter_upwards with x
-  rw [norm_mul]
+  rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (hC (mem_range_self x)) (norm_nonneg _)
 
 /-- A compactly supported global W1p function has actual zero trace on every
@@ -170,10 +173,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Replacement.Order.exists_w10p_
       ring
     change eLpNorm (fun x => fderiv ℝ (a k) x (PParabolic.FunctionSpaces.Internal.basisVec i) - g x i) p.q volume ≤ _
     rw [eLpNorm_congr_ae he]
-    exact eLpNorm_add_le
-      (hdχ.aestronglyMeasurable.mul ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hu _).1.sub hu.1))
-      (hχ.continuous.aestronglyMeasurable.mul
-        ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p (hg i) _).1.sub (hg i).1)) Fact.out
+    exact eLpNorm_add_le Fact.out
   let target : PParabolic.FunctionSpaces.W1pFunction D p.q :=
     { toFun := u
       grad := g

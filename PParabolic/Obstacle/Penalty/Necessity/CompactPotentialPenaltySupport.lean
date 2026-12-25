@@ -317,7 +317,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Necessity.smooth_penalty_original_so
         hp b T hbt (z i) (hEnergy i).1
     have hrep0 : PParabolic.FunctionSpaces.Evolution.AreJointRepresentatives hn p (PParabolic.Analysis.isOpen_euclideanBall R)
         (PParabolic.Analysis.isBounded_euclideanBall R) (u i) (z i) Uc Gc := by
-      refine ⟨hUc.1,hGc.1,?_⟩
+      refine ⟨hUc.aestronglyMeasurable, hGc.aestronglyMeasurable, ?_⟩
       filter_upwards [hsecs,(hData i).2.1] with t ht hzt
       refine ⟨ht.1.symm.trans ?_,ht.2.1.symm⟩
       exact (PParabolic.FunctionSpaces.DirichletSpace.toValueLp_ae hp (z i t)).symm.trans (by rw [hzt])
@@ -355,7 +355,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Necessity.smooth_penalty_original_so
       have hae : ∀ᵐ y ∂μ i, y ∈ (μ i).support := (μ i).support_mem_ae_of_regular
       apply measure_congr
       filter_upwards [hae] with y hy
-      exact propext (iff_of_true (hsupport i hy) (mem_univ y))
+      exact iff_of_true (hsupport i hy) (mem_univ y)
     have hfinite : (μ i) univ ≠ ⊤ := by
       rw [← hmass, ← (hData i).2.2.2.2.2]
       exact ENNReal.ofReal_ne_top

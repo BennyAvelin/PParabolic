@@ -91,7 +91,8 @@ theorem has_plateau_source_energy_of_energy_witness {n : ℕ} (hn : 2 ≤ n)
         (P0.interior t : Space n → ℝ) =ᵐ[FunctionSpaces.spatialMeasure (euclideanBall r)]
           fun x => v (x,t.val) :=
       Equation.Internal.LocalEnergy.Weak.Trace.spatialRestrictPath_raw hball P hvalueSymm
-    exact (Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcS.le).ae
+    exact QuasiMeasurePreserving.ae
+      (Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcS.le)
       hvalueRestricted
   have hvalueSmall : ∀ᵐ t ∂FunctionSpaces.Evolution.timeMeasure s c,
       (fun x => v (x,t.val)) =ᵐ[FunctionSpaces.spatialMeasure (euclideanBall r)]
@@ -111,7 +112,8 @@ theorem has_plateau_source_energy_of_energy_witness {n : ℕ} (hn : 2 ≤ n)
       p (Analysis.isOpen_euclideanBall R) (Analysis.isOpen_euclideanBall r) hball (z t)).trans
       (ae_mono (Measure.restrict_mono hball le_rfl) ht)
   have hgradientWindow :=
-    (Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcS.le).ae
+    QuasiMeasurePreserving.ae
+      (Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcS.le)
       hgradientRestricted
   have hgradientSmall : ∀ᵐ t ∂FunctionSpaces.Evolution.timeMeasure s c,
       ((zsmall t).val.snd : Space n → HilbertVec n) =ᵐ[

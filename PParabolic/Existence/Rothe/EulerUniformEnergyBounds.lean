@@ -70,10 +70,10 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerTimeLpNormBoun
     (hf : MemLp f p.q μ) (B : ℝ)
     (hB : (∫ x, ‖f x‖ ^ p.val ∂μ) ≤ B) :
     ‖hf.toLp f‖ ≤ B ^ (1 / p.val) := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.1]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
   change lpNorm f (.ofReal p.val) μ ≤ B ^ (1 / p.val)
   rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-    ENNReal.ofReal_ne_top hf.1, ENNReal.toReal_ofReal p.pos.le]
+    ENNReal.ofReal_ne_top hf.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le]
   simpa only [one_div] using Real.rpow_le_rpow
     (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _)
     hB (div_nonneg (show (0 : ℝ) ≤ 1 by norm_num) p.pos.le)
@@ -129,10 +129,10 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerSectionNormPow
   filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p hf] with t ht
   have hnorm : (eLpNorm (fun x => f (x,t)) p.q μ).toReal =
       (∫ x, ‖f (x,t)‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm ht.1]
+    rw [toReal_eLpNorm]
     change lpNorm (fun x => f (x,t)) (.ofReal p.val) μ = _
     rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-      ENNReal.ofReal_ne_top ht.1, ENNReal.toReal_ofReal p.pos.le, one_div]
+      ENNReal.ofReal_ne_top ht.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le, one_div]
   rw [hnorm, one_div, Real.rpow_inv_rpow
     (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _) p.pos.ne']
 
@@ -161,11 +161,11 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerLoadNormSplit 
     (hg : MemLp g p.dual.q μ) :
     (eLpNorm (f + g) p.dual.q μ).toReal ≤
       (eLpNorm f p.dual.q μ).toReal + (eLpNorm g p.dual.q μ).toReal := by
-  have h := eLpNorm_add_le hf.1 hg.1 (show 1 ≤ p.dual.q from Fact.out)
+  have h := eLpNorm_add_le (show 1 ≤ p.dual.q from Fact.out) (f := f) (g := g) (μ := μ)
   have hfinite : eLpNorm f p.dual.q μ + eLpNorm g p.dual.q μ ≠ ∞ :=
-    ENNReal.add_ne_top.mpr ⟨hf.2.ne, hg.2.ne⟩
+    ENNReal.add_ne_top.mpr ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩
   have hm := ENNReal.toReal_mono hfinite h
-  simpa only [ENNReal.toReal_add hf.2.ne hg.2.ne] using hm
+  simpa only [ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top] using hm
 
 /-- Almost every source-time section satisfies the source plus penalty norm
 split. -/
@@ -192,7 +192,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerSourceLoadNorm
   change (eLpNorm (fun x => ‖d.q (x,t)‖ + d.coefficient (x,t))
     p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal ≤
     (eLpNorm (fun x => ‖d.q (x,t)‖) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal + _ at h
-  rw [eLpNorm_norm] at h
+  rw [eLpNorm_norm _ hqt.aestronglyMeasurable] at h
   simpa only [Real.norm_eq_abs] using h
 
 /-- A spatial source load is absorbed into half of the gradient power, with

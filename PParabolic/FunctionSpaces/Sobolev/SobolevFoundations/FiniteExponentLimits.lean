@@ -31,9 +31,9 @@ private theorem lp_limit_eq_pointwise_limit {α E : Type*} [MeasurableSpace α]
     (_hLp : Tendsto (fun j => eLpNorm (fun x => f j x - g x) q μ) atTop (𝓝 0))
     (_hae : ∀ᵐ x ∂μ, Tendsto (fun j => f j x) atTop (𝓝 (h x))) : h =ᵐ[μ] g := by
   exact (tendstoInMeasure_ae_unique
-    (tendstoInMeasure_of_tendsto_ae (fun j => (_hf j).1) _hae)
+    (tendstoInMeasure_of_tendsto_ae (fun j => (_hf j).aestronglyMeasurable) _hae)
     (tendstoInMeasure_of_tendsto_eLpNorm
-      ((zero_lt_one.trans_le _hq).ne') (fun j => (_hf j).1) _hg.1 _hLp))
+      ((zero_lt_one.trans_le _hq).ne') _hLp))
 
 /-- The exact finite-sum Minkowski estimate, retaining q=1. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevFoundations.finite_minkowski {α E ι : Type*} [MeasurableSpace α]
@@ -44,7 +44,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevFoundations.finite_mink
     funext x
     simp only [Finset.sum_apply]
   rw [heq]
-  exact eLpNorm_sum_le (fun j hj => (_hf j hj).1) _hq
+  exact eLpNorm_sum_le _hq
 
 /-- Jensen for the actual normalized Bochner average on a positive finite set. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevFoundations.norm_average_rpow_le {α E : Type*} [MeasurableSpace α]

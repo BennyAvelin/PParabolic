@@ -42,7 +42,7 @@ theorem _root_.PParabolic.Analysis.Internal.integrable_dual_inner (p : PParaboli
     (hf : MemLp f p.dual.q μ) (hu : MemLp u p.q μ) :
     Integrable (fun x => inner ℝ (f x) (u x)) μ := by
   have := p.holder_conjugate
-  exact (hf.norm.integrable_mul hu.norm).mono' (hf.1.inner hu.1)
+  exact (hf.norm.integrable_mul hu.norm).mono' (hf.aestronglyMeasurable.inner hu.aestronglyMeasurable)
     (ae_of_all μ fun x => norm_inner_le_norm _ _)
 
 end Wiener

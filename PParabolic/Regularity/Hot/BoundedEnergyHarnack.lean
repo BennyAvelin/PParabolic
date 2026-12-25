@@ -474,11 +474,11 @@ private theorem normalized_source_bounded_energy_trace {n : ℕ}
   let M := (eLpNorm u ∞ (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x0 (8*R) ×ˢ Ioo s T))).toReal
   have hM : ∀ᵐ z ∂volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x0 (8*R) ×ˢ Ioo s T), 0 ≤ u z ∧ u z ≤ M := by
     have hfin : eLpNormEssSup u (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x0 (8*R) ×ˢ Ioo s T)) ≠ ∞ := by
-      simpa only [eLpNorm_exponent_top] using hbound.2.ne
+      simpa only [eLpNorm_exponent_top hbound.aestronglyMeasurable] using hbound.eLpNorm_ne_top
     filter_upwards [hnon,enorm_ae_le_eLpNormEssSup u
       (volume.restrict (PParabolic.Regularity.LocalEnergy.Hot.spatialBall x0 (8*R) ×ˢ Ioo s T))] with z hz hb
     refine ⟨hz,(le_abs_self _).trans ?_⟩
-    simpa only [M,eLpNorm_exponent_top,toReal_enorm,Real.norm_eq_abs] using ENNReal.toReal_mono hfin hb
+    simpa only [M, eLpNorm_exponent_top hbound.aestronglyMeasurable, toReal_eNorm, Real.norm_eq_abs] using ENNReal.toReal_mono hfin hb
   have hphys : ∀ᵐ z ∂(volume.restrict D).prod
       (volume.restrict (Ioo (t0+τ*0) (t0+τ*L))), 0 ≤ u z ∧ u z ≤ M := by
     simpa only [mul_zero,add_zero,hend,Measure.prod_restrict,← Measure.volume_eq_prod] using

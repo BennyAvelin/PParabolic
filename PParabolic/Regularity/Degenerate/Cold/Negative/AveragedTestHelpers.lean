@@ -124,7 +124,7 @@ private theorem cold_composition_energy {n : ℕ} (p : PParabolic.Exponent)
   let : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E a b) := inferInstanceAs
     (IsFiniteMeasure ((volume.restrict E).prod (volume.restrict (Ioo a b))))
   refine ⟨PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp he.value_memLp hT hA,
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound he.value_memLp.1 he.gradient_memLp hT hA,?_⟩
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound he.value_memLp.aestronglyMeasurable he.gradient_memLp hT hA,?_⟩
   filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p he.value_memLp,
     PParabolic.Analysis.Internal.ae_memLp_sections p he.gradient_memLp,he.weakGradient] with t hv hg hw
   let u : PParabolic.FunctionSpaces.W1pFunction E p.q :=
@@ -148,8 +148,8 @@ private theorem cold_lipschitz_product_energy {n : ℕ} (p : PParabolic.Exponent
   have hqm : MemLp q ∞ μ := memLp_top_of_bound hq.continuous.aestronglyMeasurable 1
     (Eventually.of_forall fun z => by rw [Real.norm_eq_abs,abs_of_nonneg (hq01 z).1]; exact (hq01 z).2)
   have hgm := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_first_partials_lipschitz hq μ).2
-  refine ⟨he.value_memLp.mul hqm,
-    (he.gradient_memLp.smul hqm).add (hgm.smul he.value_memLp),?_⟩
+  refine ⟨hqm.mul he.value_memLp,
+    (hqm.smul he.gradient_memLp).add (he.value_memLp.smul hgm),?_⟩
   filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p he.value_memLp,
     PParabolic.Analysis.Internal.ae_memLp_sections p he.gradient_memLp,he.weakGradient,
     cold_lipschitz_spatial_sections (E := E) (a := a) (b := b) hq] with t hv hg hw hqw
@@ -315,7 +315,7 @@ private theorem cold_source_primitive_chain {n : ℕ} {E : Set (PParabolic.Space
   have hDm : AEStronglyMeasurable D (μ.prod volume) := by
     have hm := measurable_deriv_with_param (f := fun f t => F (av f t)) hparam
     exact (hm.comp_aemeasurable
-      ((hZ.1.comp_fst).prodMk measurable_snd.aestronglyMeasurable).aemeasurable).aestronglyMeasurable
+      ((hZ.aestronglyMeasurable.comp_fst).prodMk measurable_snd.aestronglyMeasurable).aemeasurable).aestronglyMeasurable
   have hv0 : MemLp v0 2 (μ.prod volume) :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension_memLp V he
   have hu0 := PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_spatialMovingTimeAverage μ p2
@@ -324,7 +324,7 @@ private theorem cold_source_primitive_chain {n : ℕ} {E : Set (PParabolic.Space
   have hAm : MemLp A 2 (μ.prod volume) :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_forwardDifferenceQuotient hv0 h
   have hRm : AEStronglyMeasurable R (μ.prod volume) :=
-    hAm.1.mul (hN.comp_aestronglyMeasurable hu0.1)
+    hAm.aestronglyMeasurable.mul (hN.comp_aestronglyMeasurable hu0.aestronglyMeasurable)
   have hv0i : Integrable v0 (μ.prod volume) := by
     apply memLp_one_iff_integrable.mp
     exact PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension_memLp V
@@ -420,7 +420,7 @@ private theorem cold_source_primitive_time {n : ℕ} (p : PParabolic.Exponent)
     (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_forwardDifferenceQuotient (memLp_one_iff_integrable.mpr hvi) h)
   have havg := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.averaged_hasEnergyOn hb he hh c d
   have hNm : MemLp (fun z => N (u z)) ∞ (μ.prod ν) :=
-    memLp_top_of_bound (hN.comp_aestronglyMeasurable havg.value_memLp.1) C
+    memLp_top_of_bound (hN.comp_aestronglyMeasurable havg.value_memLp.aestronglyMeasurable) C
       (Eventually.of_forall fun z => by simpa only [Real.norm_eq_abs] using hNb (u z))
   have hqm : MemLp q ∞ (μ.prod ν) := memLp_top_of_bound hq.continuous.aestronglyMeasurable 1
     (Eventually.of_forall fun z => by rw [Real.norm_eq_abs,abs_of_nonneg (hq01 z).1]; exact (hq01 z).2)
@@ -535,14 +535,14 @@ private theorem cold_compact_energy_distribution {n : ℕ} (p : PParabolic.Expon
   have hμ : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E a b = volume.restrict Q := by
     rw [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod]
   have hw2 : MemLp W 2 (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E a b) := by
-    apply MemLp.of_bound he.value_memLp.1 B
+    apply MemLp.of_bound he.value_memLp.aestronglyMeasurable B
     rw [hμ]
     filter_upwards [ae_restrict_mem hQ] with z hz
     exact hB z hz
   have hf : MemLp (Q.indicator W) 2 volume :=
-    (memLp_indicator_iff_restrict hQ).mpr (hμ ▸ hw2)
+    (memLp_indicator_iff_restrict hQ.nullMeasurableSet).mpr (hμ ▸ hw2)
   have hg : MemLp (Q.indicator H) p.q volume :=
-    (memLp_indicator_iff_restrict hQ).mpr (hμ ▸ he.gradient_memLp)
+    (memLp_indicator_iff_restrict hQ.nullMeasurableSet).mpr (hμ ▸ he.gradient_memLp)
   refine ⟨hf,hg,PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.spatialDistribution_of_ae_sections p hf hg ?_⟩
   have hdata : ∀ᵐ t ∂volume.restrict (Ioo a b),
       MemLp (fun x => W (x,t)) p.q (volume.restrict E) ∧
@@ -650,7 +650,7 @@ private theorem cold_compact_forward_test {n : ℕ} (p : PParabolic.Exponent)
       exact hW0 z hz
     · rw [show f z = 0 from indicator_of_notMem hz W]
   obtain ⟨hAi,hFi,hpos⟩ := (PParabolic.IsWeakSupersolutionWith.Internal.forward_bounded_test (hu := hv) E hE hcE a b hab hU h hh
-    (K ×ˢ Icc c d) (hK.prod isCompact_Icc) hKQ f g hsupport hf.1 B hfb hf0 hg hweak)
+    (K ×ˢ Icc c d) (hK.prod isCompact_Icc) hKQ f g hsupport hf.aestronglyMeasurable B hfb hf0 hg hweak)
   have hFg : Integrable (fun z => inner ℝ (F z) (g z)) μ := by
     apply (integrable_finsetSum Finset.univ (fun i _ => hFi i)).congr
     filter_upwards with z

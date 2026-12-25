@@ -49,7 +49,7 @@ private theorem norm_power (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞)
   have hq0 : q ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q))
   have hp : 0 < q.toReal := ENNReal.toReal_pos hq0 hq
   have hnorm : ‖v‖ = lpNorm (v : α → E) q μ := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable v)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   rw [hnorm, lpNorm_eq_integral_norm_rpow_toReal hq0 hq (Lp.aestronglyMeasurable v)]
   exact Real.rpow_inv_rpow (integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _) hp.ne'
 private theorem aemeasurable_section_dist (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞) (u : α × β → E)
@@ -84,9 +84,10 @@ private theorem aemeasurable_section_dist (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq 
               ((v : Lp E q μ) : α → E) x := by
           simpa only [Pi.sub_apply] using hsub
         _ = u (x, t) - ((v : Lp E q μ) : α → E) x := by rw [hsec]
+    have hm := (Lp.aestronglyMeasurable (F t - v)).congr hdiff
     rw [dist_eq_norm, Lp.norm_def, eLpNorm_congr_ae hdiff,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q)))
-        hq]
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal
+        (ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q))) hq hm]
   have hroot : Measurable (fun s : ℝ≥0∞ => ENNReal.toReal (s ^ (1 / q.toReal))) :=
     ENNReal.measurable_toReal.comp ENNReal.continuous_rpow_const.measurable
   have hrootA : AEMeasurable

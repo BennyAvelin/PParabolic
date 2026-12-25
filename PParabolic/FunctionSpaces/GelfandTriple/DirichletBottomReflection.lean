@@ -40,10 +40,10 @@ private theorem bottom_reflect_memLp
   have hcomp : MemLp (fun t => u (2 * b - t)) q volume :=
     hu.comp_measurePreserving (volume.measurePreserving_sub_left (2 * b))
   have hleft : MemLp ((Iio b).indicator (fun t => u (2 * b - t))) q volume := by
-    rw [memLp_indicator_iff_restrict measurableSet_Iio]
+    rw [memLp_indicator_iff_restrict measurableSet_Iio.nullMeasurableSet]
     exact hcomp.mono_measure (Measure.restrict_le_self (s := Iio b))
   have hright : MemLp ((Ici b).indicator u) q volume := by
-    rw [memLp_indicator_iff_restrict measurableSet_Ici]
+    rw [memLp_indicator_iff_restrict measurableSet_Ici.nullMeasurableSet]
     exact hu.mono_measure (Measure.restrict_le_self (s := Ici b))
   have hsum := hleft.add hright
   convert hsum using 1
@@ -60,10 +60,10 @@ private theorem bottom_reflect_memLp_dual
   have hcomp : MemLp (fun t => u (2 * b - t)) q volume :=
     hu.comp_measurePreserving (volume.measurePreserving_sub_left (2 * b))
   have hleft : MemLp ((Iio b).indicator (fun t => -u (2 * b - t))) q volume := by
-    rw [memLp_indicator_iff_restrict measurableSet_Iio]
+    rw [memLp_indicator_iff_restrict measurableSet_Iio.nullMeasurableSet]
     exact (hcomp.neg).mono_measure (Measure.restrict_le_self (s := Iio b))
   have hright : MemLp ((Ici b).indicator u) q volume := by
-    rw [memLp_indicator_iff_restrict measurableSet_Ici]
+    rw [memLp_indicator_iff_restrict measurableSet_Ici.nullMeasurableSet]
     exact hu.mono_measure (Measure.restrict_le_self (s := Ici b))
   have hsum := hleft.add hright
   convert hsum using 1

@@ -267,7 +267,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_ball_capacity_mass
   have hfmeas : AEStronglyMeasurable f μ := by
     dsimp only [f]
     exact (aemeasurable_const.mul ((hφ.aemeasurable.sub
-      (hEZ.value_memLp.1.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
+      (hEZ.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
   have hfbound (y : PParabolic.Space n × ℝ) : ‖f y‖ ≤ ((j+1:ℕ):ℝ)*a := by
     dsimp only [f]
     rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (Nat.cast_nonneg _) (le_max_right _ _))]

@@ -54,10 +54,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.CompactSobolev.exists_w10p_of_
   let F : PParabolic.Space n → ℝ := K.indicator u.toFun
   let G : PParabolic.Space n → PParabolic.Space n := fun x i => D.indicator (fun y => u.grad y i) x
   have hF : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).2
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
       (u.memLp.mono_measure (Measure.restrict_mono hKD le_rfl))
   have hG (i : Fin n) : MemLp (fun x => G x i) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (u.gradMemLp i)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (u.gradMemLp i)
   have hFzero : F =ᵐ[volume] D.indicator u.toFun := by
     have h := (ae_restrict_iff' ho.measurableSet).1 hu
     filter_upwards [h] with x hx

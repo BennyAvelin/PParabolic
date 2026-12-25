@@ -83,11 +83,11 @@ private theorem eulerSourceDualNormsTimeNormBoundFromSubtype {E : Type*}
       ‖hfsub.toLp (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 T => f t.val)‖ := by
     simpa only using hnorm
   rw [hnorm']
-  rw [Lp.norm_toLp, toReal_eLpNorm hfsub.1]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
   change lpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 T => f t.val) (.ofReal p.val)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 T) ≤ B ^ (1 / p.val)
   rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-    ENNReal.ofReal_ne_top hfsub.1, ENNReal.toReal_ofReal p.pos.le]
+    ENNReal.ofReal_ne_top hfsub.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le]
   simpa only [one_div] using Real.rpow_le_rpow
     (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _)
     hB (div_nonneg (show (0 : ℝ) ≤ 1 by norm_num) p.pos.le)

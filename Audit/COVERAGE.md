@@ -285,6 +285,13 @@ The three coefficient Wiener Challenges import their respective term and the sha
 
 `CoefficientResolutivity` uses `PParabolic.Perron.Coefficient.Vocabulary` for the domain and full-boundary Perron equality, with global and local field structure available from its public imports. Its Challenge closure has no manifest implementation exception.
 
-## Changes to previously released comparator files
+## Lean v4.37.1 and Palomar entries
 
-Compared with the first public release including the soda-can groups, regeneration updates 14 comment lines across `Audit/Plateau/Challenge.lean`, `Audit/Plateau/Solution.lean`, `Audit/ReferenceCapacity/Challenge.lean`, and `Audit/ReferenceCapacity/Solution.lean` to remove internal source locators. The Lean code text in all 16 previously released groups and their `comparator.json` files are byte-identical to that release.
+The 21 Audit configurations continue to cover the same 120 declarations. Their Challenge and Solution source and configuration files match the preceding release byte for byte. The import lock reflects the port's module splits.
+
+The two Palomar configurations cover five additional comparator targets. Their Challenges carry their own mathematical vocabulary and import Mathlib directly. The Solutions connect this vocabulary to the library theorems.
+
+| Entry | Targets |
+| --- | --- |
+| [Resolutivity](../PParabolicPalomar/Resolutivity/comparator.json) | `PParabolicPalomar.Resolutivity.isResolutive`, `PParabolicPalomar.Resolutivity.isResolutive_of_local` |
+| [Wiener](../PParabolicPalomar/Wiener/comparator.json) | `PParabolicPalomar.Wiener.wienerCriterion`, `PParabolicPalomar.Wiener.wienerCriterion_intrinsic`, `PParabolicPalomar.Wiener.wienerCriterion_capacityDifference` |

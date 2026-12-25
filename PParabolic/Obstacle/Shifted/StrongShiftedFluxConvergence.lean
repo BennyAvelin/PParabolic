@@ -56,7 +56,7 @@ private theorem pFluxLp_sub_singular {α : Type*} [MeasurableSpace α]
       _ = (2 : ℝ) ^ (2 - p.val) * ‖d x‖ ^ (p.val - 1) := by rw [← hd']
       _ = (2 : ℝ) ^ (2 - p.val) * ‖g x‖ := by rw [hg]
   have hsmall := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) hpoint p.dual.q
+    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) (Lp.memLp E).aestronglyMeasurable hpoint p.dual.q
   have hqpos : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hexp : p.dual.q * ENNReal.ofReal (p.val - 1) = p.q := by
     rw [PParabolic.Exponent.dual_q, PParabolic.Exponent.q,
@@ -65,7 +65,7 @@ private theorem pFluxLp_sub_singular {α : Type*} [MeasurableSpace α]
     dsimp [PParabolic.Exponent.conjugate]
     have hden : p.val - 1 ≠ 0 := ne_of_gt hqpos
     field_simp
-  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d hqpos
+  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d (Lp.memLp d).aestronglyMeasurable hqpos
   rw [hexp] at hpow
   have hsmall' : (eLpNorm g p.dual.q μ).toReal ≤ ‖d‖ ^ (p.val - 1) := by
     rw [hpow, ← ENNReal.toReal_rpow, Lp.norm_def]
@@ -178,18 +178,18 @@ private theorem pFluxLp_sub_degenerate {α : Type*} [MeasurableSpace α]
     field_simp [ne_of_gt p.pos]
     ring
   have hSpow : MemLp (fun x => S x ^ e) s.q μ := by
-    have hbase := hS.norm_rpow_div (ENNReal.ofReal e)
+    have hbase := hS.norm_rpow_div (q := ENNReal.ofReal e) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [hdiv, ENNReal.toReal_ofReal hepos.le] at hbase
     have hsm : AEStronglyMeasurable (fun x => S x ^ e) μ := by
       exact ((Real.continuous_rpow_const (le_of_lt hepos)).measurable.comp_aemeasurable
-        hS.1.aemeasurable).aestronglyMeasurable
+        hS.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
     apply hbase.mono hsm
     filter_upwards with x
     rw [Real.norm_of_nonneg (Real.rpow_nonneg (hSnon x) e),
       Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg (S x)) e),
       Real.norm_of_nonneg (hSnon x)]
   have hpowEq : eLpNorm (fun x => S x ^ e) s.q μ = eLpNorm S p.q μ ^ e := by
-    have hbase := eLpNorm_norm_rpow (p := s.q) (μ := μ) S hepos
+    have hbase := eLpNorm_norm_rpow (p := s.q) (μ := μ) S hS.aestronglyMeasurable hepos
     have hae : (fun x => S x ^ e) =ᵐ[μ] fun x => ‖S x‖ ^ e := by
       filter_upwards with x
       rw [Real.norm_of_nonneg (hSnon x)]
@@ -199,10 +199,10 @@ private theorem pFluxLp_sub_degenerate {α : Type*} [MeasurableSpace α]
       _ = eLpNorm S (s.q * ENNReal.ofReal e) μ ^ e := hbase
       _ = eLpNorm S p.q μ ^ e := by rw [hsExp]
   have hUnorm : eLpNorm (fun x => ‖u x‖) p.q μ = ENNReal.ofReal ‖u‖ := by
-    rw [eLpNorm_norm, Lp.norm_def u, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top u)]
+    rw [eLpNorm_norm _ (Lp.memLp u).aestronglyMeasurable, Lp.norm_def u, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top u)]
   have hVnorm : eLpNorm (fun x => ‖v x‖) p.q μ = ENNReal.ofReal ‖v‖ := by
-    rw [eLpNorm_norm, Lp.norm_def v, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top v)]
-  have hsum := eLpNorm_add_le ((Lp.memLp u).norm.1) ((Lp.memLp v).norm.1)
+    rw [eLpNorm_norm _ (Lp.memLp v).aestronglyMeasurable, Lp.norm_def v, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top v)]
+  have hsum := eLpNorm_add_le (μ := μ) (f := fun x => ‖u x‖) (g := fun x => ‖v x‖)
     (show 1 ≤ p.q from Fact.out)
   have hSbound : eLpNorm S p.q μ ≤ ENNReal.ofReal (‖u‖ + ‖v‖) := by
     change eLpNorm (fun x => ‖u x‖ + ‖v x‖) p.q μ ≤ _
@@ -235,7 +235,7 @@ private theorem pFluxLp_sub_degenerate {α : Type*} [MeasurableSpace α]
         ring
   have hEprod := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
     (f := fun x => E x) (g := fun x => ‖d x‖ * S x ^ e) (c := p.val - 1)
-    (by
+    (Lp.memLp E).aestronglyMeasurable (by
       filter_upwards [hpoint] with x hx
       have hnon : 0 ≤ ‖d x‖ * S x ^ e :=
         mul_nonneg (norm_nonneg _) (Real.rpow_nonneg (hSnon x) _)
@@ -243,11 +243,11 @@ private theorem pFluxLp_sub_degenerate {α : Type*} [MeasurableSpace α]
     p.dual.q
   have hHolder : eLpNorm (fun x => ‖d x‖ * S x ^ e) p.dual.q μ ≤
       eLpNorm d p.q μ * eLpNorm (fun x => S x ^ e) s.q μ := by
-    simpa only [ENNReal.coe_one, one_mul, eLpNorm_norm] using
-      (@eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm
-        α ℝ ℝ ℝ _ _ _ _ μ (fun x => ‖d x‖) (fun x => S x ^ e)
-        p.q s.q p.dual.q ((Lp.memLp d).norm.1) hSpow.1
-        (fun a b : ℝ => a * b) 1 (by filter_upwards with x; simp) htriple)
+    simpa only [ENNReal.coe_one, one_mul, eLpNorm_norm _ (Lp.memLp d).aestronglyMeasurable] using
+      (eLpNorm_le_eLpNorm_mul_eLpNorm (p := p.q) (q := s.q) (r := p.dual.q)
+        (fun a b : ℝ => a * b) 1 (continuous_fst.mul continuous_snd)
+        (Lp.memLp d).aestronglyMeasurable.norm hSpow.aestronglyMeasurable
+        (Eventually.of_forall fun _ => by simp) (hpqr := htriple))
   have hEtop : eLpNorm E p.dual.q μ ≠ ⊤ := (Lp.memLp E).eLpNorm_ne_top
   have hdtop : eLpNorm d p.q μ ≠ ⊤ := (Lp.memLp d).eLpNorm_ne_top
   have hSpowtop : eLpNorm (fun x => S x ^ e) s.q μ ≠ ⊤ := hSpow.eLpNorm_ne_top

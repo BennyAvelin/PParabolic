@@ -1399,7 +1399,7 @@ private theorem distinct_interval_union_cap_w1p {N : ℕ} (p : PParabolic.Expone
   let F : PParabolic.Space 1 → ℝ := fun x => ∑ k, χ k x * g k (x 0)
   have hterm (k : Fin M) : ContDiff ℝ 1 (fun x : PParabolic.Space 1 => χ k x * g k (x 0)) :=
     (hχsmooth k).of_le (by norm_num) |>.mul
-      ((hgsmooth k).comp (contDiff_apply ℝ ℝ (0 : Fin 1)))
+      ((hgsmooth k).comp (contDiff_apply ℝ (fun _ : Fin 1 => ℝ) (0 : Fin 1)))
   have hF : ContDiff ℝ 1 F := by
     simpa [F] using ContDiff.sum (s := (Finset.univ : Finset (Fin M)))
       (fun k _ => hterm k)
@@ -1505,7 +1505,7 @@ private theorem distinct_interval_union_cap_w1p {N : ℕ} (p : PParabolic.Expone
       apply ContDiff.sum
       intro k _
       exact (hχsmooth k).mul
-        (contDiff_const.sub (contDiff_apply ℝ ℝ (0 : Fin 1)))
+        (contDiff_const.sub (contDiff_apply ℝ (fun _ : Fin 1 => ℝ) (0 : Fin 1)))
     have hψcompact : HasCompactSupport ψ := by
       have hsum : (∑ k : Fin M, χ k * (fun x : PParabolic.Space 1 => c k-x 0)) = ψ := by
         funext x

@@ -806,7 +806,6 @@ private theorem volume_lowerClips {ι : Type*} [Fintype ι] (s : Finset (Box ι)
     rw [ae_iff, volume_pi]
     simpa only [not_not] using Measure.pi_hyperplane (fun _ : ι => (volume : Measure ℝ)) i c
   filter_upwards [hne] with x hx
-  apply propext
   constructor
   · intro h
     exact closedBoxUnion_lowerClips_subset s i c h
@@ -820,7 +819,6 @@ private theorem volume_upperClips {ι : Type*} [Fintype ι] (s : Finset (Box ι)
     rw [ae_iff, volume_pi]
     simpa only [not_not] using Measure.pi_hyperplane (fun _ : ι => (volume : Measure ℝ)) i c
   filter_upwards [hne] with x hx
-  apply propext
   constructor
   · intro h
     exact closedBoxUnion_upperClips_subset s i c h
@@ -855,7 +853,7 @@ end BoxIntegral
 
 namespace Set
 /-- Literal midpoint image of a pair of sets. -/
-@[expose] def _root_.PParabolic.Analysis.Internal.Set.midpointSum {E : Type*} [Add E] [SMul ℝ E] (A B : Set E) : Set E :=
+@[expose] noncomputable def _root_.PParabolic.Analysis.Internal.Set.midpointSum {E : Type*} [Add E] [SMul ℝ E] (A B : Set E) : Set E :=
   (fun p : E × E => (1 / 2 : ℝ) • (p.1 + p.2)) '' (A ×ˢ B)
 
 private theorem midpointSum_comm {E : Type*} [AddCommMonoid E] [SMul ℝ E] (A B : Set E) :
@@ -887,7 +885,7 @@ private theorem volume_closedBoxUnion_le_volume_midpointSum
       volume (PParabolic.Analysis.Internal.BoxIntegral.closedBoxUnion s) = volume (PParabolic.Analysis.Internal.BoxIntegral.closedBoxUnion t) →
       volume (PParabolic.Analysis.Internal.BoxIntegral.closedBoxUnion s) ≤ volume (PParabolic.Analysis.Internal.Set.midpointSum (PParabolic.Analysis.Internal.BoxIntegral.closedBoxUnion s) (PParabolic.Analysis.Internal.BoxIntegral.closedBoxUnion t)) := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro s t hsum hs ht hv
       have step (u v : Finset (Box ι)) (huv : u.card + v.card = n)
           (hu : PParabolic.Analysis.Internal.BoxIntegral.SeparatedBoxes u) (hv : PParabolic.Analysis.Internal.BoxIntegral.SeparatedBoxes v)

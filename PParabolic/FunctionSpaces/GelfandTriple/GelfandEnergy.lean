@@ -61,12 +61,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.timeSlice_integral_e
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 

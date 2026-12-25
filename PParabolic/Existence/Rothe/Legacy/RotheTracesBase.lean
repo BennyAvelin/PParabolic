@@ -1174,7 +1174,7 @@ private def rotheTimeLpToL1CLM (p : PParabolic.Exponent) (T : ℝ) :
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le
     (Lp.aestronglyMeasurable f)
   simp only [ENNReal.toReal_one, div_one, PParabolic.Exponent.q_toReal] at h
-  have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp f).2.ne ha) h
+  have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp f).eLpNorm_ne_top ha) h
   rw [ENNReal.toReal_mul] at ht
   change ‖rotheTimeLpToL1 p T f‖ ≤ a.toReal * ‖f‖
   rw [Lp.norm_def, eLpNorm_congr_ae (rotheTimeLpToL1_ae p T f), Lp.norm_def]

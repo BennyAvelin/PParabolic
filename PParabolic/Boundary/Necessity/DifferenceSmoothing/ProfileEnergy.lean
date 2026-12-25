@@ -86,7 +86,7 @@ private theorem exists_tendsto_profile_primitive_integral {X : Type*} [Measurabl
         (𝓝 (∫ y, Φ (w y) * e y ∂μ)) := by
   obtain ⟨τ, hτ, hae⟩ :=
     (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (fun j => (hws j).1) hw.1 ht).exists_seq_tendsto_ae
+      ht).exists_seq_tendsto_ae
   let error : ℕ → X → ℝ := fun j => ws (τ j) - w
   have ht2 : Tendsto (fun j => eLpNorm (error j) 2 μ ^ (2 : ℕ)) atTop (𝓝 0) := by
     simpa only [error, Function.comp_apply, zero_pow (by decide : (2 : ℕ) ≠ 0)] using
@@ -96,7 +96,7 @@ private theorem exists_tendsto_profile_primitive_integral {X : Type*} [Measurabl
   let Q : ℕ → X → ℝ≥0∞ := fun j y => ‖error (ρ j) y‖ₑ ^ (2 : ℕ)
   let S : X → ℝ≥0∞ := fun y => ∑' j, Q j y
   have hQ (j : ℕ) : AEMeasurable (Q j) μ :=
-    (((hws (τ (ρ j))).1.sub hw.1).enorm).pow_const _
+    (((hws (τ (ρ j))).aestronglyMeasurable.sub hw.aestronglyMeasurable).enorm).pow_const _
   have hS : AEMeasurable S μ := AEMeasurable.tsum hQ
   have hfinite : ∫⁻ y, S y ∂μ ≠ ⊤ := by
     change (∫⁻ y, ∑' j, Q j y ∂μ) ≠ ⊤
@@ -107,18 +107,18 @@ private theorem exists_tendsto_profile_primitive_integral {X : Type*} [Measurabl
     · apply ENNReal.tsum_le_tsum
       intro j
       have hnorm := eLpNorm_nnreal_pow_eq_lintegral (f := error (ρ j)) (μ := μ)
-        (p := 2) (by norm_num)
+        (p := 2) (by norm_num) ((hws (τ (ρ j))).aestronglyMeasurable.sub hw.aestronglyMeasurable)
       simp only [NNReal.coe_ofNat, ENNReal.rpow_two] at hnorm
       change (∫⁻ y, ‖error (ρ j) y‖ₑ ^ (2 : ℕ) ∂μ) ≤ _
       exact hnorm.symm.trans_le (le_of_lt (hρb j))
   refine ⟨τ ∘ ρ, hτ.tendsto_atTop.comp hρ.tendsto_atTop, ?_⟩
   apply tendsto_integral_of_dominated_convergence (fun y => (2 * C * B) * ((w y)^2 + (S y).toReal))
-  · exact fun j => (hΦ.comp_aestronglyMeasurable (hws _).1).mul he
+  · exact fun j => (hΦ.comp_aestronglyMeasurable (hws _).aestronglyMeasurable).mul he
   · exact (hw.integrable_sq.add (integrable_toReal_of_lintegral_ne_top hS hfinite)).const_mul _
   · intro j
     filter_upwards [hB, ae_lt_top' hS hfinite] with y hy hSy
     have herror : (ws (τ (ρ j)) y - w y)^2 ≤ (S y).toReal := by
-      have hle : Q j y ≤ S y := ENNReal.le_tsum j
+      have hle : Q j y ≤ S y := ENNReal.le_tsum (f := fun i => Q i y) j
       have hr := ENNReal.toReal_mono hSy.ne hle
       simpa only [Q, error, Pi.sub_apply, ENNReal.toReal_pow, toReal_enorm,
         Real.norm_eq_abs, sq_abs] using hr
@@ -154,7 +154,7 @@ private theorem profile_residual_flux_ae_eq_average {n : ℕ} (p : PParabolic.Ex
   let f := (univ ×ˢ Ioo b T).indicator
     (fun y => PParabolic.Equation.pFlux p (Gv y) - PParabolic.Equation.pFlux p (Gu y))
   have hfib : ∀ᵐ x ∂volume.restrict D, MemLp (fun t => f (x,t)) p.dual.q volume := by
-    filter_upwards [hf.1.prodMk_left, (hf.integrable_norm_rpow p.dual.q_ne_zero p.dual.q_lt_top.ne).prod_right_ae]
+    filter_upwards [hf.aestronglyMeasurable.prodMk_left, (hf.integrable_norm_rpow p.dual.q_ne_zero p.dual.q_lt_top.ne).prod_right_ae]
       with x hx hxi
     exact (integrable_norm_rpow_iff hx p.dual.q_ne_zero p.dual.q_lt_top.ne).mp hxi
   filter_upwards [(Measure.quasiMeasurePreserving_fst (ν := (volume : Measure ℝ))).ae hfib] with y hy
@@ -340,23 +340,23 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_profile_energy 
     hΦc hquad (by positivity) hdem hdeB hC0
   have hP : Integrable P μ :=
     ((hw₀₂.integrable_sq.const_mul (A / 2)).mono'
-      (hΦc.comp_aestronglyMeasurable hw₀₂.1) (Eventually.of_forall fun y => hquad (w₀ y))).mul_bdd
+      (hΦc.comp_aestronglyMeasurable hw₀₂.aestronglyMeasurable) (Eventually.of_forall fun y => hquad (w₀ y))).mul_bdd
       hdem hdeB
 
   have he : MemLp e ⊤ μ := memLp_top_of_bound
     (heta.continuous.comp continuous_snd).aestronglyMeasurable B
     (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact heB y.2)
   have hW : MemLp W p.q μ :=
-    (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hw₀.1 hg₀ hF hA).smul he
+    he.smul (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hw₀.aestronglyMeasurable hg₀ hF hA)
   have hWs (j : ℕ) : MemLp (Ws j) p.q μ :=
-    (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hws j).1 (hgs j) hF hA).smul he
+    he.smul (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hws j).aestronglyMeasurable (hgs j) hF hA)
   have hHt : Tendsto (fun j => eLpNorm (Hs j - H) p.q μ) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-      (fun j => (hws j).1) hw₀.1 hgs hg₀ hwt hgt hF hA
+      (fun j => (hws j).aestronglyMeasurable) hw₀.aestronglyMeasurable hgs hg₀ hwt hgt hF hA
   have hWt : Tendsto (fun j => eLpNorm (Ws j - W) p.q μ) atTop (𝓝 0) := by
     have hbound (j : ℕ) : eLpNorm (Ws j - W) p.q μ ≤
         ENNReal.ofReal B * eLpNorm (Hs j - H) p.q μ := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hWs j).sub hW).aestronglyMeasurable _ p.q
       filter_upwards with y
       change ‖e y • Hs j y - e y • H y‖ ≤ B * ‖Hs j y - H y‖
       rw [← smul_sub, norm_smul, Real.norm_eq_abs]
@@ -370,9 +370,9 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_profile_energy 
 
   have hU : Integrable U ν :=
     (hw₂.integrable_sq.const_mul (A / 2)).mono'
-      (hΦc.comp_aestronglyMeasurable hw₂.1) (Eventually.of_forall fun y => hquad (w y))
+      (hΦc.comp_aestronglyMeasurable hw₂.aestronglyMeasurable) (Eventually.of_forall fun y => hquad (w y))
   have hV : Integrable V ν := by
-    have hgF := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwu.1 hgu hF hA
+    have hgF := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwu.aestronglyMeasurable hgu hF hA
     simpa only [V, real_inner_smul_right] using PParabolic.Analysis.Internal.integrable_dual_inner p hfu hgF
   refine ⟨hU.prod_left_ae.and hV.prod_left_ae, hU.integral_prod_right, hV.integral_prod_right, ?_⟩
 

@@ -71,9 +71,7 @@ local instance _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheTr
 
 noncomputable def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheTraceEvaluation {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) : d.V →L[ℝ] StrongDual ℝ d.V →L[ℝ] ℝ :=
-  @ContinuousLinearMap.apply ℝ d.V ℝ
-    (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheTraceToolsGraphNorm n p d).toSeminormedAddCommGroup
-    inferInstance inferInstance (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheTraceToolsGraphSpace n p d) inferInstance
+  ContinuousLinearMap.apply ℝ ℝ
 
 noncomputable def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheTraceLpPairingMap {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) :

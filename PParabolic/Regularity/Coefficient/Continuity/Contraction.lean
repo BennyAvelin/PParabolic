@@ -43,7 +43,7 @@ private theorem norm_Lp_one_eq_integral {n : ℕ} (D : Set (PParabolic.Space n))
     ‖f‖ = ∫ x in D, |(f : PParabolic.Space n → ℝ) x| := by
   have hq0 : (1 : ℝ≥0∞) ≠ 0 := by norm_num
   have hqtop : (1 : ℝ≥0∞) ≠ ⊤ := by simp
-  rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable f)]
+  rw [Lp.norm_def, toReal_eLpNorm]
   rw [lpNorm_eq_integral_norm_rpow_toReal hq0 hqtop
     (Lp.aestronglyMeasurable f)]
   simp only [ENNReal.toReal_one, Real.rpow_one, inv_one, Real.norm_eq_abs]
@@ -184,7 +184,6 @@ private theorem measureReal_half_of_ae_union {α : Type*}
     μ.real A ≥ μ.real univ / 2 ∨ μ.real B ≥ μ.real univ / 2 := by
   have hUnionAE : Set.union A B =ᵐ[μ] univ := by
     filter_upwards [hcover] with x hx
-    apply propext
     change (x ∈ A ∨ x ∈ B) ↔ True
     simpa using hx
   have hUnionMeasure : μ (Set.union A B) = μ univ := measure_congr hUnionAE

@@ -332,13 +332,8 @@ theorem graph_value_norm_le {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exponent
   have htriangle : eLpNorm (value u : FlatTorus n ℓ → ℝ) p.q μ ≤
       eLpNorm (fun z => value u z - mean) p.q μ +
         eLpNorm (fun _ : FlatTorus n ℓ => mean) p.q μ := by
-    have hcenterMeas : AEStronglyMeasurable
-        (fun z => value u z - mean) μ :=
-      (Lp.aestronglyMeasurable (value u)).sub aestronglyMeasurable_const
-    have hconstMeas : AEStronglyMeasurable
-        (fun _ : FlatTorus n ℓ => mean) μ := aestronglyMeasurable_const
-    have hadd := eLpNorm_add_le (p := p.q) hcenterMeas hconstMeas
-      (Fact.out : 1 ≤ p.q)
+    have hadd := eLpNorm_add_le (μ := μ) (p := p.q)
+      (f := fun z => value u z - mean) (g := fun _ => mean) (Fact.out : 1 ≤ p.q)
     have hfun : (fun z => value u z) =ᵐ[μ]
         (fun z => (value u z - mean) + mean) := by
       filter_upwards with z

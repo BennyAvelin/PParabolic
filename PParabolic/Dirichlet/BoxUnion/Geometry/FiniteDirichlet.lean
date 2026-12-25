@@ -372,10 +372,10 @@ private theorem finite_disjoint_local_energy_glue {n N : ℕ} (p : PParabolic.Ex
       rw [hset]
       exact (cylinderMeasure_eq_restrict (Ej j) b' c).symm
     have hvalueMem (j : Fin N) : MemLp (valuePiece j) p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E b' c) := by
-      rw [memLp_indicator_iff_restrict (hSjmeas j),hrestrict j]
+      rw [memLp_indicator_iff_restrict (hSjmeas j).nullMeasurableSet,hrestrict j]
       exact (hEenergy j).value_memLp
     have hgradMem (j : Fin N) : MemLp (gradPiece j) p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E b' c) := by
-      rw [memLp_indicator_iff_restrict (hSjmeas j),hrestrict j]
+      rw [memLp_indicator_iff_restrict (hSjmeas j).nullMeasurableSet,hrestrict j]
       exact (hEenergy j).gradient_memLp
     have hvalueSum (z : PParabolic.Space n × ℝ) (hz : z ∈ PParabolic.spaceTimeCylinder E b' c) :
         v z = Finset.univ.sum (fun j => valuePiece j z) := by
@@ -472,7 +472,7 @@ private theorem finite_disjoint_local_energy_glue {n N : ℕ} (p : PParabolic.Ex
     let gPiece (j : Fin N) : PParabolic.Space n → PParabolic.Space n := fun x i => (Ej j).indicator (fun y => g j (y,t) i) x
     have huPiece (j : Fin N) : PParabolic.FunctionSpaces.Internal.MemLpOn E p.q (uPiece j) := by
       change MemLp (uPiece j) p.q (volume.restrict E)
-      rw [memLp_indicator_iff_restrict (hEjopen j).measurableSet]
+      rw [memLp_indicator_iff_restrict (hEjopen j).measurableSet.nullMeasurableSet]
       have hres : (volume.restrict E).restrict (Ej j) = volume.restrict (Ej j) := by
         rw [Measure.restrict_restrict (hEjopen j).measurableSet]
         congr 1
@@ -482,7 +482,7 @@ private theorem finite_disjoint_local_energy_glue {n N : ℕ} (p : PParabolic.Ex
     have hgPiece (j : Fin N) : PParabolic.FunctionSpaces.Internal.GradMemLpOn E p.q (gPiece j) := by
       intro i
       change MemLp (fun x => gPiece j x i) p.q (volume.restrict E)
-      rw [memLp_indicator_iff_restrict (hEjopen j).measurableSet]
+      rw [memLp_indicator_iff_restrict (hEjopen j).measurableSet.nullMeasurableSet]
       have hres : (volume.restrict E).restrict (Ej j) = volume.restrict (Ej j) := by
         rw [Measure.restrict_restrict (hEjopen j).measurableSet]
         congr 1

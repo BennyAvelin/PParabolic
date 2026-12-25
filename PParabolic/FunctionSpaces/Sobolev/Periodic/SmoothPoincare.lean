@@ -264,7 +264,7 @@ theorem smooth_torus_mean_poincare {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] (p : E
     (n : ℝ) ^ (p.val - 1) * ∑ i : Fin n, Di i xy
   have hRcont : Continuous R := by
     change Continuous (fun xy => (n : ℝ) ^ (p.val - 1) * ∑ i : Fin n, Di i xy)
-    exact continuous_const.mul <| continuous_finset_sum Finset.univ (by
+    exact continuous_const.mul <| continuous_finsetSum Finset.univ (by
       intro i hi
       exact hDiCont i)
   have hRRintOn : IntegrableOn R (Q ×ˢ Q) (volume.prod volume) := by
@@ -301,7 +301,7 @@ theorem smooth_torus_mean_poincare {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] (p : E
           _ = (n : ℝ) ^ (p.val - 1) * ∑ i : Fin n, ∫ z, Di i z ∂(μQ.prod μQ) := by
             dsimp [R]
             rw [integral_const_mul,
-              integral_finset_sum Finset.univ (fun i _ => hDiInt i)]
+              integral_finsetSum Finset.univ (fun i _ => hDiInt i)]
           _ = _ := by
             congr 1
             apply Finset.sum_congr rfl

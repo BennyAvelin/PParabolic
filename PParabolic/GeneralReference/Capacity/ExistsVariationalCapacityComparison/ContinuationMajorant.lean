@@ -264,8 +264,7 @@ private theorem cutoff_assembly_eLpNorm_add_tendsto
   · exact Eventually.of_forall fun _ => bot_le
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
     change eLpNorm ((fun x => f R x) + g R) q μ ≤ _
-    exact eLpNorm_add_le (hfm R hR).aestronglyMeasurable
-      (hgm R hR).aestronglyMeasurable Fact.out
+    exact eLpNorm_add_le Fact.out
 
 private theorem cutoff_assembly_lp_family_tendsto
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
@@ -1080,14 +1079,12 @@ theorem exists_continuation_majorant_witness
       hcutValue.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr hη))
     have hcutDsmall : ∀ᶠ R : ℝ in atTop,
         eLpNorm (fun τ => PParabolic.FunctionSpaces.Internal.Evolution.rayCutoff b R τ • d τ - d τ)
-          p.dual.q μR < ENNReal.ofReal (η / 2) := by
-      apply hcutDual.eventually
-      exact Iio_mem_nhds (ENNReal.ofReal_pos.mpr (by positivity))
+          p.dual.q μR < ENNReal.ofReal (η / 2) :=
+      hcutDual.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr (half_pos hη)))
     have hcutJsmall : ∀ᶠ R : ℝ in atTop,
         eLpNorm (fun τ => deriv (PParabolic.FunctionSpaces.Internal.Evolution.rayCutoff b R) τ • j (v τ))
-          p.dual.q μR < ENNReal.ofReal (η / 2) := by
-      apply hcutDeriv.eventually
-      exact Iio_mem_nhds (ENNReal.ofReal_pos.mpr (by positivity))
+          p.dual.q μR < ENNReal.ofReal (η / 2) :=
+      hcutDeriv.eventually (Iio_mem_nhds (ENNReal.ofReal_pos.mpr (half_pos hη)))
     have hRbase : ∀ᶠ R : ℝ in atTop, Rmin ≤ R :=
       Filter.eventually_atTop.2 ⟨Rmin, fun _ h => h⟩
     have hRall := hRbase.and (hcutVsmall.and (hcutDsmall.and hcutJsmall))
@@ -1517,7 +1514,7 @@ theorem exists_continuation_majorant_witness
       change eLpNorm ((fun τ : ℝ => dCutValue τ - dfun τ) + dCutDeriv)
         p.dual.q μA ≤ _
       exact eLpNorm_add_le (f := fun τ : ℝ => dCutValue τ - dfun τ)
-        (g := dCutDeriv) hcutDmeas hcutJmeas p.dual.q_one_lt.le
+        (g := dCutDeriv) p.dual.q_one_lt.le
     have hdualSumFinite :
         eLpNorm (fun τ => dCutValue τ - dfun τ) p.dual.q μA +
           eLpNorm dCutDeriv p.dual.q μA ≠ (⊤ : ℝ≥0∞) :=

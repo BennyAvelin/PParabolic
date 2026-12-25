@@ -91,7 +91,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Power.ae_terminal_boun
   have hPmem : MemLp P p2.q mu := MemLp.of_bound hPm C hPb
   let W : ℝ → ℝ := (Ioo a b).indicator (fun t => E t + P t)
   have hW : MemLp W p2.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr (hEmem.add hPmem)
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr (hEmem.add hPmem)
   let d0 := min d b
   have hd0 : a < d0 := lt_min had hab
   have hPzero {t : ℝ} (ht : t ∈ Ioo a d0) : P t = 0 := by

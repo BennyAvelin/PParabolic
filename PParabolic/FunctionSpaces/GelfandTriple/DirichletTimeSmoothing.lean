@@ -62,7 +62,7 @@ private theorem positive_time_smoothing_memLp_zeroLift
     · simp [ht]
     · simp [ht, positive_time_smoothing_zeroLift_zero f ht]
   rw [← he]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hi
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hi
 
 private theorem positive_time_smoothing_eLpNorm_restrict
     {a c : ℝ} {X : Type*} [NormedAddCommGroup X]

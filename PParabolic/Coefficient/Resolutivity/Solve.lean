@@ -49,7 +49,7 @@ end CorrectionPartition
 /-- Zero extension of an `L²` section from one open set, restricted to another. -/
 private def transferValue {D : Set (Space n)} (hD : MeasurableSet D) (D' : Set (Space n))
     (g : ValueLp D) : ValueLp D' :=
-  (((memLp_indicator_iff_restrict hD).2 (Lp.memLp g)).restrict D').toLp _
+  (((memLp_indicator_iff_restrict hD.nullMeasurableSet).2 (Lp.memLp g)).restrict D').toLp _
 
 private theorem transfer_value_ae {D : Set (Space n)} (hD : MeasurableSet D)
     (D' : Set (Space n)) (g : ValueLp D) :

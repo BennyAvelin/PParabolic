@@ -73,9 +73,9 @@ theorem _root_.PParabolic.Analysis.Internal.eLpNorm_two_le_one_rpow_mul_q_rpow {
     rw [← ENNReal.rpow_mul, ← ENNReal.rpow_add_of_nonneg a (q * b) ha (mul_nonneg hq0.le hb), habq]
   have hholder := ENNReal.lintegral_mul_norm_pow_le hf.enorm (hf.enorm.pow_const q) ha hb hab
   simp_rw [hpoint] at hholder
-  rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num),
-    eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num),
-    eLpNorm_eq_eLpNorm' (by positivity) (by finiteness), ENNReal.toReal_ofReal hq0.le]
+  rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) hf,
+    eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) hf,
+    eLpNorm_eq_eLpNorm' (by positivity) (by finiteness) hf, ENNReal.toReal_ofReal hq0.le]
   calc
     eLpNorm' f 2 μ ≤
         ((∫⁻ x, ‖f x‖ₑ ∂μ) ^ a * (∫⁻ x, ‖f x‖ₑ ^ q ∂μ) ^ b) ^ (1 / 2 : ℝ) :=
@@ -125,13 +125,13 @@ private theorem tendsto_eLpNorm_two_sub_zero_of_one_of_bounded
     Tendsto (fun i => eLpNorm (f i - g) 2 μ) l (𝓝 0) := by
   have hgq : eLpNorm g (ENNReal.ofReal q) μ ≤ M :=
     eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound)
-      (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) hf hg h1) hf
+      (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num) h1) hf
   have hq1 : 1 ≤ ENNReal.ofReal q := by
     rw [← ENNReal.ofReal_one]
     exact ENNReal.ofReal_le_ofReal (by linarith only [hq])
   exact tendsto_eLpNorm_two_zero_of_one_of_bounded hq (fun i => (hf i).sub hg)
     (ENNReal.add_ne_top.mpr ⟨hM, hM⟩)
-    (fun i => (eLpNorm_sub_le (hf i) hg hq1).trans (add_le_add (hbound i) hgq)) h1
+    (fun i => (eLpNorm_sub_le hq1).trans (add_le_add (hbound i) hgq)) h1
 
 /-- Strong L¹ convergence and a uniform finite Lq bound give strong L²
 convergence of actual L² AE classes to the specified limit. -/
@@ -144,16 +144,18 @@ private theorem tendsto_Lp_two_of_one_of_bounded
     Tendsto u l (𝓝 g) := by
   apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm' u g).mpr
   exact tendsto_eLpNorm_two_sub_zero_of_one_of_bounded hq
-    (fun i => (Lp.memLp (u i)).1) (Lp.memLp g).1 hM hbound h1
+    (fun i => Lp.aestronglyMeasurable (u i)) (Lp.aestronglyMeasurable g) hM hbound h1
 
 /-- Interpolation gives actual L² membership from L¹ and Lq membership. -/
 private theorem memLp_two_of_one_of_q {f : α → ℝ} {q : ℝ} (hq : 2 < q)
     (h1 : MemLp f 1 μ) (hqf : MemLp f (ENNReal.ofReal q) μ) : MemLp f 2 μ := by
-  refine ⟨h1.1, (PParabolic.Analysis.Internal.eLpNorm_two_le_one_rpow_mul_q_rpow h1.1 hq).trans_lt ?_⟩
+  refine (memLp_iff_eLpNorm_of_pos (by norm_num : (0 : ℝ≥0∞) < 2)).2
+    ((PParabolic.Analysis.Internal.eLpNorm_two_le_one_rpow_mul_q_rpow
+      h1.aestronglyMeasurable hq).trans_lt ?_)
   exact ENNReal.mul_lt_top
-    (ENNReal.rpow_lt_top_of_nonneg (PParabolic.Analysis.l1LqInterpolationExponent_pos hq).le h1.2.ne)
+    (ENNReal.rpow_lt_top_of_nonneg (PParabolic.Analysis.l1LqInterpolationExponent_pos hq).le h1.eLpNorm_ne_top)
     (ENNReal.rpow_lt_top_of_nonneg
-      (sub_nonneg.mpr (PParabolic.Analysis.Internal.l1LqInterpolationExponent_lt_one hq).le) hqf.2.ne)
+      (sub_nonneg.mpr (PParabolic.Analysis.Internal.l1LqInterpolationExponent_lt_one hq).le) hqf.eLpNorm_ne_top)
 
 /-- L¹-Cauchy AE classes with a uniform finite Lq bound are L²-Cauchy.
 The L¹ and L² representatives need only agree almost everywhere. -/
@@ -174,10 +176,10 @@ private theorem cauchySeq_Lp_two_of_one_of_bounded
       exact eLpNorm_congr_ae ((hae ij.1).sub (hae ij.2))
     simpa only [heq, ENNReal.ofReal_zero] using h1dist
   have h2raw := tendsto_eLpNorm_two_zero_of_one_of_bounded hq
-    (fun ij : ℕ × ℕ => (Lp.memLp (u ij.1)).1.sub (Lp.memLp (u ij.2)).1)
+    (fun ij : ℕ × ℕ => (Lp.aestronglyMeasurable (u ij.1)).sub (Lp.aestronglyMeasurable (u ij.2)))
     (ENNReal.add_ne_top.mpr ⟨hM, hM⟩)
     (fun ij : ℕ × ℕ =>
-      (eLpNorm_sub_le (Lp.memLp (u ij.1)).1 (Lp.memLp (u ij.2)).1
+      (eLpNorm_sub_le
         (show 1 ≤ ENNReal.ofReal q by
           rw [← ENNReal.ofReal_one]
           exact ENNReal.ofReal_le_ofReal (by linarith only [hq]))).trans
@@ -198,7 +200,9 @@ theorem _root_.PParabolic.Analysis.Internal.exists_Lp_two_limit_of_one_cauchy_of
     ∃ u : Lp ℝ 2 μ,
       Tendsto (fun n => eLpNorm (f n - (u : α → ℝ)) 2 μ) atTop (𝓝 0) := by
   have hf2 (n : ℕ) : MemLp (f n) 2 μ :=
-    Wiener.memLp_two_of_one_of_q hq (hf n) ⟨(hf n).1, (hbound n).trans_lt (lt_top_iff_ne_top.mpr hM)⟩
+    Wiener.memLp_two_of_one_of_q hq (hf n)
+      ((memLp_iff_eLpNorm_of_pos (p := ENNReal.ofReal q) (ENNReal.ofReal_pos.mpr (by linarith))).2
+        ((hbound n).trans_lt (lt_top_iff_ne_top.mpr hM)))
   let u : ℕ → Lp ℝ 2 μ := fun n => (hf2 n).toLp (f n)
   have hu : CauchySeq u := Wiener.cauchySeq_Lp_two_of_one_of_bounded hq hM
     (fun n => (eLpNorm_congr_ae (hf2 n).coeFn_toLp).trans_le (hbound n))

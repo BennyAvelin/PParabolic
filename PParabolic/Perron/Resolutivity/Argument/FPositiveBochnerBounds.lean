@@ -88,10 +88,10 @@ private theorem c10g_norm_sum_lp {α E F H : Type*} [MeasurableSpace α]
       _ = ‖w t‖ := by rw [hwval, Real.norm_of_nonneg hnonneg]
   have hgn : ‖gn‖ = ‖g‖ := by
     change ‖(Lp.memLp g).norm.toLp (fun t => ‖g t‖)‖ = ‖g‖
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable g), ← Lp.norm_def]
   have hhn : ‖hn‖ = ‖h‖ := by
     change ‖(Lp.memLp h).norm.toLp (fun t => ‖h t‖)‖ = ‖h‖
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable h), ← Lp.norm_def]
   calc
     ‖u‖ ≤ ‖w‖ := Lp.norm_le_norm_of_ae_le hw
     _ ≤ ‖A • gn‖ + ‖hn‖ := norm_add_le _ _

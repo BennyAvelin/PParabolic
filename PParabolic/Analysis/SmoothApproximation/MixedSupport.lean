@@ -192,7 +192,7 @@ theorem _root_.PParabolic.Analysis.Internal.eLpNorm_restrict_eq_of_ae_zero_off {
   calc
     _ = eLpNorm (V.indicator f) q (μ.restrict U) := (eLpNorm_congr_ae he).symm
     _ = eLpNorm f q ((μ.restrict U).restrict V) :=
-      eLpNorm_indicator_eq_eLpNorm_restrict hV
+      eLpNorm_indicator_eq_eLpNorm_restrict hV.nullMeasurableSet
     _ = _ := by rw [Measure.restrict_restrict_of_subset hVU]
 
 theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error {α E : Type*}
@@ -215,7 +215,7 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_erro
       funext x
       exact (sub_add_sub_cancel (v k x) (u k x) (f x)).symm
     _ ≤ eLpNorm (fun x => v k x-u k x) q μ + eLpNorm (fun x => u k x-f x) q μ :=
-      eLpNorm_add_le (hvu k) (huf k) hq
+      eLpNorm_add_le hq
     _ ≤ _ := add_le_add (hbound k) le_rfl
 
 end Wiener

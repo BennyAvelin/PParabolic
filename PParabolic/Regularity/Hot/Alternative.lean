@@ -432,7 +432,7 @@ private theorem hot_iteration_schedule_source (p k K ρ C2 L s0 : ℝ)
     exact Finset.sum_nonneg fun j _ => (hqpos j).le
   have hSbound (i : ℕ) (hi : 1 ≤ i) : S i+2*q i ≤ 2*q 1 := by
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       by_cases hone : i=1
       · subst i
         have hSone : S 1=0 := by simp [S]
@@ -3252,15 +3252,11 @@ private theorem hot_density_trichotomy_null_source {n : ℕ} (hn : 2 ≤ n)
   have hFQ : F ⊆ PParabolic.Regularity.Internal.Selection.Hot.baseCylinder x0 R0 t0 T0 := inter_subset_left
   have hFE : F =ᵐ[volume] E := by
     filter_upwards [hE.toMeasurable_ae_eq] with z hz
-    change (Q z ∧ toMeasurable volume E z) = E z
-    rw [hz]
-    exact propext ⟨And.right,fun he => ⟨hEQ he,he⟩⟩
+    change (z ∈ Q ∧ z ∈ toMeasurable volume E) ↔ z ∈ E
+    exact ⟨fun h => hz.mp h.2, fun he => ⟨hEQ he, hz.mpr he⟩⟩
   have hMass : volume F = volume E := measure_congr hFE
   have hMassInter (S : Set (PParabolic.HilbertVec n × ℝ)) : volume (F ∩ S) = volume (E ∩ S) := by
-    apply measure_congr
-    filter_upwards [hFE] with z hz
-    change (F z ∧ S z) = (E z ∧ S z)
-    rw [hz]
+    exact measure_congr (ae_eq_set_inter hFE .rfl)
   have hD : PParabolic.Regularity.Internal.Selection.Hot.stoppingSet p ζ ρ δ (PParabolic.Regularity.Internal.Selection.Hot.baseCylinder x0 R0 t0 T0) F =
       PParabolic.Regularity.Internal.Selection.Hot.stoppingSet p ζ ρ δ (PParabolic.Regularity.Internal.Selection.Hot.baseCylinder x0 R0 t0 T0) E := by
     simp only [PParabolic.Regularity.Internal.Selection.Hot.stoppingSet,hMassInter]

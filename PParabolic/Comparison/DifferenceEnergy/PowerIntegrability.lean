@@ -22,7 +22,7 @@ theorem _root_.PParabolic.Comparison.Internal.memLp_two_bounded_power {α : Type
     (μ : Measure α) {w : α → ℝ} (hw : MemLp w 2 μ)
     {A r : ℝ} (hr : 1 ≤ r) (hb : ∀ᵐ y ∂μ, 0 ≤ w y ∧ w y ≤ A) :
     MemLp (fun y => (w y)^r) 2 μ := by
-  have hm := (Real.continuous_rpow_const (by linarith : 0 ≤ r)).comp_aestronglyMeasurable hw.1
+  have hm := (Real.continuous_rpow_const (by linarith : 0 ≤ r)).comp_aestronglyMeasurable hw.aestronglyMeasurable
   apply (hw.abs.const_mul ((max 1 A)^(r-1))).mono' hm
   filter_upwards [hb] with y hy
   rw [Real.norm_of_nonneg (Real.rpow_nonneg hy.1 _)]

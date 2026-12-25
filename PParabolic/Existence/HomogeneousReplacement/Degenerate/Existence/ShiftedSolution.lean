@@ -187,7 +187,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Construction.exists_shi
           (v.gradientLp x) ∂PParabolic.FunctionSpaces.spatialMeasure D) =
           -(∫ x, f (x, t) * (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := v) (PParabolic.Existence.Internal.Replacement.replacement_sobolev_threshold hn p hp2) x)
             ∂PParabolic.FunctionSpaces.spatialMeasure D)) := by
-  exact Wiener.Replacement.Construction.exists_shifted_solution_bounded hp2 hbt a ha f hf.1
+  exact Wiener.Replacement.Construction.exists_shifted_solution_bounded hp2 hbt a ha f hf.aestronglyMeasurable
     ((ae_le_lpNorm_exponent_top hf).mono fun xt hx => by simpa only [Real.norm_eq_abs] using hx)
 
 end Wiener.Replacement.Construction

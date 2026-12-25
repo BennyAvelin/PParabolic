@@ -133,10 +133,12 @@ theorem eventually_normalized_lintegral_sq_sub_le_of_initialTrace {n : ℕ}
         _ = ENNReal.ofReal (η^2) := (ENNReal.ofReal_pow hη.le 2).symm
     have hinner (t : ℝ) (ht : t ∈ S) (htA : t ∈ A) :
         (∫⁻ x, F (x,t) ∂μx) ≤ ENNReal.ofReal (η^2) := by
+      have hwmeas := aestronglyMeasurable_of_eLpNorm_lt_top
+        ((hlocal δ hδ hδlt t ht htA).trans_lt ENNReal.ofReal_lt_top)
       have hnormeq : eLpNorm (fun x => w (x,t)) 2 μx ^ (2:ℕ) =
           ∫⁻ x, ‖w (x,t)‖ₑ ^ (2:ℕ) ∂μx := by
         simpa using (MeasureTheory.eLpNorm_nnreal_pow_eq_lintegral
-          (f := fun x => w (x,t)) (p := (2:ℝ≥0)) (by norm_num))
+          (f := fun x => w (x,t)) (p := (2:ℝ≥0)) (by norm_num) hwmeas)
       calc
         (∫⁻ x, F (x,t) ∂μx) = ∫⁻ x, ‖w (x,t)‖ₑ ^ (2:ℕ) ∂μx := by
           apply lintegral_congr
@@ -251,7 +253,7 @@ theorem tendsto_integral_abs_of_l2_initial_trace {X : Type*}
   apply hint.congr'
   filter_upwards [hmeas] with t ht
   change (eLpNorm (f t) 1 μ).toReal = _
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  rw [eLpNorm_one_eq_lintegral_eNorm ht]
   simpa only [Pi.sub_apply, sub_zero, Real.norm_eq_abs] using
     (integral_norm_eq_lintegral_enorm (ht.sub hzero)).symm
 end PParabolic.Equation.Weak
@@ -415,10 +417,9 @@ theorem initialTraceFilter_eq_of_shortened {s S1 S : ℝ}
       _root_.PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S := by
   change (𝓝[Ioo s S1] s ⊓ ae volume) = (𝓝[Ioo s S] s ⊓ ae volume)
   congr 1
-  rw [nhdsWithin_eq_iff_eventuallyEq]
+  rw [nhdsWithin_eq_iff_eventuallyEqSet]
   filter_upwards [Iio_mem_nhds hs1] with t ht
-  change (s < t ∧ t < S1) = (s < t ∧ t < S)
-  apply propext
+  change (s < t ∧ t < S1) ↔ (s < t ∧ t < S)
   constructor
   · rintro ⟨hst, htS1'⟩
     exact ⟨hst, lt_of_lt_of_le htS1' hS1⟩
@@ -448,7 +449,7 @@ theorem tendsto_initial_square_average_zero_of_strong_zero_trace {n : ℕ}
   let F : ℝ → ℝ≥0∞ := fun t =>
     eLpNorm (fun x : Space n => u (x, t)) 2
       (FunctionSpaces.spatialMeasure d.domain.carrier)
-  have hnormsq (t : ℝ) :
+  have hnormsq (t : ℝ) (ht : F t < ∞) :
       (∫⁻ x in d.domain.carrier, ENNReal.ofReal ((u (x, t)) ^ 2)) =
         eLpNorm (fun x : Space n => u (x, t)) 2
           (FunctionSpaces.spatialMeasure d.domain.carrier) ^ (2 : ℕ) := by
@@ -465,9 +466,10 @@ theorem tendsto_initial_square_average_zero_of_strong_zero_trace {n : ℕ}
       _ = eLpNorm (fun x : Space n => u (x, t)) 2
             (FunctionSpaces.spatialMeasure d.domain.carrier) ^ (2 : ℕ) := by
               symm
-              rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
+              rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal
                 (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-                (by norm_num : (2 : ℝ≥0∞) ≠ ∞)]
+                (by norm_num : (2 : ℝ≥0∞) ≠ ∞)
+                (aestronglyMeasurable_of_eLpNorm_lt_top ht)]
               rw [← ENNReal.rpow_natCast, ← ENNReal.rpow_mul]
               norm_num
   have hbt : d.bottom < d.top := d.bottom_lt_top
@@ -527,7 +529,7 @@ theorem tendsto_initial_square_average_zero_of_strong_zero_trace {n : ℕ}
             ≤ ∫⁻ t in Ioo d.bottom (d.bottom + δ), η ^ (2 : ℕ) := by
               apply lintegral_mono_ae
               filter_upwards [htimeBound δ hδ hδρ] with t ht
-              rw [hnormsq t]
+              rw [hnormsq t (ht.trans_lt (hηle.trans_lt ENNReal.one_lt_top))]
               gcongr
         _ = η ^ (2 : ℕ) * ENNReal.ofReal δ := by
           simp [lintegral_const, Real.volume_Ioo]

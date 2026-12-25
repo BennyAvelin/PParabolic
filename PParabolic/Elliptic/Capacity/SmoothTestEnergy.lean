@@ -70,7 +70,7 @@ theorem smooth_spatial_energy_lt_top_and_of_real_eq {n : ℕ} (p : Exponent) (f 
     simpa only [Measure.restrict_univ] using
       (FunctionSpaces.Internal.memLp_smoothSpatialGradient p (D := Set.univ) hf hfc)
   have hnorm' : eLpNorm' g p.val volume < ⊤ := by
-    rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
+    rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne hgrad.aestronglyMeasurable]
     exact hgrad.eLpNorm_lt_top
   have hlin : (∫⁻ x, ‖g x‖ₑ ^ p.val) = eLpNorm' g p.val volume ^ p.val :=
     lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos

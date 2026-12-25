@@ -464,11 +464,11 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.capacity_domain_monotonici
       have hMQ : μQ univ = μQ (Subtype.val ⁻¹' tsupport (ψ j)) := by
         apply measure_congr
         filter_upwards [μQ.support_mem_ae_of_regular] with z hz
-        exact propext (iff_of_true trivial (hμsupp hz))
+        exact iff_of_true trivial (hμsupp hz)
       have hMΩ : (μ j) univ = (μ j) (Subtype.val ⁻¹' tsupport (ψ j)) := by
         apply measure_congr
         filter_upwards [(μ j).support_mem_ae_of_regular] with z hz
-        exact propext (iff_of_true trivial ((hdata j).2.2.2.2.2.2.2.2.2.1 hz))
+        exact iff_of_true trivial ((hdata j).2.2.2.2.2.2.2.2.2.1 hz)
       have hQM : μQ univ = (μ j) univ := by rw [hMQ,hrestrict (tsupport (ψ j)) hsQ,← hMΩ]
       have hQopen : IsOpen Q := (PParabolic.Analysis.isOpen_euclideanBall R₁).prod isOpen_Ioo
       have hQΩ : Q ⊆ Ω₁ := fun _ hz => ⟨hz.1,hz.2.1⟩

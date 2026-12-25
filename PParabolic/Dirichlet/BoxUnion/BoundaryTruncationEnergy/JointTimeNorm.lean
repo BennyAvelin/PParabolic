@@ -41,6 +41,6 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_t
   have hn := e.norm_map (hv.toLp v)
   rw [hEq] at hn
   rw [Lp.norm_toLp, Lp.norm_toLp] at hn
-  exact (ENNReal.toReal_eq_toReal_iff' hw.2.ne hv.2.ne).mp hn
+  exact (ENNReal.toReal_eq_toReal_iff' hw.eLpNorm_ne_top hv.eLpNorm_ne_top).mp hn
 end Wiener.Resolutivity.Dirichlet
 end

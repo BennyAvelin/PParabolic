@@ -519,8 +519,7 @@ theorem backward_energy_order_terminal_data {n : ℕ}
   have hBoundS : ∀ᵐ z ∂volume.restrict
       (D.carrier ×ˢ Ioo b (T + 1)), 0 ≤ U z ∧ U z ≤ 1 := by
     exact hbound.filter_mono (ae_mono
-      (Measure.restrict_mono_set volume (Set.prod_mono Subset.rfl
-        (fun _ ht => ht.1))))
+      (Measure.restrict_mono_set volume (Set.prod_mono Subset.rfl Ioo_subset_Ioi_self)))
   have hBoundSlices :=
     PParabolic.Supersolutions.Internal.Continuation.ae_timeSlices_mem_Icc_of_ae D b (T + 1) 1 U hBoundS
   let C : ℝ :=

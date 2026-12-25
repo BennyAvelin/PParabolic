@@ -34,8 +34,10 @@ namespace PParabolic.Equation.Internal.Evolution
 
 private noncomputable instance dualContinuousENorm (p : Exponent) {n : ℕ}
     {D : Set (Space n)} (ho : IsOpen D) :
-    ContinuousENorm (StrongDual ℝ (SobolevZero p ho)) :=
-  @SeminormedAddGroup.toContinuousENorm (StrongDual ℝ (SobolevZero p ho)) inferInstance
+    ContinuousENorm (StrongDual ℝ (SobolevZero p ho)) := by
+  let group : NormedAddCommGroup (StrongDual ℝ (SobolevZero p ho)) := inferInstance
+  exact (@SeminormedAddGroup.toESeminormedAddMonoid (StrongDual ℝ (SobolevZero p ho))
+    group.toSeminormedAddCommGroup.toSeminormedAddGroup).toContinuousENorm
 
 private noncomputable instance dualESeminormedAddCommMonoid (p : Exponent)
     {n : ℕ} {D : Set (Space n)} (ho : IsOpen D) :
@@ -80,11 +82,13 @@ private theorem memLp_fluxDensityToDual {n : ℕ} (p : Exponent) {D : Set (Space
       (timeMeasure b T) := by
   have hm : AEStronglyMeasurable
       (fun t => PParabolic.SobolevZero.fluxDensityToDual p ho (F t)) (timeMeasure b T) :=
-    (PParabolic.SobolevZero.fluxDensityToDual p ho).continuous.comp_aestronglyMeasurable hF.1
+    (PParabolic.SobolevZero.fluxDensityToDual p ho).continuous.comp_aestronglyMeasurable hF.aestronglyMeasurable
   refine hF.of_enorm_le_mul (c := 1) hm ?_
   filter_upwards with t
   simp only [ENNReal.coe_one, one_mul]
-  exact ENNReal.coe_le_coe.mpr (NNReal.coe_le_coe.mp (norm_fluxDensityToDual_le p ho (F t)))
+  change (↑‖(PParabolic.SobolevZero.fluxDensityToDual p ho) (F t)‖₊ : ℝ≥0∞) ≤
+    ↑‖F t‖₊
+  exact ENNReal.coe_le_coe.2 (by exact_mod_cast norm_fluxDensityToDual_le p ho (F t))
 
 private theorem memLp_raw_gradient_of_profile {n : ℕ} (p : Exponent) {D : Set (Space n)}
     (ho : IsOpen D) (hb : Bornology.IsBounded D) {b T : ℝ}
@@ -173,12 +177,12 @@ private theorem integral_equation_for_separated_test {n : ℕ} (p : Exponent) {D
       ((hψtop.comp_fst (timeMeasure b T)).mul (hdρtop.comp_snd (spatialMeasure D)))
     apply ht.congr
     filter_upwards with z
-    change (deriv ρ z.2.val * ψ z.1) * v z = v z * (ψ z.1 * deriv ρ z.2.val)
+    change (ψ z.1 * deriv ρ z.2.val) * v z = v z * (ψ z.1 * deriv ρ z.2.val)
     ring
   have hg : Integrable g (spaceTimeMeasure D b T) :=
     Analysis.Internal.integrable_dual_inner p (Equation.Internal.memLp_pFlux p hG)
-      ((FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst
-        (timeMeasure b T) |>.smul (hρtop.comp_snd (spatialMeasure D)))
+      ((hρtop.comp_snd (spatialMeasure D)).smul
+        ((FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst (timeMeasure b T)))
   let Φ := Equation.Internal.LocalEnergy.Weak.Trace.productTest ψ ρ
   have hΦs : tsupport Φ ⊆ D ×ˢ Ioo b T := by
     intro z hz
@@ -445,12 +449,12 @@ theorem ae_homogeneous_sobolevZero_dual_equation (p : Exponent) (_hp2 : 2 < p.va
   have hraw : MemLp raw p.dual.q (timeMeasure b T) :=
     hd.add (ε := StrongDual ℝ (SobolevZero p ho))
       (memLp_fluxDensityToDual p ho F hFLp)
-  let R := hraw.1.mk raw
-  have hRmeas : StronglyMeasurable R := hraw.1.stronglyMeasurable_mk
-  have hRLp : MemLp R p.dual.q (timeMeasure b T) := hraw.ae_eq hraw.1.ae_eq_mk
+  let R := hraw.aestronglyMeasurable.mk raw
+  have hRmeas : StronglyMeasurable R := hraw.aestronglyMeasurable.stronglyMeasurable_mk
+  have hRLp : MemLp R p.dual.q (timeMeasure b T) := hraw.ae_eq hraw.aestronglyMeasurable.ae_eq_mk
   have hRdef : ∀ᵐ t ∂timeMeasure b T,
       R t = d t + PParabolic.SobolevZero.fluxDensityToDual p ho (F t) :=
-    hraw.1.ae_eq_mk.symm
+    hraw.aestronglyMeasurable.ae_eq_mk.symm
   have hzero : ∀ ρ : ℝ → ℝ, ContDiff ℝ (⊤ : ℕ∞) ρ → HasCompactSupport ρ →
       tsupport ρ ⊆ Ioo b T → ∫ t, ρ t.val • R t ∂timeMeasure b T = 0 :=
     integral_residual_eq_zero_of_smooth_tests p ho hb U u d hd huU hderiv v G hvLp hGLp hvu heq

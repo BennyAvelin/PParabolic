@@ -66,7 +66,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropy_spat
     have hmult : MemLp (fun x => φ x * f (v x)) ∞ μ := by
       have hC : 0 ≤ 1 + 4 * δ / ε := (abs_nonneg (f 0)).trans (hb 0)
       apply (hφb.norm.const_mul (1 + 4 * δ / ε)).of_le
-        (hφb.1.mul (hf v).1)
+        (hφb.aestronglyMeasurable.mul (hf v).aestronglyMeasurable)
       filter_upwards with x
       simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg hC, abs_abs]
       nlinarith [hb (v x), abs_nonneg (φ x)]

@@ -115,7 +115,7 @@ private theorem forward_average_zero_until_exp_tail
     PParabolic.Capacity.Internal.Necessity.integrableOn_weighted_future_of_bounded
       hτ hf hbound
   have hi : IntegrableOn (fun u => f u * Real.exp ((t-u)/τ)) (Ioi t) := by
-    have h := (hweighted.mono_set (by intro u hu; exact hbt.trans hu)).const_mul
+    have h := (hweighted.mono_set (Ioi_subset_Ioi hbt.le)).const_mul
       (Real.exp (t/τ))
     have heq : (fun u => f u * Real.exp ((t-u)/τ)) =
         (fun u => Real.exp (t/τ) * (f u * Real.exp (-u/τ))) := by

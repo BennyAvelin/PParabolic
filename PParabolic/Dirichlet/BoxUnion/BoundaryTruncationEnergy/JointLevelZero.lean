@@ -34,12 +34,12 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_
         (fun x => G (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.fst.val.snd) ∧
       (∀ᵐ z ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b, v z = c → G z = 0) := by
   obtain ⟨v,G,hv,hG,hvs,hGs⟩ := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_graph_joint_value_gradient p hD hDb a b q hq
-  let V := hv.1.mk v
-  let H := hG.1.mk G
-  have hvEq : v =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] V := hv.1.ae_eq_mk
-  have hGEq : G =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] H := hG.1.ae_eq_mk
-  have hV : StronglyMeasurable V := hv.1.stronglyMeasurable_mk
-  have hH : StronglyMeasurable H := hG.1.stronglyMeasurable_mk
+  let V := hv.aestronglyMeasurable.mk v
+  let H := hG.aestronglyMeasurable.mk G
+  have hvEq : v =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] V := hv.aestronglyMeasurable.ae_eq_mk
+  have hGEq : G =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] H := hG.aestronglyMeasurable.ae_eq_mk
+  have hV : StronglyMeasurable V := hv.aestronglyMeasurable.stronglyMeasurable_mk
+  have hH : StronglyMeasurable H := hG.aestronglyMeasurable.stronglyMeasurable_mk
   have hvSec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => v (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => V (x,t) := by
     exact Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hvEq)
   have hGSec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => G (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => H (x,t) := by

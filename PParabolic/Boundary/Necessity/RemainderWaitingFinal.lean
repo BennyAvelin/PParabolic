@@ -5,6 +5,7 @@ Authors: Benny Avelin
 -/
 module
 public import PParabolic.Boundary.Necessity.ForcedWaitingVanishing
+public import PParabolic.Boundary.Necessity.RemovalRetainedObstacleComposition
 public import PParabolic.Boundary.Necessity.RemainderWaitingPotentialsUse
 public import PParabolic.Boundary.Necessity.ContinuousObstacleWholeSpacePenaltySequence
 public import PParabolic.Capacity.WholeSpace.WholeSpaceCapacity
@@ -1818,7 +1819,7 @@ private theorem remainder_finite_penalty_master_construction {n : ℕ} (hn : 2 �
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')))) := by
+                (removal_euclideanBall_subset hLL')))) := by
   classical
   dsimp only
   let ψ : PParabolic.Space n × ℝ → ℝ := if hI : I.Nonempty then I.sup' hI ψi else 0
@@ -1947,7 +1948,7 @@ private theorem remainder_extended_penalty_path_forced_witness {n : ℕ} (hn : 2
     (N : ℕ) (ψ u v : PParabolic.Space n × ℝ → ℝ) (P : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall L) b T)
     (hP : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
       hp hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty N ψ)
-      (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')))
+      (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')))
     (hrep : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, (fun x => v (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L)]
       (P.interior t : PParabolic.Space n → ℝ))
     (hident : ∀ z, z.2 ∈ Ioo b T → u z =
@@ -1956,19 +1957,19 @@ private theorem remainder_extended_penalty_path_forced_witness {n : ℕ} (hn : 2
     ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p (PParabolic.Analysis.isOpen_euclideanBall L'))
       (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
       PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hp
-        (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+        (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) z d ∧
       PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hp
         (fun y => (N : ℝ)*max (ψ (y.1,y.2.val)-u (y.1,y.2.val)) 0) z d := by
   have hu : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
-      ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) := by
+      ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) := by
     filter_upwards [hrep] with t ht
     have hglobal : ∀ᵐ x ∂(volume : Measure (PParabolic.Space n)), x ∈ PParabolic.euclideanBall L → v (x,t.val) = P.interior t x :=
       (ae_restrict_iff' (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet).mp ht
     have hext : ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)
+        (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)
         =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')] (PParabolic.euclideanBall L).indicator (P.interior t : PParabolic.Space n → ℝ) := by
       exact PParabolic.Obstacle.Internal.Evolution.valueZeroExtension_ae (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL') (P.interior t)
+        (removal_euclideanBall_subset hLL') (P.interior t)
     filter_upwards [ae_restrict_of_ae hglobal,hext] with x hx he
     rw [hident (x,t.val) ⟨t.property.1,t.property.2⟩,he]
     by_cases hxL : x ∈ PParabolic.euclideanBall L
@@ -2058,12 +2059,12 @@ private theorem remainder_finite_penalty_master_extended_balls {n : ℕ} (hn : 2
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d)) := by
   classical
@@ -2149,15 +2150,15 @@ private theorem remainder_zero_extension_representative {n : ℕ}
     (hident : ∀ z, z.2 ∈ Ioo b T → u z =
       (PParabolic.euclideanBall L).indicator (fun x => v (x,z.2)) z.1) :
     ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, (fun x => u (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
-      ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) := by
+      ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) := by
   filter_upwards [hrep] with t ht
   have hglobal : ∀ᵐ x ∂(volume : Measure (PParabolic.Space n)), x ∈ PParabolic.euclideanBall L → v (x,t.val) = P.interior t x :=
     (ae_restrict_iff' (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet).mp ht
   have hext : ((P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-      (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)
+      (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)
       =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')] (PParabolic.euclideanBall L).indicator (P.interior t : PParabolic.Space n → ℝ) := by
     exact PParabolic.Obstacle.Internal.Evolution.valueZeroExtension_ae (PParabolic.Analysis.isOpen_euclideanBall L)
-      (fun _ hx => lt_of_lt_of_le hx hLL') (P.interior t)
+      (removal_euclideanBall_subset hLL') (P.interior t)
   filter_upwards [ae_restrict_of_ae hglobal,hext] with x hx he
   rw [hident (x,t.val) ⟨t.property.1,t.property.2⟩,he]
   by_cases hxL : x ∈ PParabolic.euclideanBall L
@@ -2245,12 +2246,12 @@ private theorem remainder_finite_penalty_master_raw_balls {n : ℕ} (hn : 2 ≤ 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -2491,12 +2492,12 @@ private theorem remainder_finite_penalty_master_future_gradient {n : ℕ} (hn : 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -2632,12 +2633,12 @@ private theorem remainder_finite_penalty_master_future_and_initial {n : ℕ} (hn
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -2782,12 +2783,12 @@ private theorem remainder_finite_penalty_master_future_whole_space {n : ℕ} (hn
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -2917,12 +2918,12 @@ private theorem remainder_finite_penalty_master_later_windows {n : ℕ} (hn : 2 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -3102,12 +3103,12 @@ private theorem remainder_finite_penalty_master_initial_gradient_zero {n : ℕ} 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -3291,12 +3292,12 @@ private theorem remainder_finite_penalty_master_initial_strip_zero {n : ℕ} (hn
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -3459,12 +3460,12 @@ private theorem remainder_finite_penalty_master_zero_extended_gradient {n : ℕ}
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -3638,12 +3639,12 @@ private theorem remainder_finite_penalty_master_extended_future_equations {n : �
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -3783,12 +3784,12 @@ private theorem remainder_finite_penalty_master_initial_zero_data {n : ℕ} (hn 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -4161,12 +4162,12 @@ private theorem remainder_finite_penalty_master_complete_source {n : ℕ} (hn : 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -4297,10 +4298,10 @@ private theorem time_indicator_raw_energy {n : ℕ} (p : PParabolic.Exponent)
     · rintro ⟨hD,hb,hc⟩
       exact ⟨hb,hD,hab.trans hb,hc⟩
   refine ⟨?_,?_,?_⟩
-  · apply (memLp_indicator_iff_restrict hSm).2
+  · apply (memLp_indicator_iff_restrict hSm.nullMeasurableSet).2
     rw [hmeasure]
     exact hE.value_memLp
-  · apply (memLp_indicator_iff_restrict hSm).2
+  · apply (memLp_indicator_iff_restrict hSm.nullMeasurableSet).2
     rw [hmeasure]
     exact hE.gradient_memLp
   · have hgrad := (ae_restrict_iff' measurableSet_Ioo).mp hE.weakGradient
@@ -4500,12 +4501,12 @@ private theorem remainder_finite_penalty_master_global_energy {n : ℕ} (hn : 2 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -4781,12 +4782,12 @@ private theorem remainder_finite_penalty_master_global_equation {n : ℕ} (hn : 
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -5285,12 +5286,12 @@ private theorem remainder_finite_penalty_master_global_path {n : ℕ} (hn : 2 �
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -5480,12 +5481,12 @@ private theorem remainder_finite_penalty_master_source_restriction {n : ℕ} (hn
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -5815,12 +5816,12 @@ private theorem remainder_waiting_penalty_source_growth {n : ℕ} (hn : 2 ≤ n)
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,
@@ -6085,12 +6086,12 @@ private theorem remainder_waiting_penalty_source_growth_complete {n : ℕ} (hn :
             PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
               hpE hT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
               ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+                (removal_euclideanBall_subset hLL')) ∧
             ∃ (z : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p.val (PParabolic.Analysis.isOpen_euclideanBall L'))
               (d : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.FunctionSpaces.Evolution.DirichletDual hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')),
               PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 ((paths j T hT).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                  (fun _ hx => lt_of_lt_of_le hx hLL')) z d ∧
+                  (removal_euclideanBall_subset hLL')) z d ∧
               PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p.val (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L') hpE
                 (fun y => ((j+1 : ℕ) : ℝ) * max (ψ (y.1,y.2.val)-u j (y.1,y.2.val)) 0) z d ∧
               ∃ G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n,

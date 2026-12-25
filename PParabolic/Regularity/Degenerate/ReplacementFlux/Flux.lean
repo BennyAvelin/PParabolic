@@ -85,7 +85,7 @@ theorem _root_.PParabolic.homogeneousReplacement_flux
     have hBD : B ⊆ D := by intro x hx; change PParabolic.spatialLength x < 4*R; change PParabolic.spatialLength x < 2*R at hx; linarith
     have hle : PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T ≤ PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T :=
       Measure.prod_mono (Measure.restrict_mono hBD le_rfl) le_rfl
-    have hv := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).1
+    have hv := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).aestronglyMeasurable
     have hsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ V0 (x,t.val) ∧ V0 (x,t.val) ≤ M := by
       filter_upwards [hs0,hr] with t ht hrt
       filter_upwards [ht.1,hrt] with x hx hxr

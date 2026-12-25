@@ -63,14 +63,8 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.affine_step_squared_integ
 lemma _root_.PParabolic.Existence.Internal.Evolution.eLpNorm_one_le_arbitrary {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] (μ : Measure α) (f : α → E) {q : ℝ≥0∞} (hq : 1 ≤ q) :
     eLpNorm f 1 μ ≤ eLpNorm f q μ * μ univ ^ (1-1/q.toReal) := by
-  obtain ⟨g, hg, hle, heq⟩ := exists_measurable_le_lintegral_eq μ (fun x => ‖f x‖ₑ)
-  have hb := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ) hq hg.aestronglyMeasurable
-  have hmono : eLpNorm g q μ ≤ eLpNorm f q μ :=
-    eLpNorm_mono_enorm (fun x => by simpa only [enorm_eq_self] using hle x)
-  calc
-    _ = eLpNorm g 1 μ := by simp only [eLpNorm_one_eq_lintegral_enorm, enorm_eq_self]; exact heq
-    _ ≤ _ := by simpa only [ENNReal.toReal_one, div_one] using hb
-    _ ≤ _ := mul_le_mul hmono le_rfl (by positivity) (by positivity)
+  simpa only [ENNReal.toReal_one, div_one] using
+    (eLpNorm_le_eLpNorm_mul_rpow_measure_univ_of_pos (μ := μ) (f := f) hq zero_lt_one)
 
 theorem _root_.PParabolic.Existence.Internal.Evolution.affine_step_L2_norm_squared {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (b T : ℝ) (hbt : b < T) (K : ℕ) (hK : 0 < K)
@@ -123,13 +117,13 @@ private theorem affine_common_L1_limit {E : Type*} [NormedAddCommGroup E] [Norme
   have hgap : Tendsto (fun j => eLpNorm (gap j) 1 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) atTop (𝓝 0) := by
     simpa only [ENNReal.ofReal_one] using PParabolic.Existence.Internal.Evolution.tendsto_eLpNorm_affineProfile_sub_step_zero hbt u A J hknots hjumps 1 le_rfl
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le (a := (0 : ℝ≥0∞)) tendsto_const_nhds (by simpa only [add_zero] using hgap.add hlow) (fun _ => bot_le) (fun j => ?_)
-  simp only [eLpNorm_one_eq_lintegral_enorm]
-  calc
-    _ ≤ ∫⁻ t, ‖gap j t‖ₑ + ‖f j t‖ₑ ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T := by
-      apply lintegral_mono
-      intro t
-      simpa only [gap, f, sub_add_sub_cancel] using enorm_add_le (gap j t) (f j t)
-    _ = _ := lintegral_add_left' (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hbt (Nat.succ_pos j) (u j) 1).aestronglyMeasurable.enorm _
+  have hsplit : (fun t => PParabolic.FunctionSpaces.Internal.Evolution.affineProfile hbt
+      (Nat.succ_pos j) (u j) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) - z t) =
+      gap j + f j := by
+    funext t
+    simp only [Pi.add_apply, gap, f, sub_add_sub_cancel]
+  rw [hsplit]
+  exact eLpNorm_add_le le_rfl
 end Wiener.Evolution
 
 

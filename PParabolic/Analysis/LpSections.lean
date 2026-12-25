@@ -99,7 +99,7 @@ private theorem aemeasurable_sectionLift_dist (p : PParabolic.Exponent) (u : α 
         _ = u (x, t) - ((v : Lp E p.q μ) : α → E) x := by rw [hsec]
     rw [dist_eq_norm, Lp.norm_def, eLpNorm_congr_ae hdiff,
       eLpNorm_eq_lintegral_rpow_enorm_toReal (q_ne_zero p)
-        (q_ne_top p)]
+        (q_ne_top p) ((Lp.aestronglyMeasurable (sectionLift (μ := μ) p u t - v)).congr hdiff)]
     simp only [PParabolic.Exponent.q_toReal]
   have hroot : Measurable (fun s : ℝ≥0∞ => ENNReal.toReal (s ^ (1 / p.val))) :=
     ENNReal.measurable_toReal.comp ENNReal.continuous_rpow_const.measurable
@@ -175,7 +175,7 @@ theorem _root_.PParabolic.Analysis.Internal.lp_norm_rpow_integral (p : PParaboli
     ‖v‖ ^ p.val = ∫ x, ‖(v : α → E) x‖ ^ p.val ∂μ := by
   have hp : 0 < p.val := lt_trans zero_lt_one p.one_lt
   have hnorm : ‖v‖ = lpNorm (v : α → E) p.q μ := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable v)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   rw [hnorm, lpNorm_eq_integral_norm_rpow_toReal (Wiener.q_ne_zero p)
     (Wiener.q_ne_top p) (Lp.aestronglyMeasurable v), PParabolic.Exponent.q_toReal]
   have hnonneg : 0 ≤ ∫ x, ‖(v : α → E) x‖ ^ p.val ∂μ :=

@@ -237,7 +237,7 @@ private theorem bounded_riesz_pairing_limit_ae {n : ℕ} (hn : 2 ≤ n) (p : Exp
     let L : VectorField n := fun z => A z (H z)
     obtain ⟨C, _, hC, _, hFm⟩ := hF K hK hKU
     have hfm : TendstoInMeasure m F atTop L := by
-      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.1).mpr
+      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFm i).1.aestronglyMeasurable).mpr
       intro σ hσ
       obtain ⟨τ, hτ, hlimG⟩ := ((hlocal K hK hKU).2.2.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
       refine ⟨τ, hτ, ?_⟩

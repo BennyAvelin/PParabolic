@@ -68,6 +68,8 @@ theorem isOpen_sectionAt (i : Fin O.slabCount) : IsOpen (O.sectionAt i) :=
 
 end CorrectionPartition
 
+-- Elaborate the generated SizeOf instance separately from the structure.
+set_option genSizeOf false in
 /-- Raw values, their coherent gradient, and the mixed energy trajectory on a physical slab. -/
 structure CorrectionSlab (p : Exponent) {D : Set (Space n)} (hD : IsOpen D) (b c : ℝ) where
   value : Space n × ℝ → ℝ
@@ -85,6 +87,8 @@ structure CorrectionSlab (p : Exponent) {D : Set (Space n)} (hD : IsOpen D) (b c
   gradient_eq : ∀ᵐ t ∂timeMeasure b c,
     (fun x => gradient (x,t.val)) =ᵐ[spatialMeasure D]
       ((profile t).val.fst.val.snd : Space n → HilbertVec n)
+
+deriving instance SizeOf for CorrectionSlab
 
 /-- The slab equation as a mixed-dual balance with common scalar source. -/
 def CorrectionSlab.Solves {p : Exponent} {D : Set (Space n)} {hD : IsOpen D} {b c : ℝ}

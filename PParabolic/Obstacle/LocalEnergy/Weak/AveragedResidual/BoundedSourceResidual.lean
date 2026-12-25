@@ -90,7 +90,7 @@ private theorem weakMajorant_bounded_source_residual
       p.q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) :=
     (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff).2 hU.value_memLp
   have hUboundTime := PParabolic.Existence.Internal.Evolution.ae_spaceTime_interval_of_slices
-    (D := D) (b := b) (T := T) hb u a hUtime.1
+    (D := D) (b := b) (T := T) hb u a hUtime.aestronglyMeasurable
       (hshare.mono fun _ ht => ht.1) horder
   have hUbound := (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff
       (P := fun z => 0 ≤ U z ∧ U z ≤ a)).mp hUboundTime

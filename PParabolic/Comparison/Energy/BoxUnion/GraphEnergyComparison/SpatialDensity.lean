@@ -45,14 +45,14 @@ private theorem source_bounded_nonnegative_spatial_density {n : ℕ} (p : PParab
   have ham (k : ℕ) : MemLp (a k) p.q (PParabolic.FunctionSpaces.spatialMeasure D) :=
     (((ha k).1.continuous.memLp_of_hasCompactSupport (ha k).2.1).restrict D)
   obtain ⟨σ,hσ,hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => (ham k).1) u.memLp.1 hap).exists_seq_tendsto_ae
+    p.q_ne_zero hap).exists_seq_tendsto_ae
   have hconst : MemLp (fun _ : PParabolic.Space n => M) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := memLp_const M
-  have hu2 : MemLp u 2 (PParabolic.FunctionSpaces.spatialMeasure D) := hconst.mono' u.memLp.1 (by
+  have hu2 : MemLp u 2 (PParabolic.FunctionSpaces.spatialMeasure D) := hconst.mono' u.memLp.aestronglyMeasurable (by
     filter_upwards [hbound] with x hx
     simpa only [Real.norm_eq_abs, abs_of_nonneg hM] using hx)
   have hl2 : Tendsto (fun k => eLpNorm (fun x => a (σ k) x-u x) 2 (PParabolic.FunctionSpaces.spatialMeasure D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (by norm_num) (by norm_num) (fun k => (ham (σ k)).1) hu2 hconst ?_ hae
+      (by norm_num) (by norm_num) (fun k => (ham (σ k)).aestronglyMeasurable) hu2 hconst ?_ hae
     intro k
     exact Filter.Eventually.of_forall (fun x => by
       simpa only [Real.norm_eq_abs, abs_of_nonneg hM] using (ha (σ k)).2.2.2 x)
@@ -90,15 +90,15 @@ private theorem source_nonnegative_truncation_tails {n : ℕ} (p : PParabolic.Ex
     change (0 : ℝ) = max (u x-(k:ℝ)) 0
     exact (max_eq_right (sub_nonpos.mpr hk'.le)).symm
   have h2 (k : ℕ) : MemLp (w k).toFun 2 (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    hu2.norm.mono' (w k).memLp.1 (Eventually.of_forall (fun x => by
+    hu2.norm.mono' (w k).memLp.aestronglyMeasurable (Eventually.of_forall (fun x => by
       simpa only [Real.norm_eq_abs] using hvbound k x))
   have hp := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
     (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-    (fun k => (w k).memLp.1) (MemLp.zero) u.memLp
+    (fun k => (w k).memLp.aestronglyMeasurable) (MemLp.zero) u.memLp
     (fun k => Eventually.of_forall (hvbound k)) (Eventually.of_forall htend)
   have ht2 := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
     (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-    (fun k => (h2 k).1) (MemLp.zero) hu2
+    (fun k => (h2 k).aestronglyMeasurable) (MemLp.zero) hu2
     (fun k => Eventually.of_forall (hvbound k)) (Eventually.of_forall htend)
   refine ⟨w,hw,hwg,?_,?_,?_⟩
   · simpa only [Pi.zero_apply, sub_zero, PParabolic.Exponent.q, PParabolic.FunctionSpaces.spatialMeasure] using hp
@@ -119,7 +119,7 @@ private theorem source_nonnegative_truncation_tails {n : ℕ} (p : PParabolic.Ex
       rw [if_neg (not_lt_of_ge hk'.le)]
     have hh := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => ((w k).gradMemLp i).1) (MemLp.zero) (u.gradMemLp i)
+      (fun k => ((w k).gradMemLp i).aestronglyMeasurable) (MemLp.zero) (u.gradMemLp i)
       (fun k => Eventually.of_forall (hbound k)) (Eventually.of_forall hpoint)
     simpa only [Pi.zero_apply, sub_zero, PParabolic.Exponent.q, PParabolic.FunctionSpaces.spatialMeasure] using hh
 
@@ -197,7 +197,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.source_nonn
   let _ : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure D) := isFiniteMeasure_restrict.mpr hDb.measure_lt_top.ne
   have hvm (k : ℕ) : MemLp (v k) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := by
     have hc : MemLp (fun _ : PParabolic.Space n => (k:ℝ)) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := memLp_const _
-    apply hc.mono' (v k).memLp.1
+    apply hc.mono' (v k).memLp.aestronglyMeasurable
     filter_upwards [hbound k] with x hx
     simpa only [Real.norm_eq_abs] using hx.2
   have hgu : MemLp (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q (PParabolic.FunctionSpaces.spatialMeasure D) :=
@@ -207,7 +207,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.source_nonn
   have hvg : Tendsto (fun k => eLpNorm
       (fun x => PParabolic.HilbertVec.ofVec ((v k).grad x)-PParabolic.HilbertVec.ofVec (u.grad x))
       p.q (PParabolic.FunctionSpaces.spatialMeasure D)) atTop (𝓝 0) := by
-    apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p (fun k => ((hgv k).sub hgu).1)
+    apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p (fun k => ((hgv k).sub hgu).aestronglyMeasurable)
     intro i
     change Tendsto (fun k => eLpNorm (fun x => (v k).grad x i-u.grad x i)
       p.q (PParabolic.FunctionSpaces.spatialMeasure D)) atTop (𝓝 0)
@@ -238,16 +238,16 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.source_nonn
     exact ⟨(hA k (J k)).1,(hA k (J k)).2.1,(hA k (J k)).2.2.1,
       (hA k (J k)).2.2.2.2⟩
   · exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (show 1 ≤ p.q from Fact.out) hε
-      (fun k => ((hzm k p.q).sub (v k).memLp).1)
-      (fun k => ((v k).memLp.sub u.memLp).1)
+      (fun k => ((hzm k p.q).sub (v k).memLp).aestronglyMeasurable)
+      (fun k => ((v k).memLp.sub u.memLp).aestronglyMeasurable)
       (fun k => (hJp k).le) hvp
   · exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (show 1 ≤ p.q from Fact.out) hε
-      (fun k => ((hzg k).sub (hgv k)).1)
-      (fun k => ((hgv k).sub hgu).1)
+      (fun k => ((hzg k).sub (hgv k)).aestronglyMeasurable)
+      (fun k => ((hgv k).sub hgu).aestronglyMeasurable)
       (fun k => (hJg k).le) hvg
   · exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (by norm_num : (1 : ℝ≥0∞) ≤ 2) hε
-      (fun k => ((hzm k 2).sub (hvm k)).1)
-      (fun k => ((hvm k).sub hu2).1)
+      (fun k => ((hzm k 2).sub (hvm k)).aestronglyMeasurable)
+      (fun k => ((hvm k).sub hu2).aestronglyMeasurable)
       (fun k => (hJ2 k).le) hv2
 
 

@@ -99,13 +99,13 @@ private theorem c22_slice_indicator_integral {n : ℕ} {p : PParabolic.Exponent}
     have h' : Set.Ioo (0 : ℝ) t.val =ᵐ[PParabolic.FunctionSpaces.timeMeasure d.T] Set.Ioc (0 : ℝ) t.val :=
       Filter.Eventually.filter_mono (ae_mono Measure.restrict_le_self) h
     filter_upwards [h'] with r hr
-    exact Iff.of_eq hr
+    exact hr
   have hm : MeasurableSet {y : PParabolic.Space n × ℝ |
       (y.2 ∈ Set.Ioo (0 : ℝ) t.val) ↔ (y.2 ∈ Set.Ioc (0 : ℝ) t.val)} := hS.iff hR
   have hprod : ∀ᵐ y ∂μ,
       (y.2 ∈ Set.Ioo (0 : ℝ) t.val) ↔ (y.2 ∈ Set.Ioc (0 : ℝ) t.val) :=
     (Measure.ae_prod_iff_ae_ae hm).mpr (Filter.Eventually.of_forall (fun _ => htime))
-  have hsets : S =ᵐ[μ] R := hprod.mono (fun _ h => propext h)
+  have hsets : S =ᵐ[μ] R := hprod
   have hOpen := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c9_initial_cylinder_measure d t.val t.property.2
   have hProduct : volume.restrict (d.D ×ˢ Set.Ioo (0 : ℝ) t.val) =
       (PParabolic.FunctionSpaces.spatialMeasure d.D).prod (PParabolic.FunctionSpaces.timeMeasure t.val) := by

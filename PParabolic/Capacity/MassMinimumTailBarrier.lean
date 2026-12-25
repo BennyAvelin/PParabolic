@@ -184,7 +184,7 @@ theorem _root_.PParabolic.Capacity.Internal.Capacity.mass_minimum_tail_pointwise
       ContinuousOn V (closure D ×ˢ Icc c T) := by
     dsimp [V]
     exact (hBcontinuous.comp continuous_snd.continuousOn
-      (fun z hz => hz.2.1)).mul
+      (mapsTo_snd_prod.mono_right Icc_subset_Ici_self)).mul
         ((hprofileCont.comp continuous_fst).continuousOn)
   have hprofileClosure : ∀ x ∈ closure D,
       m ≤ PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile p R₁ x ∧

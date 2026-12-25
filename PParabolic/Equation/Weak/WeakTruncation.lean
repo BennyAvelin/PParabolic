@@ -198,7 +198,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen
     inferInstanceAs (IsFiniteMeasure ((volume.restrict D).prod (volume.restrict (Ioo a b))))
   have hv : MemLp (fun y => min (u y) k) p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) := by
     apply ((hE.value_memLp.norm).add (memLp_const |k|)).mono'
-      (hscalar.comp_aestronglyMeasurable hE.value_memLp.1)
+      (hscalar.comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable)
     filter_upwards with y
     rw [Real.norm_eq_abs]
     rcases le_total (u y) k with hy | hy
@@ -207,10 +207,10 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen
     · rw [min_eq_right hy]
       exact le_add_of_nonneg_left (norm_nonneg (u y))
   have hmaskD : NullMeasurableSet {y | u y < k} (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) :=
-    nullMeasurableSet_lt hE.value_memLp.1.aemeasurable aemeasurable_const
+    nullMeasurableSet_lt hE.value_memLp.aestronglyMeasurable.aemeasurable aemeasurable_const
   have hg : MemLp (fun y => if u y < k then G y else 0)
       p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) := by
-    apply hE.gradient_memLp.norm.mono' (hE.gradient_memLp.1.indicator₀ hmaskD)
+    apply hE.gradient_memLp.norm.mono' (hE.gradient_memLp.aestronglyMeasurable.indicator₀ hmaskD)
     filter_upwards with y
     change ‖if u y < k then G y else 0‖ ≤ ‖G y‖
     split_ifs
@@ -375,7 +375,7 @@ private theorem normalized_lower_pairings_tendsto {α : Type*} [MeasurableSpace 
       (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy d (v y)/d*a y) μ :=
     by
       apply ((((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy_contDiff d).continuous.comp_aestronglyMeasurable hv.1).mul
-        (aestronglyMeasurable_const (b := d⁻¹))).mul ha.1).congr
+        (aestronglyMeasurable_const (b := d⁻¹))).mul ha.aestronglyMeasurable).congr
       filter_upwards with y
       simp only [Pi.mul_apply, div_eq_mul_inv]
   have hTm (d : ℝ) : AEStronglyMeasurable
@@ -869,8 +869,8 @@ private theorem lower_primitive_pairings_tendsto {α : Type*} [MeasurableSpace �
         PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.lowerTruncationTest k d (u y)*b y) μ := by
     have hc : Continuous (PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.lowerTruncationPrimitive k d) :=
       continuous_iff_continuousAt.mpr fun r => (PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationPrimitive_hasDerivAt k d r).continuousAt
-    exact ((hc.comp_aestronglyMeasurable hu.1).neg.mul ha.1).add
-      (((PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_continuous k d).comp_aestronglyMeasurable hu.1).mul hb.1)
+    exact ((hc.comp_aestronglyMeasurable hu.aestronglyMeasurable).neg.mul ha.aestronglyMeasurable).add
+      (((PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_continuous k d).comp_aestronglyMeasurable hu.aestronglyMeasurable).mul hb.1)
   have hFb (d : ℝ) (hd : 0 < d) : ∀ᵐ y ∂μ,
       ‖-PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.lowerTruncationPrimitive k d (u y)*a y+
         PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.lowerTruncationTest k d (u y)*b y‖ ≤ B y := by
@@ -883,9 +883,9 @@ private theorem lower_primitive_pairings_tendsto {α : Type*} [MeasurableSpace �
       exact mul_le_of_le_one_left (norm_nonneg _) (PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_bounds hd).2
   have hfm : AEStronglyMeasurable (fun y => -(min (u y) k-min 0 k)*a y+
       (if u y < k then b y else 0)) μ := by
-    have hm := ((LipschitzWith.id.min_const k).continuous.comp_aestronglyMeasurable hu.1)
-    exact (((hm.sub aestronglyMeasurable_const).neg.mul ha.1).add
-      (hb.1.indicator₀ (nullMeasurableSet_lt hu.1.aemeasurable aemeasurable_const)))
+    have hm := ((LipschitzWith.id.min_const k).continuous.comp_aestronglyMeasurable hu.aestronglyMeasurable)
+    exact (((hm.sub aestronglyMeasurable_const).neg.mul ha.aestronglyMeasurable).add
+      (hb.1.indicator₀ (nullMeasurableSet_lt hu.aestronglyMeasurable.aemeasurable aemeasurable_const)))
   have hfb : ∀ᵐ y ∂μ, ‖-(min (u y) k-min 0 k)*a y+
       (if u y < k then b y else 0)‖ ≤ B y := by
     filter_upwards with y
@@ -1000,7 +1000,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.weak_min_delta_limi
   have hGm : AEStronglyMeasurable G μ :=
     hu.1.2.1.mono_measure (Measure.restrict_mono hKU le_rfl)
   have hBm : AEStronglyMeasurable B μ :=
-    ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hGm).inner hgrad.1
+    ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hGm).inner hgrad.aestronglyMeasurable
   have hBi : Integrable B μ := by
     apply (hFK.mul_of_top_right hgrad.norm).mono' hBm
     filter_upwards with y

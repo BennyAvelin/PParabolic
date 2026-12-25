@@ -59,10 +59,10 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_raw_integrable_sh
     filter_upwards [ht.1,htr] with x hx hxr
     rwa [hx]
   have hlo := PParabolic.Regularity.Internal.Necessity.ae_prod_le_of_ae_sections (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    (fun _ => 0) (fun y => V (y.1,y.2.val)) aestronglyMeasurable_const hV.1
+    (fun _ => 0) (fun y => V (y.1,y.2.val)) aestronglyMeasurable_const hV.aestronglyMeasurable
     (hsections.mono fun _ h => h.mono fun _ k => k.1)
   have hhi := PParabolic.Regularity.Internal.Necessity.ae_prod_le_of_ae_sections (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    (fun y => V (y.1,y.2.val)) (fun _ => M) hV.1 aestronglyMeasurable_const
+    (fun y => V (y.1,y.2.val)) (fun _ => M) hV.aestronglyMeasurable aestronglyMeasurable_const
     (hsections.mono fun _ h => h.mono fun _ k => k.2)
   have hvr : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T, 0 ≤ V (y.1,y.2.val) ∧ V (y.1,y.2.val) ≤ M :=
     hlo.and hhi
@@ -79,8 +79,8 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_raw_integrable_sh
   have hd : MemLp (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => PParabolic.FunctionSpaces.smoothSpatialGradient chi y.1)
       p.q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hchi hcchi).comp_fst _
   exact ⟨V,G,hE,hs,hvr,
-    PParabolic.Regularity.Internal.Necessity.integrable_shifted_weighted_gradient _ p hV.1 hG (hvr.mono fun _ h => h.1)
+    PParabolic.Regularity.Internal.Necessity.integrable_shifted_weighted_gradient _ p hV.aestronglyMeasurable hG (hvr.mono fun _ h => h.1)
       hchit hchi01t hact haK hbeta1 heps,
-    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_cutoff_error _ p hV.1 hd hM hvr hact haK hbeta heps,
-    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_flux_pairing _ p hV.1 hG hd hvr hchit hchi01t hact haK hbeta hbeta1 heps⟩
+    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_cutoff_error _ p hV.aestronglyMeasurable hd hM hvr hact haK hbeta heps,
+    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_flux_pairing _ p hV.aestronglyMeasurable hG hd hvr hchit hchi01t hact haK hbeta hbeta1 heps⟩
 end Wiener.Necessity

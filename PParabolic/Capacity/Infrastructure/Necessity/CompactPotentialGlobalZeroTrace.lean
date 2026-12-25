@@ -56,7 +56,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_global_ze
     apply (integrable_norm_rpow_iff hHm p.q_ne_zero p.q_lt_top.ne).mp
     simpa only [p.q_toReal] using hEnergy
   let K : ℝ≥0∞ := ENNReal.ofReal C * eLpNorm H p.q (volume.restrict Ω)
-  have hK : K < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hH.2
+  have hK : K < ∞ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hH.eLpNorm_lt_top
   have huniform : ∀ T : ℝ, d.bottom < T →
       ∃ w : ℝ → PParabolic.FunctionSpaces.ZeroTraceClass p (PParabolic.Analysis.isOpen_euclideanBall (n := n) d.radius),
         MemLp w p.q (volume.restrict (Ioo d.bottom T)) ∧
@@ -77,8 +77,8 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_global_ze
     have heq : eLpNorm H p.q ((volume.restrict B).prod ν) = eLpNorm Gclass p.q ν :=
       PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hmeas Gclass hgrad
     have hbound : eLpNorm w p.q ν ≤ ENNReal.ofReal C * eLpNorm Gclass p.q ν := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
-      exact Eventually.of_forall fun t => hCbound (w t)
+      exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hw.aestronglyMeasurable
+        (Eventually.of_forall fun t => hCbound (w t)) p.q
     refine ⟨w,hw, ?_,hval⟩
     calc
       _ ≤ ENNReal.ofReal C * eLpNorm Gclass p.q ν := hbound

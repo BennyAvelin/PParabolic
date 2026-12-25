@@ -49,20 +49,13 @@ private theorem hc_superlevel_mass_lower {α : Type*} [MeasurableSpace α]
           Measure.restrict_apply_le Fᶜ _
         _ = 0 := (ae_iff.mp hLow)
     · exact zero_le
-  have hEqRestr : F =ᵐ[μ.restrict Fᶜ] E := by
-    apply ae_iff.mpr
-    apply le_antisymm
-    · calc
-        (μ.restrict Fᶜ) {x | ¬ (F x = E x)} ≤ μ {x | ¬ (F x = E x)} :=
-          Measure.restrict_apply_le Fᶜ _
-        _ = 0 := (ae_iff.mp hEq)
-    · exact zero_le
+  have hEqRestr : F =ᵐ[μ.restrict Fᶜ] E := hEq.filter_mono (ae_mono Measure.restrict_le_self)
   have hLowAE : ∀ᵐ x ∂μ.restrict Fᶜ, f x ≤ N := by
     filter_upwards [hLowRestr, hEqRestr, ae_restrict_mem (MeasurableSet.compl hF)]
       with x hlow hEqx hFc
     have hnot : x ∉ E := by
       intro hx
-      exact hFc ((Iff.of_eq hEqx).mpr hx)
+      exact hFc (hEqx.mpr hx)
     exact hlow hnot
   have hLowInt := integral_mono_ae
     (hInt.mono_measure Measure.restrict_le_self) (integrable_const N) hLowAE
@@ -85,7 +78,7 @@ private theorem hc_superlevel_mass_lower {α : Type*} [MeasurableSpace α]
         (integral_indicator₀ hF.nullMeasurableSet).symm
       _ = ∫ x, E.indicator f x ∂μ := integral_congr_ae (by
         filter_upwards [hEq] with x hx
-        have hiff : x ∈ F ↔ x ∈ E := Iff.of_eq hx
+        have hiff : x ∈ F ↔ x ∈ E := hx
         by_cases h : x ∈ F
         · have he := hiff.mp h
           simp [h, he]
@@ -197,10 +190,10 @@ private theorem hc_integral_superlevel_from_slices
   let F : Set (X × ℝ) := toMeasurable μ S
   have hF : MeasurableSet F := measurableSet_toMeasurable μ S
   have hEq : F =ᵐ[μ] S := NullMeasurableSet.toMeasurable_ae_eq hS
-  have hEqSwap : ∀ᵐ z ∂(μt.prod μx), F (z.2,z.1) = S (z.2,z.1) := by
+  have hEqSwap : ∀ᵐ z ∂(μt.prod μx), (z.2,z.1) ∈ F ↔ (z.2,z.1) ∈ S := by
     simpa only [Prod.swap] using
       (Measure.measurePreserving_swap (μ := μt) (ν := μx)).quasiMeasurePreserving.ae hEq
-  have hEqSections : ∀ᵐ t ∂μt, ∀ᵐ x ∂μx, F (x,t) = S (x,t) :=
+  have hEqSections : ∀ᵐ t ∂μt, ∀ᵐ x ∂μx, (x,t) ∈ F ↔ (x,t) ∈ S :=
     Measure.ae_ae_of_ae_prod hEqSwap
   have hfBound : ∀ᵐ z ∂μ, ‖F.indicator u z‖ ≤ K := by
     filter_upwards [hubound] with z hz
@@ -222,7 +215,7 @@ private theorem hc_integral_superlevel_from_slices
       ∫ x, F.indicator u (x,t) ∂μx = ∫ x, S.indicator u (x,t) ∂μx :=
         integral_congr_ae (by
           filter_upwards [hsection] with x hx
-          have hiff : (x,t) ∈ F ↔ (x,t) ∈ S := Iff.of_eq hx
+          have hiff : (x,t) ∈ F ↔ (x,t) ∈ S := hx
           by_cases h : (x,t) ∈ F
           · have hs := hiff.mp h
             change (if (x,t) ∈ F then u (x,t) else 0) =
@@ -252,7 +245,7 @@ private theorem hc_integral_superlevel_from_slices
         ∫ z, F.indicator u z ∂μ = ∫ z, S.indicator u z ∂μ :=
           integral_congr_ae (by
             filter_upwards [hEq] with z hz
-            have hiff : F z ↔ S z := Iff.of_eq hz
+            have hiff : z ∈ F ↔ z ∈ S := hz
             by_cases h : z ∈ F
             · have hs := hiff.mp h
               change z ∈ S at hs

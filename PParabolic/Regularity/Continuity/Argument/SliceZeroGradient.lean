@@ -33,8 +33,8 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.gradient_zero_outside
     filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p hE.value_memLp,
       PParabolic.Analysis.Internal.ae_memLp_sections p hE.gradient_memLp, hE.weakGradient] with t ht hg hw
     exact PParabolic.FunctionSpaces.Internal.Replacement.Order.local_gradient_zero_on_zero p hD ht hg hw
-  have hmH := hE.value_memLp.1
-  have hmG := hE.gradient_memLp.1
+  have hmH := hE.value_memLp.aestronglyMeasurable
+  have hmG := hE.gradient_memLp.aestronglyMeasurable
   let Hm := hmH.mk H
   let Gm := hmG.mk G
   have hms : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, Hm (x,t) = 0 → Gm (x,t) = 0 := by

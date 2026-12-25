@@ -95,7 +95,7 @@ private theorem continuation_gradient_future_memLp
     rfl
   have hext : MemLp Gext p.q ((volume.restrict D).prod volume) := by
     change MemLp (S.indicator G) p.q ((volume.restrict D).prod volume)
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),
+    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet,
       hmeasure]
     exact hG
   have hle : volume.restrict U ≤ (volume.restrict D).prod volume := by

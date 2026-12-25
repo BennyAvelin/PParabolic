@@ -69,7 +69,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheSourceGoo
       Continuous (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheSourceGoodTimeB d epsilon he t) :=
     ae_of_all _ (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheSourceGoodTimeB_continuous d epsilon he)
   have hmeas := PParabolic.Analysis.Internal.aestronglyMeas_nemytskii_of_aestronglyMeas_of_continuous_of_aestronglyMeas
-    (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheSourceGoodTimeB_measurable d epsilon he) hcont (Lp.memLp u).1
+    (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheSourceGoodTimeB_measurable d epsilon he) hcont (Lp.memLp u).aestronglyMeasurable
   exact PParabolic.Analysis.Internal.memLp_nemytskii_of_growth_of_aestronglyMeasurable
     (zero_lt_one.trans_le p.q_one_lt.le) p.q_lt_top.ne p.dual.q_one_lt.le
     p.dual.q_lt_top.ne hconst hM hbound (Lp.memLp u) hmeas

@@ -1812,8 +1812,10 @@ theorem _root_.PParabolic.Dirichlet.Internal.Comparison.finite_union_pointwise_l
     exact le_antisymm (hwleH₀ z ⟨subset_closure hz.1, ⟨hz.2.1.le, hz.2.2.le⟩⟩)
       (hH₀leW z hz)
   have hwContinuous : ContinuousOn w (D ×ˢ Ioo a b) := by
-    apply hH₀C'.mono (fun z hz =>
-      ⟨subset_closure hz.1, ⟨hz.2.1.le, hz.2.2.le⟩⟩) |>.congr
+    have hsub : D ×ˢ Ioo a b ⊆ closure D ×ˢ Icc a b := by
+      rintro z ⟨hzD, hzt⟩
+      exact ⟨subset_closure hzD, hzt.1.le, hzt.2.le⟩
+    apply (hH₀C'.mono hsub).congr
     intro z hz
     exact hwEqH₀ z hz
   have hwWeakSolution : PParabolic.IsWeakSolution p (D ×ˢ Ioo a b) w :=
@@ -1969,7 +1971,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Comparison.exists_finite_union_lips
       exact (hfrac j i).1
   have hprod_le (j : Fin N) (i : Fin n) : (∏ k : Fin N, frac k i) ≤ frac j i := by
     have hrest : (∏ k ∈ Finset.univ.erase j, frac k i) ≤ 1 := by
-      apply Finset.prod_le_one
+      apply Finset.prod_le_one₀
       · intro k hk
         exact (hfrac k i).1.le
       · intro k hk

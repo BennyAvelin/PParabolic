@@ -360,7 +360,7 @@ private theorem map_energyTimeDilation (L : ℝ) (hL : 0 < L) (a c : ℝ) :
     Measure.map (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.energyTimeDilation L hL a c) (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) =
       ENNReal.ofReal L⁻¹ • PParabolic.FunctionSpaces.Evolution.timeMeasure (L*a) (L*c) := by
   apply (MeasurableEmbedding.subtype_coe (measurableSet_Ioo : MeasurableSet (Ioo (L*a) (L*c)))).map_injective
-  rw [Measure.map_smul]
+  rw [Measure.map_smul _ measurable_subtypeVal.aemeasurable]
   simp only [PParabolic.FunctionSpaces.Evolution.timeMeasure]
   rw [map_comap_subtype_coe measurableSet_Ioo]
   rw [Measure.map_map measurable_subtype_coe (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.energyTimeDilation L hL a c).measurable]

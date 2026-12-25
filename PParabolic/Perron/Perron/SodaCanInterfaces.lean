@@ -1,5 +1,7 @@
 module
 
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+
 public import PParabolic.Perron.Perron
 public import PParabolic.Perron.Perron.DualityAdapter
 public import PParabolic.Perron.API.IsRegularBoundaryPoint

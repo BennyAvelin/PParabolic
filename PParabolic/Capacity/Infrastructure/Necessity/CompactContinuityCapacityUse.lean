@@ -122,7 +122,7 @@ private theorem compact_continuity_capacity_aux {n : ℕ} (hn : 2 ≤ n)
     have hmass : μ (Subtype.val ⁻¹' e.compactSet) = μ Set.univ := by
       apply measure_congr
       filter_upwards [hae] with z hz
-      exact propext (iff_of_true hz (Set.mem_univ z))
+      exact iff_of_true hz (Set.mem_univ z)
     exact ⟨μ, hprops.1, hprops.2.1, hloc, hreg, hrep, hsupp, hmass.symm, hcap.symm⟩
   have hmono (A B : Set (PParabolic.Space n × ℝ)) (hA : IsCompact A) (hB : IsCompact B)
       (hAQ : A ⊆ PParabolic.Capacity.cylinder d) (hBQ : B ⊆ PParabolic.Capacity.cylinder d) (hAB : A ⊆ B) :
@@ -166,7 +166,7 @@ private theorem compact_continuity_capacity_aux {n : ℕ} (hn : 2 ≤ n)
     have hmass : μA (Subtype.val ⁻¹' A) = μA (Subtype.val ⁻¹' B) := by
       apply measure_congr
       filter_upwards [hae] with z hz
-      exact propext (iff_of_true hz (hAB hz))
+      exact iff_of_true hz (hAB hz)
     have hcapA := PParabolic.Capacity.Internal.Capacity.compact_capacity_mass_of_riesz_source hn p hp dA μA hAloc hAreg hArep
     have hcapB := PParabolic.Capacity.Internal.Capacity.compact_capacity_mass_of_riesz_source hn p hp dB μB hBloc hBreg hBrep
     change PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp dA ≤ PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp dB

@@ -78,7 +78,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_gradi
       (hF0.differentiable (by norm_num)), he.fderiv_eq]
   have heq : (fun z : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time a b => G (z.1,z.2.val)) =ᵐ[
       PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] fun z => G0 z + PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient F0 (z.1,z.2.val) :=
-    PParabolic.FunctionSpaces.Internal.LocalEnergy.Caccioppoli.ae_eq_of_spatial_sections hraw htotal.1 hsections
+    PParabolic.FunctionSpaces.Internal.LocalEnergy.Caccioppoli.ae_eq_of_spatial_sections hraw htotal.aestronglyMeasurable hsections
   have h := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff).1 (htotal.ae_eq heq.symm)
   rw [hμ] at h
   exact h

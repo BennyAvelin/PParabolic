@@ -138,7 +138,7 @@ private theorem averaged_flux_ae_eq_vector_average {n : ℕ} (p : PParabolic.Exp
   let f := (univ ×ˢ Ioo b T).indicator
     f₀
   have hfib : ∀ᵐ x ∂volume.restrict D, MemLp (fun t => f (x,t)) p.dual.q volume := by
-    filter_upwards [hf.1.prodMk_left, (hf.integrable_norm_rpow p.dual.q_ne_zero p.dual.q_lt_top.ne).prod_right_ae]
+    filter_upwards [hf.aestronglyMeasurable.prodMk_left, (hf.integrable_norm_rpow p.dual.q_ne_zero p.dual.q_lt_top.ne).prod_right_ae]
       with x hx hxi
     exact (integrable_norm_rpow_iff hx p.dual.q_ne_zero p.dual.q_lt_top.ne).mp hxi
   filter_upwards [(Measure.quasiMeasurePreserving_fst (ν := (volume : Measure ℝ))).ae hfib] with y hy
@@ -221,11 +221,11 @@ private theorem structural_moving_profile (hp : 2 < p.val)
   have hGavg : MemLp (zeroExtendedAverageGradient b T h g) p.q μ :=
     memLp_vector_average _ p (memLp_zero_time_extension D b T p.q g hg) hh
   have hwh : MemLp wh 2 μ := memLp_two_raw_average _ hsource hh
-  have hFgrad := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwh.1 hGavg hF hA
+  have hFgrad := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hwh.aestronglyMeasurable hGavg hF hA
   have hetaMem : MemLp (fun y : Space n × ℝ => eta y.2) ∞ μ :=
     memLp_top_of_bound (heta.continuous.comp continuous_snd).aestronglyMeasurable B
       (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact heB y.2)
-  have hgrad : MemLp grad p.q μ := (hFgrad.smul hetaMem).ae_eq
+  have hgrad : MemLp grad p.q μ := (hetaMem.smul hFgrad).ae_eq
     (Eventually.of_forall fun y => by
       change eta y.2 • (deriv F (wh y) • zeroExtendedAverageGradient b T h g y) = grad y
       rw [smul_smul]
@@ -349,16 +349,16 @@ private theorem structural_smooth_profile (hp : 2 < p.val)
     (heta.continuous.comp continuous_snd).aestronglyMeasurable B
     (Eventually.of_forall fun y => by rw [Real.norm_eq_abs]; exact heB y.2)
   have hW : MemLp W p.q μ :=
-    (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hw₀.1 hg₀ hF hA).smul he
+    he.smul (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hw₀.aestronglyMeasurable hg₀ hF hA)
   have hWs (j : ℕ) : MemLp (Ws j) p.q μ :=
-    (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hws j).1 (hgs j) hF hA).smul he
+    he.smul (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (hws j).aestronglyMeasurable (hgs j) hF hA)
   have hHt : Tendsto (fun j => eLpNorm (Hs j - H) p.q μ) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-      (fun j => (hws j).1) hw₀.1 hgs hg₀ hwt hgt hF hA
+      (fun j => (hws j).aestronglyMeasurable) hw₀.aestronglyMeasurable hgs hg₀ hwt hgt hF hA
   have hWt : Tendsto (fun j => eLpNorm (Ws j - W) p.q μ) atTop (𝓝 0) := by
     have hbound (j : ℕ) : eLpNorm (Ws j - W) p.q μ ≤
         ENNReal.ofReal B * eLpNorm (Hs j - H) p.q μ := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hWs j).sub hW).aestronglyMeasurable
       filter_upwards with y
       change ‖e y • Hs j y - e y • H y‖ ≤ B * ‖Hs j y - H y‖
       rw [← smul_sub, norm_smul, Real.norm_eq_abs]
@@ -629,9 +629,9 @@ private theorem truncation_profile_limit {b T : ℝ} {w L Ψ : Space n × ℝ �
   have hR : Integrable R (μ.prod ν) := Analysis.Internal.integrable_dual_inner p hf hg
   have hC0 := (abs_nonneg _).trans (hC 0 0)
   have hU (j : ℕ) : AEStronglyMeasurable (U j) (μ.prod ν) :=
-    (primitive_contDiff (hF j).continuous).continuous.comp_aestronglyMeasurable hw.1
+    (primitive_contDiff (hF j).continuous).continuous.comp_aestronglyMeasurable hw.aestronglyMeasurable
   have hV (j : ℕ) : AEStronglyMeasurable (V j) (μ.prod ν) :=
-    (((hF j).continuous_deriv (by norm_num)).comp_aestronglyMeasurable hw.1).mul hR.1
+    (((hF j).continuous_deriv (by norm_num)).comp_aestronglyMeasurable hw.aestronglyMeasurable).mul hR.1
   have hUb (j : ℕ) (y : Space n × ℝ) : ‖U j y‖ ≤ (C/2) * (w y)^2 := by
     have hlinear (s : ℝ) : ‖F j s‖ ≤ C * ‖s‖ := by
       have hl := FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound (hF j) (hC j)
@@ -885,12 +885,12 @@ private theorem difference_excess_pairing (p : Exponent) (ν Λ κ : ℝ)
     change cylinderMeasure D b T ≤ volume
     rw [difference_cylinder_measure]
     exact Measure.restrict_le_self
-  have hw := (hv.value_memLp.sub hu.value_memLp).1.aemeasurable
+  have hw := (hv.value_memLp.sub hu.value_memLp).aemeasurable
   have hmask : NullMeasurableSet {z | k < v z - u z} μ :=
     nullMeasurableSet_lt aemeasurable_const hw
   have hK := hv.gradient_memLp.sub hu.gradient_memLp
   have hJ : MemLp (differenceExcessGradient u v Gu Gv k) p.q μ := by
-    refine hK.norm.mono' (hK.1.indicator₀ hmask) (Eventually.of_forall fun z => ?_)
+    refine hK.norm.mono' (hK.aestronglyMeasurable.indicator₀ hmask) (Eventually.of_forall fun z => ?_)
     change ‖if k < v z - u z then Gv z - Gu z else 0‖ ≤ ‖Gv z - Gu z‖
     split_ifs
     · exact le_rfl
@@ -984,7 +984,7 @@ theorem _root_.PParabolic.Coefficient.Internal.truncatedDifferenceEnergy
   have hY : Integrable Y ρ := by
     have hcont : Continuous (fun r : ℝ => (max (r - k) 0)^2) :=
       ((continuous_id.sub continuous_const).max continuous_const).pow 2
-    refine (hw₂.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw₂.1)
+    refine (hw₂.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw₂.aestronglyMeasurable)
       (hw₀.mono fun z hz => ?_)).integral_prod_right
     change ‖(g z)^2‖ ≤ (v z - u z)^2
     rw [Real.norm_of_nonneg (sq_nonneg _)]
@@ -1128,7 +1128,7 @@ theorem _root_.PParabolic.Coefficient.Internal.truncatedMassAntitone
   let R := fun z => inner ℝ (A z (Gv z) - A z (Gu z)) (J z)
   let P := fun j z => normalizedCapPrimitive (profileWidth j) (g z)
   let Q := fun j z => if g z < profileWidth j then R z / profileWidth j else 0
-  have hwm : AEStronglyMeasurable w (μ.prod ρ) := (hv.value_memLp.sub hu.value_memLp).1
+  have hwm : AEStronglyMeasurable w (μ.prod ρ) := (hv.value_memLp.sub hu.value_memLp).aestronglyMeasurable
   have hw₀ : ∀ᵐ z ∂μ.prod ρ, 0 ≤ w z := by
     change ∀ᵐ z ∂cylinderMeasure D b T, 0 ≤ w z
     rw [difference_cylinder_measure]
@@ -1379,9 +1379,9 @@ theorem interpolatedDissipation (hn : 2 ≤ n) (p : Exponent) (hp₂ : 2 < p.val
     rw [ENNReal.ofReal_max, ENNReal.ofReal_zero]
     exact max_le (ENNReal.ofReal_le_ofReal (sub_le_self _ hk)) zero_le
   have hf : Integrable f μ := memLp_one_iff_integrable.mp
-    ⟨wₖ.memLp.aestronglyMeasurable.congr hfₖ.symm, by
-      rw [eLpNorm_one_eq_lintegral_enorm]
-      exact hfMass.lt_top⟩
+    ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (by
+      rw [eLpNorm_one_eq_lintegral_eNorm (wₖ.memLp.aestronglyMeasurable.congr hfₖ.symm)]
+      exact hfMass.lt_top))
   obtain ⟨hfr, hbound⟩ := hinterp D hD f G ⟨wₖ, hfₖ, hGₖ⟩ hfMass
   simp only [abs_of_nonneg (hf₀ _)] at hfr hbound
   change (∫ x, (f x)^2 ∂μ) ^ (1 + lam / (n : ℝ)) ≤
@@ -1494,7 +1494,7 @@ theorem _root_.PParabolic.Coefficient.Internal.truncatedDecay
   have hI : IntegrableOn I (Ioo b T) := by
     have hcont : Continuous (fun r : ℝ => (max (r - k) 0) ^ 2) :=
       ((continuous_id.sub continuous_const).max continuous_const).pow 2
-    refine (hw₂.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw₂.1)
+    refine (hw₂.integrable_sq.mono' (hcont.comp_aestronglyMeasurable hw₂.aestronglyMeasurable)
       (hw₀.mono fun z hz => ?_)).integral_prod_right
     change ‖(g z) ^ 2‖ ≤ (v z - u z) ^ 2
     rw [Real.norm_of_nonneg (sq_nonneg _)]
@@ -1651,7 +1651,7 @@ theorem _root_.PParabolic.Coefficient.Internal.differenceExcessStep
     have hcont : Continuous (fun a : ℝ => (max (a - k) 0) ^ 2) :=
       ((continuous_id.sub continuous_const).max continuous_const).pow 2
     have hsq : Integrable (fun x => (differenceExcess u v k (x,t)) ^ 2) (volume.restrict D) := by
-      refine hw₂.integrable_sq.mono_nonneg (hcont.comp_aestronglyMeasurable hw₂.1)
+      refine hw₂.integrable_sq.mono_nonneg (hcont.comp_aestronglyMeasurable hw₂.aestronglyMeasurable)
         (Eventually.of_forall fun _ => sq_nonneg _) (Eventually.of_forall fun x => ?_)
       change (max (w x - k) 0) ^ 2 ≤ (w x) ^ 2
       rw [← sq_abs (w x)]
@@ -1769,7 +1769,7 @@ theorem _root_.PParabolic.Coefficient.Internal.differenceLevelIteration
     have hslice : ∀ᵐ t ∂ρ b, ∀ l, 0 ≤ l →
         Integrable (g l t) μ ∧ ENNReal.ofReal (F l t) ≤ ENNReal.ofReal M := by
       filter_upwards [hL2.choose_spec, hmass] with t ht ht_mass
-      have hw : AEStronglyMeasurable (w t) μ := ht.2.1.1.sub ht.1.1
+      have hw : AEStronglyMeasurable (w t) μ := ht.2.1.aestronglyMeasurable.sub ht.1.aestronglyMeasurable
       intro l hl
       have hg : AEStronglyMeasurable (g l t) μ :=
         ((continuous_id.sub continuous_const).max continuous_const).comp_aestronglyMeasurable hw
@@ -1924,7 +1924,7 @@ theorem _root_.PParabolic.Coefficient.Internal.differenceLevelIteration
   rw [neg_div]
   rcases hM.eq_or_lt with rfl | hM_pos
   · filter_upwards [hL2.choose_spec, hmass] with t ht ht_mass
-    have hmeas := (ht.2.1.1.sub ht.1.1).aemeasurable.ennreal_ofReal
+    have hmeas := (ht.2.1.aestronglyMeasurable.sub ht.1.aestronglyMeasurable).aemeasurable.ennreal_ofReal
     have hzero : (∫⁻ x in D, ENNReal.ofReal (v (x,t) - u (x,t))) = 0 := by
       simpa only [ENNReal.ofReal_zero, nonpos_iff_eq_zero] using ht_mass
     filter_upwards [(lintegral_eq_zero_iff' hmeas).mp hzero] with x hx

@@ -188,7 +188,7 @@ private theorem cap_value_tendsto {α : Type*} [MeasurableSpace α] {μ : Measur
       (fun x => smoothCap M (1 / ((k : ℝ)+1)) (a k x)-f x) p.q μ) atTop (𝓝 0) := by
   let δ : ℕ → ℝ := fun k => 1 / ((k : ℝ)+1)
   have hcm (k : ℕ) : AEStronglyMeasurable (fun x => smoothCap M (δ k) (f x)) μ :=
-    (smoothCap_smooth M (δ k)).continuous.comp_aestronglyMeasurable hf.1
+    (smoothCap_smooth M (δ k)).continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable
   have ham (k : ℕ) : AEStronglyMeasurable (fun x => smoothCap M (δ k) (a k x)) μ :=
     (smoothCap_smooth M (δ k)).continuous.comp_aestronglyMeasurable (ha k)
   have hs : Tendsto (fun k => eLpNorm (fun x => smoothCap M (δ k) (f x)-f x) p.q μ)
@@ -209,7 +209,7 @@ private theorem cap_value_tendsto {α : Type*} [MeasurableSpace α] {μ : Measur
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((ham k).sub (hcm k))
     exact Eventually.of_forall fun x => by
       simpa [Real.dist_eq, Real.norm_eq_abs] using
         (smoothCap_lipschitz M (δ k)).dist_le_mul (a k x) (f x)
@@ -221,7 +221,7 @@ private theorem cap_value_tendsto {α : Type*} [MeasurableSpace α] {μ : Measur
       (fun x => smoothCap M (δ k) (f x)-f x) := by funext x; simp
   change eLpNorm (fun x => smoothCap M (δ k) (a k x)-f x) p.q μ ≤ _
   rw [he]
-  exact eLpNorm_add_le ((ham k).sub (hcm k)) ((hcm k).sub hf.1) Fact.out
+  exact eLpNorm_add_le Fact.out
 
 private theorem cap_gradient_tendsto {α : Type*} [MeasurableSpace α] {μ : Measure α}
     (p : PParabolic.Exponent) {f g : α → ℝ} (hg : MemLp g p.q μ)
@@ -244,7 +244,7 @@ private theorem cap_gradient_tendsto {α : Type*} [MeasurableSpace α] {μ : Mea
       atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (hAm k).mul hg.1) hg (hg.const_mul 4)
+      (fun k => (hAm k).mul hg.aestronglyMeasurable) hg (hg.const_mul 4)
     · intro k
       exact Eventually.of_forall fun x => by
         simp only [norm_mul, Real.norm_eq_abs, Pi.mul_apply,
@@ -266,8 +266,9 @@ private theorem cap_gradient_tendsto {α : Type*} [MeasurableSpace α] {μ : Mea
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
     apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hAm k).mul ((hd k).sub hg.aestronglyMeasurable))
     exact Eventually.of_forall fun x => by
-      rw [norm_mul,Real.norm_eq_abs]
+      rw [Pi.mul_apply, Pi.sub_apply, norm_mul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (hAb k x) (norm_nonneg _)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [zero_add] using hE.add hB) (fun _ => zero_le)
@@ -277,8 +278,7 @@ private theorem cap_gradient_tendsto {α : Type*} [MeasurableSpace α] {μ : Mea
     funext x; dsimp; ring
   change eLpNorm (fun x => A k x*d k x-g x) p.q μ ≤ _
   rw [he]
-  exact eLpNorm_add_le ((hAm k).mul ((hd k).sub hg.1))
-    (((hAm k).mul hg.1).sub hg.1) Fact.out
+  exact eLpNorm_add_le Fact.out
 
 private theorem zeroTrace_gradient_zero_on_level {n : ℕ} (p : PParabolic.Exponent)
     {D : Set (PParabolic.Space n)} (hD : IsOpen D) (u : PParabolic.FunctionSpaces.W10pFunction D p.q) (c : ℝ) :
@@ -334,7 +334,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
   have hbm (k : ℕ) : MemLp (b k) p.q (volume.restrict D) :=
     ((hb k).1.continuous.memLp_of_hasCompactSupport (hb k).2.1).restrict D
   obtain ⟨σ,hσ,hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => (hbm k).1) u.memLp.1 hv).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p.pos).ne' hv).exists_seq_tendsto_ae
   let δ : ℕ → ℝ := fun k => 1 / ((k : ℝ)+1)
   have hδ (k : ℕ) : 0 < δ k := by dsimp [δ]; positivity
   let a : ℕ → PParabolic.Space n → ℝ := fun k x => Wiener.smoothCap M (δ k) (b (σ k) x)
@@ -354,7 +354,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
     rfl
   have hvalue : Tendsto (fun k => eLpNorm (fun x => a k x-u x) p.q (volume.restrict D))
       atTop (𝓝 0) :=
-    Wiener.cap_value_tendsto p u.memLp (fun k => (hbm (σ k)).1)
+    Wiener.cap_value_tendsto p u.memLp (fun k => (hbm (σ k)).aestronglyMeasurable)
       (hv.comp hσ.tendsto_atTop) hu
   have hz₀ := Wiener.zeroTrace_gradient_zero_on_level p hD u 0
   have hzpos := Wiener.zeroTrace_gradient_zero_on_level p hD u M
@@ -375,7 +375,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
     have hdmeas (k : ℕ) : AEStronglyMeasurable
         (fun x => fderiv ℝ (b (σ k)) x (PParabolic.FunctionSpaces.Internal.basisVec i)) (volume.restrict D) :=
       ((((hb (σ k)).1).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable
-    have ht := Wiener.cap_gradient_tendsto p (u.gradMemLp i) (fun k => (hbm (σ k)).1)
+    have ht := Wiener.cap_gradient_tendsto p (u.gradMemLp i) (fun k => (hbm (σ k)).aestronglyMeasurable)
       hdmeas hae ((hg i).comp hσ.tendsto_atTop) hu (hzero i)
     apply ht.congr
     intro k
@@ -391,7 +391,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
   refine ⟨a,fun k => ⟨has k,hac k,had k,fun x => Wiener.smoothCap_range hM (δ k) (b (σ k) x)⟩,
     hvalue,?_,?_⟩
   · apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun k => ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (has k) (hac k)).sub hG).1)
+      (fun k => ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (has k) (hac k)).sub hG).aestronglyMeasurable)
     intro i
     exact hcoord i
   · intro hnonneg k x

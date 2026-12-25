@@ -184,7 +184,6 @@ private theorem dd51_tensor_identity_from_raw_reused
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) := by
     have haux := hzrawMem.integrable_mul hphiTimeST
     convert haux using 1
-    rfl
   have hsumInt : (∫ y, A y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) -
       (∫ y, C y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) = 0 := by
     have hFsum (y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T) :
@@ -496,7 +495,7 @@ private theorem dd51_difference_test_with_gradients {n : ℕ} (_hn : 1 ≤ n) (p
   let : ENNReal.HolderTriple ∞ p.q p.q :=
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hAWeightedG : MemLp (fun y => aCoeff y • Graw y) p.q μ :=
-    hGraw.smul (p := ∞) (q := p.q) (r := p.q) hACoeff
+    hACoeff.smul hGraw
   have hAInner : Integrable (fun y => inner ℝ (Hraw y)
       (aCoeff y • Graw y)) μ := PParabolic.Analysis.Internal.integrable_dual_inner p hHraw hAWeightedG
   have hAeq (y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T) :
@@ -1259,13 +1258,10 @@ private theorem dd51_toLp_norm_le_of_pointwise {α E F : Type*}
     (hpoint : ∀ᵐ x ∂μ, ‖f x‖ ≤ C * ‖u x‖) :
     ‖hf.toLp f‖ ≤ C * ‖u‖ := by
   rw [Lp.norm_toLp, Lp.norm_def]
-  have hmono := eLpNorm_mono_ae_real (p := r) hpoint
+  have hmono := eLpNorm_mono_ae_real (p := r) hf.aestronglyMeasurable hpoint
   have htop : eLpNorm (fun x => C * ‖u x‖) r μ ≠ ∞ := by
-    have hmem : MemLp (fun x => C * ‖u x‖) r μ := by
-      have hconst := (Lp.memLp u).norm.const_smul C
-      convert hconst using 1
-      ext x
-      simp [smul_eq_mul]
+    have hmem : MemLp (fun x => C * ‖u x‖) r μ :=
+      (Lp.memLp u).norm.const_smul C
     exact hmem.eLpNorm_ne_top
   calc
     _ ≤ (eLpNorm (fun x => C * ‖u x‖) r μ).toReal :=
@@ -1273,7 +1269,7 @@ private theorem dd51_toLp_norm_le_of_pointwise {α E F : Type*}
     _ = C * (eLpNorm u r μ).toReal := by
       rw [show (fun x => C * ‖u x‖) = C • (fun x => ‖u x‖) by
         funext x
-        simp [smul_eq_mul], eLpNorm_const_smul, eLpNorm_norm]
+        simp [smul_eq_mul], eLpNorm_const_smul, eLpNorm_norm u (Lp.aestronglyMeasurable u)]
       simp [Real.norm_eq_abs, abs_of_nonneg hC]
 
 /-- The right hand side of the source dual estimate is time integrable. -/
@@ -1285,9 +1281,7 @@ private theorem dd51_difference_dual_bound_time_memLp {n : ℕ} (p : PParabolic.
     (hz : MemLp z p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) (C : ℝ) :
     MemLp (fun t => C * (‖H t‖ + ‖z t‖)) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-  convert (hH.norm.add hz.norm).const_smul C using 1
-  funext t
-  rfl
+  exact (hH.norm.add hz.norm).const_smul C
 
 /-- The two weighted coefficients satisfy the source's pointwise bound. -/
 private theorem dd51_difference_weighted_holder_poincare {n : ℕ} (hn : 1 ≤ n)
@@ -1552,9 +1546,7 @@ private theorem dd51_difference_cutoff_dual_bound {n : ℕ} (_hn : 1 ≤ n) (p :
   obtain ⟨F, a, hF, ha, hFsec, hasec⟩ := dd51_difference_weighted_sections p hBb b T
     _ _ hFraw haraw
   have hmem : MemLp (fun t => ‖F t‖ + C * ‖a t‖) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-    convert hF.norm.add (ha.norm.const_smul C) using 1
-    funext t
-    rfl
+    exact hF.norm.add (ha.norm.const_smul C)
   have haction := dd51_difference_weighted_action p hB chi eta Hraw zraw H z F a
     hH hz hFsec hasec f hf
   refine ⟨F, a, hF, ha, hFsec, hasec, hmem, ?_⟩

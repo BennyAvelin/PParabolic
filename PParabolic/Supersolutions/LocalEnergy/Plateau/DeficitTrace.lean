@@ -189,7 +189,12 @@ theorem HasPlateauDeficitTrace.of_l2_initial_trace {n : ℕ} (p : PParabolic.Exp
         (PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S) (𝓝 0) := by
     intro r hr hrR
     have h := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence_l2_right_limit_deficit
-      R b s S v v0 (fun r hr hrR => (htrace r hr hrR).2)
+      R b s S v v0 (fun r hr hrR => (htrace r hr hrR).2) (by
+        intro r hr hrR
+        obtain ⟨hv0, ht⟩ := htrace r hr hrR
+        filter_upwards [(tendsto_order.1 ht).2 ∞ ENNReal.zero_lt_top] with t h
+        have hm := (aestronglyMeasurable_of_eLpNorm_lt_top h).add hv0.aestronglyMeasurable
+        exact hm.congr (Eventually.of_forall fun x => sub_add_cancel (v (x,t)) (v0 x)))
         (fun r hr hrR => horder r hr hrR)
     have h' := h r hr hrR
     simpa only [max_comm] using h'

@@ -76,9 +76,9 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.w10p_zero_extension_weakG
     PParabolic.FunctionSpaces.HasWeakGradientOn Set.univ (D.indicator w.toFun)
       (fun x i => D.indicator (fun y => w.grad y i) x) := by
   have hv : MemLp (D.indicator w.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 w.memLp
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 w.memLp
   have hg (i : Fin n) : MemLp (D.indicator (fun y => w.grad y i)) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (w.gradMemLp i)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (w.gradMemLp i)
   have ham (k : ℕ) : MemLp (w.approx k) p.q volume :=
     (w.approx_smooth k).continuous.memLp_of_hasCompactSupport (w.approx_hasCompactSupport k)
   have hgm (k : ℕ) (i : Fin n) : MemLp
@@ -95,7 +95,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.w10p_zero_extension_weakG
       (fun x => w.approx k x - D.indicator w.toFun x) p.q volume) atTop (𝓝 0) := by
     apply w.tendsto_approx.congr
     intro k
-    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
     congr 1
     funext x
     by_cases hx : x ∈ D
@@ -106,7 +106,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.w10p_zero_extension_weakG
         D.indicator (fun y => w.grad y i) x) p.q volume) atTop (𝓝 0) := by
     apply (w.tendsto_approx_grad i).congr
     intro k
-    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
     congr 1
     funext x
     by_cases hx : x ∈ D
@@ -190,7 +190,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.local_zero_trace_zero_ext
     · simpa only [indicator_of_mem hxD] using hx ⟨hxD,hxB⟩
     · simp only [indicator_of_notMem hxD, PiLp.zero_apply]
   have hGV : MemLp (D.indicator (fun x => PParabolic.HilbertVec.ofVec (v.grad x))) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (MemLp.of_eval_piLp v.gradMemLp)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (MemLp.of_eval_piLp v.gradMemLp)
   have hGeq : D.indicator (fun x => PParabolic.HilbertVec.ofVec (v.grad x))
       =ᵐ[volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r)] D.indicator G := by
     filter_upwards [eventually_all.mpr hgradient] with x hx
@@ -201,7 +201,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.local_zero_trace_zero_ext
     · simp only [indicator_of_mem hxD]
     · simp only [indicator_of_notMem hxD, PiLp.zero_apply]
   have hvglobal : MemLp (D.indicator v.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 v.memLp
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 v.memLp
   have hweak := PParabolic.FunctionSpaces.Internal.CompactSobolev.weakGradient_mono (subset_univ (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r))
     (PParabolic.Elliptic.Internal.Comparison.w10p_zero_extension_weakGradient p ho v)
   simpa only [univ_inter] using
@@ -279,7 +279,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.local_boundary_flux_pairi
   have hG := (hw r hr hrr).2.1
   simp only [univ_inter] at hG
   have hloc : MemLp ((PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r).indicator G) p.q volume :=
-    (memLp_indicator_iff_restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall_isOpen x0 r).measurableSet).2 hG
+    (memLp_indicator_iff_restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall_isOpen x0 r).measurableSet.nullMeasurableSet).2 hG
   have htest : MemLp (fun x => PParabolic.HilbertVec.ofVec
       (fun i => fderiv ℝ φ x (PParabolic.FunctionSpaces.Internal.basisVec i))) p.q volume := by
     apply MemLp.of_eval_piLp
@@ -332,7 +332,7 @@ private theorem boundary_sobolev_masked_flux_tendsto {n : ℕ} (p : PParabolic.E
   apply tendsto_integral_of_dominated_convergence (fun x => ‖H x‖)
   · intro k
     exact (((continuous_const.min continuous_id).comp_aestronglyMeasurable
-      (hwm.1.const_mul ((k:ℝ)+1))).mul hH.1)
+      (hwm.aestronglyMeasurable.const_mul ((k:ℝ)+1))).mul hH.1)
   · exact hH.norm
   · intro k
     filter_upwards [hpos] with x hx
@@ -362,12 +362,16 @@ private theorem compact_multiplier_tendsto {n : ℕ} (p : PParabolic.Exponent)
     (hf : Tendsto (fun k => eLpNorm (f k) p.q μ) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => a x*f k x) p.q μ) atTop (𝓝 0) := by
   obtain ⟨C,hC⟩ := ha.norm.bddAbove_range_of_hasCompactSupport hca.norm
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-    (by simpa only [mul_zero] using ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hf (Or.inr ENNReal.ofReal_ne_top)) (fun _ => zero_le)
-  intro k
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  have hm : ∀ᶠ k in atTop, AEStronglyMeasurable (f k) μ :=
+    ((tendsto_order.1 hf).2 ∞ ENNReal.zero_lt_top).mono fun _ hk =>
+      ((memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 hk).aestronglyMeasurable
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (by simpa only [mul_zero] using ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hf (Or.inr ENNReal.ofReal_ne_top))
+    (Eventually.of_forall fun _ => zero_le)
+  filter_upwards [hm] with k hk
+  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ha.aestronglyMeasurable.mul hk) _ p.q
   filter_upwards with x
-  rw [norm_mul]
+  rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (hC (mem_range_self x)) (norm_nonneg _)
 
 theorem _root_.PParabolic.Elliptic.Internal.Comparison.exists_w10p_mul_smooth {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}
@@ -426,15 +430,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.exists_w10p_mul_smooth {n
       ring
     dsimp only
     rw [heq]
-    apply eLpNorm_add_le
-    · exact (PParabolic.FunctionSpaces.Internal.Replacement.Order.memLp_mul_continuous_compactSupport p
-        ((((u.approx_smooth k).continuous_fderiv (by norm_num)).clm_apply continuous_const).memLp_of_hasCompactSupport
-          ((u.approx_hasCompactSupport k).fderiv_apply (𝕜 := ℝ) (PParabolic.FunctionSpaces.Internal.basisVec i)) |>.restrict D |>.sub (u.gradMemLp i))
-        ha.continuous hca).1
-    · exact (PParabolic.FunctionSpaces.Internal.Replacement.Order.memLp_mul_continuous_compactSupport p
-        (((u.approx_smooth k).continuous.memLp_of_hasCompactSupport (u.approx_hasCompactSupport k)).restrict D |>.sub u.memLp)
-        (hdc i) (hdca i)).1
-    · exact Fact.out
+    exact eLpNorm_add_le (show 1 ≤ p.q from Fact.out)
   have hweak : PParabolic.FunctionSpaces.HasWeakGradientOn D f g := PParabolic.FunctionSpaces.HasWeakGradientOn.Internal.of_tendsto_eLpNorm p hfm hgm
     (fun k => ((hψ k).continuous.memLp_of_hasCompactSupport (hcψ k)).restrict D)
     (fun k i => (((hψ k).continuous_fderiv (by norm_num)).clm_apply continuous_const).memLp_of_hasCompactSupport
@@ -505,7 +501,7 @@ private theorem boundary_sobolev_smooth_masked_flux_tendsto {n : ℕ} (p : PPara
   apply tendsto_integral_of_dominated_convergence (fun x => ‖H x‖)
   · intro k
     exact (((show ContDiff ℝ ∞ Real.smoothTransition from Real.smoothTransition.contDiff).continuous.comp_aestronglyMeasurable
-      (hwm.1.const_mul ((k:ℝ)+1))).mul hH.1)
+      (hwm.aestronglyMeasurable.const_mul ((k:ℝ)+1))).mul hH.1)
   · exact hH.norm
   · intro k
     filter_upwards [hpos] with x hx
@@ -629,7 +625,7 @@ private theorem local_elliptic_smooth_mask_estimate {n : ℕ} (p : PParabolic.Ex
   have hpair := PParabolic.Equation.Internal.integrable_pFlux_inner p hGm htest
   have hmasked : Integrable (fun x => η (w x)*inner ℝ (PParabolic.Equation.pFlux p (G x))
       (PParabolic.HilbertVec.ofVec (fun i => fderiv ℝ φ x (PParabolic.FunctionSpaces.Internal.basisVec i)))) (volume.restrict S) :=
-    hpair.bdd_mul (hη.continuous.comp_aestronglyMeasurable hwm.1)
+    hpair.bdd_mul (hη.continuous.comp_aestronglyMeasurable hwm.aestronglyMeasurable)
       (Eventually.of_forall fun x => by rw [Real.norm_eq_abs,abs_of_nonneg (hη01 _).1]; exact (hη01 _).2)
   have hTmem : MemLp (fun x => PParabolic.HilbertVec.ofVec (T.grad x)) p.q (volume.restrict S) :=
     MemLp.of_eval_piLp (fun i => (T.gradMemLp i).mono_measure (Measure.restrict_mono inter_subset_left le_rfl))
@@ -857,7 +853,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.affine_stationary_local_c
   have hVm : AEStronglyMeasurable (fun z : PParabolic.Space n × ℝ => M-w z.1+F*z.2)
       (volume.restrict (D ×ˢ Ioi 0)) := by
     rw [Measure.volume_eq_prod,← Measure.prod_restrict]
-    exact (aestronglyMeasurable_const.sub hw.1.comp_fst).add
+    exact (aestronglyMeasurable_const.sub hw.aestronglyMeasurable.comp_fst).add
       (show AEStronglyMeasurable (fun z : PParabolic.Space n × ℝ => F*z.2)
         ((volume.restrict D).prod (volume.restrict (Ioi (0:ℝ)))) from
         (show AEStronglyMeasurable (fun t : ℝ => F*t) (volume.restrict (Ioi (0:ℝ))) from
@@ -865,7 +861,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.affine_stationary_local_c
   have hGm : AEStronglyMeasurable (fun z : PParabolic.Space n × ℝ => -G z.1)
       (volume.restrict (D ×ˢ Ioi 0)) := by
     rw [Measure.volume_eq_prod,← Measure.prod_restrict]
-    exact hG.1.neg.comp_fst
+    exact hG.aestronglyMeasurable.neg.comp_fst
   have hlocal (U : Set (PParabolic.Space n)) (hU : IsOpen U) (a b : ℝ) (hab : a < b)
       (hc : IsCompact (closure (PParabolic.spaceTimeCylinder U a b)))
       (hsub : closure (PParabolic.spaceTimeCylinder U a b) ⊆ D ×ˢ Ioi 0) :
@@ -1267,7 +1263,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_zero_extension_s
     let : IsFiniteMeasure (volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r)) :=
       isFiniteMeasure_restrict.mpr (PParabolic.Elliptic.Internal.Comparison.centeredBall_isBounded x0 r).measure_lt_top.ne
     have hpath := PParabolic.Elliptic.Internal.Comparison.exists_affine_L2_path_of_bounded (volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r))
-      (D.indicator w) hwm.1 hpositive hbounded M F
+      (D.indicator w) hwm.aestronglyMeasurable hpositive hbounded M F
     have hVpositive : ∀ᵐ z ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r ×ˢ Ioi 0), 0 ≤ V z := by
       rw [Measure.volume_eq_prod,← Measure.prod_restrict]
       filter_upwards [Measure.quasiMeasurePreserving_fst.ae hMbound,
@@ -1365,7 +1361,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.exists_w10p_compact_smoot
     memLp := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp b.memLp hη hA
     gradMemLp := fun i => by
       simpa only [smul_eq_mul] using
-        PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound b.memLp.1 (b.gradMemLp i) hη hA
+        PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound b.memLp.aestronglyMeasurable (b.gradMemLp i) hη hA
     hasWeakGradient := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.local_weakGradient_comp p ho hb b hη hA }
   let v := PParabolic.FunctionSpaces.Internal.BoundaryTrace.compactSmooth_mul p ho u φ hφ hc
   obtain ⟨T,hT⟩ := PParabolic.FunctionSpaces.Internal.CompactSobolev.exists_w10p_of_compact_ae_support p ho hc.isCompact hs v
@@ -1395,7 +1391,7 @@ private theorem elliptic_smooth_mask_estimate {n : ℕ} (p : PParabolic.Exponent
   have hpair := PParabolic.Equation.Internal.integrable_pFlux_inner p hG htest
   have hmasked : Integrable (fun x => η (b.toFun x)*inner ℝ
       (PParabolic.Equation.pFlux p (PParabolic.HilbertVec.ofVec (b.grad x))) (PParabolic.FunctionSpaces.smoothSpatialGradient φ x))
-      (volume.restrict D) := hpair.bdd_mul (hη.continuous.comp_aestronglyMeasurable b.memLp.1)
+      (volume.restrict D) := hpair.bdd_mul (hη.continuous.comp_aestronglyMeasurable b.memLp.aestronglyMeasurable)
     (Eventually.of_forall fun x => by
       rw [Real.norm_eq_abs,abs_of_nonneg (hη01 _).1]
       exact (hη01 _).2)
@@ -1481,7 +1477,7 @@ private theorem elliptic_positivePart_smooth_estimate {n : ℕ} (p : PParabolic.
       simpa only [hzero] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0:ℝ)) atTop (𝓝 0))
   have ht := tendsto_integral_of_dominated_convergence
     (fun x => ‖inner ℝ (PParabolic.Equation.pFlux p (PParabolic.HilbertVec.ofVec (b.grad x))) (PParabolic.FunctionSpaces.smoothSpatialGradient φ x)‖)
-    (fun k => ((hη k).continuous.comp_aestronglyMeasurable b.memLp.1).mul hpair.1)
+    (fun k => ((hη k).continuous.comp_aestronglyMeasurable b.memLp.aestronglyMeasurable).mul hpair.1)
     hpair.norm
     (fun k => Eventually.of_forall fun x => by
       simp only [Pi.mul_apply,norm_mul,Real.norm_eq_abs,abs_of_nonneg (hη01 k _).1]
@@ -1540,8 +1536,8 @@ private theorem elliptic_positivePart_test_estimate {n : ℕ} (p : PParabolic.Ex
   let G := fun x => if c < b.toFun x then PParabolic.HilbertVec.ofVec (b.grad x) else 0
   have hGm : MemLp G p.q (volume.restrict D) := by
     apply MemLp.of_le hG
-    · exact hG.1.indicator₀
-        (b.memLp.1.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
+    · exact hG.aestronglyMeasurable.indicator₀
+        (b.memLp.aestronglyMeasurable.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
     · filter_upwards with x
       dsimp only [G]
       split_ifs

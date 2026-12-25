@@ -484,7 +484,7 @@ private theorem raw_average_identification {n : ℕ} (r : Exponent)
           intervalAverageCellMean (c k.castSucc) (c k.succ) f z.1) r.dual.q (μ.prod ν) :=
         hcell.comp_fst ν
       exact hprod.indicator
-        ((FunctionSpaces.Internal.Evolution.measurableSet_timeSlice _ _).preimage measurable_snd)
+        ((FunctionSpaces.Internal.Evolution.measurableSet_timeSlice _ _).preimage measurable_snd).nullMeasurableSet
     convert hsum using 1
     ext z
     simp [intervalAverageProductProfile, FunctionSpaces.Internal.Evolution.timeSlice]

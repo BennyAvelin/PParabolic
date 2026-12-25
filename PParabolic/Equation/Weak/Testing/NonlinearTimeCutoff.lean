@@ -7,6 +7,7 @@ module
 
 public import PParabolic.Analysis.Euclidean
 public import PParabolic.Analysis.ConjugateExponent
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Analysis.TestFunctions.SmoothTest
 public import PParabolic.Analysis.SmoothApproximation.TransitionPrimitive
 public import PParabolic.Equation.Weak.Basic.Definitions
@@ -138,7 +139,7 @@ theorem height_mass_nonlinear_cutoff_test
   have hNwTop : MemLp Nw ⊤ μ := by
     apply memLp_top_of_bound (by
       simpa only [Nw, Real.smoothTransition] using
-        Real.smoothTransition.continuous.comp_aestronglyMeasurable hwm.1) 1
+        Real.smoothTransition.continuous.comp_aestronglyMeasurable hwm.aestronglyMeasurable) 1
     filter_upwards with z
     change ‖Real.smoothTransition (w_h z)‖ ≤ 1
     rw [Real.norm_eq_abs, abs_of_nonneg (Real.smoothTransition.nonneg _)]
@@ -150,7 +151,7 @@ theorem height_mass_nonlinear_cutoff_test
         have hc : Continuous (deriv Real.smoothTransition) := by
           exact (Real.smoothTransition.contDiff (n := (⊤ : ℕ∞))).continuous_deriv
             (by simp : (1 : WithTop ℕ∞) ≤ (↑(⊤ : ℕ∞)))
-        exact hc.comp_aestronglyMeasurable hwm.1)) L
+        exact hc.comp_aestronglyMeasurable hwm.aestronglyMeasurable)) L
     filter_upwards with z
     rw [Real.norm_eq_abs]
     exact hL (w_h z)
@@ -158,7 +159,7 @@ theorem height_mass_nonlinear_cutoff_test
   have hCTop : MemLp C ⊤ μ := by
     apply memLp_top_of_bound (by
       exact ((hθsmooth.continuous.comp continuous_snd).aestronglyMeasurable.mul
-        (hNprimeTop.1))) (Mθ * L)
+        hNprimeTop.aestronglyMeasurable)) (Mθ * L)
     filter_upwards with z
     change |θ z.2 * deriv Real.smoothTransition (w_h z)| ≤ Mθ * L
     rw [abs_mul]
@@ -169,12 +170,12 @@ theorem height_mass_nonlinear_cutoff_test
     (fun z => deriv θ z.2) * Nw + H_h * C
   have hBmem : MemLp B p.q μ := by
     change MemLp (Θ * Nw) p.q μ
-    exact hNwLp.smul hΘtop
+    exact hΘtop.mul hNwLp
   have hgm' : MemLp g_h p.q μ := by simpa [Q, μ, s, t] using hgm
   have hHtop' : MemLp H_h ⊤ μ := by simpa [Q, μ, s, t] using hHtop
   have hVmem : MemLp V p.q μ := by
     change MemLp (C • g_h) p.q μ
-    exact hgm'.smul hCTop
+    exact hCTop.smul hgm'
   have hBbound : ∀ᵐ z ∂μ, |B z| ≤ Mθ := by
     filter_upwards with z
     change |θ z.2 * Real.smoothTransition (w_h z)| ≤ Mθ
@@ -231,7 +232,7 @@ theorem height_mass_nonlinear_cutoff_test
       exact hz ⟨(hθac hmem).1.le, (hθac hmem).2.le⟩
     simp [B, hθz]
   have hBtop : MemLp B ⊤ μ := by
-    apply memLp_top_of_bound hBmem.1 Mθ
+    apply memLp_top_of_bound hBmem.aestronglyMeasurable Mθ
     filter_upwards with z
     rw [Real.norm_eq_abs]
     change |θ z.2 * Real.smoothTransition (w_h z)| ≤ Mθ
@@ -365,7 +366,7 @@ theorem height_mass_nonlinear_cutoff_test
         (fun r _ => by
           let _ : NormedSpace ℝ ℝ := NormedAlgebra.toNormedSpace ℝ
           have hpath : HasDerivAt (fun u : ℝ => (x,u)) (0, 1) r := by
-            simpa using (hasDerivAt_const r x).prodMk (hasDerivAt_id r)
+            exact HasDerivAt.prodMk (hasDerivAt_const r x) (hasDerivAt_id r)
           have hfderiv : HasFDerivAt φ (fderiv ℝ φ (x,r)) (x,r) :=
             (hφ.differentiable (by norm_num) (x,r)).hasFDerivAt
           have := hfderiv.comp_hasDerivAt r hpath
@@ -470,6 +471,8 @@ theorem height_mass_nonlinear_cutoff_test
         by_contra hne
         exact hzχ (subset_tsupport (f := χ) (Function.mem_support.mpr hne))
       simp [hχz]
+  have hfsLp (k : ℕ) : MemLp (f k) p.q μ :=
+    ((hfdata k).1.continuous.memLp_of_hasCompactSupport (hfdata k).2).restrict Q
   have hvalconv : Tendsto (fun k => eLpNorm (f k - B) p.q μ) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hvaconv
       (fun _ => zero_le)
@@ -490,12 +493,10 @@ theorem height_mass_nonlinear_cutoff_test
               mul_le_mul_of_nonneg_right hc (abs_nonneg _)
             _ = |va k z - B z| := one_mul _
         _ = ‖(va k - B) z‖ := (Real.norm_eq_abs _).symm
-    exact eLpNorm_mono_ae hpoint
+    exact eLpNorm_mono_ae ((hfsLp k).sub hBmem).aestronglyMeasurable hpoint
 
   have hHtop' : MemLp H_h ⊤ μ := by simpa [Q, μ, s, t] using hHtop
   have hAm' : MemLp A_h p.dual.q μ := by simpa [Q, μ, s, t] using hAm
-  have hfsLp (k : ℕ) : MemLp (f k) p.q μ := by
-    exact ((hfdata k).1.continuous.memLp_of_hasCompactSupport (hfdata k).2).restrict Q
   let gradf : ℕ → Space n × ℝ → HilbertVec n := fun k z =>
     Equation.LocalEnergy.Weak.testSpatialGradient (f k) z
   have hgradfLp (k : ℕ) : MemLp (gradf k) p.q μ := by
@@ -506,7 +507,7 @@ theorem height_mass_nonlinear_cutoff_test
       μ p (fun k z => f k z) B hfsLp hBmem hvalconv
   have hgradconv' : Tendsto (fun k => eLpNorm (gradf k - V) p.q μ) atTop (𝓝 0) := by
     exact PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates
-      p (fun k => (hgradfLp k).sub hVmem |>.1) (fun i => by
+      p (fun k => ((hgradfLp k).sub hVmem).aestronglyMeasurable) (fun i => by
         let eχ : Space n × ℝ → ℝ := fun z => fderiv ℝ χ z
           (FunctionSpaces.Internal.basisVec i, 0)
         have heχc : Continuous eχ := by
@@ -522,8 +523,9 @@ theorem height_mass_nonlinear_cutoff_test
             _ ≤ Mi := le_max_left _ _
         have hextra : Tendsto (fun k => eLpNorm
             (fun z => eχ z * (va k z - B z)) p.q μ) atTop (𝓝 0) := by
-          apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul
-            hvaconv (C := Mi)
+          refine PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul
+            hvaconv (C := Mi) ?_ (fun k => heχc.aestronglyMeasurable.mul
+              ((hva k).1.continuous.aestronglyMeasurable.sub hBmem.aestronglyMeasurable))
           intro k
           filter_upwards with z
           rw [Real.norm_eq_abs]
@@ -567,16 +569,7 @@ theorem height_mass_nonlinear_cutoff_test
                 (FunctionSpaces.Internal.basisVec i, 0) - V z i)) p.q μ +
                 eLpNorm (fun z => eχ z * (va k z - B z)) p.q μ := by
           rw [eLpNorm_congr_ae (hcoordinate k)]
-          have hfdcont : Continuous (fun z => fderiv ℝ (va k) z
-              (FunctionSpaces.Internal.basisVec i, 0)) :=
-            ((hva k).1.continuous_fderiv (by norm_num)).clm_apply continuous_const
-          have hcoeffcont : Continuous (fun z : Space n × ℝ => 1 - χ z) :=
-            continuous_const.sub hχsmooth.continuous
-          exact eLpNorm_sub_le
-            (hcoeffcont.aestronglyMeasurable.mul
-              (hfdcont.aestronglyMeasurable.sub (hVmem.eval_piLp i).1))
-            (heχc.aestronglyMeasurable.mul
-              ((hva k).1.continuous.aestronglyMeasurable.sub hBmem.1)) p.q_one_lt.le
+          exact eLpNorm_sub_le p.q_one_lt.le
         have hcoordBase' : Tendsto (fun k => eLpNorm (fun z => fderiv ℝ (va k) z
             (FunctionSpaces.Internal.basisVec i, 0) - V z i) p.q μ) atTop (𝓝 0) := by
           simpa [μ] using hcoordBase
@@ -585,9 +578,15 @@ theorem height_mass_nonlinear_cutoff_test
           apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hcoordBase'
             (fun _ => zero_le)
           intro k
-          apply eLpNorm_mono
+          have hfdcont : Continuous (fun z => fderiv ℝ (va k) z
+              (FunctionSpaces.Internal.basisVec i, 0)) :=
+            ((hva k).1.continuous_fderiv (by norm_num)).clm_apply continuous_const
+          have hcoeffcont : Continuous (fun z : Space n × ℝ => 1 - χ z) :=
+            continuous_const.sub hχsmooth.continuous
+          apply eLpNorm_mono (hcoeffcont.aestronglyMeasurable.mul
+            (hfdcont.aestronglyMeasurable.sub (hVmem.eval_piLp i).aestronglyMeasurable))
           intro z
-          rw [Real.norm_eq_abs, abs_mul]
+          simp only [Pi.mul_apply, Pi.sub_apply, Real.norm_eq_abs, abs_mul]
           have hc : |1 - χ z| ≤ 1 := by
             rw [abs_le]
             constructor <;> linarith [(hχ01 z).1, (hχ01 z).2]
@@ -625,14 +624,14 @@ theorem height_mass_nonlinear_cutoff_test
     let _ : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
     have hHdual : MemLp H_h p.dual.q μ := hHtop'.mono_exponent le_top
     have htimeInt (k : ℕ) : Integrable (fun z => H_h z * f k z) μ := by
-      exact (hHdual.norm.integrable_mul (hfsLp k).norm).mono' (hHdual.1.mul (hfsLp k).1)
+      exact (hHdual.norm.integrable_mul (hfsLp k).norm).mono' (hHdual.aestronglyMeasurable.mul (hfsLp k).aestronglyMeasurable)
         (ae_of_all μ fun z => by
           change |H_h z * f k z| ≤ ‖H_h z‖ * ‖f k z‖
           rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul])
     have hfluxInt (k : ℕ) : Integrable (fun z => inner ℝ (A_h z) (gradf k z)) μ :=
       PParabolic.Analysis.Internal.integrable_dual_inner p hAm' (hgradfLp k)
     have htimeInt0 : Integrable (fun z => H_h z * B z) μ := by
-      exact (hHdual.norm.integrable_mul hBmem.norm).mono' (hHdual.1.mul hBmem.1)
+      exact (hHdual.norm.integrable_mul hBmem.norm).mono' (hHdual.aestronglyMeasurable.mul hBmem.aestronglyMeasurable)
         (ae_of_all μ fun z => by
           change |H_h z * B z| ≤ ‖H_h z‖ * ‖B z‖
           rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul])
@@ -671,11 +670,8 @@ theorem height_mass_nonlinear_cutoff_test
       memLp_one_iff_integrable.mp hJwL1
     have hBInt : Integrable B μ :=
       memLp_one_iff_integrable.mp (hBmem.mono_exponent p.q_one_lt.le)
-    have hHBInt : Integrable (fun z => H_h z * B z) μ := by
-      have h := hBInt.smul_of_top_right hHtop'
-      convert h using 1
-      ext z
-      rfl
+    have hHBInt : Integrable (fun z => H_h z * B z) μ :=
+      hBInt.smul_of_top_right hHtop'
     have hHNwInt : Integrable (fun z => Nw z * H_h z) μ := by
       have h := hNwInt.smul_of_top_right hHtop'
       convert h using 1

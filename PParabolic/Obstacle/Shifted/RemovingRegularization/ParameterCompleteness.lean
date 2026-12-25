@@ -150,7 +150,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c24_parameter_
   have hval0 : Tendsto (Subtype.val : S → NNReal) l (𝓝 (0 : NNReal)) :=
     hval.mono_right nhdsWithin_le_nhds
   have hvalReal : Tendsto (fun i : S => (i.val : ℝ)) l (𝓝 0) :=
-    (continuous_subtype_val.tendsto (0 : NNReal)).comp hval0
+    (NNReal.continuous_coe.tendsto (0 : NNReal)).comp hval0
   have hrpow : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hpow : Tendsto (fun i : S => (i.val : ℝ) ^ (p.val - 1)) l (𝓝 0) :=
     by

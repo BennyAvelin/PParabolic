@@ -41,12 +41,40 @@ theorem _root_.PParabolic.Existence.Internal.eLpNorm_pFlux {α : Type*} [Measura
     congr 1
     change p.val / (p.val - 1) * (p.val - 1) = p.val
     exact div_mul_cancel₀ _ hr.ne'
+  have hflux : Continuous (PParabolic.Equation.pFlux (n := n) p) :=
+    PParabolic.Equation.Internal.continuous_pFlux p
+  by_cases hF : AEStronglyMeasurable F μ
+  swap
+  · let p' : PParabolic.Exponent :=
+      ⟨p.conjugate, (Real.HolderConjugate.conjExponent p.one_lt).symm.lt⟩
+    have hinv (z : PParabolic.HilbertVec n) :
+        PParabolic.Equation.pFlux p' (PParabolic.Equation.pFlux p z) = z := by
+      by_cases hz : z = 0
+      · simp [hz]
+      have hnorm := norm_pos_iff.mpr hz
+      change ‖PParabolic.Equation.pFlux p z‖ ^ (p'.val - 2) •
+        PParabolic.Equation.pFlux p z = z
+      rw [PParabolic.Equation.Internal.norm_pFlux, ← Real.rpow_mul hnorm.le]
+      change ‖z‖ ^ ((p.val - 1) * (p'.val - 2)) • (‖z‖ ^ (p.val - 2) • z) = z
+      rw [smul_smul, ← Real.rpow_add hnorm]
+      have hexp : (p.val - 1) * (p'.val - 2) + (p.val - 2) = 0 := by
+        change (p.val - 1) * (p.val / (p.val - 1) - 2) + (p.val - 2) = 0
+        field_simp [hr.ne']
+        <;> ring
+      rw [hexp, Real.rpow_zero, one_smul]
+    have hn : ¬ AEStronglyMeasurable (fun x => PParabolic.Equation.pFlux p (F x)) μ := fun h =>
+      hF (by
+        have hm := (PParabolic.Equation.Internal.continuous_pFlux (n := n) p').comp_aestronglyMeasurable h
+        simpa only [Function.comp_def, hinv] using hm)
+    rw [eLpNorm_of_not_aestronglyMeasurable hn, eLpNorm_of_not_aestronglyMeasurable hF,
+      ENNReal.top_rpow_of_pos hr]
   calc
     _ = eLpNorm (fun x => ‖F x‖ ^ (p.val - 1)) (ENNReal.ofReal p.conjugate) μ := by
-      apply eLpNorm_congr_norm_ae
+      apply eLpNorm_congr_norm_ae (hflux.comp_aestronglyMeasurable hF)
+        (hF.norm.aemeasurable.pow_const (p.val - 1)).aestronglyMeasurable
       exact Filter.Eventually.of_forall fun x => by
         rw [PParabolic.Equation.Internal.norm_pFlux, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
-    _ = _ := by rw [eLpNorm_norm_rpow F hr, he]
+    _ = _ := by rw [eLpNorm_norm_rpow F hF hr, he]
 
 /-- The actual conjugate Lp flux class has the exact expected norm. -/
 theorem _root_.PParabolic.Existence.Internal.norm_pFlux_toLp {α : Type*} [MeasurableSpace α] {μ : Measure α}
@@ -64,8 +92,9 @@ theorem _root_.PParabolic.Existence.Internal.abs_integral_pFlux_inner_le {α : T
   let : ENNReal.HolderConjugate (ENNReal.ofReal p.conjugate) p.q := hc.ennrealOfReal.symm
   have hF := PParabolic.Equation.Internal.memLp_pFlux p (Lp.memLp F)
   have hG := Lp.memLp G
-  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm
-    (p := ENNReal.ofReal p.conjugate) (q := p.q) (r := 1) hF.1 hG.1 (inner ℝ) 1
+  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm
+    (p := ENNReal.ofReal p.conjugate) (q := p.q) (r := 1) (inner ℝ) 1
+    continuous_inner hF.aestronglyMeasurable hG.aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => by
       simpa only [NNReal.coe_one, one_mul] using (norm_inner_le_norm (PParabolic.Equation.pFlux p (F x)) (G x)))
   simp only [ENNReal.coe_one, one_mul] at hh
@@ -74,9 +103,10 @@ theorem _root_.PParabolic.Existence.Internal.abs_integral_pFlux_inner_le {α : T
       simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm
         (f := fun x => inner ℝ (PParabolic.Equation.pFlux p (F x)) (G x))
     _ = (eLpNorm (fun x => inner ℝ (PParabolic.Equation.pFlux p (F x)) (G x)) 1 μ).toReal := by
-      rw [integral_norm_eq_lintegral_enorm (hF.1.inner hG.1), eLpNorm_one_eq_lintegral_enorm]
+      have hm := hF.aestronglyMeasurable.inner (𝕜 := ℝ) hG.aestronglyMeasurable
+      rw [integral_norm_eq_lintegral_enorm hm, eLpNorm_one_eq_lintegral_eNorm hm]
     _ ≤ (eLpNorm (fun x => PParabolic.Equation.pFlux p (F x)) (ENNReal.ofReal p.conjugate) μ *
-        eLpNorm G p.q μ).toReal := ENNReal.toReal_mono (ENNReal.mul_ne_top hF.2.ne hG.2.ne) hh
+        eLpNorm G p.q μ).toReal := ENNReal.toReal_mono (ENNReal.mul_ne_top hF.eLpNorm_ne_top hG.eLpNorm_ne_top) hh
     _ = _ := by rw [ENNReal.toReal_mul, PParabolic.Existence.Internal.eLpNorm_pFlux, ← ENNReal.toReal_rpow,
       ← Lp.norm_def, ← Lp.norm_def]
 

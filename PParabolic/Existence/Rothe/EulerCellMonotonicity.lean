@@ -113,13 +113,13 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.norm_power_class {�
       ‖m.toLp (fun x => ‖u x‖ ^ (p.val - 1))‖ = ‖u‖ ^ (p.val - 1) := by
   let r : ℝ := p.val - 1
   have hr : 0 < r := sub_pos.mpr p.one_lt
-  have hm := (Lp.memLp u).norm_rpow_div (ENNReal.ofReal r)
+  have hm := (Lp.memLp u).norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hm
   have hexp : p.q / ENNReal.ofReal r = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
   rw [hexp] at hm
   refine ⟨hm, ?_⟩
-  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ hr]
+  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ (Lp.aestronglyMeasurable u) hr]
   have heq : p.dual.q * ENNReal.ofReal r = p.q := by
     rw [← hexp]
     exact ENNReal.div_mul_cancel (ENNReal.ofReal_pos.mpr hr).ne'

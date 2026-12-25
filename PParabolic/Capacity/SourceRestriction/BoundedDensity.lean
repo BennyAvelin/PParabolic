@@ -222,8 +222,9 @@ theorem sourceDensityVersion_spec
   have hMtop : eLpNorm f ⊤ μ < ⊤ := hf.eLpNorm_lt_top
   have hboundA : ∀ᵐ z ∂μ, ‖f z‖ ≤ M := by
     filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := μ)] with z hz
+    rw [← eLpNorm_exponent_top hfm] at hz
     have hz' := ENNReal.toReal_mono hMtop.ne hz
-    simpa [M, eLpNorm_exponent_top] using hz'
+    simpa only [M, enorm_eq_nnnorm, ENNReal.coe_toReal, coe_nnnorm] using hz'
   have hrepA : f =ᵐ[μ] fbar := hfm.ae_eq_mk
   have hrepK : f =ᵐ[volume.restrict K] fbar :=
     hrepA.filter_mono (ae_mono (Measure.restrict_mono hKA le_rfl))
@@ -263,7 +264,7 @@ theorem sourceDensityVersion_spec
     have hclip : max 0 (min M (fbar z)) = fbar z := by
       rw [min_eq_right hfbar_le, max_eq_right hfbar0]
     rw [hrep]
-    simpa [g, sourceDensityVersion, fbar, hfm, M, hzK] using hclip.symm
+    simpa only [g, sourceDensityVersion, Set.indicator_of_mem hzK] using hclip.symm
   have hgDensity : g =ᵐ[volume]
       PParabolic.Capacity.Internal.Necessity.sourceRestrictionDensity K f := by
     have hfgOn : ∀ᵐ z ∂volume, z ∈ K → f z = g z :=

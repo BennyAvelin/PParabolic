@@ -171,8 +171,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.exists_weakSta
         Lp.coeFn_nonneg h |>.mpr hhNonneg, Lp.coeFn_le (f k) h |>.mpr (hf k).2] with x hfk hh hle
       rw [Real.norm_eq_abs, abs_of_nonneg hfk, Real.norm_eq_abs, abs_of_nonneg hh]
       exact hle
-    rw [Lp.norm_def, Lp.norm_def]
-    exact ENNReal.toReal_mono (Lp.memLp h).eLpNorm_ne_top (eLpNorm_mono_ae hae)
+    exact Lp.norm_le_norm_of_ae_le hae
   let radius : ℝ := ‖pairing‖ * ‖h‖
   have hradius : 0 ≤ radius := mul_nonneg (norm_nonneg pairing) (norm_nonneg h)
   have hpairingBound (k : ℕ) : ‖pairing (f k)‖ ≤ radius := by

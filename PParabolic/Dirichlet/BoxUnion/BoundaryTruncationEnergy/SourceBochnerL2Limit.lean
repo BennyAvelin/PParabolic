@@ -26,6 +26,8 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_
     (s : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.Space n → ℝ)
     (w : ℝ → PParabolic.FunctionSpaces.Evolution.Time a b → Lp ℝ 2 (PParabolic.FunctionSpaces.spatialMeasure D))
     (z : PParabolic.FunctionSpaces.Evolution.Time a b → Lp ℝ 2 (PParabolic.FunctionSpaces.spatialMeasure D)) {ε : ℝ} (hε : 0 < ε)
+    (hmeas : ∀ δ : ℝ, 0 < δ →
+      AEStronglyMeasurable (fun t => w δ t - z t) (PParabolic.FunctionSpaces.Evolution.timeMeasure a b))
     (hw : ∀ δ : ℝ, 0 < δ → ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       w δ t x = φ (x,t.val) * PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ (s t x))
     (hz : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
@@ -48,6 +50,6 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_
     filter_upwards [hz,hcs] with t ht hc'
     filter_upwards [ht,hc'] with x hx hx'
     simpa only [B, hx'] using hx
-  exact PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy_bochner_L2_limit (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) (PParabolic.FunctionSpaces.spatialMeasure D) r c hc s w z hε hw' hz'
+  exact PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy_bochner_L2_limit (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) (PParabolic.FunctionSpaces.spatialMeasure D) r c hc s w z hε hmeas hw' hz'
 end Wiener.Resolutivity.Dirichlet
 end

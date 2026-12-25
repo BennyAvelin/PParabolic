@@ -182,7 +182,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementTesting.bochner
     rw [Real.norm_of_nonneg (mul_nonneg hh.le (hNN t))]
     exact ht
   have hn : ‖hdv.norm.toLp (fun t => ‖dv t‖)‖ = ‖hdv.toLp dv‖ := by
-    rw [Lp.norm_toLp,Lp.norm_toLp,eLpNorm_norm]
+    rw [Lp.norm_toLp, Lp.norm_toLp, eLpNorm_norm dv hdv.aestronglyMeasurable]
   refine ⟨hQ,?_⟩
   calc
     ‖hQ.toLp (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hbt hK v) - hv.toLp v‖ =

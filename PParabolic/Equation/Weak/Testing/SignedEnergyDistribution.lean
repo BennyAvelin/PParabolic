@@ -94,18 +94,18 @@ private theorem energy_limit_pass_to_limit
     (Real.smoothTransition.contDiff (n := (⊤ : ℕ∞))).continuous_deriv (by simp)
   have hNtop (f : α → ℝ) (hf : MemLp f ∞ μ) :
       MemLp (fun z => deriv Real.smoothTransition (f z)) ∞ μ := by
-    apply memLp_top_of_bound (hNderivCont.comp_aestronglyMeasurable hf.1) L
+    apply memLp_top_of_bound (hNderivCont.comp_aestronglyMeasurable hf.aestronglyMeasurable) L
     filter_upwards [] with z
     exact hL (f z)
   have hB (j : ℕ) : MemLp
       (fun z => deriv Real.smoothTransition (ws j z) • gs j z) p.q μ :=
-    (hgs j).smul (hNtop (ws j) (hwstop j))
+    (hNtop (ws j) (hwstop j)).smul (hgs j)
   have hBlim :=
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul
-      p (fun j => (hws j).1) hw.1 hgs hg hwlim hglim hN hL
+      p (fun j => (hws j).aestronglyMeasurable) hw.aestronglyMeasurable hgs hg hwlim hglim hN hL
   have hBmem : MemLp
       (fun z => deriv Real.smoothTransition (w z) • g z) p.q μ :=
-    hg.smul (hNtop w hwtop)
+    (hNtop w hwtop).smul hg
 
   have hWone := PParabolic.Analysis.Internal.LocalEnergy.Weak.tendsto_eLpNorm_one_of_finite_exponent
     μ p ws w hws hw hwlim
@@ -117,7 +117,7 @@ private theorem energy_limit_pass_to_limit
       Integrable (fun z => PParabolic.Analysis.smoothTransitionPrimitive (f z)) μ := by
     have hfint := hf.integrable p.q_one_lt.le
     apply hfint.norm.mono'
-      (energy_limit_J_lipschitz.continuous.comp_aestronglyMeasurable hf.1)
+      (energy_limit_J_lipschitz.continuous.comp_aestronglyMeasurable hf.aestronglyMeasurable)
     filter_upwards [] with z
     exact hJbound (f z)
   let S : α → ℝ := fun z => -PParabolic.Analysis.smoothTransitionPrimitive (w z)
@@ -131,7 +131,7 @@ private theorem energy_limit_pass_to_limit
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hWone
       (fun _ => zero_le)
     intro j
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae (((hJint w hw).sub (hJint (ws j) (hws j))).aestronglyMeasurable)
     filter_upwards [] with z
     have h := energy_limit_J_lipschitz.dist_le_mul (w z) (ws j z)
     simpa [dist_eq_norm, norm_sub_rev] using h
@@ -152,9 +152,9 @@ private theorem energy_limit_pass_to_limit
   let Vs : ℕ → α → HilbertVec n := fun j z => θ z •
     (deriv Real.smoothTransition (ws j z) • gs j z)
   have hVmem : MemLp V p.q μ := by
-    exact hBmem.smul hθtop
+    exact hθtop.smul hBmem
   have hVsmem (j : ℕ) : MemLp (Vs j) p.q μ := by
-    exact hB j |>.smul hθtop
+    exact hθtop.smul (hB j)
   have hVlim : Tendsto (fun j => eLpNorm (Vs j - V) p.q μ) atTop (𝓝 0) := by
     have hscaled := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal Cθ) hBlim
       (Or.inr ENNReal.ofReal_ne_top)
@@ -165,7 +165,7 @@ private theorem energy_limit_pass_to_limit
     change eLpNorm (Vs j - V) p.q μ ≤ ENNReal.ofReal Cθ *
       eLpNorm (fun x => deriv Real.smoothTransition (ws j x) • gs j x -
         deriv Real.smoothTransition (w x) • g x) p.q μ
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul ((hVsmem j).sub hVmem).aestronglyMeasurable _ p.q
     filter_upwards [] with z
     have he : Vs j z - V z = θ z •
         (deriv Real.smoothTransition (ws j z) • gs j z -
@@ -362,15 +362,15 @@ theorem height_mass_energy_distribution
 
   have hwExt : MemLp wExt p.q (volume.prod volume) := by
     rw [← Measure.volume_eq_prod]
-    exact (memLp_indicator_iff_restrict hQmeas).2 hw
+    exact (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hw
   have hgExt : MemLp gExt p.q (volume.prod volume) := by
     rw [← Measure.volume_eq_prod]
-    exact (memLp_indicator_iff_restrict hQmeas).2 hg
+    exact (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hg
   have hAExt : MemLp AExt p.dual.q (volume.prod volume) := by
     rw [← Measure.volume_eq_prod]
-    exact (memLp_indicator_iff_restrict hQmeas).2 hA
+    exact (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hA
   have hwEss : eLpNormEssSup w μQ < (⊤ : ℝ≥0∞) := by
-    simpa only [eLpNorm_exponent_top] using hwBound.2
+    simpa only [eLpNorm_exponent_top hwBound.aestronglyMeasurable] using hwBound.eLpNorm_lt_top
   obtain ⟨M₀, hM₀⟩ := (eLpNormEssSup_lt_top_iff_isBoundedUnder).mp hwEss
   have hwBoundQ' : ∀ᵐ z ∂μQ, ‖w z‖ ≤ (M₀ : ℝ) := by
     filter_upwards [hM₀] with z hz
@@ -452,13 +452,13 @@ theorem height_mass_energy_distribution
 
   have hwseqtop (j : ℕ) : MemLp (ws j) ∞ μQ := by
     have hfull := (PParabolic.Regularity.Internal.LocalEnergy.Weak.joint_time_convolution_bound
-      (volume : Measure (Space n)) hwExt.1 hwBoundAll (hκcont j) (hκsupp j)).2.2
+      (volume : Measure (Space n)) hwExt.aestronglyMeasurable hwBoundAll (hκcont j) (hκsupp j)).2.2
     exact hfull.mono_measure (μ := volume.prod volume) (ν := μQ) (by
       rw [← hμQ]
       exact Measure.restrict_le_self)
   have hHseqtop (j : ℕ) : MemLp (Hs j) ∞ μQ := by
     have hfull := (PParabolic.Regularity.Internal.LocalEnergy.Weak.joint_time_convolution_bound
-      (volume : Measure (Space n)) hwExt.1 hwBoundAll (hκderivCont j) (hκderivSupp j)).2.2
+      (volume : Measure (Space n)) hwExt.aestronglyMeasurable hwBoundAll (hκderivCont j) (hκderivSupp j)).2.2
     exact hfull.mono_measure (μ := volume.prod volume) (ν := μQ) (by
       rw [← hμQ]
       exact Measure.restrict_le_self)

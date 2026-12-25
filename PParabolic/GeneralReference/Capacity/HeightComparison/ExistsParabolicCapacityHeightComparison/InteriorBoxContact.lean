@@ -156,7 +156,8 @@ private theorem box_annular_barrier {n : ℕ}
     simpa [data] using h
   have hfront : ∀ x ∈ frontier G, x ∈ C ∨ x ∈ frontier D1 := by
     intro x hx
-    have hxclD : x ∈ closure D1 := closure_mono (fun _ h => h.1) (frontier_subset_closure hx)
+    have hGsub : G ⊆ D1 := fun _ h => h.1
+    have hxclD : x ∈ closure D1 := closure_mono hGsub (frontier_subset_closure hx)
     rw [hGopen.frontier_eq] at hx
     by_cases hxC : x ∈ C
     · exact Or.inl hxC

@@ -136,7 +136,7 @@ private theorem finiteSpatialSectionProfile_error_le {B E : Type*} {n : ℕ} {D 
   have htime : MeasurableSet {t : PParabolic.FunctionSpaces.Evolution.Time b T | t.val ∈ Icc a c} :=
     measurableSet_Icc.preimage measurable_subtype_coe
   have hW : MemLp W q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    ((s.map pr).memLp_of_isFiniteMeasure q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).indicator htime
+    ((s.map pr).memLp_of_isFiniteMeasure q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).indicator htime.nullMeasurableSet
   have hWsec (t : PParabolic.FunctionSpaces.Evolution.Time b T) : (W t : PParabolic.Space n → E) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
       fun x => PParabolic.Equation.Internal.finiteSpatialSectionProfile (PParabolic.Equation.Internal.simpleSelectionTimeSet s a c) v (x,t.val) := by
     by_cases ht : t.val ∈ Icc a c
@@ -157,7 +157,9 @@ private theorem finiteSpatialSectionProfile_error_le {B E : Type*} {n : ℕ} {D 
       measurable_snd).aestronglyMeasurable.smul (hv i).comp_fst
   have hnorm := eLpNorm_raw_cylinder_eq_of_Lp_sections hq hRsmc W (Eventually.of_forall hWsec)
   have hR : MemLp (PParabolic.Equation.Internal.finiteSpatialSectionProfile (PParabolic.Equation.Internal.simpleSelectionTimeSet s a c) v) q
-      (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := ⟨hRsmc,hnorm.trans_lt hW.2⟩
+      (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
+    (memLp_iff_eLpNorm_of_ne_zero (show q ≠ 0 from (zero_lt_one.trans_le Fact.out).ne')).2
+      (hnorm.trans_lt hW.eLpNorm_lt_top)
   refine ⟨hR,?_⟩
   have hdiffsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, (W t-Z t : Lp E q (PParabolic.FunctionSpaces.spatialMeasure D)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
       fun x => PParabolic.Equation.Internal.finiteSpatialSectionProfile (PParabolic.Equation.Internal.simpleSelectionTimeSet s a c) v (x,t.val)-F (x,t.val) := by
@@ -166,14 +168,16 @@ private theorem finiteSpatialSectionProfile_error_le {B E : Type*} {n : ℕ} {D 
     exact hsub.trans (congrArg₂ (fun y z : E => y-z) hw hz)
   have hdiffm : AEStronglyMeasurable
       (fun z => PParabolic.Equation.Internal.finiteSpatialSectionProfile (PParabolic.Equation.Internal.simpleSelectionTimeSet s a c) v z-F z)
-      (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := hR.1.sub hF.1
+      (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := hR.aestronglyMeasurable.sub hF.aestronglyMeasurable
   rw [eLpNorm_raw_cylinder_eq_of_Lp_sections hq hdiffm (fun t => W t-Z t) hdiffsec]
-  apply eLpNorm_mono_ae
-  filter_upwards [hZzero] with t ht
-  by_cases hmem : t.val ∈ Icc a c
-  · rw [show W t = pr (s t) from indicator_of_mem (show t ∈ {u : PParabolic.FunctionSpaces.Evolution.Time b T | u.val ∈ Icc a c} from hmem) _]
-  · rw [show W t = 0 from indicator_of_notMem (show t ∉ {u : PParabolic.FunctionSpaces.Evolution.Time b T | u.val ∈ Icc a c} from hmem) _,ht hmem,sub_self,norm_zero]
-    exact norm_nonneg _
+  have heq : (fun t => W t - Z t) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T]
+      {t | t.val ∈ Icc a c}.indicator (fun t => pr (s t) - Z t) := by
+    filter_upwards [hZzero] with t ht
+    by_cases hmem : t ∈ {u : PParabolic.FunctionSpaces.Evolution.Time b T | u.val ∈ Icc a c}
+    · simp only [W, indicator_of_mem hmem]
+    · simp only [W, indicator_of_notMem hmem, ht hmem, sub_zero]
+  rw [eLpNorm_congr_ae heq]
+  exact eLpNorm_indicator_le _ htime.nullMeasurableSet
 
 theorem _root_.PParabolic.Equation.Internal.Lp_time_profile_zero_off_strip {n : ℕ} {D : Set (PParabolic.Space n)} {b T a c : ℝ}
     {E : Type*} [NormedAddCommGroup E] {q : ℝ≥0∞}
@@ -231,7 +235,7 @@ theorem _root_.PParabolic.Equation.Internal.finiteSpatialSectionProfile_full_err
     · rw [indicator_of_notMem hz,hRzero z hz]
   have hRglobal : MemLp R q volume := by
     rw [hraw] at hR
-    have hi := (memLp_indicator_iff_restrict hU).mpr hR
+    have hi := (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr hR
     rwa [hind] at hi
   refine ⟨hRglobal,?_⟩
   have he : (fun z => R z-U.indicator F z) = U.indicator (fun z => R z-F z) := by
@@ -240,7 +244,7 @@ theorem _root_.PParabolic.Equation.Internal.finiteSpatialSectionProfile_full_err
     · rw [indicator_of_mem hz,indicator_of_mem hz]
     · rw [indicator_of_notMem hz,indicator_of_notMem hz,hRzero z hz,sub_self]
   change eLpNorm (fun z => R z-U.indicator F z) q volume ≤ _
-  rw [he,eLpNorm_indicator_eq_eLpNorm_restrict hU,← hraw]
+  rw [he,eLpNorm_indicator_eq_eLpNorm_restrict hU.nullMeasurableSet,← hraw]
   exact herr
 
 theorem _root_.PParabolic.Equation.Internal.finiteSpatialSectionProfile_real_eq {ι : Type*} [Fintype ι] {n : ℕ}

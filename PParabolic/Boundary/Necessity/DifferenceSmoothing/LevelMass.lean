@@ -88,7 +88,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.difference_level_mass_anti
   let B := max M 0
   have hB : 0 ≤ B := le_max_right _ _
   have hwm : AEStronglyMeasurable w (μ.prod ν) :=
-    (hv.value_memLp.sub hu.value_memLp).1
+    (hv.value_memLp.sub hu.value_memLp).aestronglyMeasurable
   have hw0 : ∀ᵐ y ∂μ.prod ν, 0 ≤ w y := hbounded.choose_spec.mono fun _ hy => hy.1
   have hw0s : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, 0 ≤ w (x,t) := by
     rw [← Measure.prod_swap] at hw0

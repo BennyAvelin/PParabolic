@@ -33,14 +33,17 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.bounded_mu
     (h : Tendsto (fun k => eLpNorm (fs k) p.q volume) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => a x * fs k x) p.q volume) atTop (𝓝 0) := by
   obtain ⟨C, hC⟩ := ha.norm.bddAbove_range_of_hasCompactSupport hac.norm
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+  have hsmall : ∀ᶠ k in atTop, eLpNorm (fs k) p.q volume < 1 :=
+    h.eventually_lt_const (by norm_num)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
     (by simpa only [mul_zero] using
       ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) h (Or.inr ENNReal.ofReal_ne_top))
-    (fun _ => zero_le)
-  intro k
+    (Eventually.of_forall fun _ => zero_le)
+  filter_upwards [hsmall] with k hk
   apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (ha.aestronglyMeasurable.mul (aestronglyMeasurable_of_eLpNorm_lt_top (hk.trans ENNReal.one_lt_top)))
   filter_upwards with x
-  rw [norm_mul]
+  rw [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right (hC (mem_range_self x)) (norm_nonneg _)
 
 private theorem global_mul_memLp {n : ℕ} (p : PParabolic.Exponent)
@@ -95,9 +98,7 @@ private theorem global_weakGradient_mul_C1 {n : ℕ} (p : PParabolic.Exponent)
         q x * (dg k x i - g x i) + fderiv ℝ q x (PParabolic.FunctionSpaces.Internal.basisVec i) * (w k x - u x) := by
       funext x; ring
     rw [heq]
-    exact eLpNorm_add_le
-      (global_mul_memLp p ((hdgm k i).sub (hg i)) hq.continuous hcq).1
-      (global_mul_memLp p ((hwm k).sub hu) (hdqc i) (hdqk i)).1 Fact.out
+    exact eLpNorm_add_le Fact.out
   have hweak (k : ℕ) : PParabolic.FunctionSpaces.HasWeakGradientOn univ (fun x => q x * w k x)
       (fun x i => q x * dg k x i + w k x * fderiv ℝ q x (PParabolic.FunctionSpaces.Internal.basisVec i)) := by
     intro i

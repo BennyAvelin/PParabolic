@@ -49,7 +49,7 @@ private theorem b1_l1_restrict_lipschitz {n : ℕ} (D : Set (PParabolic.Space n)
   have hfg : MemLp (fun x => (f : PParabolic.Space n → ℝ) x - g x) 1 volume :=
     (Lp.memLp f).sub (Lp.memLp g)
   rw [eLpNorm_congr_ae hlocal]
-  have hbound := ENNReal.toReal_mono (ne_of_lt hfg.2)
+  have hbound := ENNReal.toReal_mono hfg.eLpNorm_ne_top
     (eLpNorm_restrict_le (fun x => (f : PParabolic.Space n → ℝ) x - g x) 1 volume D)
   convert hbound using 1
   · rw [NNReal.coe_one, one_mul]

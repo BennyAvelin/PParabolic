@@ -236,13 +236,13 @@ private theorem norm_power_class {α E : Type*} [MeasurableSpace α]
       ‖m.toLp (fun x => ‖u x‖ ^ (p.val - 1))‖ = ‖u‖ ^ (p.val - 1) := by
   let r : ℝ := p.val - 1
   have hr : 0 < r := sub_pos.mpr p.one_lt
-  have hm := (Lp.memLp u).norm_rpow_div (ENNReal.ofReal r)
+  have hm := (Lp.memLp u).norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hm
   have hexp : p.q / ENNReal.ofReal r = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
   rw [hexp] at hm
   refine ⟨hm, ?_⟩
-  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ hr]
+  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ (Lp.aestronglyMeasurable u) hr]
   have heq : p.dual.q * ENNReal.ofReal r = p.q := by
     rw [← hexp]
     exact ENNReal.div_mul_cancel (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top
@@ -281,8 +281,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataTimeShift
       (fun y => PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y + z) -
         PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y)) μ
     exact (PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable
-      (hA.1.add aestronglyMeasurable_const) |>.sub
-        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.1)
+      (hA.aestronglyMeasurable.add aestronglyMeasurable_const) |>.sub
+        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.aestronglyMeasurable)
   have hc : ∀ᵐ y ∂μ, Continuous (G y) := by
     filter_upwards with y
     change Continuous (fun z =>
@@ -296,7 +296,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataTimeShift
   have hbase : MemLp (fun y => ‖d.aExtension y‖ + (d.delta : ℝ)) p.q μ :=
     hA.norm.add (memLp_const (d.delta : ℝ))
   have hg : MemLp g p.dual.q μ := by
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm
@@ -374,8 +374,8 @@ private theorem cDataTimeFlux_bound_of_gradient {n : ℕ} {p : PParabolic.Expone
       (fun y => PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y + z) -
         PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y)) μ
     exact (PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable
-      (hA.1.add aestronglyMeasurable_const) |>.sub
-        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.1)
+      (hA.aestronglyMeasurable.add aestronglyMeasurable_const) |>.sub
+        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.aestronglyMeasurable)
   have hc : ∀ᵐ y ∂μ, Continuous (G y) := by
     filter_upwards with y
     change Continuous (fun z =>
@@ -389,7 +389,7 @@ private theorem cDataTimeFlux_bound_of_gradient {n : ℕ} {p : PParabolic.Expone
   have hbase : MemLp (fun y => ‖d.aExtension y‖ + (d.delta : ℝ)) p.q μ :=
     hA.norm.add (memLp_const (d.delta : ℝ))
   have hg : MemLp g p.dual.q μ := by
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm

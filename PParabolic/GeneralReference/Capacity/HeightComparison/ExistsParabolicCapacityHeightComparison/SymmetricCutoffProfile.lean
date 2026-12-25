@@ -442,9 +442,9 @@ theorem symmetric_cutoff_profile {n N : ℕ}
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hFq : MemLp F_θ p.q (volume.restrict Q) := by
     change MemLp (fun z => θ z.2 • V_k z) p.q (volume.restrict Q)
-    exact MemLp.smul (p := ∞) (q := p.q) (r := p.q) hVq hθtop
+    exact MemLp.smul (p := ∞) (q := p.q) (r := p.q) hθtop hVq
   have hGq : MemLp G_θ p.q (volume.restrict Q) := by
-    exact MemLp.smul (p := ∞) (q := p.q) (r := p.q) hAq hθtop
+    exact MemLp.smul (p := ∞) (q := p.q) (r := p.q) hθtop hAq
   let Lκ : ℝ := ∫ u : ℝ, |deriv κ u|
   let MF : ℝ := Kθ * d.height
   let ML : ℝ := Kθ' * d.height + Kθ * (d.height * Lκ)

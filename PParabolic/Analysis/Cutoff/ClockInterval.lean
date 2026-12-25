@@ -292,7 +292,7 @@ theorem exists_clock_interval_cutoff_bounds (p : ℝ) (hp : 2 < p) :
       eLpNorm (deriv (clockIntervalCutoff S)) (ENNReal.ofReal q) μ ≤
         eLpNormEssSup (deriv (clockIntervalCutoff S)) μ *
           μ Set.univ ^ (1 / q) := by
-    simpa [μ, ENNReal.toReal_ofReal hq.le] using
+    simpa [μ, ENNReal.toReal_ofReal hq.le, eLpNorm_exponent_top hderivSM] using
       (eLpNorm_le_eLpNorm_mul_rpow_measure_univ
         (p := ENNReal.ofReal q) (q := ⊤) le_top hderivSM)
   have hderivInterval' :

@@ -86,7 +86,7 @@ private theorem boxContactLWeight_range {n : ℕ}
   · apply Finset.prod_nonneg
     intro i hiI
     exact mul_nonneg (le_max_left _ _) (le_max_left _ _)
-  · apply Finset.prod_le_one
+  · apply Finset.prod_le_one₀
     · intro i hiI
       exact mul_nonneg (le_max_left _ _) (le_max_left _ _)
     · intro i hiI
@@ -300,7 +300,7 @@ private theorem boxContact_annular_E1_source_for_cutoff {n : ℕ} (hn : 2 ≤ n)
   have hfront : ∀ x ∈ frontier G, x ∈ C ∨ x ∈ frontier D1 := by
     intro x hx
     have hxclD : x ∈ closure D1 :=
-      closure_mono (fun _ hz => hz.1) (frontier_subset_closure hx)
+      closure_mono (show G ⊆ D1 from fun _ hz => hz.1) (frontier_subset_closure hx)
     rw [hGopen.frontier_eq] at hx
     by_cases hxC : x ∈ C
     · exact Or.inl hxC
@@ -1127,9 +1127,10 @@ private theorem boxContactL_annular_solution_uniform_lower_collar {n : ℕ}
   have hNsub : N ⊆ D1 := fun _ hx => hx.2
   have hNclosureSub : closure N ⊆ D1 := by
     intro x hx
+    have hNbox : N ⊆ PParabolic.Analysis.Comparison.spatialBox
+        (fun i => lo i-δ/2) (fun i => hi i+δ/2) := inter_subset_left
     have hxcoord := PParabolic.Dirichlet.Internal.Comparison.spatialBox_closure_coordinate_bounds
-      (fun i => lo i-δ/2) (fun i => hi i+δ/2) (closure_mono
-        (fun y hy => hy.1) hx)
+      (fun i => lo i-δ/2) (fun i => hi i+δ/2) (closure_mono hNbox hx)
     change ∀ i, dlo i < x i ∧ x i < dhi i
     intro i
     constructor

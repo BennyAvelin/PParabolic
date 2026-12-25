@@ -950,6 +950,8 @@ private theorem orderedLift_positivePartSobolevPath_memLp
   let P : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.Sobolev p hD := fun t =>
     PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass
       (PParabolic.FunctionSpaces.Internal.sourceMixedGraphToSobolev p hD (u t) + ℓ t.val)
+  let : SecondCountableTopologyEither (PParabolic.FunctionSpaces.Evolution.Time a b)
+      (PParabolic.Sobolev p hD) := ⟨Or.inl inferInstance⟩
   have hℓsm : AEStronglyMeasurable
       (fun t : PParabolic.FunctionSpaces.Evolution.Time a b => ℓ t.val)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
@@ -972,7 +974,7 @@ private theorem orderedLift_positivePartSobolevPath_memLp
   have hPcont : Continuous (PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass (p := p) (ho := hD)) :=
     PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass
   have hPsm : AEStronglyMeasurable P (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    hPcont.comp_aestronglyMeasurable hZ.1
+    hPcont.comp_aestronglyMeasurable hZ.aestronglyMeasurable
   have hPbound : ∀ᵐ t : PParabolic.FunctionSpaces.Evolution.Time a b
       ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, ‖P t‖ ≤ ‖Z t‖ :=
     Eventually.of_forall fun t => orderedLift_positivePartSobolev_norm_le p hD (Z t)
@@ -1019,7 +1021,7 @@ private theorem orderedLift_positivePartL2Path_memLp
   let ZH : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.FunctionSpaces.ValueLp D := fun t =>
     PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (u t) + L (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
   have hZHsm : AEStronglyMeasurable ZH (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    hUmem.1.add hLsm
+    hUmem.aestronglyMeasurable.add hLsm
   have hZHmem : MemLp ZH p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hUmem.add hLmem
   have hQsm : AEStronglyMeasurable Q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     (MeasureTheory.Lp.continuous_posPart (p := (2 : ℝ≥0∞))

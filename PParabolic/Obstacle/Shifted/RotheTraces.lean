@@ -127,6 +127,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerQAv
   have h := congrArg (fun q : d.XStar => R (A q)) (PParabolic.Existence.Internal.Resolutivity.Obstacle.qTimeDual_toEvolutionData d)
   exact h.trans (Wiener.Resolutivity.Obstacle.sourceQAverage_shape_t75 d N hN).symm
 
+
 /-- The Rothe trace conclusion, for the single extracted source Euler family. -/
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_source {n : ℕ} {p : PParabolic.Exponent} (hn : 1 ≤ n) (d : PParabolic.ShiftedObstacleData n p) :
     letI : NormedAddCommGroup d.V := PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius)
@@ -140,21 +141,27 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
         ℝ inferInstance (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius)) ⟨p.q_one_lt.le⟩
     letI : NormedAddCommGroup (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeGraphDualNormedAddCommGroup d
     letI : NormedSpace ℝ (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeGraphDualNormedSpace d
-    letI : NormedSpace ℝ (Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)) :=
+    letI dualSpace : NormedSpace ℝ (Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)) :=
       @Lp.instNormedSpace (PParabolic.FunctionSpaces.Evolution.Time 0 d.T) (StrongDual ℝ d.V) inferInstance p.dual.q
         (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeGraphDualNormedAddCommGroup d)
         ℝ inferInstance (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeGraphDualNormedSpace d) ⟨p.dual.q_one_lt.le⟩
+    letI : Module ℝ (Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)) :=
+      dualSpace.toModule
     let J : d.V →L[ℝ] d.H := PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius)
     ∀ (epsilon : ℝ) (he : 0 < epsilon),
     let family := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceUniqueEulerKnots hn d epsilon he
     ∃ (N : ℕ → ℕ) (hN : ∀ j, 1 ≤ N j)
       (u : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T))
       (f b : Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)),
+      let affine (j : ℕ) : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) :=
+        @PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
+          (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p
+            (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
+          (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p
+            (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
+          p d.T d.T_pos (N j) (Nat.lt_of_lt_of_le Nat.zero_lt_one (hN j)) (family (N j) (hN j))
       StrictMono N ∧
-      (∃ M : ℝ, ∀ j, ‖@PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
-          (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-          (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-          p d.T d.T_pos (N j) (show 0 < N j by have h := hN j; omega) (family (N j) (hN j))‖ ≤ M) ∧
+      (∃ M : ℝ, ∀ j, ‖affine j‖ ≤ M) ∧
       Tendsto (fun j => lpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T =>
         PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerHatPathExt d (N j) (hN j) (family (N j) (hN j)) t.val -
         J (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerBarPathExt d (N j) (hN j) (family (N j) (hN j)) t.val))
@@ -167,10 +174,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
       (∀ L : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
         Tendsto (fun j => L (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerBarStepLp d (N j) (hN j) (family (N j) (hN j)))) atTop (𝓝 (L u))) ∧
       (∀ L : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
-        Tendsto (fun j => L (@PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
-          (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-          (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-          p d.T d.T_pos (N j) (show 0 < N j by have h := hN j; omega) (family (N j) (hN j)))) atTop (𝓝 (L u))) ∧
+        Tendsto (fun j => L (affine j)) atTop (𝓝 (L u))) ∧
       (∀ L : Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
         Tendsto (fun j => L (PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceEulerDStepLp d (N j) (hN j) (family (N j) (hN j)))) atTop (𝓝 (L f))) ∧
       (∀ L : Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
@@ -182,9 +186,9 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
           -(∫ t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T, inner ℝ (J (u t)) (J v) * deriv φ t.val ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)) ∧
       (∀ (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
         (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞) (g : Lp E q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T)),
-        (∀ j, ‖PParabolic.Existence.Internal.Resolutivity.Obstacle.rot144UniformTimeAverageLp hq d.T_pos (show 0 < j + 1 by omega) g‖ ≤ ‖g‖) ∧
+        (∀ j, ‖PParabolic.Existence.Internal.Resolutivity.Obstacle.rot144UniformTimeAverageLp hq d.T_pos (Nat.succ_pos j) g‖ ≤ ‖g‖) ∧
         Tendsto (fun j => PParabolic.Existence.Internal.Resolutivity.Obstacle.rot144UniformTimeAverageLp hq d.T_pos
-          (show 0 < j + 1 by omega) g) atTop (𝓝 g)) ∧
+          (Nat.succ_pos j) g) atTop (𝓝 g)) ∧
       (∃ B : ℝ, ∀ j,
         (∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T,
           ‖PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerHatPathExt d (N j) (hN j) (family (N j) (hN j)) t.val‖ ≤ B) ∧
@@ -197,10 +201,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
           (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
           (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
           inferInstance inferInstance J p d.T v
-          (@PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
-            (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-            (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-            p d.T d.T_pos (N j) (show 0 < N j by have h := hN j; omega) (family (N j) (hN j))) : PParabolic.FunctionSpaces.Evolution.Time 0 d.T → ℝ)
+          (affine j) : PParabolic.FunctionSpaces.Evolution.Time 0 d.T → ℝ)
           =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T] (fun t => inner ℝ
             (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerHatPathExt d (N j) (hN j) (family (N j) (hN j)) t.val) (J v))) ∧
         ((@PParabolic.Existence.Internal.Resolutivity.Obstacle.rothePairObservation d.V d.H
@@ -213,10 +214,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
             (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
             (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
             inferInstance inferInstance J p d.T v
-            (@PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
-              (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-              (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
-              p d.T d.T_pos (N j) (show 0 < N j by have h := hN j; omega) (family (N j) (hN j))))) atTop
+            (affine j))) atTop
           (𝓝 (K (@PParabolic.Existence.Internal.Resolutivity.Obstacle.rothePairObservation d.V d.H
             (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
             (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
@@ -268,8 +266,16 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_traces_s
     · intro j
       exact PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_source_affine_observation_ae d (N j) (hN j) (family (N j) (hN j)) v
     · exact PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_source_observation_ae d u v
-    · intro K
-      exact PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_source_observation_weak d u _ hhat v K
+    · let affine (j : ℕ) : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) :=
+        @PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp d.V
+          (PParabolic.FunctionSpaces.mixedGraph_normedAddCommGroup p
+            (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
+          (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p
+            (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius))
+          p d.T d.T_pos (N j) (Nat.lt_of_lt_of_le Nat.zero_lt_one (hN j)) (knots j)
+      have hobs :=
+        PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_source_observation_weak d u affine hhat v
+      exact hobs
   ·
     refine ⟨U, hU, hU0, hinit, hrepr, ?_, ?_, ?_, ?_, hterm, hliminf⟩
     · intro v t

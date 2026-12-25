@@ -71,7 +71,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropy_acti
   have htH : Tendsto (fun ε : ℝ => ∫ x, -d x * H ε x ∂μ)
       (nhdsWithin 0 (Ioi 0)) (𝓝 (∫ x, -d x * H0 x ∂μ)) := by
     apply PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.integral_tendsto_of_L1_positive μ _ _ hWH hWH0
-    have ht := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.weighted_L1_tendsto_positive μ H H0 (fun x => -d x) C
+    have ht := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.weighted_L1_tendsto_positive μ H H0 (fun x => -d x) C hd.neg
       (fun x => by simpa using hdBound x) hl.1
     convert ht using 1
     funext ε

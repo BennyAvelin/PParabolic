@@ -105,8 +105,7 @@ private theorem c30_uniform_source_bound {n : ℕ} {p : PParabolic.Exponent} (d 
   have hMu : (mu : PParabolic.Space n × ℝ → ℝ) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       (fun y => -PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyBeta epsilon h y
         (F.toLinearMap.toFun u y - d.psiExtension y)) := (Classical.choose_spec hOut).1
-  have hNorm : ‖U‖ + ‖u‖ + ‖du‖ + ‖PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataTimeFluxProduct d u‖ + ‖mu‖ ≤ C :=
-    (Classical.choose_spec hOut).2
+  have hNorm := (Classical.choose_spec hOut).2
   have hValue := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c10Parent_value_ae_of_sections d u (F.toLinearMap.toFun u) (maps.P u)
     (hFspec.1 u) (sections.value_sections.holds u)
   have hReaction : (mu : PParabolic.Space n × ℝ → ℝ) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]

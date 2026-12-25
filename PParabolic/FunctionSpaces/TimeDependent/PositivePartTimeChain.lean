@@ -68,7 +68,7 @@ private theorem memLp_chainZeroLift {f : PParabolic.FunctionSpaces.Evolution.Tim
     · exact indicator_of_mem hx _
     · rw [indicator_of_notMem hx, chainZeroLift, dif_neg hx]
   rw [← he]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hi
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hi
 
 private theorem chain_memLp_real_restriction {f : ℝ → X} {q : ℝ≥0∞}
     (hf : MemLp f q volume) :

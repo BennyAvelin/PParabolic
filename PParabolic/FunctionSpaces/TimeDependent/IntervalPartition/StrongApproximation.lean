@@ -233,7 +233,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_finite_rank_c
     let C : ℝ≥0 := ‖v‖₊+1
     have hC : (C : ℝ≥0∞) ≠ 0 := by simp [C]
     have hτ : η / (C : ℝ≥0∞) ≠ 0 := ENNReal.div_ne_zero.mpr ⟨hη, by simp⟩
-    have hi := memLp_indicator_const q hE (1 : ℝ) (Or.inr hEf.ne)
+    have hi := memLp_indicator_const q hE.nullMeasurableSet (1 : ℝ) (Or.inr hEf.ne)
     obtain ⟨a, ha, he, hc, hm⟩ := hi.exists_hasCompactSupport_eLpNorm_sub_le hqfin hτ
     let h : ℝ → X := fun t => a t • v
     refine ⟨h, ?_, 1, (fun _ => ⟨a,hc⟩), (fun _ => v), fun _ => ha,
@@ -241,7 +241,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_finite_rank_c
     · have hb : eLpNorm (h-E.indicator (fun _ => v)) q volume ≤
           (C : ℝ≥0∞)*eLpNorm ((E.indicator (fun _ => (1:ℝ)))-a) q volume := by
         rw [← ENNReal.ofReal_coe_nnreal]
-        apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ q
+        apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+          ((hc.aestronglyMeasurable.smul aestronglyMeasurable_const).sub
+            (aestronglyMeasurable_const.indicator hE)) _ q
         filter_upwards with t
         change ‖a t • v-E.indicator (fun _ => v) t‖ ≤ (C:ℝ)*‖E.indicator (fun _ => (1:ℝ)) t-a t‖
         have hei : E.indicator (fun _ => v) t = E.indicator (fun _ => (1:ℝ)) t • v := by
@@ -269,7 +271,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_finite_rank_c
       simp only [Pi.add_apply, Fin.sum_univ_add, Fin.addCases_left, Fin.addCases_right]
   obtain ⟨h, he, L,a,v,ha,hm,hh⟩ := hg.induction_dense hqfin P
     (fun v E hE hEf η hη => hbase v E hE hEf η hη)
-    hadd (fun _ hh => by obtain ⟨_,_,_,_,hm,_⟩ := hh; exact hm.1) hδ.ne'
+    hadd hδ.ne'
   refine ⟨L,a,v,ha,?_,?_⟩
   · simpa only [hh] using hm
   · have he' : eLpNorm (fun t => g t-∑ k, a k t • v k) q volume ≤ δ := by
@@ -324,7 +326,7 @@ private theorem simple_and_scalar_indicator_density
     exact ⟨S, hm, herr⟩
   · intro E hE hEfin ε hε
     obtain ⟨δ, hδ, hδε⟩ := exists_between hε
-    have hm := memLp_indicator_const q hE (1 : ℝ) (Or.inr hEfin.ne)
+    have hm := memLp_indicator_const q hE.nullMeasurableSet (1 : ℝ) (Or.inr hEfin.ne)
     obtain ⟨v, hv, he, hc, _⟩ := hm.exists_hasCompactSupport_eLpNorm_sub_le hqfin hδ.ne'
     let a : C(ℝ, ℝ) := ⟨fun t => max 0 (min 1 (v t)), continuous_const.max (continuous_const.min hc)⟩
     have ha0 (t : ℝ) : 0 ≤ a t := le_max_left _ _
@@ -339,7 +341,8 @@ private theorem simple_and_scalar_indicator_density
       change max 0 (min 1 (v t)) = 0
       rw [hz]
       norm_num
-    · apply lt_of_le_of_lt (eLpNorm_mono (fun t => ?_)) (he.trans_lt hδε)
+    · apply lt_of_le_of_lt (eLpNorm_mono ((aestronglyMeasurable_const.indicator hE).sub
+        a.continuous.aestronglyMeasurable) (fun t => ?_)) (he.trans_lt hδε)
       change ‖E.indicator (fun _ => (1 : ℝ)) t - a t‖ ≤ ‖(E.indicator (fun _ => (1 : ℝ)) - v) t‖
       rw [Real.norm_eq_abs, Real.norm_eq_abs]
       by_cases ht : t ∈ E

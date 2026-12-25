@@ -734,7 +734,7 @@ private theorem dd12_weak_dual_slice
   let A := PParabolic.FunctionSpaces.Internal.Evolution.timeSlice (PParabolic.FunctionSpaces.Evolution.initialTime hab) t
   let ψ : PParabolic.FunctionSpaces.Evolution.Time a b → V := A.indicator (fun _ => v)
   have hψ : MemLp ψ p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    (memLp_const v).indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice _ _)
+    (memLp_const v).indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice _ _).nullMeasurableSet
   let L : Lp (StrongDual ℝ V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) →L[ℝ] ℝ :=
     ((ContinuousLinearMap.apply ℝ ℝ).flip.lpPairing (PParabolic.FunctionSpaces.Evolution.timeMeasure a b)
       p.dual.q p.q).flip (hψ.toLp ψ)

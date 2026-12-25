@@ -41,7 +41,12 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.tendsto_e
       (a := fun _ : α => (1 : ℝ)) (f := fun _ : α => (0 : ℝ))
       (fs := fun j x => ‖fs j x-f x‖) (memLp_const 1) MemLp.zero
       (Eventually.of_forall fun j => ((hfs j).sub hf).norm)
-      (by simpa only [sub_zero, eLpNorm_norm] using hconv)
+      (by
+        apply hconv.congr
+        intro j
+        simp only [sub_zero]
+        exact (eLpNorm_norm (fun x => fs j x - f x)
+          ((hfs j).sub hf).aestronglyMeasurable).symm)
     simpa only [one_mul, mul_zero, integral_zero] using ht
   apply PParabolic.Analysis.Internal.tendsto_eLpNorm_zero_of_uniform_bound p.dual.one_lt.le
     (fun j => ((hfs j).sub hf).integrable p.q_one_lt.le) (K := 2*M) _ hnorm
@@ -99,13 +104,13 @@ private theorem mixedZeroTrace_test_residual_nonpos
     ((hv j).1.continuous.memLp_of_hasCompactSupport (hv j).2.1).restrict _
   have hvd (j : ℕ) : MemLp (v j) p.dual.q μ :=
     ((hv j).1.continuous.memLp_of_hasCompactSupport (hv j).2.1).restrict _
-  have hfd : MemLp f p.dual.q μ := MemLp.of_bound hf.1 M
+  have hfd : MemLp f p.dual.q μ := MemLp.of_bound hf.aestronglyMeasurable M
     (hfM.mono fun _ hz => by simpa only [Real.norm_eq_abs] using hz)
   have hvgrad (j : ℕ) : MemLp (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v j)) p.q μ :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient (hv j).1 (hv j).2.1 p.q μ
   have hgrad : Tendsto (fun j => eLpNorm
       (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v j) z-g z) p.q μ) atTop (𝓝 0) := by
-    apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p (fun j => ((hvgrad j).sub hg).1)
+    apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p (fun j => ((hvgrad j).sub hg).aestronglyMeasurable)
     intro i
     change Tendsto (fun j => eLpNorm
       (fun z => fderiv ℝ (v j) z (PParabolic.FunctionSpaces.Internal.basisVec i,0)-g z i) p.q μ) atTop (𝓝 0)

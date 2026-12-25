@@ -96,7 +96,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepPro
     MemLp (PParabolic.FunctionSpaces.Internal.Evolution.uniformStepProfile hbt hK a) r (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
   rw [PParabolic.FunctionSpaces.Internal.Evolution.uniformStepProfile_eq_sum_indicator]
   exact memLp_finsetSum _ fun k _ =>
-    (memLp_const (μ := PParabolic.FunctionSpaces.Evolution.timeMeasure b T) (p := r) (a k)).indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hbt hK k)
+    (memLp_const (μ := PParabolic.FunctionSpaces.Evolution.timeMeasure b T) (p := r) (a k)).indicator (PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hbt hK k).nullMeasurableSet
 
 /-- Exact Bochner integral, retaining the physical cell length. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.integral_uniformStepProfile [NormedSpace ℝ E] [CompleteSpace E]

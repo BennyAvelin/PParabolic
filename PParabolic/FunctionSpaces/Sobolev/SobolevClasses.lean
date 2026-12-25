@@ -50,7 +50,7 @@ def _root_.PParabolic.FunctionSpaces.Internal.IsSobolevPair {n : ℕ} (p : PPara
 /-- The full Sobolev graph is a genuine linear subspace of the p-product classes. -/
 def _root_.PParabolic.FunctionSpaces.Internal.sobolevGraph {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (hD : IsOpen D) :
     Submodule ℝ (PParabolic.FunctionSpaces.SobolevLpPair p D) where
-  carrier := PParabolic.FunctionSpaces.Internal.IsSobolevPair p D
+  carrier := {z | PParabolic.FunctionSpaces.Internal.IsSobolevPair p D z}
   zero_mem' := by
     have hz : PParabolic.FunctionSpaces.HasWeakGradientOn D (fun _ => (0 : ℝ)) (fun _ _ => (0 : ℝ)) := by
       intro i φ hφ hc hs

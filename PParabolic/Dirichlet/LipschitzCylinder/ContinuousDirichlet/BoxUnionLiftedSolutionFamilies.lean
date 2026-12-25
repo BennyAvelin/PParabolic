@@ -259,7 +259,7 @@ private theorem exists_positive_box_union_inner_radius {n N : ℕ}
     exact Finset.prod_pos (fun i hi => (hfrac i).1)
   have hprod (i : Fin n) : ρ ≤ frac i := by
     have hrest : (∏ k ∈ Finset.univ.erase i, frac k) ≤ 1 := by
-      apply Finset.prod_le_one
+      apply Finset.prod_le_one₀
       · intro k hk
         exact (hfrac k).1.le
       · intro k hk
@@ -331,7 +331,7 @@ private theorem compact_subset_eventually_in_distinct_box_union_inner {n N : ℕ
       exact Finset.prod_pos (fun x hx => (hfrac x).1)
     have hprod (x : X) (hx : x ∈ s) : ρ ≤ frac x := by
       have hrest : (∏ y ∈ s.erase x, frac y) ≤ 1 := by
-        apply Finset.prod_le_one
+        apply Finset.prod_le_one₀
         · intro y hy
           exact (hfrac y).1.le
         · intro y hy
@@ -2876,7 +2876,7 @@ private theorem exists_positive_rectangularAnnulus_inner_radius {n : ℕ}
     · norm_num
   have hprod (i : Fin n) : (∏ j : Fin n, frac j) ≤ frac i := by
     have hrest : (∏ j ∈ Finset.univ.erase i, frac j) ≤ 1 := by
-      apply Finset.prod_le_one
+      apply Finset.prod_le_one₀
       · intro j hj
         exact (hfrac j).1.le
       · intro j hj
@@ -2991,7 +2991,7 @@ private theorem compact_subset_eventually_in_rectangularAnnulus_inner {n : ℕ}
       exact Finset.prod_pos (fun x hx => (hfrac x).1)
     have hprod (x : X) (hx : x ∈ s) : ρ ≤ frac x := by
       have hrest : (∏ y ∈ s.erase x, frac y) ≤ 1 := by
-        apply Finset.prod_le_one
+        apply Finset.prod_le_one₀
         · intro y hy
           exact (hfrac y).1.le
         · intro y hy
@@ -3108,7 +3108,7 @@ private theorem exists_small_rectangularAnnulus_inner_geometry {n : ℕ}
     · norm_num
   have hprod (i : Fin n) : (∏ j : Fin n, frac j) ≤ frac i := by
     have hrest : (∏ j ∈ Finset.univ.erase i, frac j) ≤ 1 := by
-      apply Finset.prod_le_one
+      apply Finset.prod_le_one₀
       · intro j hj
         exact (hfrac j).1.le
       · intro j hj

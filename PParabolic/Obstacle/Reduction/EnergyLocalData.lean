@@ -94,7 +94,7 @@ private theorem memLp_bounded_compact {n : ℕ} (q : ℝ≥0∞)
     isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
   have hfr : MemLp f q (volume.restrict K) :=
     MemLp.of_bound hf.restrict M (Eventually.of_forall hM)
-  have hi := (memLp_indicator_iff_restrict hK.measurableSet).2 hfr
+  have hi := (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2 hfr
   apply hi.ae_eq
   filter_upwards with z
   by_cases hz : z ∈ K
@@ -204,15 +204,15 @@ theorem obstacle_energy_local_core
     rw [Equation.LocalEnergy.Weak.cylinderMeasure, Measure.prod_restrict]
     rfl
   have huQ : MemLp (Q.indicator u) p.q volume := by
-    rw [memLp_indicator_iff_restrict hQmeas]
+    rw [memLp_indicator_iff_restrict hQmeas.nullMeasurableSet]
     simpa only [hmeasure] using henergy.value_memLp
   have hGQ : MemLp (Q.indicator G) p.q volume := by
-    rw [memLp_indicator_iff_restrict hQmeas]
+    rw [memLp_indicator_iff_restrict hQmeas.nullMeasurableSet]
     simpa only [hmeasure] using henergy.gradient_memLp
   have hpfluxQ : MemLp (fun z => Equation.pFlux p (Q.indicator G z)) p.dual.q volume :=
     Equation.Internal.memLp_pFlux p hGQ
-  have hQuMeas : AEStronglyMeasurable (Q.indicator u) volume := huQ.1
-  have hQGMeas : AEStronglyMeasurable (Q.indicator G) volume := hGQ.1
+  have hQuMeas : AEStronglyMeasurable (Q.indicator u) volume := huQ.aestronglyMeasurable
+  have hQGMeas : AEStronglyMeasurable (Q.indicator G) volume := hGQ.aestronglyMeasurable
   have hUcont : AEStronglyMeasurable (fun z : Space n × ℝ => ζ z.2) volume :=
     (hζsmooth.continuous.comp continuous_snd).aestronglyMeasurable
   have hηcont : AEStronglyMeasurable (fun z : Space n × ℝ => η z.1) volume :=
@@ -230,7 +230,7 @@ theorem obstacle_energy_local_core
   have hctop : MemLp c ∞ volume := by
     change MemLp ((fun z : Space n × ℝ => η z.1) *
       (fun z : Space n × ℝ => ζ z.2)) ∞ volume
-    exact hζtop.mul' (p := ∞) (q := ∞) (r := ∞) hηtop
+    exact hηtop.mul hζtop
   have hfmeas : AEStronglyMeasurable f volume :=
     (hctop.aestronglyMeasurable.mul hQuMeas)
   have hfbound : ∀ z, ‖f z‖ ≤ a := by
@@ -285,13 +285,13 @@ theorem obstacle_energy_local_core
         (FunctionSpaces.Internal.basisVec i)) * Q.indicator u z) p.q volume := by
     have hcoef : MemLp (fun z : Space n × ℝ => ζ z.2 * fderiv ℝ η z.1
         (FunctionSpaces.Internal.basisVec i)) ∞ volume := by
-      exact hderivTop i |>.mul' (p := ∞) (q := ∞) (r := ∞) hζtop
-    exact huQ.mul' (p := ∞) (q := p.q) (r := p.q) hcoef
+      exact hζtop.fun_mul (hderivTop i)
+    exact hcoef.fun_mul huQ
   have hvalueTerm (i : Fin n) : MemLp
       (fun z : Space n × ℝ => (ζ z.2 * η z.1) * (Q.indicator G z).ofLp i) p.q volume := by
     have hcoef : MemLp (fun z : Space n × ℝ => ζ z.2 * η z.1) ∞ volume := by
-      exact hηtop |>.mul' (p := ∞) (q := ∞) (r := ∞) hζtop
-    exact (hGQ.eval_piLp i).mul' (p := ∞) (q := p.q) (r := p.q) hcoef
+      exact hζtop.fun_mul hηtop
+    exact hcoef.fun_mul (hGQ.eval_piLp i)
   have hHlp : MemLp H p.q volume := by
     apply MemLp.of_eval_piLp
     intro i
@@ -300,7 +300,7 @@ theorem obstacle_energy_local_core
     exact h1.add h2
   have hFlp : MemLp F p.dual.q volume := by
     change MemLp (fun z => c z • Equation.pFlux p (Q.indicator G z)) p.dual.q volume
-    exact hpfluxQ.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hctop
+    exact hctop.smul hpfluxQ
   have hObounded : Bornology.IsBounded O := hOcompact.isBounded.subset subset_closure
   obtain ⟨profile, hprofileLp, hprofile⟩ :=
     Equation.LocalEnergy.Weak.HasEnergyOn.Internal.exists_profile hOopen hObounded henergy

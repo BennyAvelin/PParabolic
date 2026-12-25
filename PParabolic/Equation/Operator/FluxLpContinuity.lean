@@ -46,7 +46,8 @@ theorem _root_.PParabolic.Equation.Internal.tendsto_integral_pFlux_add_smul (p :
       atTop (𝓝 (∫ x, inner ℝ (PParabolic.Equation.pFlux p (g x)) (z x) ∂μ)) := by
   let B : α → ℝ := fun x => (‖g x‖ + ‖v x‖) ^ (p.val - 1) * ‖z x‖
   have hr := sub_pos.mpr p.one_lt
-  have hpower := (hg.norm.add hv.norm).norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hpower := (hg.norm.add hv.norm).norm_rpow_div (q := ENNReal.ofReal (p.val - 1))
+    (Or.inr (ENNReal.ofReal_pos.mpr hr).ne') ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hpower
   have he : p.q / ENNReal.ofReal (p.val - 1) = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm

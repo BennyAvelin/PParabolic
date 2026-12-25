@@ -171,7 +171,8 @@ private theorem earliest_power_barrier_family {n : ℕ} (hn : 2 ≤ n) (p : PPar
   let w : ℕ → PParabolic.Space n × ℝ → EReal := fun j z => (b j z : EReal)
   have hd := earliest_power_distance hn p x0 t0
   have htimeCl : ∀ z ∈ closure G, t0 ≤ z.2 :=
-    closure_minimal htime (isClosed_le continuous_const continuous_snd)
+    closure_minimal (t := Prod.snd ⁻¹' Ici t0) (fun z hz => htime z hz)
+      (isClosed_Ici.preimage continuous_snd)
   have hdCl : ∀ z ∈ closure G, 0 ≤ d z ∧ (d z = 0 ↔ z = ξ) :=
     fun z hz => hd.2 z (htimeCl z hz)
   have hb (j : ℕ) := PParabolic.Boundary.Internal.Comparison.earliest_power_barrier_homogeneous (n := n) p x0 t0 (j+1 : ℝ) (by positivity)

@@ -118,7 +118,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.source_restricted_density_
   have hνfull : ν (Subtype.val ⁻¹' K) = ν Set.univ := by
     apply measure_congr
     filter_upwards [hνae] with z hz
-    exact propext (iff_of_true hz (Set.mem_univ z))
+    exact iff_of_true hz (Set.mem_univ z)
   have hνmass : ν (Subtype.val ⁻¹' K) = ENNReal.ofReal (∫ z in K, f z ∂volume) := by
     have hm : MeasurableSet (Subtype.val ⁻¹' K : Set Ω) := hKm.preimage hEmb.measurable
     have himage : (Subtype.val : Ω → PParabolic.Space n × ℝ) '' (Subtype.val ⁻¹' K) = K := by

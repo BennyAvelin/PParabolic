@@ -116,7 +116,7 @@ theorem pullback_slab_quotient_gradient {n : ℕ} {ℓ T lam M Lx Lt : ℝ} [Fac
       (fun x => value2 (S.graphAt t) (quotient ℓ x)) =ᵐ[volume]
         (fun x => F (x, t)) := by
     simpa [F, pullbackSlab, Function.comp_def] using
-      (quasiMeasurePreserving_quotient ℓ).ae_eq (S.rep_value t)
+      MeasureTheory.QuasiMeasurePreserving.ae_eq_comp (quasiMeasurePreserving_quotient ℓ) (S.rep_value t)
   have hvalueD :
       (fun x => value2 (S.graphAt t) (quotient ℓ x)) =ᵐ[volume.restrict D]
         (fun x => F (x, t)) := by

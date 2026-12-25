@@ -81,7 +81,9 @@ private theorem tendsto_eLpNorm_indicator_thin_strip {n : ℕ} {X : Type*}
       tendsto_lintegral_of_dominated_convergence' B hmeas hbound hB hlim
   have hroot := (ENNReal.continuous_rpow_const (y := 1/p.val)).tendsto 0 |>.comp hlin
   rw [ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos)] at hroot
-  simpa only [F, S, Function.comp_def, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpTop, p.q_toReal] using! hroot
+  simpa only [F, S, Function.comp_def,
+    fun k => eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpTop
+      (hf.aestronglyMeasurable.indicator (hS k)), p.q_toReal] using! hroot
 
 private theorem tendsto_eLpNorm_add_zero {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}
     (f g : ℕ → PParabolic.Space n → ℝ)
@@ -94,12 +96,14 @@ private theorem tendsto_eLpNorm_add_zero {n : ℕ} (p : PParabolic.Exponent) {D 
       eLpNorm (g k) p.q (volume.restrict D)) atTop (𝓝 0) := by
     simpa only [zero_add] using htf.add htg
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun _ => zero_le)
-    (fun k => eLpNorm_add_le (hf k) (hg k) (Fact.out : 1 ≤ p.q))
+    (fun _ => eLpNorm_add_le (Fact.out : 1 ≤ p.q))
 
 /-- The plateau error is bounded by actual shrinking-strip tails of the ORIGINAL field. -/
 private theorem tendsto_cutoff_remainder {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}
     (hD : IsOpen D) (hcomp : Dᶜ.Nonempty) (r : ℕ → ℝ) (hr : Tendsto r atTop (𝓝 0))
-    (χ : ℕ → PParabolic.Space n → ℝ) (hrange : ∀ k x, 0 ≤ χ k x ∧ χ k x ≤ 1)
+    (χ : ℕ → PParabolic.Space n → ℝ)
+    (hχ : ∀ k, AEStronglyMeasurable (χ k) (volume.restrict D))
+    (hrange : ∀ k x, 0 ≤ χ k x ∧ χ k x ≤ 1)
     (hplateau : ∀ k x, x ∈ D → r k < Metric.infDist x Dᶜ → χ k x = 1)
     {f : PParabolic.Space n → ℝ} (hf : MemLp f p.q (volume.restrict D)) :
     Tendsto (fun k => eLpNorm (fun x => χ k x*f x-f x) p.q (volume.restrict D))
@@ -107,7 +111,7 @@ private theorem tendsto_cutoff_remainder {n : ℕ} (p : PParabolic.Exponent) {D 
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (tendsto_eLpNorm_indicator_thin_strip p hD hcomp hf r hr) (fun _ => zero_le)
   intro k
-  apply eLpNorm_mono_ae
+  apply eLpNorm_mono_ae (((hχ k).mul hf.aestronglyMeasurable).sub hf.aestronglyMeasurable)
   filter_upwards [ae_restrict_mem hD.measurableSet] with x hx
   by_cases hstrip : x ∈ {x | Metric.infDist x Dᶜ ≤ r k}
   · rw [indicator_of_mem hstrip]
@@ -117,7 +121,7 @@ private theorem tendsto_cutoff_remainder {n : ℕ} (p : PParabolic.Exponent) {D 
       ‖χ k x*f x-f x‖ = |χ k x-1| *‖f x‖ := by
         rw [show χ k x*f x-f x = (χ k x-1)*f x by ring, norm_mul, Real.norm_eq_abs]
       _ ≤ ‖f x‖ := by simpa only [one_mul] using mul_le_mul_of_nonneg_right hχ (norm_nonneg (f x))
-  · rw [indicator_of_notMem hstrip, hplateau k x hx (lt_of_not_ge hstrip), one_mul, sub_self]
+  · rw [indicator_of_notMem hstrip, Pi.sub_apply, Pi.mul_apply, hplateau k x hx (lt_of_not_ge hstrip), one_mul, sub_self]
 
 private theorem raw_errors_of_class_tendsto {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}
     (hD : IsOpen D) (z : PParabolic.Sobolev p hD) (φ : ℕ → PParabolic.Space n → ℝ)
@@ -169,11 +173,15 @@ private theorem mem_zeroTrace_of_cutoff_cross_tendsto {n : ℕ} (p : PParabolic.
   have hmulconv {f : ℕ → PParabolic.Space n → ℝ}
       (hf : Tendsto (fun k => eLpNorm (f k) p.q (volume.restrict D)) atTop (𝓝 0)) :
       Tendsto (fun k => eLpNorm (fun x => χ k x*f k x) p.q (volume.restrict D)) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hf (fun _ => zero_le)
-    intro k
-    apply eLpNorm_mono
+    have hsmall : ∀ᶠ k in atTop, eLpNorm (f k) p.q (volume.restrict D) < 1 :=
+      hf.eventually_lt_const (by norm_num)
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hf
+      (Eventually.of_forall fun _ => zero_le)
+    filter_upwards [hsmall] with k hk
+    apply eLpNorm_mono ((hχ k).continuous.aestronglyMeasurable.mul
+      (aestronglyMeasurable_of_eLpNorm_lt_top (hk.trans ENNReal.one_lt_top)))
     intro x
-    rw [norm_mul]
+    rw [Pi.mul_apply, norm_mul]
     simpa only [one_mul] using mul_le_mul_of_nonneg_right (hbounded k x) (norm_nonneg (f k x))
   have hψv : Tendsto (fun k => eLpNorm (fun x => ψ k x-z.val.fst x) p.q (volume.restrict D))
       atTop (𝓝 0) := by
@@ -185,7 +193,7 @@ private theorem mem_zeroTrace_of_cutoff_cross_tendsto {n : ℕ} (p : PParabolic.
     have hh := tendsto_eLpNorm_add_zero p
       (fun k x => χ k x*(φ k x-z.val.fst x)) (fun k x => χ k x*z.val.fst x-z.val.fst x)
       (fun k => (hA k).aestronglyMeasurable) (fun k => (hB k).aestronglyMeasurable)
-      (hmulconv hv) (tendsto_cutoff_remainder p hD hcomp r hr χ hrange hplateau (Lp.memLp z.val.fst))
+      (hmulconv hv) (tendsto_cutoff_remainder p hD hcomp r hr χ (fun k => (hχ k).continuous.aestronglyMeasurable) hrange hplateau (Lp.memLp z.val.fst))
     apply hh.congr
     intro k
     apply eLpNorm_congr_ae
@@ -211,12 +219,12 @@ private theorem mem_zeroTrace_of_cutoff_cross_tendsto {n : ℕ} (p : PParabolic.
     have htC : Tendsto (fun k => eLpNorm (C k) p.q (volume.restrict D)) atTop (𝓝 0) := by
       apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hcross (fun _ => zero_le)
       intro k
-      apply eLpNorm_mono
+      apply eLpNorm_mono (hC k).aestronglyMeasurable
       intro x
       exact PiLp.norm_apply_le (φ k x • PParabolic.FunctionSpaces.smoothSpatialGradient (χ k) x) i
     have htAB := tendsto_eLpNorm_add_zero p A B (fun k => (hA k).aestronglyMeasurable)
       (fun k => (hB k).aestronglyMeasurable) (hmulconv (hg i))
-      (tendsto_cutoff_remainder p hD hcomp r hr χ hrange hplateau ((Lp.memLp z.val.snd).eval_piLp i))
+      (tendsto_cutoff_remainder p hD hcomp r hr χ (fun k => (hχ k).continuous.aestronglyMeasurable) hrange hplateau ((Lp.memLp z.val.snd).eval_piLp i))
     have hh := tendsto_eLpNorm_add_zero p (fun k x => A k x+B k x) C
       (fun k => ((hA k).add (hB k)).aestronglyMeasurable) (fun k => (hC k).aestronglyMeasurable) htAB htC
     apply hh.congr
@@ -320,7 +328,7 @@ private theorem integral_indicator_norm_rpow {n : ℕ} {X : Type*}
     (hf : MemLp f p.q (volume.restrict D)) :
     lpNorm (S.indicator f) p.q (volume.restrict D) ^ p.val =
       ∫ x in {x | x ∈ D ∧ x ∈ S}, ‖f x‖ ^ p.val := by
-  rw [lpNorm_pow_eq_moment p (hf.indicator hS).aestronglyMeasurable]
+  rw [lpNorm_pow_eq_moment p (hf.indicator hS.nullMeasurableSet).aestronglyMeasurable]
   have heq : (fun x => ‖S.indicator f x‖ ^ p.val) =
       S.indicator (fun x => ‖f x‖ ^ p.val) := by
     funext x
@@ -342,7 +350,7 @@ private theorem cutoff_cross_lpNorm_bound {n : ℕ} (p : PParabolic.Exponent)
   have hS : MeasurableSet S :=
     (isClosed_le (Metric.continuous_infDist_pt _) continuous_const).measurableSet
   have hf : MemLp (S.indicator φ) p.q (volume.restrict D) :=
-    (((hφ.continuous.memLp_of_hasCompactSupport hcφ).restrict D).indicator hS)
+    (((hφ.continuous.memLp_of_hasCompactSupport hcφ).restrict D).indicator hS.nullMeasurableSet)
   have hbound : ∀ᵐ x ∂volume.restrict D,
       ‖φ x • χgrad x‖ ≤ ‖(C/ε) • S.indicator φ x‖ := by
     filter_upwards [ae_restrict_mem hD.measurableSet] with x hx
@@ -352,15 +360,15 @@ private theorem cutoff_cross_lpNorm_bound {n : ℕ} (p : PParabolic.Exponent)
     · rw [indicator_of_notMem hs, smul_zero, norm_zero, hzero x hx (lt_of_not_ge hs), smul_zero, norm_zero]
   have hg : MemLp (fun x => (C/ε) • S.indicator φ x) p.q (volume.restrict D) := hf.const_smul (C/ε)
   by_cases hmeas : AEStronglyMeasurable (fun x => φ x • χgrad x) (volume.restrict D)
-  · rw [← toReal_eLpNorm (p := p.q) hmeas, ← toReal_eLpNorm (p := p.q) hf.aestronglyMeasurable]
+  · rw [← toReal_eLpNorm (p := p.q), ← toReal_eLpNorm (p := p.q)]
     calc
       _ ≤ (eLpNorm (fun x => (C/ε) • S.indicator φ x) p.q (volume.restrict D)).toReal :=
-        ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_ae hbound)
+        ENNReal.toReal_mono hg.eLpNorm_ne_top (eLpNorm_mono_ae hmeas hbound)
       _ = _ := by
-        rw [toReal_eLpNorm (p := p.q) hg.aestronglyMeasurable]
+        rw [toReal_eLpNorm (p := p.q)]
         change lpNorm ((C/ε) • S.indicator φ) p.q (volume.restrict D) = _
         rw [lpNorm_const_smul, coe_nnnorm, Real.norm_of_nonneg (div_nonneg hC hε.le),
-          toReal_eLpNorm (p := p.q) hf.aestronglyMeasurable]
+          toReal_eLpNorm (p := p.q)]
   · rw [lpNorm_of_not_aestronglyMeasurable hmeas]
     exact mul_nonneg (div_nonneg hC hε.le) lpNorm_nonneg
 
@@ -375,8 +383,7 @@ private theorem lpNorm_raw_errors_le_class_error {n : ℕ} (p : PParabolic.Expon
   let a := PParabolic.FunctionSpaces.Internal.BoundaryTrace.globalSmoothClass p hD φ hφ hcφ
   have hv : lpNorm (fun x => φ x-z.val.fst x) p.q (volume.restrict D) = ‖(a-z).val.fst‖ := by
     change lpNorm (φ-(z.val.fst : PParabolic.Space n → ℝ)) p.q (volume.restrict D) = _
-    rw [← toReal_eLpNorm (p := p.q) (((hφ.continuous.memLp_of_hasCompactSupport hcφ).restrict D).sub
-      (Lp.memLp z.val.fst)).aestronglyMeasurable, Lp.norm_def]
+    rw [← toReal_eLpNorm (p := p.q), Lp.norm_def]
     apply congrArg ENNReal.toReal
     apply eLpNorm_congr_ae
     exact ((PParabolic.FunctionSpaces.Internal.BoundaryTrace.globalSmoothClass_ae p hD φ hφ hcφ).1.sub EventuallyEq.rfl).symm.trans
@@ -384,8 +391,7 @@ private theorem lpNorm_raw_errors_le_class_error {n : ℕ} (p : PParabolic.Expon
   have hg : lpNorm (fun x => PParabolic.FunctionSpaces.smoothSpatialGradient φ x-z.val.snd x) p.q (volume.restrict D) =
       ‖(a-z).val.snd‖ := by
     change lpNorm (PParabolic.FunctionSpaces.smoothSpatialGradient φ-(z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n)) p.q (volume.restrict D) = _
-    rw [← toReal_eLpNorm (p := p.q) ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hφ hcφ).sub
-      (Lp.memLp z.val.snd)).aestronglyMeasurable, Lp.norm_def]
+    rw [← toReal_eLpNorm (p := p.q), Lp.norm_def]
     apply congrArg ENNReal.toReal
     apply eLpNorm_congr_ae
     exact ((PParabolic.FunctionSpaces.Internal.BoundaryTrace.globalSmoothClass_ae p hD φ hφ hcφ).2.sub EventuallyEq.rfl).symm.trans
@@ -399,12 +405,12 @@ private theorem lpNorm_indicator_le_tail_add_error {α X : Type*} [MeasurableSpa
     lpNorm (S.indicator f) p.q μ ≤ lpNorm (S.indicator g) p.q μ+lpNorm (f-g) p.q μ := by
   have hfg := hf.sub hg
   have hmono : lpNorm (S.indicator (f-g)) p.q μ ≤ lpNorm (f-g) p.q μ := by
-    rw [← toReal_eLpNorm (p := p.q) (hfg.indicator hS).aestronglyMeasurable,
-      ← toReal_eLpNorm (p := p.q) hfg.aestronglyMeasurable]
-    exact ENNReal.toReal_mono hfg.eLpNorm_ne_top (eLpNorm_indicator_le (f-g))
+    rw [← toReal_eLpNorm (p := p.q),
+      ← toReal_eLpNorm (p := p.q)]
+    exact ENNReal.toReal_mono hfg.eLpNorm_ne_top (eLpNorm_indicator_le (f-g) hS.nullMeasurableSet)
   calc
     _ ≤ lpNorm (S.indicator g) p.q μ+lpNorm (S.indicator f-S.indicator g) p.q μ :=
-      lpNorm_le_lpNorm_add_lpNorm_sub' (hg.indicator hS) (Fact.out : 1 ≤ p.q)
+      lpNorm_le_lpNorm_add_lpNorm_sub' (hg.indicator hS.nullMeasurableSet) (Fact.out : 1 ≤ p.q)
     _ = lpNorm (S.indicator g) p.q μ+lpNorm (S.indicator (f-g)) p.q μ := by
       rw [show S.indicator (f-g) = S.indicator f-S.indicator g from indicator_sub S f g]
     _ ≤ lpNorm (S.indicator g) p.q μ+lpNorm (f-g) p.q μ := add_le_add_right hmono _
@@ -437,16 +443,16 @@ private theorem layer_lpNorm_of_moment {n : ℕ} (p : PParabolic.Exponent) {D : 
       (volume.restrict {x | x ∈ D ∧ Metric.infDist x Dᶜ ≤ C*δ}) := by
     simpa only [p.q_toReal, Real.norm_eq_abs] using
       (hv.integrable_norm_rpow hq0 hqtop).mono_measure (Measure.restrict_mono
-        (fun x hx => hx.1) le_rfl)
+        (show {x | x ∈ D ∧ Metric.infDist x Dᶜ ≤ C*δ} ⊆ D from fun x hx => hx.1) le_rfl)
   have hgg : Integrable (fun x => ‖PParabolic.FunctionSpaces.smoothSpatialGradient φ x‖ ^ p.val)
       (volume.restrict {x | x ∈ D ∧ Metric.infDist x Dᶜ ≤ C*δ}) := by
     simpa only [p.q_toReal] using
       (hg.integrable_norm_rpow hq0 hqtop).mono_measure (Measure.restrict_mono
-        (fun x hx => hx.1) le_rfl)
+        (show {x | x ∈ D ∧ Metric.infDist x Dᶜ ≤ C*δ} ⊆ D from fun x hx => hx.1) le_rfl)
   have hb : ‖t‖ ^ p.val = ∫ ξ : PParabolic.HilbertVec n, |φ ξ.toVec| ^ p.val ∂PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D := by
     calc
       _ = lpNorm (t : PParabolic.HilbertVec n → ℝ) p.q (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) ^ p.val := by
-        rw [← toReal_eLpNorm (p := p.q) (Lp.memLp t).aestronglyMeasurable, Lp.norm_def]
+        rw [← toReal_eLpNorm (p := p.q), Lp.norm_def]
       _ = ∫ ξ : PParabolic.HilbertVec n, ‖t ξ‖ ^ p.val ∂PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D :=
         lpNorm_pow_eq_moment p (Lp.memLp t).aestronglyMeasurable
       _ = _ := integral_congr_ae (ht.fun_comp (fun x : ℝ => |x| ^ p.val))
@@ -468,7 +474,7 @@ private theorem tendsto_lpNorm_indicator_thin_strip {n : ℕ} {X : Type*}
     (tendsto_eLpNorm_indicator_thin_strip p hD hcomp hf r hr)
   have hS (k : ℕ) : MeasurableSet {x : PParabolic.Space n | Metric.infDist x Dᶜ ≤ r k} :=
     (isClosed_le (Metric.continuous_infDist_pt _) continuous_const).measurableSet
-  simpa only [Function.comp_def, toReal_eLpNorm (p := p.q) (hf.indicator (hS _)).aestronglyMeasurable,
+  simpa only [Function.comp_def, toReal_eLpNorm (p := p.q),
     ENNReal.toReal_zero] using hh
 
 /-- Assuming the layer moment bounds `hmoment`, cutoff gradient bounds `hgrad`,

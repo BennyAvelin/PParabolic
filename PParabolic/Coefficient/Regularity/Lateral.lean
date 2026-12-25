@@ -753,9 +753,10 @@ private theorem lateral_exterior_step {n : ℕ} (p : Exponent) {ν Λ β R₀ S 
       have hyQ : Φ (y,t) ∈ Q := by rwa [← hpreQ] at hyQ'
       rw [hv, hzero _ (hQU ⟨subset_closure hyQ.1, Ioo_subset_Icc_self hyQ.2⟩) hy.2, sub_zero, inv_mul_cancel₀ hμ.ne']
       norm_num
+    have hBsub : {y | y ∈ B ∧ 1/2 < v (y,t)} ⊆ B := fun _ hz => hz.1
     exact hdensity.trans (ENNReal.toReal_mono
       ((Metric.isBounded_ball (x := (0 : Space n)) (r := 4)).subset
-        (fun _ hz => hz.1)).measure_lt_top.ne (measure_mono hsub))
+        hBsub).measure_lt_top.ne (measure_mono hsub))
   have hroom' : closure (Metric.ball (0 : Space n) 16) ×ˢ Icc 0 S ⊆ U' := by
     intro z hz
     apply hQU
@@ -970,6 +971,8 @@ private theorem cylinder_measure_eq_restrict {n : ℕ} (D : Set (Space n)) (a b 
     cylinderMeasure D a b = volume.restrict (spaceTimeCylinder D a b) :=
   Measure.prod_restrict _ _
 
+-- Elaborate the generated SizeOf instance separately from the structure.
+set_option genSizeOf false in
 /-- Raw values, their coherent gradient, and the mixed energy trajectory on a physical slab. -/
 private structure LateralEnergySlab {n : ℕ} (p : Exponent) {D : Set (Space n)} (hD : IsOpen D) (b c : ℝ) where
   value : Space n × ℝ → ℝ
@@ -987,6 +990,8 @@ private structure LateralEnergySlab {n : ℕ} (p : Exponent) {D : Set (Space n)}
   gradient_eq : ∀ᵐ t ∂timeMeasure b c,
     (fun x => gradient (x,t.val)) =ᵐ[spatialMeasure D]
       ((profile t).val.fst.val.snd : Space n → HilbertVec n)
+
+deriving instance SizeOf for LateralEnergySlab
 
 /-- A countable compact exhaustion makes the local slice identities simultaneous
 before taking an arbitrary spatial test. -/
@@ -1245,15 +1250,17 @@ private theorem dirichlet_full_energy {n : ℕ} (p : Exponent)
   have hG₀ : AEStronglyMeasurable G (cylinderMeasure D a c) :=
     (cylinder_measure_eq_restrict D a c).symm ▸ hu.2.1
   have hvLp : MemLp (u - F) p.q (cylinderMeasure D a c) := by
-    have hm := hu₀.sub hFmem.1
+    have hm := hu₀.sub hFmem.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lv (z t)) (hzrep.mono fun _ ht => ht.1)
-    exact ⟨hm, heq ▸ (Lv.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lv.comp_memLp' hz).eLpNorm_lt_top)
   have hgvLp : MemLp (G - testSpatialGradient F) p.q (cylinderMeasure D a c) := by
-    have hm := hG₀.sub hFG.1
+    have hm := hG₀.sub hFG.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lg (z t)) (hzrep.mono fun _ ht => ht.2)
-    exact ⟨hm, heq ▸ (Lg.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lg.comp_memLp' hz).eLpNorm_lt_top)
   exact full_energy_of_local_and_memLp hD hac hu
     (by simpa only [sub_add_cancel] using hvLp.add hFmem)
     (by simpa only [sub_add_cancel] using hgvLp.add hFG)

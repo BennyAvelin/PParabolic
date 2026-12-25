@@ -31,18 +31,18 @@ private theorem rn76_memLp_limit_of_bounded_ae
       Tendsto (fun k => fseq k z) atTop (𝓝 (f z))) :
     MemLp f p.q (volume.restrict Q) := by
   obtain ⟨B, _hB, hBseq⟩ := hbound
-  constructor
-  · exact aestronglyMeasurable_of_tendsto_ae atTop
-      (fun k => (hseq k).1) hlim
-  · have hlimnorm := MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
-      (p := p.q) (fun k => (hseq k).1) f hlim
-    have hlimbound : liminf (fun k => eLpNorm (fseq k) p.q
-        (volume.restrict Q)) atTop ≤ ENNReal.ofReal B := by
-      calc
-        _ ≤ liminf (fun _ : ℕ => ENNReal.ofReal B) atTop :=
-          liminf_le_liminf (Eventually.of_forall hBseq)
-        _ = ENNReal.ofReal B := liminf_const _
-    exact lt_of_le_of_lt (hlimnorm.trans hlimbound) ENNReal.ofReal_lt_top
+  have hm := aestronglyMeasurable_of_tendsto_ae atTop
+    (fun k => (hseq k).aestronglyMeasurable) hlim
+  apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+  have hlimnorm := MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
+    (p := p.q) (fun k => (hseq k).aestronglyMeasurable) f hm hlim
+  have hlimbound : liminf (fun k => eLpNorm (fseq k) p.q
+      (volume.restrict Q)) atTop ≤ ENNReal.ofReal B := by
+    calc
+      _ ≤ liminf (fun _ : ℕ => ENNReal.ofReal B) atTop :=
+        liminf_le_liminf (Eventually.of_forall hBseq)
+      _ = ENNReal.ofReal B := liminf_const _
+  exact lt_of_le_of_lt (hlimnorm.trans hlimbound) ENNReal.ofReal_lt_top
 
 /-- The first successive flux-error limit in the source, for every fixed index.
 The two sequence limits and their uniform `L^p` bounds are the source data;

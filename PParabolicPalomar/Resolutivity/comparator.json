@@ -1,0 +1,10 @@
+{
+  "challenge_module": "PParabolicPalomar.Resolutivity.Challenge",
+  "solution_module": "PParabolicPalomar.Resolutivity.Solution",
+  "theorem_names": [
+    "PParabolicPalomar.Resolutivity.isResolutive",
+    "PParabolicPalomar.Resolutivity.isResolutive_of_local"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

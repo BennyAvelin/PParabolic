@@ -72,7 +72,7 @@ private theorem zeroTrace_triple_mem_cappedSpatialSmoothTriples_closure {n : ℕ
       (fun x => PParabolic.FunctionSpaces.smoothSpatialGradient (a k) x-PParabolic.HilbertVec.ofVec (u.grad x)) p.q
       (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun k => ((hgm k).sub hgv).1)
+      (fun k => ((hgm k).sub hgv).aestronglyMeasurable)
     exact hg
   have hlg : Tendsto (fun k => (A k).1.2) atTop (𝓝 z.1.2) := by
     apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun k => (A k).1.2) z.1.2).mpr
@@ -115,7 +115,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_capped_spatial_smooth_triple_
   let : Fact ((1 : ℝ≥0∞) ≠ ∞) := ⟨ENNReal.one_ne_top⟩
   apply PParabolic.Equation.Internal.exists_simple_simultaneous_Lp_L1_approximation_in_closure μ p
     (PParabolic.Equation.Internal.cappedSpatialSmoothTriples p D M nonneg)
-    (Wiener.zero_mem_cappedSpatialSmoothTriples p D M hM nonneg) Z (hZp.1.prodMk hZ1.1) hZp hZ1
+    (Wiener.zero_mem_cappedSpatialSmoothTriples p D M hM nonneg) Z (hZp.aestronglyMeasurable.prodMk hZ1.aestronglyMeasurable) hZp hZ1
   have hp : ∀ᵐ t ∂μ, nonneg = true → ∀ᵐ x ∂volume.restrict D, 0 ≤ (Z t).1.1 x := by
     by_cases hn : nonneg = true
     · filter_upwards [hZ0 hn] with t ht

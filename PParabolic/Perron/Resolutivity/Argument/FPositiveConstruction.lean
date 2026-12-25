@@ -41,7 +41,7 @@ private theorem ae_norm_le_eLpNorm_top {α : Type*} [MeasurableSpace α]
   have htop : eLpNorm f ∞ μ ≠ ∞ := hf.eLpNorm_ne_top
   have heq : eLpNormEssSup f μ = ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
     calc
-      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top).symm
+      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top hf.aestronglyMeasurable).symm
       _ = ENNReal.ofReal (eLpNorm f ∞ μ).toReal := (ENNReal.ofReal_toReal htop).symm
   filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with x hx
   have hx' : ENNReal.ofReal ‖f x‖ ≤ ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
@@ -81,16 +81,13 @@ private theorem initial_residual_forces {n : ℕ} {p : PParabolic.Exponent}
     ae_norm_le_eLpNorm_top D.residual hSmem
   have hconstMem : MemLp (fun _ : PParabolic.Space n × ℝ => -h) ∞ μ := memLp_const (-h)
   let qfun : PParabolic.Space n × ℝ → ℝ := fun z => -D.residual z - h
-  have hq' : MemLp (fun z => -D.residual z + -h) ∞ μ := by
-    convert hSmem.neg.add hconstMem using 1
-    funext z
-    simp
+  have hq' : MemLp (fun z => -D.residual z + -h) ∞ μ :=
+    hSmem.neg.add hconstMem
   have hqmem : MemLp qfun ∞ μ := by
     have heq : (fun z => -D.residual z + -h) =ᵐ[μ] qfun := by
       filter_upwards with z
       simp [qfun, sub_eq_add_neg]
-    exact ⟨hq'.1.congr heq,
-      by simpa only [eLpNorm_congr_ae heq] using hq'.2⟩
+    exact hq'.ae_eq heq
   let qLp : Lp ℝ ∞ μ := hqmem.toLp qfun
   have hqae : (qLp : PParabolic.Space n × ℝ → ℝ) =ᵐ[μ] qfun := hqmem.coeFn_toLp
   let cLp : Lp ℝ ∞ μ := hconstMem.toLp (fun _ : PParabolic.Space n × ℝ => -h)
@@ -393,7 +390,7 @@ private theorem integrable_sourceEquationIntegrand {n : ℕ} {p : PParabolic.Exp
   have hqbound := ae_norm_le_eLpNorm_top q.val hqLp
   have hphiInt : Integrable φ μ := memLp_one_iff_integrable.mp hphiLp
   have hqphiPair := (innerSL ℝ).integrable_of_bilin_of_bdd_left
-    (eLpNorm q.val ∞ μ).toReal hqLp.1 hqbound hphiInt
+    (eLpNorm q.val ∞ μ).toReal hqLp.aestronglyMeasurable hqbound hphiInt
   have hqphiInt : Integrable (fun z => q.val z * φ z) μ := by
     convert hqphiPair using 1
     ext z
@@ -1531,7 +1528,7 @@ theorem _root_.PParabolic.Perron.Internal.Resolutivity.Argument.positive_correct
     filter_upwards [hgrad, hneg] with z hz hnegz
     intro hzΘ
     have hsource : PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductGradient u z = 0 := by
-      simpa only [PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductGradient] using hz hzΘ
+      exact hz hzΘ
     calc
       PParabolic.Perron.Internal.Resolutivity.Argument.positiveGradient W c.minusH c.ψ D.gradient j z =
           -PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductGradient u z := hnegz
@@ -1544,7 +1541,7 @@ theorem _root_.PParabolic.Perron.Internal.Resolutivity.Argument.positive_correct
       exact hz hzΘ
     have hgrad := Wiener.Resolutivity.Argument.sourceGradient_zero_off_of_sections d Θ hΘ H.maps H.value
       hHsections hval
-    simpa only [PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient] using hgrad
+    exact hgrad
 
 private theorem positive_background_sequence_ae {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) (Θ : Set (PParabolic.Space n × ℝ))
@@ -1775,7 +1772,7 @@ private theorem bounded_monotone_value_limit {α : Type*} [MeasurableSpace α]
     filter_upwards [hb, hconv] with z hzb hzc
     exact isClosed_Icc.mem_of_tendsto hzc (Eventually.of_forall hzb)
   have hfm : AEStronglyMeasurable f μ :=
-    aestronglyMeasurable_of_tendsto_ae atTop (fun j => (Lp.memLp (u j)).1) hconv
+    aestronglyMeasurable_of_tendsto_ae atTop (fun j => (Lp.memLp (u j)).aestronglyMeasurable) hconv
   have hunorm (j : ℕ) : ∀ᵐ z ∂μ, ‖u j z‖ ≤ M := by
     filter_upwards [hb] with z hzb
     rw [Real.norm_eq_abs, abs_of_nonneg (hzb j).1]
@@ -1786,13 +1783,13 @@ private theorem bounded_monotone_value_limit {α : Type*} [MeasurableSpace α]
     exact hzb.2
   have hmem (r : ℝ≥0∞) : MemLp f r μ ∧ ∀ j, MemLp (u j) r μ := by
     exact ⟨MemLp.of_bound hfm M hfnorm,
-      fun j => MemLp.of_bound (Lp.memLp (u j)).1 M (hunorm j)⟩
+      fun j => MemLp.of_bound (Lp.memLp (u j)).aestronglyMeasurable M (hunorm j)⟩
   refine ⟨f, ?_, fun r _ _ => hmem r, ?_⟩
   · filter_upwards [hfb, hconv] with z hz hc
     exact ⟨hz, hc⟩
   · intro r hr hrTop
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (ne_of_gt (zero_lt_one.trans_le hr)) hrTop (fun j => (Lp.memLp (u j)).1)
+      (ne_of_gt (zero_lt_one.trans_le hr)) hrTop (fun j => (Lp.memLp (u j)).aestronglyMeasurable)
       (hmem r).1 (memLp_const M)
     · intro j
       filter_upwards [hunorm j] with z hz

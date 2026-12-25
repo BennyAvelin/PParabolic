@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import PParabolic.Equation.Weak.RawOpen
 public import PParabolic.Analysis.Geometry.EuclideanBall
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv

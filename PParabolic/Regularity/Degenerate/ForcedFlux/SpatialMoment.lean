@@ -33,9 +33,16 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_spatial_mo
   have hn0 : 0 < (n:ℝ) := by exact_mod_cast (lt_of_lt_of_le (by decide : 0 < 2) hn)
   let a := 1+1/(n:ℝ)
   have ha : 0 ≤ a := by dsimp only [a]; positivity
+  have hu : AEStronglyMeasurable (fun x => u x) (volume.restrict D) :=
+    u.toW1pFunction.memLp.aestronglyMeasurable
+  have hgrad : AEStronglyMeasurable
+      (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) (volume.restrict D) :=
+    (MemLp.of_eval_piLp (fun i => u.gradMemLp i) :
+      MemLp (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q (volume.restrict D)).aestronglyMeasurable
   have hpow : (eLpNorm (fun x => (u x)^a) p.q (volume.restrict D))^p.val =
       ∫⁻ x, ‖u x‖ₑ^(p.val+p.val/(n:ℝ)) ∂volume.restrict D := by
-    rw [PParabolic.Regularity.Internal.Necessity.eLpNorm_rpow_source_exponent]
+    rw [PParabolic.Regularity.Internal.Necessity.eLpNorm_rpow_source_exponent
+      _ _ _ (hu.aemeasurable.pow_const a).aestronglyMeasurable]
     apply lintegral_congr_ae
     filter_upwards [hrange] with x hx
     rw [Real.enorm_eq_ofReal (Real.rpow_nonneg hx.1 a),← ENNReal.ofReal_rpow_of_nonneg hx.1 ha,
@@ -46,7 +53,8 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_spatial_mo
   have Hr := ENNReal.rpow_le_rpow (H D ho hb K u hrange) p.pos.le
   rw [hpow,ENNReal.mul_rpow_of_nonneg _ _ p.pos.le,ENNReal.mul_rpow_of_nonneg _ _ p.pos.le,← ENNReal.rpow_mul,
     show (1/(n:ℝ))*p.val=p.val/(n:ℝ) by ring,
-    eLpNorm_one_eq_lintegral_enorm,PParabolic.Regularity.Internal.Necessity.eLpNorm_rpow_source_exponent] at Hr
+    eLpNorm_one_eq_lintegral_eNorm hu,
+    PParabolic.Regularity.Internal.Necessity.eLpNorm_rpow_source_exponent _ _ _ hgrad] at Hr
   have hcoeff : (C:ℝ≥0∞)^p.val ≤ ((C^p.val+1:ℝ≥0):ℝ≥0∞) := by
     rw [← ENNReal.coe_rpow_of_nonneg C p.pos.le]
     exact_mod_cast (le_add_of_nonneg_right (zero_le_one : (0:ℝ≥0)≤1) : C^p.val ≤ C^p.val+1)

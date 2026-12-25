@@ -63,8 +63,8 @@ theorem _root_.PParabolic.Equation.Internal.exists_ball_smooth_mixed_locally_uni
   let F := U.indicator f
   let G := U.indicator g
   let H := U.indicator h
-  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).mpr hf
-  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).mpr hg
+  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hf
+  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hg
   have hH : MemLp H 1 volume := memLp_one_iff_integrable.mpr
     ((integrable_indicator_iff hU.measurableSet).mpr hh)
   obtain ⟨a,c,hba,hac,hcT,hfs⟩ := htsupport
@@ -165,7 +165,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_ball_smooth_mixed_locally_uni
     intro k
     have hm : AEStronglyMeasurable (fun y => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) fc (e z0+scale k • (y-e z0))) volume := ((PParabolic.Analysis.Internal.SpatialLpMollification.contDiff_smooth p hfcm (r k)).continuous.comp
       (show Continuous (fun y : PParabolic.Space (n+1) => e z0+scale k • (y-e z0)) by fun_prop)).aestronglyMeasurable
-    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) (hm.sub hfcm.1)
+    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) (hm.sub hfcm.aestronglyMeasurable)
     change eLpNorm (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) fc (e z0+scale k • (e z-e z0))-fc (e z)) p.q volume =
       eLpNorm (fun y => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) fc (e z0+scale k • (y-e z0))-fc y) p.q volume at he
     simpa only [v,PParabolic.Equation.Internal.LocalEnergy.Weak.Density.jointSmooth,hcoord,fc,e,PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm_apply_apply,Pi.sub_apply] using he.symm
@@ -175,7 +175,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_ball_smooth_mixed_locally_uni
     intro k
     have hm : AEStronglyMeasurable (fun y => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) (gc i) (e z0+scale k • (y-e z0))) volume := ((PParabolic.Analysis.Internal.SpatialLpMollification.contDiff_smooth p (hgcm i) (r k)).continuous.comp
       (show Continuous (fun y : PParabolic.Space (n+1) => e z0+scale k • (y-e z0)) by fun_prop)).aestronglyMeasurable.const_mul (scale k)
-    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) (hm.sub (hgcm i).1)
+    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) (hm.sub (hgcm i).aestronglyMeasurable)
     change eLpNorm (fun z => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) (gc i) (e z0+scale k • (e z-e z0))-gc i (e z)) p.q volume =
       eLpNorm (fun y => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) (gc i) (e z0+scale k • (y-e z0))-gc i y) p.q volume at he
     simp_rw [hgrad]
@@ -186,7 +186,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_ball_smooth_mixed_locally_uni
     intro k
     have hm : AEStronglyMeasurable (fun y => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) hc (e z0+scale k • (y-e z0))) volume := ((PParabolic.FunctionSpaces.Internal.contDiff_smooth_of_integrable (memLp_one_iff_integrable.mp hhcm) (r k)).continuous.comp
       (show Continuous (fun y : PParabolic.Space (n+1) => e z0+scale k • (y-e z0)) by fun_prop)).aestronglyMeasurable.const_mul (scale k)
-    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := 1) (hm.sub hhcm.1)
+    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := 1) (hm.sub hhcm.aestronglyMeasurable)
     change eLpNorm (fun z => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) hc (e z0+scale k • (e z-e z0))-hc (e z)) 1 volume =
       eLpNorm (fun y => scale k*PParabolic.Analysis.Internal.SpatialLpMollification.smooth (r k) hc (e z0+scale k • (y-e z0))-hc y) 1 volume at he
     simp_rw [htm]

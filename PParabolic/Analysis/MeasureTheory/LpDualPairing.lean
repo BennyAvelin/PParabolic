@@ -81,7 +81,7 @@ theorem abs_integral_weighted_inner_le_tail
   have hprod : Integrable (fun t => ‖J (f t)‖ * ‖J (g t)‖) μ :=
     hJf2.norm.integrable_mul hJg2.norm
   have hpair : Integrable (fun t => inner ℝ (J (f t)) (J (g t))) μ :=
-    hprod.mono' (hJf2.1.inner hJg2.1)
+    hprod.mono' (hJf2.aestronglyMeasurable.inner hJg2.aestronglyMeasurable)
       (ae_of_all μ fun t => norm_inner_le_norm _ _)
   have hwBoundAe : ∀ᵐ t ∂μ, ‖w t‖ ≤ T⁻¹ := by
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht

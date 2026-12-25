@@ -167,9 +167,9 @@ private theorem dr2_mixed_integral_limit (a b : ℝ) (p : PParabolic.Exponent)
   have hDmeas : MeasurableSet D :=
     (isOpen_Ioo.preimage (continuous_apply 0)).measurableSet
   have hF2 : MemLp F 2 volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 hL2
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
   have hG : MemLp G p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp 0)
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hpTwo : pTwo.q = 2 := by simp [pTwo, PParabolic.Exponent.q]
   have hFtwo : MemLp F pTwo.q volume := by simpa only [hpTwo] using hF2
@@ -199,9 +199,9 @@ private theorem dr2_mixed_integral_limit (a b : ℝ) (p : PParabolic.Exponent)
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hM.2.2.2
       (fun _ => zero_le)
     intro δ
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae ((hQδ δ).sub hQ).aestronglyMeasurable
     filter_upwards [] with x
-    simpa only [Real.norm_eq_abs] using
+    simpa only [Pi.sub_apply, Real.norm_eq_abs] using
       (abs_abs_sub_abs_le_abs_sub (PParabolic.Analysis.Internal.SpatialLpMollification.smooth δ G x) (G x))
   have hQconv : Tendsto (fun δ : PParabolic.Analysis.Internal.SpatialLpMollification.Radius =>
       (hQδ δ).toLp (fun x => |PParabolic.Analysis.Internal.SpatialLpMollification.smooth δ G x|)) μf
@@ -289,11 +289,11 @@ private theorem dr2_mixed_integral_limit (a b : ℝ) (p : PParabolic.Exponent)
         (2 / p.conjugate) * |PParabolic.Analysis.Internal.SpatialLpMollification.smooth δ G x|) volume := by
     have hm : MemLp (fun x => |PParabolic.Analysis.Internal.SpatialLpMollification.smooth δ F x| ^
         (2 / p.conjugate) * |PParabolic.Analysis.Internal.SpatialLpMollification.smooth δ G x|) 1 volume :=
-      (hQδ δ).mul (hPδ δ)
+      (hPδ δ).mul (hQδ δ)
     exact memLp_one_iff_integrable.mp hm
   have hprodInt0 : Integrable (fun x => |F x| ^ (2 / p.conjugate) * |G x|) volume := by
     have hm : MemLp (fun x => |F x| ^ (2 / p.conjugate) * |G x|) 1 volume :=
-      hQ.mul hP
+      hP.mul hQ
     exact memLp_one_iff_integrable.mp hm
   have hpconj : 0 < p.conjugate := by
     rw [PParabolic.Exponent.conjugate]
@@ -380,7 +380,7 @@ private theorem dr2_high_dimensional_claim (n : ℕ) (hn : 2 ≤ n) (p : PParabo
     have hEq : (∫⁻ z, ‖g z‖ₑ ^ p.val ∂(μx.prod μt)) = ⊤ :=
       top_unique (le_of_not_gt hnot)
     have hnorm := hg.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hpq0 hpqTop] at hnorm
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hpq0 hpqTop hg.aestronglyMeasurable] at hnorm
     simp only [PParabolic.Exponent.q_toReal] at hnorm
     rw [hEq] at hnorm
     have htop : (⊤ : ℝ≥0∞) ^ (1 / p.val) = ⊤ :=
@@ -444,9 +444,9 @@ private theorem dr2_zero_extension_integral_chain (a b : ℝ) (p : PParabolic.Ex
   have hDmeas : MeasurableSet D := by
     exact (isOpen_Ioo.preimage (continuous_apply 0)).measurableSet
   have hL2F : MemLp F 2 volume := by
-    exact (memLp_indicator_iff_restrict hDmeas).2 hL2
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
   have hGp : MemLp G p.q volume := by
-    exact (memLp_indicator_iff_restrict hDmeas).2
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2
       (u.toW1pFunction.gradMemLp 0)
   have hpq0 : p.q ≠ 0 := by
     simp [PParabolic.Exponent.q, ENNReal.ofReal_eq_zero, not_le.mpr p.pos]
@@ -454,12 +454,12 @@ private theorem dr2_zero_extension_integral_chain (a b : ℝ) (p : PParabolic.Ex
     rw [PParabolic.Exponent.q]
     exact ENNReal.ofReal_ne_top
   have hEfinite : E < ⊤ := by
-    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hpq0 hpqtop hGp.2
+    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hpq0 hpqtop hGp.eLpNorm_lt_top
     simpa only [E, p.q_toReal] using ht
   have hBfinite : B < ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
       (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-      hL2F.2
+      hL2F.eLpNorm_lt_top
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
     simpa only [B, h2real] using ht
   have hdpos : 0 < d := by
@@ -746,9 +746,9 @@ private theorem dr2_smooth_mollification_first_link (a b : ℝ) (p : PParabolic.
   have hDopen : IsOpen D := isOpen_Ioo.preimage (continuous_apply 0)
   have hDmeas : MeasurableSet D := hDopen.measurableSet
   have hF : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hG : MemLp G p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp 0)
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   obtain ⟨χ, hχ, hχc, hχK, hcut⟩ := dr2_fixed_cutoff a b p u
   have hM := PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21_mollification_claim a b p u hL2
   intro δ hδ x
@@ -838,9 +838,9 @@ private theorem dr2_zero_extension_mixed_integral_limit (a b : ℝ) (p : PParabo
   let G : PParabolic.Space 1 → ℝ := D.indicator (fun y => u.toW1pFunction.grad y 0)
   have hDmeas : MeasurableSet D := (isOpen_Ioo.preimage (continuous_apply 0)).measurableSet
   have hF : MemLp F 2 volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 hL2
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
   have hG : MemLp G p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 (u.toW1pFunction.gradMemLp 0)
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 (u.toW1pFunction.gradMemLp 0)
   have hM := PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21_mollification_claim a b p u hL2
   exact dr2_mixed_integral_limit a b p u hL2
 
@@ -1110,11 +1110,7 @@ private theorem dr2_one_dimensional_claim (p : PParabolic.Exponent) : dr2OneDime
       dr2ZeroExtensionIntegralChain a₀ b₀ p u := by
     filter_upwards [hslices] with t ht
     obtain ⟨u,hvSlice,hgSlice,hL2⟩ := ht
-    have huL2 : MemLp u.toFun 2 μx := by
-      refine ⟨hL2.1.congr hvSlice, ?_⟩
-      have hL2norm := hL2.2
-      rw [eLpNorm_congr_ae hvSlice] at hL2norm
-      exact hL2norm
+    have huL2 : MemLp u.toFun 2 μx := MemLp.ae_eq hvSlice hL2
     exact ⟨u,hvSlice,hgSlice,hL2,
       huL2,
       PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21_zero_extension_claim a₀ b₀ p u huL2,

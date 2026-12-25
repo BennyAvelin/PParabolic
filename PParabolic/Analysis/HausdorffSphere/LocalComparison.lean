@@ -108,7 +108,7 @@ theorem _root_.PParabolic.Analysis.Internal.ContDiffOn.exists_euclideanHausdorff
     ∃ V ∈ nhds x, V ⊆ U ∧ ∀ A ⊆ V,
       μHE[d] (f '' A) ≤ ((‖fderiv ℝ f x‖₊ + c : ℝ≥0) : ℝ≥0∞)^d * volume A ∧
       volume A ≤ (((K⁻¹ - c)⁻¹ : ℝ≥0) : ℝ≥0∞)^d * μHE[d] (f '' A) := by
-  have hs := (h.contDiffAt (hU.mem_nhds hx)).hasStrictFDerivAt one_ne_zero
+  have hs := (h.contDiffAt (hU.mem_nhds hx)).hasStrictFDerivAt_fderiv one_ne_zero
   obtain ⟨V, hV, hb⟩ := (PParabolic.Analysis.Internal.HasStrictFDerivAt.exists_euclideanHausdorffMeasure_bounds (h := hs) hL hc hcK)
   exact ⟨V ∩ U, Filter.inter_mem hV (hU.mem_nhds hx), inter_subset_right,
     fun A hA => hb A (hA.trans inter_subset_left)⟩
@@ -234,7 +234,7 @@ theorem _root_.PParabolic.Analysis.Internal.ContDiffOn.exists_tangent_measure_co
         (ENNReal.ofReal (fderiv ℝ f x₀).toLinearMap.normDet * volume A) ∧
       ENNReal.ofReal (fderiv ℝ f x₀).toLinearMap.normDet * volume A ≤
         (b : ℝ≥0∞)^d * μHE[d] (f '' A) := by
-  have hs := (hf.contDiffAt (hU.mem_nhds hx₀)).hasStrictFDerivAt one_ne_zero
+  have hs := (hf.contDiffAt (hU.mem_nhds hx₀)).hasStrictFDerivAt_fderiv one_ne_zero
   obtain ⟨V, hV, hcomp⟩ := (PParabolic.Analysis.Internal.HasStrictFDerivAt.exists_tangent_measure_comparison (hf := hs) hL hb)
   obtain ⟨W, hWV, hWo, hxW⟩ := mem_nhds_iff.mp (Filter.inter_mem hV (hU.mem_nhds hx₀))
   exact ⟨W, hWo, hxW, hWV.trans inter_subset_right,
@@ -276,7 +276,7 @@ theorem _root_.PParabolic.Analysis.Internal.ContDiffOn.exists_local_area_integra
         (b : ℝ≥0∞)^(d+1) * μHE[d] (f '' A) := by
   let J := fun x => (fderiv ℝ f x).toLinearMap.normDet
   have hker : (fderiv ℝ f x₀).toLinearMap.ker = ⊥ := LinearMap.ker_eq_bot.mpr hL
-  have hne : J x₀ ≠ 0 := ((fderiv ℝ f x₀).toLinearMap.normDet_ne_zero_tfae.out 1 0).mp hker
+  have hne : J x₀ ≠ 0 := ((fderiv ℝ f x₀).toLinearMap.normDet_ne_zero_tfae.out 2 1).mp hker
   have hJp : 0 < J x₀ := lt_of_le_of_ne (fderiv ℝ f x₀).toLinearMap.normDet_nonneg (Ne.symm hne)
   have hb' : (1 : ℝ) < b := hb
   have hbp : J x₀ < (b : ℝ) * J x₀ := by nlinarith only [hJp, hb']

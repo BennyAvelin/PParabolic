@@ -250,7 +250,7 @@ private theorem penalty_le_weak_majorant_continuous_source {n : ℕ} (hn : 2 ≤
     exact hem.aestronglyMeasurable_map_iff.mp hm
   have hvST : AEStronglyMeasurable
       (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => v (y.1,y.2.val)) (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := by
-    have hm := hve.value_memLp.1
+    have hm := hve.value_memLp.aestronglyMeasurable
     rw [← PParabolic.Equation.Internal.LocalEnergy.Weak.map_spaceTimeMeasure D b T] at hm
     have hem := PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (n := n) b T
     exact hem.aestronglyMeasurable_map_iff.mp hm

@@ -84,9 +84,7 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolven
       simp
     have hinput : MemLp (fun x : PParabolic.Space n => (g - zero) x)
         (⊤ : ENNReal) volume := by
-      refine ⟨hg.1.congr hinputEq.symm, ?_⟩
-      rw [eLpNorm_congr_ae hinputEq]
-      exact hg.2
+      exact MemLp.ae_eq hinputEq.symm hg
     have hcmp := PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolvent_positivePart_difference_test
       p hn lam hlam g zero hinput
     rcases hcmp.2.2 with ⟨hOutDiff, hOutDiffBound⟩
@@ -103,9 +101,7 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolven
         (fun x : PParabolic.Space n =>
           (PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolvent p hn lam hlam g).val.fst x)
         (⊤ : ENNReal) volume := by
-      refine ⟨hOutDiff.1.congr hOutEq, ?_⟩
-      rw [eLpNorm_congr_ae hOutEq.symm]
-      exact hOutDiff.2
+      exact MemLp.ae_eq hOutEq hOutDiff
     have hOutLp : hOut.toLp
           (fun x : PParabolic.Space n =>
             (PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolvent p hn lam hlam g).val.fst x) =

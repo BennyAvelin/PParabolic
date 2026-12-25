@@ -58,7 +58,7 @@ private theorem ae_sourceTimeExtension_section
     funext t
     change (univ ×ˢ Ioo b T).indicator f (x,t) = _
     simp [Set.indicator_apply]
-  rw [heq, MeasureTheory.memLp_indicator_iff_restrict measurableSet_Ioo]
+  rw [heq, MeasureTheory.memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet]
   exact hx
 
 /-- Assuming the weak supersolution `hv`, slice identities `hzvs` and

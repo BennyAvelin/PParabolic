@@ -27,7 +27,7 @@ private theorem cData_linf_ae_bound {α : Type*} [MeasurableSpace α] {μ : Meas
   have heq : eLpNormEssSup (g : α → ℝ) μ = ENNReal.ofReal ‖g‖ := by
     calc
       eLpNormEssSup (g : α → ℝ) μ = eLpNorm (g : α → ℝ) (∞ : ℝ≥0∞) μ :=
-        (eLpNorm_exponent_top).symm
+        (eLpNorm_exponent_top (Lp.aestronglyMeasurable g)).symm
       _ = ENNReal.ofReal ((eLpNorm (g : α → ℝ) (∞ : ℝ≥0∞) μ).toReal) :=
         (ENNReal.ofReal_toReal htop).symm
       _ = ENNReal.ofReal ‖g‖ := by rw [Lp.norm_def]

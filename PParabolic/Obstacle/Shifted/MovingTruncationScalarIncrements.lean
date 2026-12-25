@@ -451,9 +451,9 @@ private theorem rn106_tendsto_lpNorm_of_strong
   let : Fact (1 ≤ q) := ⟨hq⟩
   have hLp := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' F hF z hz).2 hlim
   have hnorm (i : ι) : ‖(hF i).toLp (F i)‖ = lpNorm (F i) q μ := by
-    rw [Lp.norm_toLp, toReal_eLpNorm ((hF i).aestronglyMeasurable)]
+    rw [Lp.norm_toLp, toReal_eLpNorm]
   have hnormz : ‖hz.toLp z‖ = lpNorm z q μ := by
-    rw [Lp.norm_toLp, toReal_eLpNorm hz.aestronglyMeasurable]
+    rw [Lp.norm_toLp, toReal_eLpNorm]
   convert hLp.norm using 1 <;> simp only [hnorm, hnormz]
 
 private theorem rn106_tendsto_tested_dual_pairing_of_strong
@@ -492,14 +492,14 @@ private theorem rn106_tendsto_tested_dual_pairing_of_strong
   have hF0 : Tendsto (fun i => lpNorm (F i - w) p.q μ) l (𝓝 0) := by
     apply hF0raw.congr'
     filter_upwards with i
-    exact (toReal_eLpNorm ((hF i).sub hw).aestronglyMeasurable)
+    exact (toReal_eLpNorm)
   have hG0raw : Tendsto (fun i => (eLpNorm (G i - d) p.dual.q μ).toReal) l (𝓝 0) := by
     simpa only [Function.comp_def, μ, ENNReal.toReal_zero] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hGlim
   have hG0 : Tendsto (fun i => lpNorm (G i - d) p.dual.q μ) l (𝓝 0) := by
     apply hG0raw.congr'
     filter_upwards with i
-    exact (toReal_eLpNorm ((hG i).sub hd).aestronglyMeasurable)
+    exact (toReal_eLpNorm)
   have hFn := rn106_tendsto_lpNorm_of_strong p.q_one_lt.le hF hw hFlim
   have hboundLimit : Tendsto (fun i =>
       lpNorm (G i - d) p.dual.q μ * lpNorm (F i) p.q μ +
@@ -535,10 +535,7 @@ private theorem rn106_tendsto_tested_dual_pairing_of_strong
       _ ≤ _ := by
         have h₁ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p ((hG i).sub hd) (hF i)
         have h₂ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p hd ((hF i).sub hw)
-        simp only [toReal_eLpNorm ((hG i).sub hd).aestronglyMeasurable,
-          toReal_eLpNorm (hF i).aestronglyMeasurable,
-          toReal_eLpNorm hd.aestronglyMeasurable,
-          toReal_eLpNorm ((hF i).sub hw).aestronglyMeasurable] at h₁ h₂
+        simp only [toReal_eLpNorm] at h₁ h₂
         exact add_le_add h₁ h₂
   have htestPair (i : ι) :
       ‖(∫ t : PParabolic.FunctionSpaces.Evolution.Time b T, φ t.val * G i t (F i t) ∂μ) -
@@ -1162,7 +1159,7 @@ private theorem rn106_memLp_scalar_mul_fixed {X : Type*}
     MemLp (fun t => a t • x) q μ := by
   have hx : MemLp (fun _ : α => x) ⊤ μ := memLp_top_const x
   change MemLp (a • fun _ : α => x) q μ
-  exact MemLp.smul hx ha
+  exact ha.smul hx
 
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rn106_reverse_difference_aux
     {ι A : Type*} [AddCommGroup A] (F : ι → A) (R : ι → ι → Prop)

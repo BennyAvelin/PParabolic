@@ -55,7 +55,7 @@ private theorem capped_backward_profile_joint_time_identity
   have hW : MemLp W p.q (μ.prod volume) :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.memLp_spatial_backwardTimeAverage μ p hQ0 hh
   have hHfull : AEStronglyMeasurable H (μ.prod volume) := by
-    exact (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hW.1
+    exact (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hW.aestronglyMeasurable
   have hμ : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T ≤ μ.prod volume := by
     change (volume.restrict D).prod (volume.restrict (Ioo b T)) ≤ _
     exact Measure.prod_mono le_rfl Measure.restrict_le_self

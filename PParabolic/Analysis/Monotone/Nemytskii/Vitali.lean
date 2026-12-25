@@ -19,7 +19,8 @@ private theorem eLpNorm_nemytskii_rpow_le_of_growth
     {a : Ω → ℝ} (haq : AEMeasurable a μ)
     {C : ℝ} (hC : 0 ≤ C)
     (hfaCpq : ∀ᵐ ω : Ω ∂μ, ∀ ξ : D, ‖f ω ξ‖ ≤ |a ω| + C * ‖ξ‖ ^ (p / q).toReal)
-    (u : Ω → D) :
+    (u : Ω → D) (hum : AEStronglyMeasurable u μ)
+    (hfm : AEStronglyMeasurable (fun ω => f ω (u ω)) μ) :
     eLpNorm (fun ω : Ω => f ω (u ω)) q μ ^ q.toReal ≤
       (2 : ℝ≥0∞) ^ (q.toReal - 1) * eLpNorm a q μ ^ q.toReal +
       (2 : ℝ≥0∞) ^ (q.toReal - 1) * ↱C ^ q.toReal * eLpNorm u p μ ^ p.toReal := by
@@ -85,13 +86,14 @@ private theorem eLpNorm_nemytskii_rpow_le_of_growth
       apply ENNReal.mul_ne_top <;> exact (ENNReal.rpow_ne_top_of_nonneg (by linarith [h1q]) (by simp))
     · apply AEMeasurable.const_mul (haq.nnnorm.coe_nnreal_ennreal.pow_const _)
   convert integral_bound using 1
-  · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal]
-    · rewrite [←ENNReal.rpow_mul, one_div_mul_cancel (ne_of_gt (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq)), ENNReal.rpow_one]
-      rfl
-    · aesop
-    · exact hq
-  · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp,
-        eLpNorm_eq_lintegral_rpow_enorm_toReal (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq]
+  · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal
+        (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq hfm,
+      ← ENNReal.rpow_mul,
+      one_div_mul_cancel (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq).ne',
+      ENNReal.rpow_one]
+    rfl
+  · rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp hum,
+        eLpNorm_eq_lintegral_rpow_eNorm_toReal (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq haq.aestronglyMeasurable]
     · rw [←ENNReal.rpow_mul, ←ENNReal.rpow_mul]
       norm_num [
         show q.toReal ≠ 0 from ne_of_gt (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq),
@@ -107,11 +109,12 @@ private theorem eLpNorm_nemytskii_rpow_le_of_growth_real
     {a : Ω → ℝ} (haq : MemLp a q μ)
     {C : ℝ} (hC : 0 ≤ C)
     (hfaCpq : ∀ᵐ ω : Ω ∂μ, ∀ ξ : ℝ^m, ‖f ω ξ‖ ≤ |a ω| + C * ‖ξ‖ ^ (p / q).toReal)
-    (u : Ω → ℝ^m) :
+    (u : Ω → ℝ^m) (hum : AEStronglyMeasurable u μ)
+    (hfm : AEStronglyMeasurable (fun ω => f ω (u ω)) μ) :
     eLpNorm (fun ω : Ω => f ω (u ω)) q μ ^ q.toReal ≤
       (2 : ℝ≥0∞) ^ (q.toReal - 1) * eLpNorm a q μ ^ q.toReal +
       (2 : ℝ≥0∞) ^ (q.toReal - 1) * ↱C ^ q.toReal * eLpNorm u p μ ^ p.toReal :=
-  eLpNorm_nemytskii_rpow_le_of_growth h1p hp.ne_top h1q hq.ne_top haq.aemeasurable hC hfaCpq u
+  eLpNorm_nemytskii_rpow_le_of_growth h1p hp.ne_top h1q hq.ne_top haq.aemeasurable hC hfaCpq u hum hfm
 
 private theorem Function.IsCaratheodory.seqContinuous_nemytskii_of_aestronglyMeas_of_growth
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
@@ -140,14 +143,11 @@ private theorem Function.IsCaratheodory.seqContinuous_nemytskii_of_aestronglyMea
       simp_all
     refine' ⟨s', s'_mono, _⟩
     apply hf.nemytskii_seqContinuous_of_aestronglyMeas_of_growth h1p hp h1q hq haq hC hfaCpq ↓(huₙ _) hup
-    have : TendstoInMeasure μ (fun n : ℕ => uₙ (s (s' n))) atTop u :=
-      huuₙ.comp (hs.tendsto_atTop.comp s'_mono.tendsto_atTop)
-    have : UnifIntegrable (fun n : ℕ => uₙ (s (s' n))) p μ := by
+    have htight : UnifTight (fun n : ℕ => uₙ (s (s' n))) p μ := by
       intro ε hε
-      obtain ⟨δ, δ_pos, hδ⟩ := hpuₙ hε
-      exact ⟨δ, δ_pos, ↓(fun s : Set Ω => fun hs : MeasurableSet s => fun hs' : μ s ≤ _ => hδ _ _ hs hs')⟩
-    unfold PParabolic.Analysis.Internal.Function.ConvergesTo
-    grind +suggestions
+      exact ⟨Set.univ, measure_ne_top _ _, by simp [hε.le]⟩
+    exact tendsto_Lp_of_tendsto_ae h1p hp (fun n => huₙ (s (s' n))) hup
+      (hpuₙ.comp (s ∘ s')) htight s'_ae
   contrapose! hs
   unfold PParabolic.Analysis.Internal.Function.ConvergesTo at *
   rw [ENNReal.tendsto_atTop_zero] at hs

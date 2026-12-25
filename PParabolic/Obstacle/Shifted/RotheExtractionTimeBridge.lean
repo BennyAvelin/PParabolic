@@ -186,7 +186,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_extracti
     exact hfull.coeFn_toLp.trans herr.symm
   have hnorm' : ‖hf.toLp (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T => f t.val)‖ =
       lpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T => f t.val) 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) := by
-    rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+    rw [Lp.norm_toLp, toReal_eLpNorm]
   calc
     lpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T => f t.val) 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) =
         ‖hf.toLp (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T => f t.val)‖ := hnorm'.symm

@@ -27,7 +27,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.integrable_d
     (v : V) (θ : α → ℝ) (hθ : MemLp θ ∞ μ) :
     Integrable (fun t => f t v * θ t) μ := by
   have hi : Integrable (fun t => f t v) μ :=
-    (((ContinuousLinearMap.apply ℝ ℝ) v).comp_memLp' hf).integrable hr
+    ((ContinuousLinearMap.apply ℝ ℝ v).comp_memLp' hf).integrable hr
   apply (hi.mul_of_top_right hθ).congr
   filter_upwards with t
   simp only [Pi.mul_apply, mul_comm]

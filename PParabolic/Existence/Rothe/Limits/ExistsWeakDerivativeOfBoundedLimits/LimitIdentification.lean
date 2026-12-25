@@ -32,9 +32,8 @@ private theorem ae_norm_le_of_eLpNorm_top_le
     {μ : Measure α} {f : α → E} {C : ℝ}
     (hC : 0 ≤ C) (hf : eLpNorm f ∞ μ ≤ ENNReal.ofReal C) :
     ∀ᵐ x ∂μ, ‖f x‖ ≤ C := by
-  have hEss : eLpNormEssSup f μ ≤ ENNReal.ofReal C := by
-    rw [← eLpNorm_exponent_top]
-    exact hf
+  have hEss : eLpNormEssSup f μ ≤ ENNReal.ofReal C :=
+    eLpNormEssSup_le_eLpNorm_top.trans hf
   filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with x hx
   have hx' : ENNReal.ofReal ‖f x‖ ≤ ENNReal.ofReal C := by
     simpa only [ofReal_norm] using hx.trans hEss
@@ -95,19 +94,19 @@ theorem exists_value_limit_bound_and_affine_dual_convergence
   have hZMem : MemLp zH p.q μ := i.comp_memLp' (Lp.memLp z)
   have hMeasure : TendstoInMeasure μ stepH atTop zH :=
     tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top p.q_ne_zero p.q_lt_top.ne
-      (fun j => (hStepMem j).1) hZMem.1 hstrong
+      hstrong
   have hLimitBound : eLpNorm zH ∞ μ ≤ ENNReal.ofReal B := by
     exact eLpNorm_le_of_tendstoInMeasure (u := atTop)
       (Eventually.of_forall fun j => (hB j).1) hMeasure
-      (fun j => (hStepMem j).1)
+      (fun j => (hStepMem j).aestronglyMeasurable)
   have hZTop : MemLp zH ∞ μ :=
-    ⟨hZMem.1, hLimitBound.trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (hLimitBound.trans_lt ENNReal.ofReal_lt_top)
   have hStepTop (j : ℕ) : MemLp (stepH j) ∞ μ :=
-    ⟨(hStepMem j).1, ((hB j).1).trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (((hB j).1).trans_lt ENNReal.ofReal_lt_top)
   have hAffineAE (j : ℕ) : AEStronglyMeasurable (affineH j) μ :=
     (Uhat j).continuous_interior.aestronglyMeasurable
   have hAffineTop (j : ℕ) : MemLp (affineH j) ∞ μ :=
-    ⟨hAffineAE j, ((hB j).2).trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (((hB j).2).trans_lt ENNReal.ofReal_lt_top)
   have hStepBound (j : ℕ) : ∀ᵐ t ∂μ, ‖stepH j t‖ ≤ K :=
     ae_norm_le_of_eLpNorm_top_le hK ((hB j).1.trans hBcast)
   have hZBound : ∀ᵐ t ∂μ, ‖zH t‖ ≤ K :=
@@ -133,11 +132,11 @@ theorem exists_value_limit_bound_and_affine_dual_convergence
         (Eventually.of_forall fun _ => (show (0 : ℝ≥0∞) ≤ _ from zero_le))
       exact Eventually.of_forall fun j => by
         simpa only [ENNReal.toReal_one, div_one] using
-          eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le (hdMem j).1
+          eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le (hdMem j).aestronglyMeasurable
     have hh := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hL1
     change Tendsto (fun j => (eLpNorm (d j) 1 μ).toReal) atTop (𝓝 0) at hh
     have hi (j : ℕ) : (eLpNorm (d j) 1 μ).toReal = ∫ t, ‖d j t‖ ∂μ := by
-      rw [eLpNorm_one_eq_lintegral_enorm,
+      rw [eLpNorm_one_eq_lintegral_eNorm (hdMem j).aestronglyMeasurable,
         integral_norm_eq_lintegral_enorm (hdMem j).aestronglyMeasurable]
     simpa only [hi] using hh
   have hDConverges : Tendsto (fun j => eLpNorm (d j) p.dual.q μ) atTop (𝓝 0) := by

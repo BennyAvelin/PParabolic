@@ -1,0 +1,131 @@
+name: Comparator checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comparator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - Audit/CoefficientCapacityDifferenceCriterion/comparator.json
+          - Audit/CoefficientCompactCapacity/comparator.json
+          - Audit/CoefficientIntrinsicCriterion/comparator.json
+          - Audit/CoefficientPotentialCriterion/comparator.json
+          - Audit/CoefficientResolutivity/comparator.json
+          - Audit/CompactHeight/comparator.json
+          - Audit/IntrinsicCriterion/comparator.json
+          - Audit/Plateau/comparator.json
+          - Audit/PotentialCriterion/comparator.json
+          - Audit/ReferenceCapacity/comparator.json
+          - Audit/ReferenceExistence/comparator.json
+          - Audit/ReferenceIdentification/comparator.json
+          - Audit/RegularityRiesz/comparator.json
+          - Audit/Representatives/comparator.json
+          - Audit/RotheReaction/comparator.json
+          - Audit/SodaCanBarriers/comparator.json
+          - Audit/SodaCanClassification/comparator.json
+          - Audit/SodaCanComparison/comparator.json
+          - Audit/StationaryCylinder/comparator.json
+          - Audit/WeakEquation/comparator.json
+          - Audit/WholeSpaceBalayage/comparator.json
+          - PParabolicPalomar/Resolutivity/comparator.json
+          - PParabolicPalomar/Wiener/comparator.json
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo docker image prune --all --force >/dev/null || true
+          fi
+          df -h .
+          test "$(df -Pk . | awk 'NR==2 {print $4}')" -ge 20971520
+
+      - name: Install Elan v4.2.3
+        shell: bash
+        env:
+          ELAN_VERSION: v4.2.3
+          ELAN_SHA256: df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2
+        run: |
+          set -Eeuo pipefail
+          archive="$RUNNER_TEMP/elan.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz"
+          printf '%s  %s\n' "$ELAN_SHA256" "$archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          rm -f "$RUNNER_TEMP/elan-init" "$archive"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Restore Mathlib cache archives
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/mathlib
+          key: pparabolic-mathlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+
+      - name: Restore production build cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .lake/build
+          key: pparabolic-comparator-v437-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            pparabolic-comparator-v437-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+            pparabolic-build-v437-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Get pinned Mathlib cache
+        run: lake exe cache get
+
+      - name: Build production library
+        run: lake build PParabolic
+
+      - name: Save production build cache
+        if: matrix.config == 'Audit/WeakEquation/comparator.json'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .lake/build
+          key: pparabolic-comparator-v437-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Checkout Comparator
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: leanprover/comparator
+          ref: 3927ad383f208ae977c340a91c48ac9b497d2097
+          path: .lake/tools/comparator
+          persist-credentials: false
+
+      - name: Compare statements and replay both kernels
+        env:
+          COMPARATOR_SOURCE: .lake/tools/comparator
+          COMPARATOR_CONFIG: ${{ matrix.config }}
+        run: scripts/ci/run_comparator.sh ./comparator-receipts "$COMPARATOR_CONFIG"
+
+      - name: Show replay receipts
+        if: always()
+        run: |
+          if [ -d comparator-receipts ]; then
+            find comparator-receipts -type f -name phases.tsv -print -exec cat {} \;
+            find comparator-receipts -type f -name '*.log' -print -exec tail -n 25 {} \;
+          fi

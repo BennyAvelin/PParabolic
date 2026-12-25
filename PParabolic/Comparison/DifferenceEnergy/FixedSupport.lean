@@ -35,13 +35,13 @@ theorem _root_.PParabolic.Comparison.Internal.exists_nonneg_smooth_mixed_approx_
   have hmax : (fun x => max (u x) 0) =ᵐ[volume.restrict D] u.toFun :=
     hu0.mono fun _ hx => max_eq_left hx
   have hFp : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).mpr
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).mpr
       (((memLp_congr_ae hmax).mpr u.memLp).mono_measure (Measure.restrict_mono hKD le_rfl))
   have hF2 : MemLp F 2 volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).mpr
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).mpr
       (((memLp_congr_ae hmax).mpr hu2).mono_measure (Measure.restrict_mono hKD le_rfl))
   have hG (i : Fin n) : MemLp (fun x => G x i) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).mpr (u.gradMemLp i)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).mpr (u.gradMemLp i)
   have hFzero : F =ᵐ[volume] D.indicator u.toFun := by
     filter_upwards [(ae_restrict_iff' hD.measurableSet).mp huK,
       (ae_restrict_iff' hD.measurableSet).mp hu0] with x hx hx0

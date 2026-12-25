@@ -139,7 +139,7 @@ private theorem compact_interior_mollification {n : ℕ} (p : PParabolic.Exponen
     have hm := PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hgcm
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)
     have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate
-      (q := p.q) (hm.1.sub hgcm.1)
+      (q := p.q) (hm.aestronglyMeasurable.sub hgcm.aestronglyMeasurable)
     change eLpNorm
       (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) gc (e z) - gc (e z))
@@ -174,7 +174,7 @@ private theorem compact_interior_mollification {n : ℕ} (p : PParabolic.Exponen
     have hm := PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hhcm
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k)
     have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate
-      (q := 1) (hm.1.sub hhcm.1)
+      (q := 1) (hm.aestronglyMeasurable.sub hhcm.aestronglyMeasurable)
     change eLpNorm
       (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Regularity.Internal.LocalEnergy.Weak.Density.boundedBufferRadius δ hδ k) hc (e z) - hc (e z))
@@ -334,7 +334,7 @@ private theorem remainder_mixed_approximation {n : ℕ} (p : PParabolic.Exponent
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hF : MemLp F p.q μ := by
     have ht : MemLp (fun z => χ z * f z) p.q μ :=
-      hf.mul' (p := ∞) (q := p.q) (r := p.q) hχtop
+      hχtop.fun_mul hf
     simpa only [F] using ht
   have hh1 : Integrable h μ := by
     exact memLp_one_iff_integrable.mp (hh.mono_exponent (by norm_num))
@@ -362,10 +362,10 @@ private theorem remainder_mixed_approximation {n : ℕ} (p : PParabolic.Exponent
           linarith)
     have hgχ : MemLp (fun z => χ z * g z i) p.q μ := by
       have ht : MemLp (fun z => χ z • g z i) p.q μ :=
-        (hg.eval_piLp i).smul (p := ∞) (q := p.q) (r := p.q) hχtop
+        hχtop.smul (hg.eval_piLp i)
       simpa only [smul_eq_mul] using ht
     have hfd : MemLp (fun z => f z * d z.1) p.q μ := by
-      simpa only [mul_comm] using hf.mul' hdtop
+      simpa only [mul_comm] using hdtop.fun_mul hf
     change MemLp (fun z => χ z * g z i - f z * d z.1) p.q μ
     exact hgχ.sub hfd
   have hbound : ∀ᵐ z ∂μ, |F z| ≤ M := by
@@ -509,7 +509,7 @@ private theorem interior_mixed_approximation {n : ℕ} (p : PParabolic.Exponent)
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hF₀mem : MemLp F₀ p.q μ := by
     have ht : MemLp (fun z => χ z * f z) p.q μ :=
-      hf.mul' (p := ∞) (q := p.q) (r := p.q) hχtop
+      hχtop.fun_mul hf
     simpa only [F₀,χ] using ht
   have hηderivtop (i : Fin n) : MemLp
       (fun z : PParabolic.Space n × ℝ =>
@@ -532,11 +532,11 @@ private theorem interior_mixed_approximation {n : ℕ} (p : PParabolic.Exponent)
     intro i
     have hηg : MemLp (fun z => η z.1 * g z i) p.q μ := by
       have ht : MemLp (fun z => χ z • g z i) p.q μ :=
-        (hg.eval_piLp i).smul (p := ∞) (q := p.q) (r := p.q) hχtop
+        hχtop.smul (hg.eval_piLp i)
       simpa only [smul_eq_mul,χ] using ht
     have hfd' : MemLp (fun z =>
         fderiv ℝ η z.1 (PParabolic.FunctionSpaces.Internal.basisVec i) * f z) p.q μ :=
-      hf.mul' (hηderivtop i)
+      (hηderivtop i).fun_mul hf
     have hfd : MemLp (fun z => f z *
         fderiv ℝ η z.1 (PParabolic.FunctionSpaces.Internal.basisVec i)) p.q μ := by
       simpa only [mul_comm] using hfd'
@@ -577,10 +577,10 @@ private theorem interior_mixed_approximation {n : ℕ} (p : PParabolic.Exponent)
     · have hzK : z ∉ K := fun hk => hz (hKU hk)
       simp only [F,K,indicator_of_notMem hzK,U,indicator_of_notMem hz]
   have hFmem : MemLp F p.q volume :=
-    (memLp_congr_ae hFae).2 ((memLp_indicator_iff_restrict hU.measurableSet).2 hF₀mem)
+    (memLp_congr_ae hFae).2 ((memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hF₀mem)
   have : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
   have hF₀measK : AEStronglyMeasurable F₀ (volume.restrict K) :=
-    hF₀mem.1.mono_measure (Measure.restrict_mono hKU le_rfl)
+    hF₀mem.aestronglyMeasurable.mono_measure (Measure.restrict_mono hKU le_rfl)
   have hF₀boundK : ∀ᵐ z ∂volume.restrict K, ‖F₀ z‖ ≤ M := by
     have hb := ae_restrict_of_ae_restrict_of_subset hKU hfM
     filter_upwards [hb] with z hz
@@ -591,10 +591,10 @@ private theorem interior_mixed_approximation {n : ℕ} (p : PParabolic.Exponent)
     (memLp_top_of_bound hF₀measK M hF₀boundK).mono_exponent (by norm_num)
   have hF2 : MemLp F 2 volume := by
     simpa only [F] using
-      ((memLp_indicator_iff_restrict hK.measurableSet).2 hF₀two)
+      ((memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2 hF₀two)
   let G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := U.indicator G₀
   have hGmem : MemLp G p.q volume :=
-    (memLp_indicator_iff_restrict hU.measurableSet).2 hG₀mem
+    (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hG₀mem
   have hHmem : MemLp (U.indicator H₀) 1 volume := memLp_one_iff_integrable.mpr
     ((integrable_indicator_iff hU.measurableSet).2 hH₀)
   have hF₀strip : ∀ᵐ z ∂μ, z.2 ∉ Icc a c → F₀ z = 0 := by
@@ -734,12 +734,11 @@ private theorem interior_mixed_approximation {n : ℕ} (p : PParabolic.Exponent)
           (PParabolic.FunctionSpaces.Internal.basisVec i,0)-G₀ z i) p.q μ ≤
         eLpNorm (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient
           (v k) z-G₀ z) p.q μ := by
-      apply eLpNorm_mono
+      have hvG : MemLp (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v k)) p.q μ :=
+        PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient
+          (hv k).1 (hv k).2.1 p.q μ
+      apply eLpNorm_mono (((hvG.sub hG₀mem).eval_piLp i).aestronglyMeasurable)
       intro z
-      have heq : fderiv ℝ (v k) z
-          (PParabolic.FunctionSpaces.Internal.basisVec i,0) =
-          PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v k) z i := rfl
-      rw [heq]
       exact PiLp.norm_apply_le
         (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v k) z-G₀ z) i
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgrad
@@ -786,8 +785,8 @@ private theorem mixed_derivatives_zero_off_time_slab {n : ℕ}
   let F := U.indicator f
   let G := U.indicator g
   let H := U.indicator h
-  have hFmem : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).2 hf
-  have hGmem : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).2 hg
+  have hFmem : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hf
+  have hGmem : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2 hg
   have hHmem : MemLp H 1 volume := memLp_one_iff_integrable.mpr
     ((integrable_indicator_iff hU.measurableSet).2
       (memLp_one_iff_integrable.mp (hh.mono_exponent (by norm_num))))
@@ -1096,19 +1095,19 @@ theorem exists_smooth_mixed_space_time_approximation
         fderiv ℝ (η' j) z.1 (PParabolic.FunctionSpaces.Internal.basisVec i)) := by
     exact ((hη' j).continuous_fderiv (by norm_num)).clm_apply continuous_const |>.comp continuous_fst
   have hImeas (j : ℕ) : AEStronglyMeasurable (I j) μ := by
-    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul hf.1)
+    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul hf.aestronglyMeasurable)
   have hRmeas (j : ℕ) : AEStronglyMeasurable (R j) μ := by
-    exact ((continuous_const.sub ((hη j).continuous.comp continuous_fst)).aestronglyMeasurable.mul hf.1)
+    exact ((continuous_const.sub ((hη j).continuous.comp continuous_fst)).aestronglyMeasurable.mul hf.aestronglyMeasurable)
   have hHImeas (j : ℕ) : AEStronglyMeasurable (HI j) μ := by
-    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul hh.1)
+    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul hh.aestronglyMeasurable)
   have hHRmeas (j : ℕ) : AEStronglyMeasurable (HR j) μ := by
-    exact ((continuous_const.sub ((hη j).continuous.comp continuous_fst)).aestronglyMeasurable.mul hh.1)
+    exact ((continuous_const.sub ((hη j).continuous.comp continuous_fst)).aestronglyMeasurable.mul hh.aestronglyMeasurable)
   have hGImeas (j : ℕ) (i : Fin n) : AEStronglyMeasurable (GI j i) μ := by
-    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul (hg.eval_piLp i).1).add
-      (hf.1.mul (hηdcont j i).aestronglyMeasurable)
+    exact (((hη j).continuous.comp continuous_fst).aestronglyMeasurable.mul (hg.eval_piLp i).aestronglyMeasurable).add
+      (hf.aestronglyMeasurable.mul (hηdcont j i).aestronglyMeasurable)
   have hGRmeas (j : ℕ) (i : Fin n) : AEStronglyMeasurable (GR j i) μ := by
     exact ((continuous_const.sub ((hη j).continuous.comp continuous_fst)).aestronglyMeasurable.mul
-        (hg.eval_piLp i).1).sub (hf.1.mul (hηdcont j i).aestronglyMeasurable)
+        (hg.eval_piLp i).aestronglyMeasurable).sub (hf.aestronglyMeasurable.mul (hηdcont j i).aestronglyMeasurable)
   have hIerrMeas (j k : ℕ) : AEStronglyMeasurable (eIval j k) μ := by
     exact ((hu j k).1.continuous.aestronglyMeasurable.restrict).sub (hImeas j)
   have hRerrMeas (j k : ℕ) : AEStronglyMeasurable (eRval j k) μ := by
@@ -1124,10 +1123,12 @@ theorem exists_smooth_mixed_space_time_approximation
   have hvVal1 (j : ℕ) :
       Tendsto (fun k => eLpNorm (vVal1 j k) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul mθ 1 (by norm_num) hmθbound
+      (hvVal1Meas j)
     simpa [eIval, I, μ] using huval j
   have hvVal2 (j : ℕ) :
       Tendsto (fun k => eLpNorm (vVal2 j k) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mθχ j) 1 (by norm_num) (hmθχbound j)
+      (hvVal2Meas j)
     simpa [eRval, R, μ] using hrval j
   have hstageValueEq (j k : ℕ) :
       (fun z => vStage j k z - f z) =ᵐ[μ] (fun z => vVal1 j k z + vVal2 j k z) := by
@@ -1180,10 +1181,12 @@ theorem exists_smooth_mixed_space_time_approximation
   have hvGrad1 (j : ℕ) (i : Fin n) :
       Tendsto (fun k => eLpNorm (vGrad1 j k i) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mG1 j) 1 (by norm_num) (fun z => hmθbound z)
+      (fun k => hvGrad1Meas j k i)
     simpa [vGrad1, mG1, eUgrad, GI, μ] using coordU j i
   have hvGrad2 (j : ℕ) (i : Fin n) :
       Tendsto (fun k => eLpNorm (vGrad2 j k i) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mG2 j) 1 (by norm_num) (fun z => hmθχbound j z)
+      (fun k => hvGrad2Meas j k i)
     simpa [vGrad2, mG2, eRgrad, GR, μ] using coordR j i
   have hvGrad3 (j : ℕ) (i : Fin n) :
       Tendsto (fun k => eLpNorm (vGrad3 j k i) p.q μ) atTop (𝓝 0) := by
@@ -1198,6 +1201,7 @@ theorem exists_smooth_mixed_space_time_approximation
               (abs_nonneg _) (by norm_num)
         _ = C := one_mul _
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mG3 j i) C hC hmG3bound
+      (fun k => hvGrad3Meas j k i)
     simpa [vGrad3, eRval, R, μ] using hrval j
   have hvGrad12 (j : ℕ) (i : Fin n) : Tendsto
       (fun k => eLpNorm (fun z => vGrad1 j k i z + vGrad2 j k i z) p.q μ)
@@ -1243,7 +1247,7 @@ theorem exists_smooth_mixed_space_time_approximation
       (hchiRCont.differentiable (by simp) z)
     have hsum' : fderiv ℝ (fun y => u j k y + χ j y * r j k y) z =
         fderiv ℝ (u j k) z + fderiv ℝ (fun y => χ j y * r j k y) z := by
-      convert hsum using 1; rfl
+      convert hsum using 1
     change fderiv ℝ (fun y => u j k y + χ j y * r j k y) z
         (PParabolic.FunctionSpaces.Internal.basisVec i, 0) = _
     rw [hsum']
@@ -1426,15 +1430,19 @@ theorem exists_smooth_mixed_space_time_approximation
     simpa [Cq, ENNReal.toReal_one, p.q_toReal, mul_comm] using hbound
   have hvTime1 (j : ℕ) : Tendsto (fun k => eLpNorm (vTime1 j k) 1 μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mT1) 1 (by norm_num) (hmT1bound)
+      (hvTime1Meas j)
     simpa [vTime1, eUtime, mT1] using uhtime j
   have hvTime2 (j : ℕ) : Tendsto (fun k => eLpNorm (vTime2 j k) 1 μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mT2 j) 1 (by norm_num) (hmT2bound j)
+      (hvTime2Meas j)
     simpa [vTime2, eRtime, mT2] using rtime j
   have hvTime3 (j : ℕ) : Tendsto (fun k => eLpNorm (vTime3 j k) 1 μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mT3) CT hCTderNonneg (hmT3bound)
+      (hvTime3Meas j)
     simpa [vTime3, mT3] using hIerrL1 j
   have hvTime4 (j : ℕ) : Tendsto (fun k => eLpNorm (vTime4 j k) 1 μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.tendsto_eLpNorm_bounded_mul (mT4 j) CT hCTderNonneg (hmT4bound j)
+      (hvTime4Meas j)
     simpa [vTime4, mT4] using hRerrL1 j
   have hvTime12 (j : ℕ) : Tendsto
       (fun k => eLpNorm (fun z => vTime1 j k z + vTime2 j k z) 1 μ) atTop (𝓝 0) := by
@@ -1461,7 +1469,7 @@ theorem exists_smooth_mixed_space_time_approximation
       (hchiRCont.differentiable (by simp) z)
     have hsum' : fderiv ℝ (fun y => u j k y + χ j y * r j k y) z =
         fderiv ℝ (u j k) z + fderiv ℝ (fun y => χ j y * r j k y) z := by
-      convert hsum using 1; rfl
+      convert hsum using 1
     change fderiv ℝ (fun y => u j k y + χ j y * r j k y) z (0,1) = _
     rw [hsum']
     simp only [add_apply, χ]
@@ -1498,7 +1506,7 @@ theorem exists_smooth_mixed_space_time_approximation
       (hstageSmooth j k) (hstageCompact j k) p.q μ
   have hstageVecMeas (j k : ℕ) : AEStronglyMeasurable
       (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (vStage j k) z - g z) μ :=
-    ((hstageGradMem j k).sub hgμ).1
+    ((hstageGradMem j k).sub hgμ).aestronglyMeasurable
   have hstageVec (j : ℕ) : Tendsto
       (fun k => eLpNorm
         (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (vStage j k) z - g z)
@@ -1590,13 +1598,8 @@ theorem exists_smooth_mixed_space_time_approximation
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hvecFinal
       (fun _ => zero_le)
     intro j
-    apply eLpNorm_mono
+    apply eLpNorm_mono ((((hstageGradMem j (m j)).sub hgμ).eval_piLp i).aestronglyMeasurable)
     intro z
-    have hcoord : fderiv ℝ (v j) z
-          (PParabolic.FunctionSpaces.Internal.basisVec i,0) - g z i =
-        (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v j) z - g z) i := by
-      simp [v, PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient]
-    rw [hcoord]
     exact PiLp.norm_apply_le
       (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v j) z - g z) i
   have hvSmoothCompact (j : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (v j) ∧

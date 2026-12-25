@@ -45,7 +45,7 @@ private theorem restriction_norm (F : ℝ → X) (q : ℝ≥0∞) (a c : ℝ) :
 
 private theorem coe_qmp (a c : ℝ) :
     Measure.QuasiMeasurePreserving (Subtype.val : PParabolic.FunctionSpaces.Evolution.Time a c → ℝ) (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) volume := by
-  refine ⟨measurable_subtype_coe, ?_⟩
+  refine ⟨measurable_subtype_coe.aemeasurable, ?_⟩
   change Measure.map Subtype.val (volume.comap (Subtype.val : PParabolic.FunctionSpaces.Evolution.Time a c → ℝ)) ≪ volume
   rw [map_comap_subtype_coe measurableSet_Ioo]
   exact Measure.absolutelyContinuous_restrict
@@ -60,7 +60,7 @@ private theorem shifted_product_aesm {F : ℝ → X} (hF : AEStronglyMeasurable 
       ((PParabolic.FunctionSpaces.Evolution.timeMeasure a c).prod (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 h)) volume := by
     apply MeasureTheory.QuasiMeasurePreserving.prod_of_left
       ((measurable_subtype_coe.comp measurable_fst).add
-        (measurable_subtype_coe.comp measurable_snd))
+        (measurable_subtype_coe.comp measurable_snd)).aemeasurable
     exact Eventually.of_forall fun s =>
       (measurePreserving_add_right volume s.val).quasiMeasurePreserving.comp (coe_qmp a c)
   exact (hF.comp_quasiMeasurePreserving hs).sub
@@ -73,9 +73,9 @@ private theorem shifted_norm_bound (q : ℝ≥0∞) [Fact (1 ≤ q)]
       eLpNorm F q volume + eLpNorm F q volume := by
   have hshift := hF.comp_measurePreserving (measurePreserving_add_right volume s)
   exact (restriction_norm (fun t => F (t+s)-F t) q a c).trans
-    ((eLpNorm_sub_le hshift.1 hF.1 (Fact.out : 1 ≤ q)).trans_eq
+    ((eLpNorm_sub_le (f := F ∘ (· + s)) (g := F) (Fact.out : 1 ≤ q)).trans_eq
       (congrArg (fun z => z + eLpNorm F q volume)
-        (eLpNorm_comp_measurePreserving hF.1 (measurePreserving_add_right volume s))))
+        (eLpNorm_comp_measurePreserving hF.aestronglyMeasurable (measurePreserving_add_right volume s))))
 
 omit [NormedSpace ℝ X] [CompleteSpace X] in
 private theorem finite_mixed_norm (q : ℝ≥0∞) [Fact (1 ≤ q)]
@@ -90,7 +90,7 @@ private theorem finite_mixed_norm (q : ℝ≥0∞) [Fact (1 ≤ q)]
       _ ≤ ∫⁻ _s : PParabolic.FunctionSpaces.Evolution.Time 0 h, (eLpNorm F q volume + eLpNorm F q volume)
           ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 h := lintegral_mono fun s => shifted_norm_bound q hF a c s.val
       _ = _ := lintegral_const _
-  exact hb.trans_lt (ENNReal.mul_lt_top (ENNReal.add_lt_top.mpr ⟨hF.2, hF.2⟩)
+  exact hb.trans_lt (ENNReal.mul_lt_top (ENNReal.add_lt_top.mpr ⟨hF.eLpNorm_lt_top, hF.eLpNorm_lt_top⟩)
     (measure_lt_top _ _))
 
 
@@ -113,7 +113,7 @@ private theorem average_bound (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞)
           ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 h := by
   have hM := PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.bochner_minkowski hac hh q hq
     (fun z : PParabolic.FunctionSpaces.Evolution.Time a c × PParabolic.FunctionSpaces.Evolution.Time 0 h => F (z.1.val+z.2.val)-F z.1.val)
-    (shifted_product_aesm hF.1 a c h) (finite_mixed_norm q hF a c h)
+    (shifted_product_aesm hF.aestronglyMeasurable a c h) (finite_mixed_norm q hF a c h)
   exact ⟨hM.1, hM.2.2⟩
 
 private theorem tendsto_average_translation_norm (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞)
@@ -165,7 +165,7 @@ private theorem zero_memLp {b T : ℝ} {q : ℝ≥0∞} {g : PParabolic.Function
     · exact indicator_of_mem hx _
     · simp only [indicator_of_notMem hx, PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend, dif_neg hx]
   rw [← he]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hi
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hi
 
 omit [CompleteSpace X] in
 private theorem integral_comp_real {b T : ℝ} (f : ℝ → X) :
@@ -187,12 +187,11 @@ private theorem integral_slice_real {b T : ℝ}
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 
@@ -217,9 +216,9 @@ private theorem raw_quotient_identity {b T a c h : ℝ}
     exact (zero_coe u t).trans ht
   have hall : ∀ᵐ x ∂volume, x ∈ Ioo b T → PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend u x = U x :=
     (ae_restrict_iff' measurableSet_Ioo).mp hreal
-  have ht := (coe_qmp a c).ae hall
-  have hth := ((measurePreserving_add_right volume h).quasiMeasurePreserving.comp
-    (coe_qmp a c)).ae hall
+  have ht := MeasureTheory.QuasiMeasurePreserving.ae (coe_qmp a c) hall
+  have hth := MeasureTheory.QuasiMeasurePreserving.ae
+    ((measurePreserving_add_right volume h).quasiMeasurePreserving.comp (coe_qmp a c)) hall
   filter_upwards [ht, hth] with t ht hth
   change t.val+h ∈ Ioo b T → PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend u (t.val+h) = U (t.val+h) at hth
   have htin : t.val ∈ Ioo b T := ⟨hba.trans t.property.1, t.property.2.trans hcT⟩

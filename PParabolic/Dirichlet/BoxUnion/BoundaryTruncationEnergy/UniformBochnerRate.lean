@@ -24,6 +24,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_uniform
     (μ : Measure α) (ν : Measure β) (r : ℝ≥0∞)
     (B : α → Lp ℝ 2 ν) (hB : MemLp B r μ)
     (err : ℝ → α → Lp ℝ 2 ν) {ε : ℝ} (hε : 0 < ε)
+    (hmeas : ∀ δ : ℝ, 0 < δ → AEStronglyMeasurable (err δ) μ)
     (hbound : ∀ δ : ℝ, 0 < δ → ∀ᵐ t ∂μ, ∀ᵐ x ∂ν,
       ‖err δ t x‖ ≤ (4 * δ / ε) * ‖B t x‖) :
     Tendsto (fun δ : ℝ => eLpNorm (err δ) r μ) (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by
@@ -33,7 +34,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_uniform
   have hmajor : Tendsto (fun δ : ℝ => ‖4 * δ / ε‖ₑ * eLpNorm B r μ)
       (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by
     have hc0 : Tendsto (fun δ : ℝ => ‖4 * δ / ε‖ₑ) (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by simpa using hc.enorm
-    have h := (ENNReal.continuous_mul_const hB.2.ne).tendsto 0 |>.comp hc0
+    have h := (ENNReal.continuous_mul_const hB.eLpNorm_ne_top).tendsto 0 |>.comp hc0
     simpa only [Function.comp_def, zero_mul] using h
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hmajor
   · exact Filter.Eventually.of_forall fun _ => bot_le
@@ -41,7 +42,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_uniform
     have hd : 0 < δ := hδ
     calc
       eLpNorm (err δ) r μ ≤ eLpNorm (fun t => (4 * δ / ε) • B t) r μ := by
-        apply eLpNorm_mono_ae
+        apply eLpNorm_mono_ae (hmeas δ hd)
         filter_upwards [hbound δ hδ] with t ht
         have hnorm : ‖err δ t‖ ≤ (4 * δ / ε) * ‖B t‖ := Lp.norm_le_mul_norm_of_ae_le_mul ht
         rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (div_nonneg (mul_nonneg (by norm_num) hd.le) hε.le)]

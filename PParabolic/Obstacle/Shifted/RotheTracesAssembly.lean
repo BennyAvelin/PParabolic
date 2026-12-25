@@ -128,7 +128,7 @@ private theorem sourceEulerGapEnergy_eq_lpNorm_sq {n : ℕ} {p : PParabolic.Expo
     _ = ‖hf.toLp f‖ ^ 2 := by
       rw [← real_inner_self_eq_norm_sq, L2.inner_def]
       simp only [real_inner_self_eq_norm_sq]
-    _ = _ := by rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+    _ = _ := by rw [Lp.norm_toLp, toReal_eLpNorm]
 
 /-- The time restriction of the original forcing's time-dual representative. -/
 def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerQRestricted {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) :

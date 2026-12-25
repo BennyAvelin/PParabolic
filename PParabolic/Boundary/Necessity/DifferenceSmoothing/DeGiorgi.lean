@@ -74,7 +74,7 @@ private theorem exists_difference_excess_step_constant
     have hcont : Continuous (fun a : ℝ => (max (a - k) 0)^2) :=
       ((continuous_id.sub continuous_const).max continuous_const).pow 2
     have hsq : Integrable (fun x => (max (w t x - k) 0)^2) μ := by
-      refine hw.integrable_sq.mono_nonneg (hcont.comp_aestronglyMeasurable hw.1)
+      refine hw.integrable_sq.mono_nonneg (hcont.comp_aestronglyMeasurable hw.aestronglyMeasurable)
         (Eventually.of_forall fun _ => sq_nonneg _) (Eventually.of_forall fun x => ?_)
       rw [← sq_abs (w t x)]
       exact pow_le_pow_left₀ (le_max_right _ _)
@@ -180,7 +180,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.exists_difference_level_ex
   have hslice : ∀ᵐ t ∂ν b, ∀ l, 0 ≤ l →
       Integrable (g l t) μ ∧ ENNReal.ofReal (F l t) ≤ ENNReal.ofReal M := by
     filter_upwards [hL2.choose_spec, hmass] with t ht ht_mass
-    have hw : AEStronglyMeasurable (w t) μ := ht.2.1.1.sub ht.1.1
+    have hw : AEStronglyMeasurable (w t) μ := ht.2.1.aestronglyMeasurable.sub ht.1.aestronglyMeasurable
     intro l hl
     have hg : AEStronglyMeasurable (g l t) μ :=
       ((continuous_id.sub continuous_const).max continuous_const).comp_aestronglyMeasurable hw
@@ -366,7 +366,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.exists_difference_smoothin
       (Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hB)).mono
         fun _ ht => ht.mono fun _ hx => hx.1
     filter_upwards [hL2.choose_spec, hmass, hnonneg] with t ht ht_mass ht_nonneg
-    have hw := (ht.2.1.1.sub ht.1.1).aemeasurable.ennreal_ofReal
+    have hw := (ht.2.1.aestronglyMeasurable.sub ht.1.aestronglyMeasurable).aemeasurable.ennreal_ofReal
     have hzero : (∫⁻ x in D, ENNReal.ofReal (v (x,t) - u (x,t))) = 0 := by
       simpa only [ENNReal.ofReal_zero, nonpos_iff_eq_zero] using ht_mass
     have hw_zero := (lintegral_eq_zero_iff' hw).mp hzero

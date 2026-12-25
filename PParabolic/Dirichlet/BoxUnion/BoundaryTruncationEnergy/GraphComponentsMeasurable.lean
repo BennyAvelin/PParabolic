@@ -38,6 +38,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_
   have hv : MemLp (fun t => (w t).val.fst.val.fst) p.q μ := V.comp_memLp' hw
   have hg : MemLp (fun t => (w t).val.fst.val.snd) p.q μ := G.comp_memLp' hw
   have h2 : MemLp (fun t => (w t).val.snd) p.q μ := (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD).comp_memLp' hw
-  exact ⟨hv,hg,h2,PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_graph_time_norm_components p hD μ w hv.1 hg.1 h2.1⟩
+  exact ⟨hv,hg,h2,PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_graph_time_norm_components p hD μ w
+    hw.aestronglyMeasurable hv.aestronglyMeasurable hg.aestronglyMeasurable h2.aestronglyMeasurable⟩
 end Wiener.Resolutivity.Dirichlet
 end

@@ -49,7 +49,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.raw_source_order_and_mas
   have hU : AEStronglyMeasurable U (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := by
     have hm := hcont.aestronglyMeasurable (μ := PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) (ho.measurableSet.prod MeasurableSet.univ)
     rwa [Measure.restrict_eq_self_of_ae_mem hmem] at hm
-  have hV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).1
+  have hV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).aestronglyMeasurable
   have hs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ V (x,t.val) ∧ V (x,t.val) ≤ U (x,t) := by
     filter_upwards [hshare,horder] with t ht hto
     filter_upwards [ht,hto] with x hx hxo

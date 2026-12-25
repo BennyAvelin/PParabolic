@@ -1758,7 +1758,7 @@ private theorem exists_exterior_clipped_forcing {n : ℕ} (hn : 2 ≤ n) (p : PP
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mp
     exact (memLp_top_of_bound hrm (N*a) (Eventually.of_forall hrb)).ae_eq
       (Eventually.of_forall fun y => (hfr y).symm)
-  refine ⟨f, hmraw ▸ hfmem.1, ?_, ?_, hP.1, z, d, ?_⟩
+  refine ⟨f, hmraw ▸ hfmem.aestronglyMeasurable, ?_, ?_, hP.1, z, d, ?_⟩
   · rw [← hmraw]
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff.mp
     exact Eventually.of_forall fun y => (hfr y) ▸ hrb y

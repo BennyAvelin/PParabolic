@@ -11,6 +11,7 @@ public import PParabolic.Equation.Operator.Flux.Singular
 public import PParabolic.Existence.Resolutivity.Flux.HolderAndDegenerate
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.FluxStructure
 public import PParabolic.FunctionSpaces.Sobolev.Dirichlet.DirichletFiniteProjections
+import Mathlib.Analysis.Calculus.Deriv.Prod
 namespace Wiener
 end Wiener
 namespace Wiener.Resolutivity
@@ -295,9 +296,10 @@ private theorem dd11_smooth_poincare
   have hcoord0 (x : PParabolic.Space n) (hx : x ∈ tsupport φ) : |x i| ≤ r := hcoord x hx i
   have hs := PParabolic.FunctionSpaces.Internal.smooth_poincare_coord hφ1 hφc i hr hcoord0 p.one_lt
   have hvalueRestrict := eLpNorm_restrict_eq_of_support_subset (p := p.q)
-    (μ := volume) ((subset_tsupport φ).trans hφD)
+    (μ := volume) hφ.continuous.aestronglyMeasurable ((subset_tsupport φ).trans hφD)
   have hderivRestrict := eLpNorm_restrict_eq_of_support_subset (p := p.q)
-    (μ := volume) (dd11_deriv_support_subset hφD i)
+    (μ := volume) ((hφ1.continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable
+    (dd11_deriv_support_subset hφD i)
   have hs' :
       (eLpNorm φ p.q (volume.restrict D)).toReal ≤
         (p.val * r) * (eLpNorm
@@ -333,11 +335,12 @@ private theorem dd11_smooth_poincare
   have hcoordNorm :
       eLpNorm (fun x => (fderiv ℝ φ x) (PParabolic.FunctionSpaces.Internal.basisVec i)) p.q (volume.restrict D) ≤
         eLpNorm G p.q (volume.restrict D) := by
-    apply eLpNorm_mono
+    apply eLpNorm_mono ((hφ1.continuous_fderiv (by norm_num)).clm_apply
+      continuous_const).aestronglyMeasurable
     intro x
     have hpix := PiLp.norm_apply_le (G x) i
     simpa [G] using hpix
-  have hnormReal := ENNReal.toReal_mono hGmem.2.ne hcoordNorm
+  have hnormReal := ENNReal.toReal_mono hGmem.eLpNorm_ne_top hcoordNorm
   calc
     _ ≤ (p.val * r) *
         (eLpNorm (fun x => (fderiv ℝ φ x) (PParabolic.FunctionSpaces.Internal.basisVec i)) p.q
@@ -378,8 +381,10 @@ private theorem dd11_zeroTrace_poincare
     have hs := PParabolic.FunctionSpaces.Internal.smooth_poincare_coord ((w.approx_smooth k).of_le (by simp))
       (w.approx_hasCompactSupport k) (0 : Fin n) hr hcoord p.one_lt
     have hv := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
+      (w.approx_smooth k).continuous.aestronglyMeasurable
       ((subset_tsupport _).trans (w.approx_support_subset k))
     have hd := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
+      (((w.approx_smooth k).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable
       (dd11_deriv_support_subset (w.approx_support_subset k) (0 : Fin n))
     have hpR : p.val * r ≤ R := hpr
     have hs' :
@@ -409,14 +414,14 @@ private theorem dd11_zeroTrace_poincare
       (volume.restrict D) ≤
       eLpNorm (fun x => PParabolic.HilbertVec.ofVec (w.toW1pFunction.grad x)) p.q
         (volume.restrict D) :=
-    eLpNorm_mono (fun x => PiLp.norm_apply_le
+    eLpNorm_mono (w.toW1pFunction.gradMemLp (0 : Fin n)).aestronglyMeasurable (fun x => PiLp.norm_apply_le
       (PParabolic.HilbertVec.ofVec (w.toW1pFunction.grad x)) 0)
   calc
     _ ≤ R * (eLpNorm (fun x => w.toW1pFunction.grad x (0 : Fin n)) p.q
         (volume.restrict D)).toReal := hcoordBound
     _ ≤ R * (eLpNorm (fun x => PParabolic.HilbertVec.ofVec (w.toW1pFunction.grad x)) p.q
         (volume.restrict D)).toReal :=
-      mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hvec.2.ne hnorm) hR.le
+      mul_le_mul_of_nonneg_left (ENNReal.toReal_mono hvec.eLpNorm_ne_top hnorm) hR.le
 
 /-- The source Poincare proof with its containing cube, coordinate-line Holder estimate,
 smoothed estimate, and passage to the zero-trace graph. -/

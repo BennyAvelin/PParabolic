@@ -120,8 +120,8 @@ theorem isRawForcedWeakSolution_of_penalty {n : ℕ} (hn : 2 ≤ n)
     exact (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_timeMeasure_iff).1 hAUsections
   let μ : Measure (PParabolic.Space n) := PParabolic.FunctionSpaces.spatialMeasure D.carrier
   let ν : Measure ℝ := volume.restrict (Set.Ioo b T)
-  let hAmeas := hrawEnergy.value_memLp.1
-  let hUmeas := (henergy j T hT).value_memLp.1
+  let hAmeas := hrawEnergy.value_memLp.aestronglyMeasurable
+  let hUmeas := (henergy j T hT).value_memLp.aestronglyMeasurable
   have hmksections : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ,
       hAmeas.mk A (x, t) = hUmeas.mk (u j) (x, t) := by
     filter_upwards [hAUsectionsRaw,

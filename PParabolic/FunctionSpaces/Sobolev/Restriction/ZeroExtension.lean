@@ -44,7 +44,7 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.zeroExtension_eLpNorm_in
     [NormedAddCommGroup E] (f : PParabolic.Space n → E) :
     eLpNorm (U.indicator f) p.q (PParabolic.FunctionSpaces.spatialMeasure D) =
       eLpNorm f p.q (PParabolic.FunctionSpaces.spatialMeasure U) := by
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hoU.measurableSet,
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hoU.measurableSet.nullMeasurableSet,
     PParabolic.FunctionSpaces.spatialMeasure, Measure.restrict_restrict_of_subset hUD]
 
 /-- Zero extension of a genuine W10 witness uses precisely its original
@@ -52,10 +52,10 @@ compact smooth approximants. -/
 def _root_.PParabolic.FunctionSpaces.DirichletSpace.zeroExtensionWitness (hUD : U ⊆ D) (w : PParabolic.FunctionSpaces.W10pFunction U p.q) :
     PParabolic.FunctionSpaces.W10pFunction D p.q := by
   have hv : MemLp (U.indicator w.toFun) p.q (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    ((memLp_indicator_iff_restrict hoU.measurableSet).2 w.memLp).restrict D
+    ((memLp_indicator_iff_restrict hoU.measurableSet.nullMeasurableSet).2 w.memLp).restrict D
   have hg (i : Fin n) : MemLp (U.indicator (fun x => w.grad x i)) p.q
       (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    ((memLp_indicator_iff_restrict hoU.measurableSet).2 (w.gradMemLp i)).restrict D
+    ((memLp_indicator_iff_restrict hoU.measurableSet.nullMeasurableSet).2 (w.gradMemLp i)).restrict D
   have hvzero (k : ℕ) {x : PParabolic.Space n} (hx : x ∉ U) : w.approx k x = 0 :=
     image_eq_zero_of_notMem_tsupport (fun hs => hx (w.approx_support_subset k hs))
   have hgzero (k : ℕ) (i : Fin n) {x : PParabolic.Space n} (hx : x ∉ U) :
@@ -123,10 +123,10 @@ private theorem exists_zeroExtension (hUD : U ⊆ D)
       (z.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
         U.indicator (v.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n) := by
   have hv : MemLp (U.indicator (v.scalarLp : PParabolic.Space n → ℝ)) p.q (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    ((memLp_indicator_iff_restrict hoU.measurableSet).2 (Lp.memLp v.scalarLp)).restrict D
+    ((memLp_indicator_iff_restrict hoU.measurableSet.nullMeasurableSet).2 (Lp.memLp v.scalarLp)).restrict D
   have hg : MemLp (U.indicator (v.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n)) p.q
       (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    ((memLp_indicator_iff_restrict hoU.measurableSet).2 (Lp.memLp v.gradientLp)).restrict D
+    ((memLp_indicator_iff_restrict hoU.measurableSet.nullMeasurableSet).2 (Lp.memLp v.gradientLp)).restrict D
   let pair : PParabolic.FunctionSpaces.SobolevLpPair p D := WithLp.toLp p.q (hv.toLp _, hg.toLp _)
   have hpair : PParabolic.FunctionSpaces.Internal.IsZeroTracePair p D pair := by
     obtain ⟨w, hwv, hwg⟩ := v.toClass.property

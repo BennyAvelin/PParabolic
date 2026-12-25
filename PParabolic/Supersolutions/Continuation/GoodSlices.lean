@@ -410,7 +410,7 @@ theorem continue_good_slices {n : ℕ}
   let wExt : ℝ → PParabolic.SobolevZero p D.geometry.1 :=
     Set.indicator (Ioo b T) w
   have hwExt : MemLp wExt p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hw
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hw
   have hLebFull :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ae_tendsto_movingTimeAverage_of_memLp
       p hwExt

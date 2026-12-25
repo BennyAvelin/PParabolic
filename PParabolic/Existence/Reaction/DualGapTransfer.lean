@@ -58,7 +58,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_
     simpa only [f,e,J,PParabolic.FunctionSpaces.DirichletSpace.toValueContinuousLinearMap_apply,
       PParabolic.FunctionSpaces.DirichletSpace.toValueLp_sub] using hdual
   have hdm (j) : AEStronglyMeasurable (fun t => A (f j t)) μ :=
-    A.continuous.comp_aestronglyMeasurable (hf j).1
+    A.continuous.comp_aestronglyMeasurable (hf j).aestronglyMeasurable
   let R := μ univ ^ (1 - 1 / p.dual.q.toReal)
   have hR : R ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg
     (by have h := p.dual.one_lt; rw [PParabolic.Exponent.q, ENNReal.toReal_ofReal p.dual.pos.le];
@@ -75,7 +75,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_
     have hh := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hd1
     change Tendsto (fun j => (eLpNorm (fun t => A (f j t)) 1 μ).toReal) atTop (𝓝 0) at hh
     have hi (j) : (eLpNorm (fun t => A (f j t)) 1 μ).toReal = ∫ t, ‖A (f j t)‖ ∂μ := by
-      rw [eLpNorm_one_eq_lintegral_enorm, integral_norm_eq_lintegral_enorm (hdm j)]
+      rw [eLpNorm_one_eq_lintegral_eNorm (hdm j), integral_norm_eq_lintegral_enorm (hdm j)]
     simpa only [hi] using hh
   obtain ⟨C,hC,hCb⟩ := hV
   let S := μ univ ^ (1 - 1 / p.q.toReal)
@@ -86,13 +86,13 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_
   let B := ((C+C)*S).toReal
   have hB : 0 ≤ B := ENNReal.toReal_nonneg
   have hvint (j) : (∫ t, ‖e j t‖ ∂μ) ≤ B := by
-    rw [integral_norm_eq_lintegral_enorm (he j).1, ← eLpNorm_one_eq_lintegral_enorm]
+    rw [integral_norm_eq_lintegral_enorm (he j).aestronglyMeasurable, ← eLpNorm_one_eq_lintegral_eNorm (he j).aestronglyMeasurable]
     apply ENNReal.toReal_mono (ENNReal.mul_ne_top (ENNReal.add_ne_top.mpr ⟨hC.ne,hC.ne⟩) hS)
     calc
       eLpNorm (e j) 1 μ ≤ eLpNorm (e j) p.q μ * S := by
         simpa only [ENNReal.toReal_one, div_one] using
-          eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le (he j).1
-      _ ≤ (C+C)*S := mul_le_mul_of_nonneg_right ((eLpNorm_sub_le (hhat j).1 (hbar j).1 p.q_one_lt.le).trans
+          eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le (he j).aestronglyMeasurable
+      _ ≤ (C+C)*S := mul_le_mul_of_nonneg_right ((eLpNorm_sub_le p.q_one_lt.le).trans
         (add_le_add (hCb j).1 (hCb j).2)) (show (0 : ℝ≥0∞) ≤ S from zero_le)
   have hlim : Tendsto (fun j => ∫ t, ‖f j t‖ ∂μ) atTop (𝓝 0) := by
     apply tendsto_order.2
@@ -110,7 +110,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_
       have hdfin : ∀ᶠ j in atTop, eLpNorm (fun t => A (f j t)) 1 μ < ∞ :=
         hd1.eventually (gt_mem_nhds (by exact ENNReal.zero_lt_top))
       filter_upwards [hk',hdfin] with j hj hfin
-      have hdi : Integrable (fun t => A (f j t)) μ := memLp_one_iff_integrable.1 ⟨hdm j,hfin⟩
+      have hdi : Integrable (fun t => A (f j t)) μ := memLp_one_iff_integrable.1 ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfin)
       have hbound : (∫ t, ‖f j t‖ ∂μ) ≤ δ*B + K*(∫ t, ‖A (f j t)‖ ∂μ) := by
         calc
           _ ≤ ∫ t, δ*‖e j t‖ + K*‖A (f j t)‖ ∂μ :=
@@ -152,10 +152,10 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_
     apply Eventually.of_forall
     intro j
     have hm : AEStronglyMeasurable (fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vhat (σ j) t)) hp)-U t) μ := by
-      exact (((J.comp_memLp' (hhat (σ j))).sub (Lp.memLp U)).1).congr
+      exact (((J.comp_memLp' (hhat (σ j))).sub (Lp.memLp U)).aestronglyMeasurable).congr
         (ae_of_all _ fun t => rfl)
     have hbnd := eLpNorm_add_le (f := fun t => -(f (σ j) t))
-      (g := fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vhat (σ j) t)) hp)-U t) (hf (σ j)).1.neg hm p.q_one_lt.le
+      (g := fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vhat (σ j) t)) hp)-U t) (μ := μ) p.q_one_lt.le
     have heq : (fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vbar (σ j) t)) hp)-U t) =
         (fun t => -(f (σ j) t)) + (fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vhat (σ j) t)) hp)-U t) := by
       funext t

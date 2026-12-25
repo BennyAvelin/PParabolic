@@ -54,9 +54,9 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_w10p_lower_expone
             tendsto_approx := ?_
             tendsto_approx_grad := ?_ },rfl,rfl⟩
   · exact Wiener.Necessity.tendsto_eLpNorm_lower_exponent (volume.restrict D) p r hrp _
-      (fun j => (u.approx_smooth j).continuous.aestronglyMeasurable.sub u.memLp.1) u.tendsto_approx
+      (fun j => (u.approx_smooth j).continuous.aestronglyMeasurable.sub u.memLp.aestronglyMeasurable) u.tendsto_approx
   · intro i
     exact Wiener.Necessity.tendsto_eLpNorm_lower_exponent (volume.restrict D) p r hrp _
-      (fun j => (((u.approx_smooth j).continuous_fderiv (by simp)).clm_apply continuous_const).aestronglyMeasurable.sub (u.gradMemLp i).1)
+      (fun j => (((u.approx_smooth j).continuous_fderiv (by simp)).clm_apply continuous_const).aestronglyMeasurable.sub (u.gradMemLp i).aestronglyMeasurable)
       (u.tendsto_approx_grad i)
 end Wiener.Necessity

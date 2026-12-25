@@ -25,7 +25,7 @@ private theorem gradient_energy_dominator_integrable
     (hF : MemLp F p.q μ) (hV : MemLp V p.q μ) :
     Integrable (fun x => (‖F x‖ + ‖V x‖) ^ (p.val - 1) * ‖V x‖) μ := by
   have hr : 0 < p.val - 1 := sub_pos.mpr p.one_lt
-  have hp := (hF.norm.add hV.norm).norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := (hF.norm.add hV.norm).norm_rpow_div (q := ENNReal.ofReal (p.val - 1)) (Or.inl (ENNReal.ofReal_pos.mpr p.pos).ne') ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hp
   have he : p.q / ENNReal.ofReal (p.val - 1) = ENNReal.ofReal p.conjugate :=
     (ENNReal.ofReal_div_of_pos hr).symm

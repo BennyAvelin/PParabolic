@@ -275,7 +275,7 @@ private theorem source_sq_integrable {n : ℕ}
   let wExt : ℝ → PParabolic.SobolevZero p D.geometry.1 :=
     Set.indicator (Ioo b T) w
   have hwExt : MemLp wExt p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hw
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hw
   let a : ℝ → PParabolic.FunctionSpaces.ValueLp D.carrier := fun t => J (wExt t)
   have ha : MemLp a p.q volume := by
     simpa only [a, Function.comp_def] using J.comp_memLp' hwExt
@@ -632,7 +632,7 @@ private theorem endpoint_order_of_averages
   let a : ℝ → PParabolic.FunctionSpaces.ValueLp D.carrier := fun t => J (wExt t)
   let f : ℝ → PParabolic.FunctionSpaces.ValueLp D.carrier := fun t => V t - a t
   have hwExt : MemLp wExt p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hw
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hw
   have hJactual : (J (w σ) : PParabolic.Space n → ℝ) =ᵐ[μ]
       fun x => u (x,σ) := (hJclass (w σ)).trans hactual
   have ha : MemLp a p.q volume := by
@@ -899,7 +899,7 @@ theorem homogeneous_ray_le_supersolution_on_good_slice
   let a : ℝ → PParabolic.FunctionSpaces.ValueLp D.carrier := fun t => J (wExt t)
   have ha : MemLp a p.q volume := by
     have hwExt : MemLp wExt p.q volume :=
-      (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hw
+      (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hw
     simpa only [a, Function.comp_def] using J.comp_memLp' hwExt
   have hprofile : ∀ᵐ t ∂volume.restrict (Ioo b T),
       (a t : PParabolic.Space n → ℝ) =ᵐ[μD] fun x => u (x,t) := by

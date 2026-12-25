@@ -227,7 +227,7 @@ private theorem source_negativeLevelPart_exists {n : ℕ} (_hn : 1 ≤ n)
     rw [Lp.norm_def, Lp.norm_def]
     apply ENNReal.toReal_mono (Lp.eLpNorm_ne_top v.val.fst.val.snd)
     rw [eLpNorm_congr_ae hwplusGradient]
-    apply eLpNorm_mono
+    apply eLpNorm_mono ((Lp.aestronglyMeasurable wplus.val.fst.val.snd).congr hwplusGradient)
     intro x
     by_cases hx : v.val.snd x < -d <;> simp [hx]
   have hzeroNorm : ‖wplus.val.fst‖ ≤ ‖v.val.fst‖ := by
@@ -242,7 +242,7 @@ private theorem source_negativeLevelPart_exists {n : ℕ} (_hn : 1 ≤ n)
     rw [Lp.norm_def, Lp.norm_def]
     apply ENNReal.toReal_mono (Lp.eLpNorm_ne_top v.val.snd)
     rw [eLpNorm_congr_ae hwplusValue]
-    apply eLpNorm_mono
+    apply eLpNorm_mono ((Lp.aestronglyMeasurable wplus.val.snd).congr hwplusValue)
     intro x
     change |max (-d - v.val.snd x) 0| ≤ |v.val.snd x|
     exact source_negativeLevelPart_abs_le hd (v.val.snd x)
@@ -542,8 +542,17 @@ private theorem sourceNegativeLevelPart_first_gradient_term_tendsto {n : ℕ}
         (PParabolic.FunctionSpaces.spatialMeasure D) ≤
       eLpNorm (fun x => (vseq j).val.fst.val.snd x - v.val.fst.val.snd x) p.q
         (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    apply eLpNorm_mono
+    have hm : AEStronglyMeasurable
+        (fun x => if (vseq j).val.snd x < -(dseq j).val then (1 : ℝ) else 0)
+        (PParabolic.FunctionSpaces.spatialMeasure D) := by
+      have hs := (Lp.aestronglyMeasurable (vseq j).val.snd).aemeasurable.nullMeasurableSet_preimage
+        (measurableSet_Iio (a := -(dseq j).val))
+      exact aestronglyMeasurable_const.indicator₀ hs
+    apply eLpNorm_mono (hm.neg.smul ((Lp.aestronglyMeasurable (vseq j).val.fst.val.snd).sub
+      (Lp.aestronglyMeasurable v.val.fst.val.snd)))
     intro x
+    change ‖(-(if (vseq j).val.snd x < -(dseq j).val then (1 : ℝ) else 0)) •
+      ((vseq j).val.fst.val.snd x - v.val.fst.val.snd x)‖ ≤ _
     by_cases hx : (vseq j).val.snd x < -(dseq j).val
     · rw [if_pos hx]
       simp only [neg_one_smul, norm_neg]
@@ -1207,8 +1216,7 @@ private theorem sourceMixedGraph_values_subsequence_ae {n : ℕ} (p : PParabolic
   have hsub := hvalue.comp hσ
   have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm
     (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-    (fun k => (Lp.memLp (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (vseq (σ k)))).aestronglyMeasurable)
-    (Lp.memLp (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD v)).aestronglyMeasurable hsub
+    hsub
   obtain ⟨τ, hτ, hae⟩ := hmeasure.exists_seq_tendsto_ae
   exact ⟨τ, hτ, hae⟩
 
@@ -1297,7 +1305,7 @@ private theorem sourceNegativeLevelPart_second_gradient_term_tendsto {n : ℕ}
       (PParabolic.FunctionSpaces.spatialMeasure D) := MemLp.zero
   have hlim := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
     (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-    (fun k => (hBmem (σ (τ k))).1)
+    (fun k => (hBmem (σ (τ k))).aestronglyMeasurable)
     hzeroFun hg hdom hpoint
   have hlimRaw : Tendsto (fun k => eLpNorm (B (σ (τ k))) p.q (PParabolic.FunctionSpaces.spatialMeasure D))
       atTop (𝓝 0) := by

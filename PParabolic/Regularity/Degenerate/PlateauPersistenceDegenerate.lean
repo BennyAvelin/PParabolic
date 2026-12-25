@@ -167,7 +167,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.exists_plateau_every_e
         (fun x => v (x,u.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) (R/2))]
           (Q.interior u : PParabolic.Space n → ℝ) := by
       have hrestrict :=
-        (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := s) hc₀c).ae hshare
+        QuasiMeasurePreserving.ae
+          (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := s) hc₀c) hshare
       filter_upwards [hrestrict] with u hu
       simpa [Q, PParabolic.FunctionSpaces.Evolution.HPath.interior_restrictHorizon, PParabolic.Existence.Evolution.horizonTimeInclusion] using hu
     have hPbounds : ∀ᵐ u ∂PParabolic.FunctionSpaces.Evolution.timeMeasure s c₀,

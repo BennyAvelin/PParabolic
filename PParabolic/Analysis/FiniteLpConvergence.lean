@@ -44,5 +44,5 @@ theorem _root_.PParabolic.Analysis.Internal.LocalEnergy.Weak.tendsto_eLpNorm_one
   intro j
   change eLpNorm (f j-g) 1 μ ≤ eLpNorm (f j-g) p.q μ*(μ univ)^(1-1/p.val)
   simpa only [ENNReal.toReal_one,one_div_one,p.q_toReal] using
-    eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le ((hf j).sub hg).1
+    eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le ((hf j).sub hg).aestronglyMeasurable
 end Wiener.LocalEnergy.Weak

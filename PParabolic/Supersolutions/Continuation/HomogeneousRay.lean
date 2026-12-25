@@ -1009,7 +1009,7 @@ private theorem homogeneous_ray_global_zero_trace_profile {n : ℕ}
         (Measure.restrict_mono_set volume hQΩ)
     have hwNorm : eLpNorm w p.q ν ≤
         ENNReal.ofReal Cgraph * eLpNorm Wgrad p.q ν := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul hwMem.aestronglyMeasurable _ p.q
       exact Eventually.of_forall fun t => hGraph (w t)
     refine ⟨w, hwMem, ?_, hwval⟩
     calc

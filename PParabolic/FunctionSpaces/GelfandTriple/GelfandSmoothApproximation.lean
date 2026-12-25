@@ -65,7 +65,7 @@ private theorem memLp_zeroLift {f : PParabolic.FunctionSpaces.Evolution.Time b T
     · exact indicator_of_mem hx _
     · rw [indicator_of_notMem hx, zeroLift_zero _ hx]
   rw [← he]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hi
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hi
 
 private theorem memLp_real_restriction {f : ℝ → X} {q : ℝ≥0∞}
     (hf : MemLp f q volume) :
@@ -226,11 +226,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_gelfand_smoot
       p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     have hmem := PParabolic.Analysis.Internal.memLp_convolution p.dual hd0 (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeKernel (ε j)).continuous
       (PParabolic.FunctionSpaces.Internal.Evolution.hasCompactSupport_timeKernel _) (PParabolic.FunctionSpaces.Internal.Evolution.timeKernel_nonneg _) (PParabolic.FunctionSpaces.Internal.Evolution.integral_timeKernel _)
-    have hc : Continuous (PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε j) d0) :=
-      (PParabolic.FunctionSpaces.Internal.Evolution.contDiff_timeSmoothing (ε j) hdi0.locallyIntegrable).continuous
     have hh := Wiener.Evolution.memLp_real_restriction (b := b) (T := T)
       (show MemLp (PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε j) d0) p.dual.q volume from
-        ⟨hc.aestronglyMeasurable, hmem.eLpNorm_lt_top⟩)
+        hmem)
     exact hh.ae_eq (Eventually.of_forall fun t => (hcomm j (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)).symm)
   have hzlim : Tendsto (fun j => eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f j t.val-z t)
       p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) atTop (𝓝 0) := by
@@ -250,7 +248,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_gelfand_smoot
       hcomm j (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
     simpa only [he, hmidd] using Wiener.Evolution.eLpNorm_real_restriction_le (b := b) (T := T)
       (fun t => PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε j) d0 t-d0 t) p.dual.q
-  obtain ⟨C, hC⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp hH.eLpNorm_lt_top
+  obtain ⟨C, hC⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp
+    (eLpNormEssSup_le_eLpNorm_top.trans_lt hH.eLpNorm_lt_top)
   have hK : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖J (z t)‖ ≤ (C : ℝ) := by
     filter_upwards [hC] with t ht
     exact_mod_cast ht
@@ -287,7 +286,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_gelfand_smoot
     simp only [mul_zero] at hh
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hh (fun _ => zero_le)
     intro j
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hHdiffLp j).aestronglyMeasurable _ p.q
     exact Eventually.of_forall fun t => by
       rw [← map_sub]
       exact J.le_opNorm _

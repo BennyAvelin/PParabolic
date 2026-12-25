@@ -31,7 +31,7 @@ private theorem lintegral_enorm_rpow_lt_top_of_memLp {X E : Type*} [MeasurableSp
     [NormedAddCommGroup E] {μ : Measure X} (p : Exponent) {f : X → E}
     (hf : MemLp f p.q μ) : (∫⁻ x, ‖f x‖ₑ ^ p.val ∂μ) < ⊤ := by
   have H := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-    (p := p.q) (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top hf.2
+    (p := p.q) (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top hf.eLpNorm_lt_top
   simpa only [Exponent.q, ENNReal.toReal_ofReal p.pos.le] using H
 
 /-- Time integration of `lem:interpolation` on a coherent zero-lateral profile. -/
@@ -51,7 +51,7 @@ theorem exists_mass_interpolation_on_zeroLateral (hn : 2 ≤ n) (p : Exponent) :
   obtain ⟨w, hwLp, hw⟩ := htr
   have hgrad : MemLp (fun t => (w t).val.snd) p.q (volume.restrict I) :=
     hwLp.of_le (((WithLp.continuous_snd p.q _ _).comp
-      continuous_subtype_val).comp_aestronglyMeasurable hwLp.1)
+      continuous_subtype_val).comp_aestronglyMeasurable hwLp.aestronglyMeasurable)
       (Filter.Eventually.of_forall fun t => WithLp.norm_snd_le _ (w t).val)
   have heq : (∫⁻ t in I, ∫⁻ x in D, ‖G (x, t)‖ₑ ^ p.val) =
       ∫⁻ t in I, ‖(w t).val.snd‖ₑ ^ p.val := by
@@ -64,7 +64,7 @@ theorem exists_mass_interpolation_on_zeroLateral (hn : 2 ≤ n) (p : Exponent) :
       _ = _ := by
         have hq0 : p.q ≠ 0 := (ENNReal.ofReal_pos.mpr p.pos).ne'
         have hqtop : p.q ≠ ⊤ := ENNReal.ofReal_ne_top
-        rw [Lp.enorm_def, eLpNorm_eq_eLpNorm' hq0 hqtop]
+        rw [Lp.enorm_def, eLpNorm_eq_eLpNorm' hq0 hqtop (Lp.aestronglyMeasurable _)]
         simpa only [Exponent.q, ENNReal.toReal_ofReal p.pos.le] using
           (lintegral_rpow_enorm_eq_rpow_eLpNorm' (μ := volume.restrict D)
             (f := ((w t).val.snd : Space n → HilbertVec n)) p.pos)
@@ -113,7 +113,7 @@ theorem exists_zeroTrace_mass_interpolation_integral (hn : 2 ≤ n) (p : Exponen
   refine ⟨(C : ℝ), by exact_mod_cast hC, ?_⟩
   intro D hD u G htr hM
   obtain ⟨z, hu, hg⟩ := htr
-  have hum := z.memLp.1.congr hu.symm
+  have hum := z.memLp.aestronglyMeasurable.congr hu.symm
   have hgrad := (memLp_congr_ae hg).mpr (FunctionSpaces.W10pFunction.Internal.memLp_grad p z)
   have hE := (Internal.lintegral_enorm_rpow_lt_top_of_memLp p hgrad).ne
   obtain ⟨hfinite, H⟩ := h D hD u G ⟨z, hu, hg⟩ hM hE
@@ -143,7 +143,7 @@ theorem exists_zeroTrace_mass_interpolation_integral (hn : 2 ≤ n) (p : Exponen
   have hgPow : (∫ x in D, ‖G x‖ ^ p.val) = (∫⁻ x in D, ‖G x‖ₑ ^ p.val).toReal := by
     rw [integral_eq_lintegral_of_nonneg_ae
       (Filter.Eventually.of_forall fun x => Real.rpow_nonneg (norm_nonneg (G x)) _)
-      (Real.continuous_rpow_const p.pos.le |>.comp_aestronglyMeasurable hgrad.1.norm)]
+      (Real.continuous_rpow_const p.pos.le |>.comp_aestronglyMeasurable hgrad.aestronglyMeasurable.norm)]
     simp only [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) p.pos.le]
   rw [hu1, huPow, hgPow]
   exact Hreal

@@ -938,7 +938,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.lipschitz_L2loc_limit_represen
     have hUniformLp : Tendsto (fun j => eLpNorm (fun x => u (τ j) x-w x)
         (ENNReal.ofReal 2) μ) atTop (𝓝 0) :=
       PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-        (by norm_num) ENNReal.ofReal_ne_top (fun j => ((hLp (τ j)).restrict B).1)
+        (by norm_num) ENNReal.ofReal_ne_top (fun j => ((hLp (τ j)).restrict B).aestronglyMeasurable)
         hvMem hconstant (fun j => by
           filter_upwards [ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall R).measurableSet] with x hx
           exact hHboundU j x (by simpa [B] using hx)) (by
@@ -955,8 +955,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.lipschitz_L2loc_limit_represen
         eLpNorm (fun x => w x-f x) (ENNReal.ofReal 2) μ =
             eLpNorm (fun x => (w x-u (τ j) x)+(u (τ j) x-f x))
               (ENNReal.ofReal 2) μ := by congr 1; funext x; ring
-        _ ≤ _ := eLpNorm_add_le (hvMem.sub ((hLp (τ j)).restrict B)).1
-          (((hLp (τ j)).restrict B).sub (hf R hR)).1 (by norm_num)
+        _ ≤ _ := eLpNorm_add_le (by norm_num)
     have hconvVU : Tendsto (fun j => eLpNorm (fun x => w x-u (τ j) x)
         (ENNReal.ofReal 2) μ) atTop (𝓝 0) := by
       have hneg : ∀ j, eLpNorm (fun x => w x-u (τ j) x) (ENNReal.ofReal 2) μ =
@@ -979,7 +978,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.lipschitz_L2loc_limit_represen
     have hzero : eLpNorm (fun x => w x-f x) (ENNReal.ofReal 2) μ = 0 := by
       exact tendsto_nhds_unique tendsto_const_nhds hleft
     have hzeroAE : (fun x => w x-f x) =ᵐ[μ] 0 :=
-      (eLpNorm_eq_zero_iff (hvMem.sub (hf R hR)).1 (by norm_num)).mp hzero
+      (eLpNorm_eq_zero_iff (by norm_num)).mp hzero
     filter_upwards [hzeroAE] with x hx
     exact sub_eq_zero.mp hx
   have hRep (R : ℝ) (hR : 0 < R) :

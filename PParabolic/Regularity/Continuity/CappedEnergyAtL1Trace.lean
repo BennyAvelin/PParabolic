@@ -59,7 +59,8 @@ private theorem capped_quadratic_integral_l1_bound {α : Type*} [MeasurableSpace
     _ ≤ ∫⁻ x, ‖c (f x)*w x-c (g x)*w x‖ₑ ∂mu := enorm_integral_le_lintegral_enorm _
     _ ≤ ∫⁻ x, ENNReal.ofReal (2*k)*‖f x-g x‖ₑ ∂mu := lintegral_mono_ae hd
     _ = ENNReal.ofReal (2*k)*eLpNorm (fun x => f x-g x) 1 mu := by
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,eLpNorm_one_eq_lintegral_enorm]
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      exact congrArg (ENNReal.ofReal (2*k) * ·) (eLpNorm_one_eq_lintegral_eNorm (hf.sub hg)).symm
 
 /-- The scalar deficit energy has the source's `2*k` Lipschitz constant. -/
 theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.capped_quadratic_deficit_squared_lipschitz {k : ℝ} (hk : 0 ≤ k) :
@@ -96,7 +97,7 @@ private theorem capped_quadratic_averaged_l1_trace {α : Type*} [MeasurableSpace
       ∫⁻ a in Ioo 0 h, C*eLpNorm (fun x => f (x,a)-g x) 1 mu := by
     apply lintegral_mono_ae
     filter_upwards [hfm] with a ha
-    simpa only [C] using capped_quadratic_integral_l1_bound mu (fun x => f (x,a)) g w hk ha hg.1 hw hw01
+    simpa only [C] using capped_quadratic_integral_l1_bound mu (fun x => f (x,a)) g w hk ha hg.aestronglyMeasurable hw hw01
   calc
     _ ≤ ENNReal.ofReal h⁻¹*(∫⁻ a in Ioo 0 h, C*eLpNorm (fun x => f (x,a)-g x) 1 mu) :=
       mul_le_mul' le_rfl hb
@@ -270,14 +271,14 @@ private theorem DR812_step1_claim1 (p : PParabolic.Exponent) :
     filter_upwards [hmeasR] with a ha
     dsimp only [F,Fs]
     exact capped_quadratic_integral_l1_bound mu (fun x => u (x,s+a)) fs
-      (fun x => (phi x)^p.val) hk.le ha hfs.1 hw hw01
+      (fun x => (phi x)^p.val) hk.le ha hfs.aestronglyMeasurable hw hw01
   have hboundL : ∀ᵐ a ∂volume.restrict (Ioo 0 (t-s)),
       ENNReal.ofReal |F (t-a)-Ft| ≤ ENNReal.ofReal (2*k)*eLpNorm
         (fun x => u (x,t-a)-ft x) 1 mu := by
     filter_upwards [hmeasL] with a ha
     dsimp only [F,Ft]
     exact capped_quadratic_integral_l1_bound mu (fun x => u (x,t-a)) ft
-      (fun x => (phi x)^p.val) hk.le ha hft.1 hw hw01
+      (fun x => (phi x)^p.val) hk.le ha hft.aestronglyMeasurable hw hw01
   have hright := PParabolic.Regularity.Internal.Resolutivity.Regularity.capped_energy_right_l1_trace_on_source D hDf hst hk.le u humeas fs hfs hfsTrace
     (fun x => (phi x)^p.val) hw hw01
   have hleft := PParabolic.Regularity.Internal.Resolutivity.Regularity.capped_energy_left_l1_trace_on_source D hDf hst hk.le u humeas ft hft hftTrace

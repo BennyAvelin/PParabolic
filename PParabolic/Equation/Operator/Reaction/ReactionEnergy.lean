@@ -33,11 +33,11 @@ theorem _root_.PParabolic.Equation.Internal.integral_abs_le_measure_rpow_mul_nor
       hu.aestronglyMeasurable using 1
     norm_num
   have hreal := ENNReal.toReal_mono
-    (ENNReal.mul_ne_top hu.2.ne (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
+    (ENNReal.mul_ne_top hu.eLpNorm_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
       (measure_ne_top μ Set.univ))) hcompare
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow] at hreal
   rw [Lp.norm_toLp, mul_comm]
-  simpa only [Real.norm_eq_abs, eLpNorm_one_eq_lintegral_enorm,
+  simpa only [Real.norm_eq_abs, eLpNorm_one_eq_lintegral_eNorm hu.aestronglyMeasurable,
     ← integral_norm_eq_lintegral_enorm hu.aestronglyMeasurable] using hreal
 
 /-- The literal primitive is integrable for every actual L2 value. -/

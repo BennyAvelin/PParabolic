@@ -7,6 +7,7 @@ module
 
 public import PParabolic.FunctionSpaces.TimeDependent.KernelConvolution
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import Mathlib.MeasureTheory.Group.Prod
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
@@ -484,7 +485,7 @@ theorem memLp_double_timeConvolution_smul_and_eLpNorm_le
   have hχbound' : ∀ᵐ z ∂(μ.prod volume), ‖χ z.2‖ ≤ 1 :=
     ae_of_all _ (fun z => hχbound z.2)
   have hF₂ : MemLp F₂ p.q (μ.prod volume) := by
-    apply hF₁.1.of_le_mul (c := 1) (hχmeas.smul hF₁.1.1)
+    apply hF₁.1.of_le_mul (c := 1) (hχmeas.smul hF₁.1.aestronglyMeasurable)
     filter_upwards [hχbound'] with z hz
     change ‖χ z.2 • F₁ z‖ ≤ 1 * ‖F₁ z‖
     rw [norm_smul]
@@ -501,7 +502,7 @@ theorem memLp_double_timeConvolution_smul_and_eLpNorm_le
           mul_le_mul_of_nonneg_right (hχbound z.2) (norm_nonneg _)
         _ = 1 * ‖F₁ z‖ := rfl
     simpa only [ENNReal.ofReal_one, one_mul] using
-      (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hpoint p.q)
+      (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hF₂.aestronglyMeasurable hpoint p.q)
   have hF₃ := PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution
     μ p hF₂ hκc hκs hκnonneg hκmass
   have hF₃norm := eLpNorm_timeConvolution_le μ p hF₂ hκc hκs hκnonneg hκmass
@@ -542,11 +543,14 @@ private theorem restrictedSignedConvolution {n : ℕ}
   refine ⟨(integrable_indicator_iff hQ).1 ?_, ?_⟩
   · rw [← timeKernelConvolution_indicator_space]
     exact hConv
-  · rw [← eLpNorm_indicator_eq_eLpNorm_restrict hQ, ← timeKernelConvolution_indicator_space,
-      ← eLpNorm_indicator_eq_eLpNorm_restrict hQ]
-    rw [eLpNorm_one_eq_lintegral_enorm, ← ofReal_integral_norm_eq_lintegral_enorm hConv,
-      eLpNorm_one_eq_lintegral_enorm, ← ofReal_integral_norm_eq_lintegral_enorm hk,
-      eLpNorm_one_eq_lintegral_enorm, ← ofReal_integral_norm_eq_lintegral_enorm hExt,
+  · rw [← eLpNorm_indicator_eq_eLpNorm_restrict hQ.nullMeasurableSet, ← timeKernelConvolution_indicator_space,
+      ← eLpNorm_indicator_eq_eLpNorm_restrict hQ.nullMeasurableSet]
+    rw [eLpNorm_one_eq_lintegral_eNorm hConv.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hConv,
+      eLpNorm_one_eq_lintegral_eNorm hk.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hk,
+      eLpNorm_one_eq_lintegral_eNorm hExt.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hExt,
       ← ENNReal.ofReal_mul (integral_nonneg fun _ => norm_nonneg _)]
     exact ENNReal.ofReal_le_ofReal hBound
 
@@ -649,8 +653,8 @@ theorem tendsto_eLpNorm_two_signed_timeConvolution_sub_of_bounded {n : ℕ}
     exact memLp_two_signed_timeKernelConvolution_of_bounded hD ha (hr j) (hrb j) hk hks
   · have hkI : Integrable k volume := hk.integrable_of_hasCompactSupport hks
     have hkNorm : eLpNorm k 1 volume = ENNReal.ofReal (∫ s : ℝ, ‖k s‖) := by
-      rw [eLpNorm_one_eq_lintegral_enorm,
-        ← ofReal_integral_norm_eq_lintegral_enorm hkI]
+      rw [eLpNorm_one_eq_lintegral_eNorm hkI.aestronglyMeasurable,
+        ← ofReal_integral_norm_eq_lintegral_eNorm hkI]
     have hrawBound (j : ℕ) :
         ∀ᵐ z ∂((volume.restrict D).prod (volume : Measure ℝ)),
           ‖(r j - f) z‖ ≤ 2 * a := by

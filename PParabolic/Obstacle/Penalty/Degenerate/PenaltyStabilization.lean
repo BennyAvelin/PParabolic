@@ -36,7 +36,7 @@ variable {n : ℕ} {U D : Set (PParabolic.Space n)}
 /-- The literal zero extension of an L2 class is again an L2 class. -/
 theorem _root_.PParabolic.Obstacle.Internal.Evolution.memLp_value_zeroExtension (hoU : IsOpen U) (u : PParabolic.FunctionSpaces.ValueLp U) :
     MemLp (U.indicator (u : PParabolic.Space n → ℝ)) 2 (PParabolic.FunctionSpaces.spatialMeasure D) :=
-  ((memLp_indicator_iff_restrict hoU.measurableSet).mpr (Lp.memLp u)).restrict D
+  ((memLp_indicator_iff_restrict hoU.measurableSet.nullMeasurableSet).mpr (Lp.memLp u)).restrict D
 
 @[expose] def _root_.PParabolic.Obstacle.Internal.Evolution.valueZeroExtensionFun (hoU : IsOpen U) (u : PParabolic.FunctionSpaces.ValueLp U) : PParabolic.FunctionSpaces.ValueLp D :=
   (PParabolic.Obstacle.Internal.Evolution.memLp_value_zeroExtension hoU u).toLp (U.indicator (u : PParabolic.Space n → ℝ))
@@ -76,7 +76,7 @@ private theorem valueZeroExtensionFun_ae (hoU : IsOpen U) (u : PParabolic.Functi
       change ‖PParabolic.Obstacle.Internal.Evolution.valueZeroExtensionFun (D := D) hoU u‖ ≤ 1 * ‖u‖
       rw [one_mul, Lp.norm_def, Lp.norm_def,
         eLpNorm_congr_ae (Wiener.Evolution.valueZeroExtensionFun_ae (D := D) hoU u),
-        eLpNorm_indicator_eq_eLpNorm_restrict hoU.measurableSet]
+        eLpNorm_indicator_eq_eLpNorm_restrict hoU.measurableSet.nullMeasurableSet]
       change (eLpNorm (u : PParabolic.Space n → ℝ) 2 ((volume.restrict D).restrict U)).toReal ≤
         (eLpNorm (u : PParabolic.Space n → ℝ) 2 (volume.restrict U)).toReal
       rw [Measure.restrict_restrict_of_subset hUD])

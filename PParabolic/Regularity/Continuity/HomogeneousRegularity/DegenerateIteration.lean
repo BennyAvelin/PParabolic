@@ -587,8 +587,12 @@ private theorem exists_degenerate_fixed_top_iteration {n : ℕ}
           ∫⁻ a in Ioo t (t+h), eLpNorm (fun x => u (x,a)-u (x,t)) 2
             (volume.restrict (B ρ))) (𝓝[>] 0) (𝓝 0) := by
       intro ρ _hρ hρ
-      have hs := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.l2_lebesgue_slice_mono
-        (fun x hx => lt_of_lt_of_le hx (by nlinarith only [hrle,hρ] : ρ ≤ 8*R j)) htgood.1
+      have hBsub : B ρ ⊆ B (8*R j) := by
+        intro x hx
+        change PParabolic.spatialLength (x-x0) < ρ at hx
+        change PParabolic.spatialLength (x-x0) < 8*R j
+        exact lt_of_lt_of_le hx (by nlinarith only [hrle,hρ])
+      have hs := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.l2_lebesgue_slice_mono hBsub htgood.1
       exact ⟨hs.1,l2_lebesgue_slice_right_integral hs⟩
     have hPDE : ∀ φ : PParabolic.Analysis.smoothTestSubmodule Qr,
         Integrable (PParabolic.Equation.LocalEnergy.Weak.weakIntegrand p u G φ.val) (volume.restrict Qr) ∧

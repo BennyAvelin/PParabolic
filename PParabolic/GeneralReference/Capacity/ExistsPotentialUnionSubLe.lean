@@ -44,7 +44,7 @@ The slice estimates hold for almost every time in the entire continuation. -/
 theorem exists_potential_union_sub_le
     {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val) :
     ∃ C : ℝ, 0 < C ∧
-    -- C8 compact obstacles, continued beyond the displayed finite top.
+    -- Compact obstacles, continued beyond the displayed finite top.
     (∀ (d : CapacityDatum n) (F : Set (Space n × ℝ))
       (hF : IsCompact F) (hFQ : F ⊆ cylinder d.toReferenceCylinder)
       (tstar : ℝ), (∀ z ∈ F, z.2 ≤ tstar) →
@@ -67,7 +67,7 @@ theorem exists_potential_union_sub_le
         Integrable w (volume.comap (Subtype.val : d.domain.carrier → Space n)) ∧
         (∫ x, w x ∂(volume.comap (Subtype.val : d.domain.carrier → Space n))) ≤
           (parabolicCapacity hn p (Or.inr hp) dF).toReal)) ∧
-    -- C8 continuous obstacles. The retained support need not lie below Q.top or tstar.
+    -- Continuous obstacles. The retained support need not lie below Q.top or tstar.
     (∀ (Q : ReferenceCylinder n) (h : ℝ) (hh : 0 < h)
       (ψ φ : ObstacleDatum Q.domain Q.bottom),
       Continuous ψ.function → Continuous φ.function →

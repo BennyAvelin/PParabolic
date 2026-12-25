@@ -70,7 +70,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
       _ = (2 : ℝ) ^ (2 - p.val) * ‖d x‖ ^ (p.val - 1) := by rw [← hd']
       _ = (2 : ℝ) ^ (2 - p.val) * ‖g x‖ := by rw [hg]
   have hsmall := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) hpoint p.dual.q
+    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) (Lp.aestronglyMeasurable E) hpoint p.dual.q
   have hqpos : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hexp : p.dual.q * ENNReal.ofReal (p.val - 1) = p.q := by
     rw [PParabolic.Exponent.dual_q, PParabolic.Exponent.q,
@@ -78,7 +78,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
     congr 1
     dsimp [PParabolic.Exponent.conjugate]
     field_simp [ne_of_gt hqpos]
-  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d hqpos
+  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d (Lp.aestronglyMeasurable d) hqpos
   rw [hexp] at hpow
   have hsmall' : (eLpNorm g p.dual.q μ).toReal ≤ ‖d‖ ^ (p.val - 1) := by
     rw [hpow, ← ENNReal.toReal_rpow, Lp.norm_def]
@@ -138,7 +138,7 @@ private theorem memLp_top_ae_norm_bound {α E : Type*} [MeasurableSpace α]
   have htop : eLpNorm f ∞ μ ≠ ∞ := hf.eLpNorm_ne_top
   have heq : eLpNormEssSup f μ = ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
     calc
-      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top).symm
+      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top hf.aestronglyMeasurable).symm
       _ = _ := (ENNReal.ofReal_toReal htop).symm
   filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with x hx
   have hx' : ‖f x‖ₑ ≤ ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
@@ -323,8 +323,6 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
     · intro kl
       exact bot_le
     · intro kl
-      have hf := ((hvk kl.1).sub hv).1
-      have hg' := ((hvk kl.2).sub hv).1
       have heq : (fun z => vk kl.1 z - vk kl.2 z) =
           fun z => (vk kl.1 z - v z) - (vk kl.2 z - v z) := by
         funext z
@@ -334,7 +332,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
         _ = eLpNorm (fun z => (vk kl.1 z - v z) - (vk kl.2 z - v z)) r μ :=
           congrArg (fun f => eLpNorm f r μ) heq
         _ ≤ eLpNorm (vk kl.1 - v) r μ + eLpNorm (vk kl.2 - v) r μ :=
-          eLpNorm_sub_le hf hg' hr
+          eLpNorm_sub_le hr
   have hD₂ : Tendsto (fun kl : ℕ × ℕ => eLpNorm
       (fun z => vk kl.1 z - vk kl.2 z) 2 μ) (atTop ×ˢ atTop) (𝓝 0) :=
     hDlim (by norm_num) hL2
@@ -368,7 +366,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
     exact (hvk kl.1).sub (hvk kl.2)
   have ht₁Mem (kl : ℕ × ℕ) : MemLp (t₁ kl) 2 μ := by
     have hscaled : MemLp (fun z => Cdt * d kl z) 2 μ := (hdMem₂ kl).const_smul Cdt
-    apply hscaled.mono ((hdtLp.1).mul (hdMem₂ kl).1)
+    apply hscaled.mono ((hdtLp.aestronglyMeasurable).mul (hdMem₂ kl).aestronglyMeasurable)
     filter_upwards [hdtBound] with z hz
     change ‖PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val z * d kl z‖ ≤ ‖Cdt * d kl z‖
     have hz' : |PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val z| ≤ Cdt := by
@@ -381,7 +379,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
   have ht₂Mem (kl : ℕ × ℕ) : MemLp (t₂ kl) 2 μ := by
     have hscaled : MemLp (fun z => Cη * d kl z) 2 μ := (hdMem₂ kl).const_smul Cη
     apply hscaled.mono (η.property.1.continuous.aestronglyMeasurable.mul
-      (hdMem₂ kl).1)
+      (hdMem₂ kl).aestronglyMeasurable)
     filter_upwards [hηBound] with z hz
     change ‖η.val z * d kl z‖ ≤ ‖Cη * d kl z‖
     have hz' : |η.val z| ≤ Cη := by simpa only [Real.norm_eq_abs] using hz
@@ -393,7 +391,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
     have hcoef : MemLp (fun z => η.val z * d kl z) p.q μ := by
       have hscaled : MemLp (fun z => Cη * d kl z) p.q μ := (hdMemₚ kl).const_smul Cη
       apply hscaled.mono (η.property.1.continuous.aestronglyMeasurable.mul
-        (hdMemₚ kl).1)
+        (hdMemₚ kl).aestronglyMeasurable)
       filter_upwards [hηBound] with z hz
       change ‖η.val z * d kl z‖ ≤ ‖Cη * d kl z‖
       have hz' : |η.val z| ≤ Cη := by simpa only [Real.norm_eq_abs] using hz
@@ -401,42 +399,45 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_flux_b
         _ = |η.val z| * ‖d kl z‖ := by simp only [norm_mul, Real.norm_eq_abs]
         _ ≤ Cη * ‖d kl z‖ := mul_le_mul_of_nonneg_right hz' (norm_nonneg _)
         _ = ‖Cη * d kl z‖ := by simp [norm_mul, Real.norm_eq_abs, abs_of_nonneg hCη]
-    exact hgradLp.smul hcoef
+    exact hcoef.smul hgradLp
   have ht₁Lim : Tendsto (fun kl => eLpNorm (t₁ kl) 2 μ)
       (atTop ×ˢ atTop) (𝓝 0) := by
     apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := Cdt) hD₂
-    filter_upwards [] with kl
-    filter_upwards [hdtBound] with z hz
-    change ‖PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val z * d kl z‖ ≤ Cdt * ‖d kl z‖
-    rw [norm_mul, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right hz (norm_nonneg _)
+    · filter_upwards [] with kl
+      filter_upwards [hdtBound] with z hz
+      change ‖PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative η.val z * d kl z‖ ≤ Cdt * ‖d kl z‖
+      rw [norm_mul, Real.norm_eq_abs]
+      exact mul_le_mul_of_nonneg_right hz (norm_nonneg _)
+    · exact Eventually.of_forall fun kl => (ht₁Mem kl).aestronglyMeasurable
   have ht₂Lim : Tendsto (fun kl => eLpNorm (t₂ kl) 2 μ)
       (atTop ×ˢ atTop) (𝓝 0) := by
     apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := Cη) hD₂
-    filter_upwards [] with kl
-    filter_upwards [hηBound] with z hz
-    change ‖η.val z * d kl z‖ ≤ Cη * ‖d kl z‖
-    rw [norm_mul, Real.norm_eq_abs]
-    exact mul_le_mul_of_nonneg_right hz (norm_nonneg _)
+    · filter_upwards [] with kl
+      filter_upwards [hηBound] with z hz
+      change ‖η.val z * d kl z‖ ≤ Cη * ‖d kl z‖
+      rw [norm_mul, Real.norm_eq_abs]
+      exact mul_le_mul_of_nonneg_right hz (norm_nonneg _)
+    · exact Eventually.of_forall fun kl => (ht₂Mem kl).aestronglyMeasurable
   have hwLim : Tendsto (fun kl => eLpNorm (w kl) p.q μ)
       (atTop ×ˢ atTop) (𝓝 0) := by
     apply PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul (C := Cη * Cgrad) hDₚ
-    filter_upwards [] with kl
-    filter_upwards [hηBound, hgradBound] with z hηz hgz
-    change ‖(η.val z * d kl z) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ ≤
-      (Cη * Cgrad) * ‖d kl z‖
-    have hηabs : |η.val z| ≤ Cη := by simpa only [Real.norm_eq_abs] using hηz
-    calc
-      _ = |η.val z * d kl z| * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
-        simp only [norm_smul, Real.norm_eq_abs]
-      _ = |η.val z| * ‖d kl z‖ * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
-        rw [abs_mul, Real.norm_eq_abs]
-      _ ≤ (Cη * ‖d kl z‖) * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
-            exact mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right hηabs (norm_nonneg _)) (norm_nonneg _)
-      _ ≤ (Cη * ‖d kl z‖) * Cgrad :=
-            mul_le_mul_of_nonneg_left hgz (mul_nonneg hCη (norm_nonneg _))
-      _ = (Cη * Cgrad) * ‖d kl z‖ := by ring
+    · filter_upwards [] with kl
+      filter_upwards [hηBound, hgradBound] with z hηz hgz
+      change ‖(η.val z * d kl z) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ ≤
+        (Cη * Cgrad) * ‖d kl z‖
+      have hηabs : |η.val z| ≤ Cη := by simpa only [Real.norm_eq_abs] using hηz
+      calc
+        _ = |η.val z * d kl z| * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
+          simp only [norm_smul, Real.norm_eq_abs]
+        _ = |η.val z| * ‖d kl z‖ * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
+          rw [abs_mul, Real.norm_eq_abs]
+        _ ≤ (Cη * ‖d kl z‖) * ‖PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z‖ := by
+              exact mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_right hηabs (norm_nonneg _)) (norm_nonneg _)
+        _ ≤ (Cη * ‖d kl z‖) * Cgrad :=
+              mul_le_mul_of_nonneg_left hgz (mul_nonneg hCη (norm_nonneg _))
+        _ = (Cη * Cgrad) * ‖d kl z‖ := by ring
+    · exact Eventually.of_forall fun kl => (hwMem kl).aestronglyMeasurable
   have hTimeLim : Tendsto (fun kl => ∫ z, t₁ kl z * t₂ kl z ∂μ)
       (atTop ×ˢ atTop) (𝓝 0) :=
     Wiener.Resolutivity.Argument.tendsto_integral_mul_of_eLpNorm_zero ht₁Mem ht₂Mem ht₁Lim ht₂Lim

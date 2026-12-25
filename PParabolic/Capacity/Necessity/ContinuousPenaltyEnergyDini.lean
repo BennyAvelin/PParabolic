@@ -1926,7 +1926,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.continuous_penalty_energy_
       change z.val ∈ tsupport ψ
       change ¬ (z.val ∉ tsupport ψ) at hz
       exact not_not.mp hz
-    exact propext (iff_of_true hzS (Set.mem_univ z))
+    exact iff_of_true hzS (Set.mem_univ z)
   have hμsupportAE : ∀ᵐ z ∂μQ, z ∈ S := by
     have hh : ∀ᵐ z ∂μQ, z ∈ μQ.support := μQ.support_mem_ae_of_regular
     exact hh.mono hμsupp

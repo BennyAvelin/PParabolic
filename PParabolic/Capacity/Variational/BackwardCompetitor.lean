@@ -188,8 +188,9 @@ private theorem backward_energy_order_order_feeds_majorant
   have hsec := Measure.ae_ae_of_ae_prod hswap
   have hsecT : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       ∀ᵐ x ∂μ, U (x, t.val) ≤ vfull (x, ι t) :=
-    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
-      (b := b) hTτ.le).ae hsec
+    QuasiMeasurePreserving.ae
+      (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
+        (b := b) hTτ.le) hsec
   change (fun t => PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap
       (PParabolic.old_energy_exponent_bridge hn hp2) (zT t)) =ᵐ[
         PParabolic.FunctionSpaces.Evolution.timeMeasure b T] VT.interior at hshared
@@ -342,7 +343,7 @@ private theorem backward_energy_order_lp_map_norm_le
     rw [hcomp]
     exact eLpNorm_mono_measure f hmapLe
   rw [Lp.norm_toLp, Lp.norm_def]
-  exact ENNReal.toReal_mono (Lp.memLp f).2.ne hnorm
+  exact ENNReal.toReal_mono (Lp.memLp f).eLpNorm_ne_top hnorm
 
 private theorem backward_energy_order_lp_energy
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
@@ -706,14 +707,14 @@ theorem exists_ordered_backward_competitor {n : ℕ}
         datum.domain.carrier datum.bottom τ := by
     exact backward_energy_order_space_time_map_le datum.domain
       (b := datum.bottom) (T := datum.top) (τ := τ) (le_of_lt hTτ)
-  have hρqmp : Measure.QuasiMeasurePreserving
+  have hρqmp : QuasiMeasurePreserving
       (fun q : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time
         datum.bottom datum.top => (q.1, ι q.2))
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure
         datum.domain.carrier datum.bottom datum.top)
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure
         datum.domain.carrier datum.bottom τ) :=
-    ⟨hρmeas, Measure.absolutelyContinuous_of_le hρmapLe⟩
+    ⟨hρmeas.aemeasurable, Measure.absolutelyContinuous_of_le hρmapLe⟩
   have hGmapAE : (fun q : PParabolic.Space n ×
       PParabolic.FunctionSpaces.Evolution.Time datum.bottom datum.top =>
         (hGvMem.toLp Gv) (q.1,ι q.2)) =ᵐ[
@@ -722,7 +723,7 @@ theorem exists_ordered_backward_competitor {n : ℕ}
         (fun q : PParabolic.Space n ×
           PParabolic.FunctionSpaces.Evolution.Time datum.bottom datum.top =>
             Gv (q.1,ι q.2)) :=
-    hρqmp.ae_eq hGvMem.coeFn_toLp
+    hρqmp.ae_eq_comp hGvMem.coeFn_toLp
   have hGmapMem : MemLp (fun q : PParabolic.Space n ×
       PParabolic.FunctionSpaces.Evolution.Time datum.bottom datum.top =>
         (hGvMem.toLp Gv) (q.1, ι q.2)) p.q

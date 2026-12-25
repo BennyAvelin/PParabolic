@@ -1226,7 +1226,7 @@ private theorem HasBoundedEnergyTrace.exists_local_physical_flux_dual
   have hz : MemLp z p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) := PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_time hz0
   let g : PParabolic.FunctionSpaces.Evolution.Time a c → Lp (PParabolic.HilbertVec n) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := fun t => (z t).val.snd
   have hg : MemLp g p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) :=
-    hz.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hz.1)
+    hz.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hz.aestronglyMeasurable)
       (ae_of_all _ (fun t => WithLp.norm_snd_le _ (z t).val))
   let K := PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)
   let F := fun t : PParabolic.FunctionSpaces.Evolution.Time a c => K (PParabolic.Equation.Internal.pFluxLp p (g t))
@@ -1553,7 +1553,7 @@ private theorem HasBoundedEnergyTrace.exists_negative_power_test_sign
   let E := PParabolic.FunctionSpaces.Internal.Evolution.timeSlice α β
   have hE : MeasurableSet E := PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice α β
   let ψ : PParabolic.FunctionSpaces.Evolution.Time a c → PParabolic.FunctionSpaces.DirichletSpace hn p ho hb := E.indicator (fun t => -(w t))
-  have hψ : MemLp ψ p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) := hwm.neg.indicator hE
+  have hψ : MemLp ψ p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) := hwm.neg.indicator hE.nullMeasurableSet
   have hψpos : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ (ψ t).scalarLp x := by
     filter_upwards [hwpos] with t ht
     by_cases hte : t ∈ E
@@ -1726,7 +1726,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.integrable_negativ
         p.pos.le).trans_eq (mul_one _))
       (mul_nonneg p.pos.le (Real.rpow_nonneg h0 _)) (by positivity)
   have hWB : MemLp (fun y => w y • B y) p.q μ := by
-    apply hB.of_le_mul (hwm.smul hB.1) (c := ρ^(1-p.val)*p.val)
+    apply hB.of_le_mul (hwm.smul hB.aestronglyMeasurable) (c := ρ^(1-p.val)*p.val)
     filter_upwards [hwb] with y hy
     change ‖w y • B y‖ ≤ _
     rw [norm_smul]
@@ -1769,7 +1769,7 @@ private theorem HasBoundedEnergyTrace.negative_power_physical_integrability
   let : IsFiniteMeasure (volume.restrict (Ioo a c)) := isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   let : IsFiniteMeasure μ := inferInstanceAs
     (IsFiniteMeasure ((volume.restrict D).prod (volume.restrict (Ioo a c))))
-  have hv : AEStronglyMeasurable (fun y => u y+ρ) μ := hE.value_memLp.1.add_const ρ
+  have hv : AEStronglyMeasurable (fun y => u y+ρ) μ := hE.value_memLp.aestronglyMeasurable.add_const ρ
   have hpm : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ => φ y.1) μ :=
     (hφ.continuous.comp continuous_fst).aestronglyMeasurable
   have hsub : D ×ˢ Ioo a c ⊆ PParabolic.euclideanBall (n := n) 8 ×ˢ Ioo s T :=
@@ -2101,7 +2101,7 @@ private theorem HasBoundedEnergyTrace.negative_power_slice_weight
     AEStronglyMeasurable (fun x => (u (x,t)+ρ)^(2-p.val)) (PParabolic.FunctionSpaces.spatialMeasure D) ∧
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ (u (x,t)+ρ)^(2-p.val) ∧
         (u (x,t)+ρ)^(2-p.val) ≤ ρ^(2-p.val) := by
-  have hm := ((PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.l2_trace_on_compact (hu := hu) D hDc hD8 t ⟨ht.1.le,ht.2⟩)).1.1
+  have hm := ((PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.l2_trace_on_compact (hu := hu) D hDc hD8 t ⟨ht.1.le,ht.2⟩)).1.aestronglyMeasurable
   refine ⟨((hm.add_const ρ).aemeasurable.pow_const (2-p.val)).aestronglyMeasurable,?_⟩
   filter_upwards [(PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.nonneg_on_compact_slice (hu := hu) D hDc hD8 t ht)] with x hx
   exact ⟨Real.rpow_nonneg (add_nonneg hx hρ.le) _,
@@ -2214,9 +2214,9 @@ private theorem exists_sobolev_negative_power_extended_propagation_constant (p :
     ⟨hsa.trans_le t.property.1,t.property.2.trans_lt hcT⟩
   have hu0 (t : PParabolic.FunctionSpaces.Evolution.ClosedTime a c) := (PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.nonneg_on_compact_slice (hu := hu) D hDc hD8 t.val (htime t))
   have hum (t : PParabolic.FunctionSpaces.Evolution.ClosedTime a c) : AEMeasurable (fun x => u (x,t.val)) (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    ((PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.l2_trace_on_compact (hu := hu) D hDc hD8 t.val ⟨(htime t).1.le,(htime t).2⟩)).1.1.aemeasurable
+    ((PParabolic.Regularity.LocalEnergy.Hot.HasBoundedEnergyTrace.Internal.l2_trace_on_compact (hu := hu) D hDc hD8 t.val ⟨(htime t).1.le,(htime t).2⟩)).1.aestronglyMeasurable.aemeasurable
   have hwm : AEMeasurable (fun x => (z.val.fst x)^p.val) (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    (Lp.memLp z.val.fst).1.aemeasurable.pow_const _
+    (Lp.memLp z.val.fst).aestronglyMeasurable.aemeasurable.pow_const _
   have hlim (t : PParabolic.FunctionSpaces.Evolution.ClosedTime a c) := PParabolic.Regularity.Internal.LocalEnergy.Hot.negative_power_regularization_lintegral (PParabolic.FunctionSpaces.spatialMeasure D)
     (fun x => u (x,t.val)) (fun x => (z.val.fst x)^p.val) p.val hp (hum t) hwm (hu0 t)
     ρ hρpos hρanti hρlim
@@ -3068,7 +3068,7 @@ private theorem map_energyTimeAffine (t0 τ : ℝ) (hτ : 0 < τ) (a b : ℝ) :
     Measure.map (PParabolic.Regularity.Internal.LocalEnergy.Scaling.energyTimeAffine t0 τ hτ a b) (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) =
       ENNReal.ofReal τ⁻¹ • PParabolic.FunctionSpaces.Evolution.timeMeasure (t0+τ*a) (t0+τ*b) := by
   apply (MeasurableEmbedding.subtype_coe (measurableSet_Ioo : MeasurableSet (Ioo (t0+τ*a) (t0+τ*b)))).map_injective
-  rw [Measure.map_smul]
+  rw [Measure.map_smul _ measurable_subtypeVal.aemeasurable]
   simp only [PParabolic.FunctionSpaces.Evolution.timeMeasure]
   rw [map_comap_subtype_coe measurableSet_Ioo]
   rw [Measure.map_map measurable_subtype_coe (PParabolic.Regularity.Internal.LocalEnergy.Scaling.energyTimeAffine t0 τ hτ a b).measurable]

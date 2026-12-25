@@ -99,7 +99,9 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.mixed_
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgrad
       (fun _ => zero_le)
     intro j
-    apply (eLpNorm_mono_ae (Eventually.of_forall fun y => ?_)).trans
+    have hm := ((hdψm j).eval_piLp i).aestronglyMeasurable
+    apply (eLpNorm_mono_ae (hm.sub (hgr.eval_piLp i).aestronglyMeasurable)
+        (Eventually.of_forall fun y => ?_)).trans
       (eLpNorm_mono_measure _ hμ)
     exact PiLp.norm_apply_le (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (ψ j) y - g y) i
   have hAt := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_integral_mul_fixed hA hfr hψm hvalt

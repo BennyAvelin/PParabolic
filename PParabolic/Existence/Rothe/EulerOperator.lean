@@ -498,7 +498,7 @@ local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionOpe
 
 local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionOperatorDualContinuousENorm {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) : ContinuousENorm (StrongDual ℝ d.V) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 /-- The time-dual representative of the abstract capped penalty. -/
 noncomputable def _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerPenaltyTimeDual {n : ℕ} {p : PParabolic.Exponent}
@@ -950,7 +950,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerB_memLp {n : �
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerB_aestronglyMeasurable {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) (epsilon : ℝ) (he : 0 < epsilon) (v : d.V) :
     AEStronglyMeasurable (PParabolic.Existence.Internal.Existence.Rothe.eulerB d epsilon he v) (PParabolic.FunctionSpaces.timeMeasure d.T) := by
-  exact (PParabolic.Existence.Internal.Existence.Rothe.eulerB_memLp d epsilon he v).1
+  exact (PParabolic.Existence.Internal.Existence.Rothe.eulerB_memLp d epsilon he v).aestronglyMeasurable
 
 private theorem eulerB_integrable_aux {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) (epsilon : ℝ) (he : 0 < epsilon) (v : d.V)

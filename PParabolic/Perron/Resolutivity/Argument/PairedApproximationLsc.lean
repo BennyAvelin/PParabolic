@@ -155,7 +155,6 @@ private theorem exists_subseq_ae_of_local_eLpNorm_tendsto_restrict
   have hlocalMeasure (j : ℕ) :
       TendstoInMeasure (μ.restrict (K j)) f atTop g :=
     MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm hpqzero
-      (fun i => (hf i).restrict) hg.restrict
       (hlocal (K j) (hKcompact j) (hKsub j))
   have hglobal : TendstoInMeasure (μ.restrict Θ) f atTop g := by
     intro ρ hρ
@@ -215,7 +214,7 @@ private theorem eLpNorm_eq_ofReal_lp_norm
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     {p : ℝ≥0∞} {μ : Measure α} (f : Lp E p μ) :
     eLpNorm (fun z => f z) p μ = ENNReal.ofReal ‖f‖ := by
-  have hfinite : eLpNorm (fun z => f z) p μ < ⊤ := (Lp.memLp f).2
+  have hfinite : eLpNorm (fun z => f z) p μ < ⊤ := (Lp.memLp f).eLpNorm_lt_top
   have hnorm : ‖f‖ = (eLpNorm (fun z => f z) p μ).toReal := by
     exact Lp.norm_def f
   calc
@@ -350,9 +349,9 @@ private theorem paired_lsc_gradient
   have hf : ∀ k, AEStronglyMeasurable (f k) (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := by
     intro k
     exact (Lp.memLp (PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductGradient
-      (PParabolic.Perron.Internal.Resolutivity.Argument.negativeAt D c W H ns j (ms (κ k))).1)).1
+      (PParabolic.Perron.Internal.Resolutivity.Argument.negativeAt D c W H ns j (ms (κ k))).1)).aestronglyMeasurable
   have hg : AEStronglyMeasurable g (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) :=
-    (Lp.memLp (PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient (wt j))).1
+    (Lp.memLp (PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient (wt j))).aestronglyMeasurable
   have hlocal (K : Set (PParabolic.Space n × ℝ)) (hK : IsCompact K) (hKΘ : K ⊆ Θ) :
       Tendsto (fun k => eLpNorm (fun z => f k z - g z) p.q
         ((PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d).restrict K)) atTop (𝓝 0) := by
@@ -427,8 +426,8 @@ private theorem paired_lsc_gradient
       (fun z => PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient (wt j) z - PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient w z)
       p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := (Lp.memLp _).sub (Lp.memLp _)
   have hfatou := MeasureTheory.Lp.eLpNorm_lim_le_liminf_eLpNorm
-    (p := p.q) (fun k => (hpairMem k).1)
-    (fun z => PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient (wt j) z - PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient w z) hpairAE
+    (p := p.q) (fun k => (hpairMem k).aestronglyMeasurable)
+    (fun z => PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient (wt j) z - PParabolic.Perron.Internal.Resolutivity.Argument.bochnerGradient w z) htargetMem.aestronglyMeasurable hpairAE
   have hpairNorm (k : ℕ) :
       eLpNorm (fun z =>
         PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductGradient (PParabolic.Perron.Internal.Resolutivity.Argument.negativeAt D c W H ns j (ms (κ (σ k)))).1 z -

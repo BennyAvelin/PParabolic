@@ -202,12 +202,12 @@ private theorem weakMajorant_single_flux_pairing_integrable {b T : ℝ}
     Integrable (fun t => ∫ x, inner ℝ (PParabolic.Equation.pFlux p ((z t).val.snd x))
       ((w t).gradientLp x) ∂PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
   obtain ⟨U, G, hU, hG, hs, hm⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T z hz.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T z hz.aestronglyMeasurable
   let zw := fun t => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (w t)
   have hzw : MemLp zw p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap.comp_memLp' hw
   obtain ⟨W, H, hW, hH, hws, hwm⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T zw hzw.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T zw hzw.aestronglyMeasurable
   have hGp := (hm p.q p.q_lt_top.ne hz).2.2 rfl |>.2.1
   have hHp := (hwm p.q p.q_lt_top.ne hzw).2.2 rfl |>.2.1
   have hi := PParabolic.Equation.Internal.integrable_pFlux_inner p hGp hHp

@@ -113,7 +113,7 @@ private theorem smoothScalarTensor_mem_jointProfileSet (b T : ℝ)
       ∞ (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := memLp_const v₀
   let hZ : MemLp Z p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     change MemLp (fun t => a t • v₀) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    exact hv.smul ha
+    exact ha.smul hv
   have htime : PParabolic.Comparison.Internal.smoothTimeClass p b T θ hθ hcθ =
       ha.toLp a := by
     rfl
@@ -382,7 +382,7 @@ private theorem eLpNorm_ray_eq_finite_interval {E : Type*}
       · have hxnot : x ∉ Ioo b T := not_and_of_not_right _ hxT
         rw [Set.indicator_of_notMem hxnot]
         exact hzero x (le_of_not_gt hxT)
-    rw [eLpNorm_congr_ae hzeroAE, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo]
+    rw [eLpNorm_congr_ae hzeroAE, eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet]
     have hMeasure : (volume.restrict (Ioi b)).restrict (Ioo b T) =
         volume.restrict (Ioo b T) := by
       calc
@@ -496,8 +496,6 @@ private theorem exists_nonneg_smooth_ray (b : ℝ)
   have hcθ : HasCompactSupport θ := (ha k).2.1
   have hsθ : tsupport θ ⊆ Ioo b T := (ha k).2.2.1
   have hθ0 : ∀ t, 0 ≤ θ t := (ha k).2.2.2
-  have hθRay : MemLp (fun t : {t : ℝ // b < t} => θ t.val) p.q ν :=
-    memLp_contDiff_compact_ray b θ hθ hcθ
   have hφRay : MemLp (fun t : {t : ℝ // b < t} => φ t.val) p.q ν := by
     simpa only [φ, PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart,
       sub_zero, neg_zero, max_self] using
@@ -536,7 +534,7 @@ private theorem exists_nonneg_smooth_ray (b : ℝ)
       _ = eLpNorm (F - g) p.q (volume.restrict (Ioi b)) := hmapErr.symm
   have hposErr : eLpNorm (fun t : {t : ℝ // b < t} => φ t.val - f t) p.q ν ≤
       eLpNorm (fun t : {t : ℝ // b < t} => g t.val - f t) p.q ν := by
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae (hφRay.aestronglyMeasurable.sub hf.aestronglyMeasurable)
     filter_upwards [hf0] with t hft
     have he := PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_sub_le
       0 (g t.val) (f t)
@@ -554,7 +552,7 @@ private theorem exists_nonneg_smooth_ray (b : ℝ)
       simp only [Pi.add_apply]
       ring
     rw [heq]
-    exact eLpNorm_add_le (hθRay.1.sub hφRay.1) (hφRay.1.sub hf.1) Fact.out
+    exact eLpNorm_add_le Fact.out
   refine ⟨θ, hθ, hcθ, hsθ.trans Ioo_subset_Ioi_self, hθ0, ?_⟩
   have hsum : eLpNorm (fun t : {t : ℝ // b < t} => θ t.val - φ t.val) p.q ν +
       eLpNorm (fun t : {t : ℝ // b < t} => φ t.val - f t) p.q ν ≤
@@ -763,8 +761,7 @@ private def jointProfileContinuationSubmonoid (b : ℝ) :
     refine ⟨0, contDiff_const, HasCompactSupport.zero, ?_, (fun _ => 0), MemLp.zero,
       ?_, ?_⟩
     · simp
-    · symm
-      exact MemLp.toLp_zero MemLp.zero
+    · rfl
     · intro t
       refine ⟨contDiff_const, HasCompactSupport.zero, ?_, ?_⟩
       · simp

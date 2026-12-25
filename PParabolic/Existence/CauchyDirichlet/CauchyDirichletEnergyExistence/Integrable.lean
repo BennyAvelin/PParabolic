@@ -38,7 +38,7 @@ private theorem dd12_uniform_Lp_bound_of_pointwise
   rw [Lp.norm_def, eLpNorm_congr_ae (hrep t)]
   apply ENNReal.toReal_mono hN
   change eLpNorm (g t) q μ ≤ μ Set.univ ^ (q.toReal)⁻¹ * ENNReal.ofReal M
-  exact eLpNorm_le_of_ae_bound (hbound t)
+  exact eLpNorm_le_of_ae_bound ((Lp.aestronglyMeasurable (G t)).congr (hrep t)) (hbound t)
 
 private theorem dd12_uniform_operator_bound_of_growth
     {T V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
@@ -141,7 +141,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12_source_
   have htime := Wiener.Resolutivity.Dirichlet.dd12_source_time_continuous p hD hn hDb F v
   obtain ⟨Cb,_hCb,hb⟩ := Wiener.Resolutivity.Dirichlet.dd12_operator_uniform_bound p hD hn hDb F v
   have hv : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, @norm (StrongDual ℝ (PParabolic.MixedGraph p hD)) (@NormedAddCommGroup.toNorm _ (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12IntegDualAdd p hD)) (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12ShiftedOperator hn p hD hDb F t v) ≤ Cb := Filter.Eventually.of_forall hb
-  exact (MemLp.of_bound htime.aestronglyMeasurable Cb hv : MemLp (fun t => PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12ShiftedOperator hn p hD hDb F t v) 1 (PParabolic.FunctionSpaces.Evolution.timeMeasure a b)).integrable le_rfl
+  exact Integrable.of_bound htime.aestronglyMeasurable Cb hv
 end
 end Wiener.Resolutivity.Dirichlet
 end

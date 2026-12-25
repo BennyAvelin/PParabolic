@@ -149,7 +149,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_flux_diffe
     simpa only [p.q_toReal] using hgv.integrable_norm_rpow (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
   have hgvflux := (PParabolic.Regularity.Internal.Necessity.integral_gradient_flux_le_energy_measure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure B b T) p Gv hgvp).1
   obtain ⟨hgu,hrecomb⟩ := PParabolic.Regularity.Internal.Necessity.integral_flux_recombination (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure B b T) p hp2 Gu Gv
-    (hrawA.gradient_memLp.1.mono_measure hmeasure) hgvflux (hflux.mono_measure hmeasure)
+    (hrawA.gradient_memLp.aestronglyMeasurable.mono_measure hmeasure) hgvflux (hflux.mono_measure hmeasure)
   refine ⟨v,A,V,Gu,Gv,hinit,hlat,hrawA,hweakV,hsU,hsVpath,horder,htrace,hjoint,hfi,hM,hMS,hflux,hfull,hrestricted,hhom,hgu,hrecomb,?_⟩
   apply hrecomb.trans
   calc

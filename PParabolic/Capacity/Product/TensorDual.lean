@@ -149,13 +149,18 @@ theorem exists_normalized_test_slice_norm {n : ℕ} (hn : 2 ≤ n)
     exact (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.fderiv_spatial_section
       (hψsmooth.differentiable (by norm_num)) x t
       (PParabolic.FunctionSpaces.Internal.basisVec i)).symm
+  have hGradCont (t : ℝ) :
+      Continuous (PParabolic.FunctionSpaces.smoothSpatialGradient
+        (fun x : PParabolic.Space n => ψ.val (x, t))) := by
+    apply PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient
+    exact (hψsmooth.comp (contDiff_id.prodMk contDiff_const)).of_le (by simp)
   have hGformula (t : ℝ) :
       eLpNorm (PParabolic.FunctionSpaces.smoothSpatialGradient
         (fun y : PParabolic.Space n => ψ.val (y, t))) p.q
         (volume.restrict B) = G t := by
     dsimp only [G]
-    rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hpq0 hpqtop,
-      hqreal]
+    rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal hpq0 hpqtop
+      (hGradCont t).aestronglyMeasurable, hqreal]
     apply congrArg (fun z : ℝ≥0∞ => z ^ (1 / p.val))
     apply lintegral_congr_ae
     filter_upwards with x
@@ -191,7 +196,7 @@ theorem exists_normalized_test_slice_norm {n : ℕ} (hn : 2 ≤ n)
           (PParabolic.FunctionSpaces.smoothSpatialGradient
             (fun x : PParabolic.Space n => ψ.val (x, t))) p.q volume :=
       MeasureTheory.eLpNorm_restrict_eq_of_support_subset
-        (p := p.q) (μ := volume) (hgradSupport t ht)
+        (p := p.q) (μ := volume) (hGradCont t).aestronglyMeasurable (hgradSupport t ht)
     calc
       eLpNorm (fun x : PParabolic.Space n => ψ.val (x, t)) p.q
           (volume.restrict
@@ -492,7 +497,7 @@ theorem normalized_tensor_test_pairing_le {n : ℕ} (hn : 2 ≤ n)
     exact hgsupport (subset_tsupport _ hx)
   have hGnormRestrict :
       eLpNorm g p.dual.q (volume.restrict Bsmall) = Gnorm := by
-    exact MeasureTheory.eLpNorm_restrict_eq_of_support_subset hgsuppFunction
+    exact MeasureTheory.eLpNorm_restrict_eq_of_support_subset hgsm.continuous.aestronglyMeasurable hgsuppFunction
   have hBall :
       PParabolic.FunctionSpaces.quantitativePhysicalBall 0 (2 * r) = Bsmall := by
     simp only [PParabolic.FunctionSpaces.Internal.quantitativePhysicalBall_zero,
@@ -538,15 +543,18 @@ theorem normalized_tensor_test_pairing_le {n : ℕ} (hn : 2 ≤ n)
       have hq0 : ENNReal.ofReal p.conjugate ≠ 0 :=
         ENNReal.ofReal_ne_zero_iff.mpr p.real_holder_conjugate.symm.pos
       have hqtop : ENNReal.ofReal p.conjugate ≠ (⊤ : ℝ≥0∞) := ENNReal.ofReal_ne_top
-      rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop]
+      rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop
+        hgsm.continuous.aestronglyMeasurable]
       simp only [ENNReal.toReal_ofReal p.real_holder_conjugate.symm.pos.le]
+      rfl
     have hNormψ :
         eLpNorm (fun x : PParabolic.Space n => ψ.val (x, t)) (ENNReal.ofReal p.val)
             (volume.restrict Bsmall) =
           (∫⁻ x in Bsmall, ‖ψ.val (x, t)‖ₑ ^ p.val ∂volume) ^ (1 / p.val) := by
       have hq0 : ENNReal.ofReal p.val ≠ 0 := ENNReal.ofReal_ne_zero_iff.mpr p.pos
       have hqtop : ENNReal.ofReal p.val ≠ (⊤ : ℝ≥0∞) := ENNReal.ofReal_ne_top
-      rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop]
+      rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop
+        hψsection.aestronglyMeasurable]
       simp only [ENNReal.toReal_ofReal p.pos.le]
     have hHolder' :
         (∫⁻ x in Bsmall, ‖g x‖ₑ * ‖ψ.val (x, t)‖ₑ ∂volume) ≤
@@ -644,7 +652,8 @@ theorem normalized_tensor_test_pairing_le {n : ℕ} (hn : 2 ≤ n)
     have hq0 : ENNReal.ofReal p.conjugate ≠ 0 :=
       ENNReal.ofReal_ne_zero_iff.mpr p.real_holder_conjugate.symm.pos
     have hqtop : ENNReal.ofReal p.conjugate ≠ (⊤ : ℝ≥0∞) := ENNReal.ofReal_ne_top
-    rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop]
+    rw [MeasureTheory.eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop
+      (hηsm'.continuous_deriv (by simp)).aestronglyMeasurable]
     simp only [ENNReal.toReal_ofReal p.real_holder_conjugate.symm.pos.le]
   have htimePair :
       (∫⁻ t in Ioi (0 : ℝ), G t * ‖deriv η t‖ₑ ∂volume) ≤
@@ -886,7 +895,7 @@ theorem normalized_tensor_dual_cost_le {n : ℕ} (hn : 2 ≤ n)
             simpa [q, PParabolic.Exponent.conjugate, g, v] using hglp
   have hNtoReal : (eLpNorm g p.dual.q volume).toReal = N := by
     simpa [N] using (MeasureTheory.toReal_eLpNorm
-      (μ := volume) (f := g) (hg.continuous.aestronglyMeasurable))
+      (μ := volume) (f := g))
   have hBnonneg (r S : ℝ) (hr : 0 < r) (hS : 0 < S) :
       0 ≤ Cpair * r * N * S ^ (q⁻¹ - 1) := by
     positivity

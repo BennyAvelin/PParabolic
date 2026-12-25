@@ -120,17 +120,10 @@ private theorem c30_selected_residual_exists_clm {n : ℕ} {p : PParabolic.Expon
       (inferInstance : NormedSpace ℝ ℝ) inferInstance
   let eval : PParabolic.MixedGraph p hD →L[ℝ]
       StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ] ℝ :=
-    @ContinuousLinearMap.apply ℝ (PParabolic.MixedGraph p hD) ℝ
-      graphAdd.toSeminormedAddCommGroup (inferInstance : SeminormedAddCommGroup ℝ)
-      inferInstance graphSpace (inferInstance : NormedSpace ℝ ℝ)
+    ContinuousLinearMap.apply ℝ ℝ
   let evalFlip : StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ]
       PParabolic.MixedGraph p hD →L[ℝ] ℝ :=
-    @ContinuousLinearMap.flip ℝ ℝ ℝ (PParabolic.MixedGraph p hD)
-      (StrongDual ℝ (PParabolic.MixedGraph p hD)) ℝ
-      graphAdd.toSeminormedAddCommGroup dualAdd.toSeminormedAddCommGroup
-      (inferInstance : SeminormedAddCommGroup ℝ) inferInstance inferInstance inferInstance
-      graphSpace dualSpace (inferInstance : NormedSpace ℝ ℝ)
-      (RingHom.id ℝ) (RingHom.id ℝ) inferInstance inferInstance eval
+    eval.flip
   let timePair : Lp (StrongDual ℝ (PParabolic.MixedGraph p hD)) p.dual.q
       (PParabolic.FunctionSpaces.timeMeasure d.T) →L[ℝ]
       Lp (PParabolic.MixedGraph p hD) p.q (PParabolic.FunctionSpaces.timeMeasure d.T) →L[ℝ] ℝ :=
@@ -253,19 +246,13 @@ private theorem c30_selected_residual_tendsto {n : ℕ} {p : PParabolic.Exponent
         (inferInstance : NormedSpace ℝ ℝ) inferInstance
     let eval : PParabolic.MixedGraph p hD →L[ℝ]
         StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ] ℝ :=
-      @ContinuousLinearMap.apply ℝ (PParabolic.MixedGraph p hD) ℝ
-        graphAdd.toSeminormedAddCommGroup (inferInstance : SeminormedAddCommGroup ℝ)
-        inferInstance graphSpace (inferInstance : NormedSpace ℝ ℝ)
+      ContinuousLinearMap.apply ℝ ℝ
     let evalFlip : StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ]
         PParabolic.MixedGraph p hD →L[ℝ] ℝ :=
-      @ContinuousLinearMap.flip ℝ ℝ ℝ (PParabolic.MixedGraph p hD)
-        (StrongDual ℝ (PParabolic.MixedGraph p hD)) ℝ
-        graphAdd.toSeminormedAddCommGroup dualAdd.toSeminormedAddCommGroup
-        (inferInstance : SeminormedAddCommGroup ℝ) inferInstance inferInstance inferInstance
-        graphSpace dualSpace (inferInstance : NormedSpace ℝ ℝ)
-        (RingHom.id ℝ) (RingHom.id ℝ) inferInstance inferInstance eval
-    let timePair : Lp (StrongDual ℝ (PParabolic.MixedGraph p hD)) p.dual.q timeMeasure →L[ℝ]
-        Lp (PParabolic.MixedGraph p hD) p.q timeMeasure →L[ℝ] ℝ :=
+      eval.flip
+    letI : NormedAddCommGroup d.X := xAdd
+    letI : NormedSpace ℝ d.X := xSpace
+    let timePair : d.XStar →L[ℝ] d.X →L[ℝ] ℝ :=
       @ContinuousLinearMap.lpPairing ℝ ℝ (StrongDual ℝ (PParabolic.MixedGraph p hD))
         (PParabolic.MixedGraph p hD) ℝ (inferInstance : MeasurableSpace ℝ) timeMeasure
         p.dual.q p.q inferInstance dualAdd graphAdd (inferInstance : NormedAddCommGroup ℝ)
@@ -273,20 +260,7 @@ private theorem c30_selected_residual_tendsto {n : ℕ} {p : PParabolic.Exponent
         ⟨p.q_one_lt.le⟩ p.holder_conjugate.symm (inferInstance : NormedSpace ℝ ℝ)
         (inferInstance : SMulCommClass ℝ ℝ ℝ) (inferInstance : CompleteSpace ℝ) evalFlip
     let timeTest : StrongDual ℝ d.XStar :=
-      @ContinuousLinearMap.flip ℝ ℝ ℝ
-        (Lp (StrongDual ℝ (PParabolic.MixedGraph p hD)) p.dual.q timeMeasure)
-        (Lp (PParabolic.MixedGraph p hD) p.q timeMeasure) ℝ
-        (inferInstance : SeminormedAddCommGroup
-          (Lp (StrongDual ℝ (PParabolic.MixedGraph p hD)) p.dual.q timeMeasure))
-        (inferInstance : SeminormedAddCommGroup
-          (Lp (PParabolic.MixedGraph p hD) p.q timeMeasure))
-        (inferInstance : SeminormedAddCommGroup ℝ)
-        (inferInstance : NontriviallyNormedField ℝ)
-        (inferInstance : NontriviallyNormedField ℝ)
-        (inferInstance : NontriviallyNormedField ℝ)
-        dualLpSpace graphLpSpace
-        (inferInstance : NormedSpace ℝ ℝ)
-        (RingHom.id ℝ) (RingHom.id ℝ) inferInstance inferInstance timePair z
+      ⟨timePair.toLinearMap₁₂.flip.toFun z, timePair.continuous.clm_apply continuous_const⟩
     have hTimePair (f : d.XStar) : timeTest f =
         ∫ t, f.val t (z.1 t) ∂timeMeasure := by
       change timePair f z = _

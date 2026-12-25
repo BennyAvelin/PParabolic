@@ -424,7 +424,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
   have hvsm : AEStronglyMeasurable v μ := hv.1.1.mono_measure hμ
   have hGsm : AEStronglyMeasurable G μ := hv.1.2.1.mono_measure hμ
   have hGradsm : AEStronglyMeasurable (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient phi) μ :=
-    (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_first_partials_lipschitz hphiLip μ).2.1
+    (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_first_partials_lipschitz hphiLip μ).2.aestronglyMeasurable
   have hMsm : AEStronglyMeasurable (fun z => p.val*v z^epsilon*phi z^(p.val-1)*
       inner ℝ (PParabolic.Equation.pFlux p (G z)) (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient phi z)) μ :=
     (((hvsm.aemeasurable.pow_const epsilon).aestronglyMeasurable.const_mul p.val).mul

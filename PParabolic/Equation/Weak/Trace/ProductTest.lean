@@ -141,11 +141,11 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.productTest_i
       ((hψtop.comp_fst _).mul (hφ'top.comp_snd _))
     apply ht.congr
     filter_upwards with y
-    change (deriv φ y.2 * ψ y.1) * V y = V y * (ψ y.1 * deriv φ y.2)
+    change (ψ y.1 * deriv φ y.2) * V y = V y * (ψ y.1 * deriv φ y.2)
     ring
   have hgt : Integrable g (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
     PParabolic.Analysis.Internal.integrable_dual_inner p (PParabolic.Equation.Internal.memLp_pFlux p hE.gradient_memLp)
-      ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst _ |>.smul (hφtop.comp_snd _))
+      ((hφtop.comp_snd _).smul ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst _))
   let Φ : PParabolic.Analysis.smoothTestSubmodule (PParabolic.spaceTimeCylinder D b T) :=
     ⟨PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.productTest ψ φ, PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.contDiff_productTest hψ hφ,
       PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.hasCompactSupport_productTest hcψ hcφ,

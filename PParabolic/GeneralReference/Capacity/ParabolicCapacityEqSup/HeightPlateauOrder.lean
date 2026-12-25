@@ -126,10 +126,10 @@ private theorem height_mass_fixed_plateau_order_on_horizon
     simpa only [D, Q, w, g, PParabolic.spaceTimeCylinder] using hZT
   have huMeas : AEStronglyMeasurable u (volume.restrict Q) := by
     rw [← hQmeasure]
-    exact hsrcEnergy.value_memLp.1
+    exact hsrcEnergy.value_memLp.aestronglyMeasurable
   have hvMeas : AEStronglyMeasurable v (volume.restrict Q) := by
     rw [← hQmeasure]
-    exact hobsEnergy.value_memLp.1
+    exact hobsEnergy.value_memLp.aestronglyMeasurable
   have huTop : MemLp u ⊤ (volume.restrict Q) := by
     apply memLp_top_of_bound huMeas d.height
     filter_upwards [ae_restrict_mem hQmeas] with z hz

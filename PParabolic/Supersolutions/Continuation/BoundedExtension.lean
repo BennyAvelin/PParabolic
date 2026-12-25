@@ -200,7 +200,7 @@ theorem exists_bounded_supersolution_continuation {n : ℕ} (_hn : 2 ≤ n)
     have hNorm : eLpNorm G p.q
         (volume.restrict (D.carrier ×ˢ Ioo b T)) < ⊤ := hGmem.eLpNorm_lt_top
     have hMoment := PParabolic.Regularity.Internal.Necessity.eLpNorm_rpow_source_exponent
-      (volume.restrict (D.carrier ×ˢ Ioo b T)) p G
+      (volume.restrict (D.carrier ×ˢ Ioo b T)) p G hGmem.aestronglyMeasurable
     have hEq : B = (eLpNorm G p.q
         (volume.restrict (D.carrier ×ˢ Ioo b T))) ^ p.val := by
       dsimp [B]
@@ -450,16 +450,7 @@ theorem exists_bounded_supersolution_continuation {n : ℕ} (_hn : 2 ≤ n)
       have hNormZero : eLpNorm (fun y => G y - H y) 1
           (volume.restrict K) = 0 := by
         exact tendsto_nhds_unique tendsto_const_nhds hConst
-      have hGonK : MemLp G p.q (volume.restrict K) :=
-        hGmem.mono_measure (Measure.restrict_mono_set volume (hKold j))
-      have hHonK : MemLp H p.q (volume.restrict K) :=
-        hHmem.mono_measure
-          (Measure.restrict_mono_set volume (hKsubsetInf))
-      have hDiffMeas : AEStronglyMeasurable (fun y => G y - H y)
-          (volume.restrict K) := hGonK.aestronglyMeasurable.sub hHonK.aestronglyMeasurable
-      have hDiffMem : MemLp (fun y => G y - H y) 1
-          (volume.restrict K) := ⟨hDiffMeas, by rw [hNormZero]; exact ENNReal.coe_lt_top⟩
-      have hzero := (eLpNorm_eq_zero_iff hDiffMeas one_ne_zero).mp hNormZero
+      have hzero := (eLpNorm_eq_zero_iff one_ne_zero).mp hNormZero
       filter_upwards [hzero] with y hy
       exact (sub_eq_zero.mp hy).symm
     · have hKempty : K = ∅ := Set.not_nonempty_iff_eq_empty.mp hKne

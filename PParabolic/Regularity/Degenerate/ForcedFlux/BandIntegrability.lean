@@ -30,7 +30,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.raw_difference_band_inte
   have hi : Integrable (fun y => ‖Gu y-Gv y‖^p.val) (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     simpa only [p.q_toReal,Pi.sub_apply] using hg.integrable_norm_rpow (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
   have hs : NullMeasurableSet {y | A y-V y ≤ k} (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
-    nullMeasurableSet_le (hu.value_memLp.1.sub hv.value_memLp.1).aemeasurable aemeasurable_const
+    nullMeasurableSet_le (hu.value_memLp.aestronglyMeasurable.sub hv.value_memLp.aestronglyMeasurable).aemeasurable aemeasurable_const
   have hh := hi.indicator₀ hs
   have he : ({y | A y-V y ≤ k}.indicator (fun y => ‖Gu y-Gv y‖^p.val)) =
       (fun y => if A y-V y ≤ k then ‖Gu y-Gv y‖^p.val else 0) := by

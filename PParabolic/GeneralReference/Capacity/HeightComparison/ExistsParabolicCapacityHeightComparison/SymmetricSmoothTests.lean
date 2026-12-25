@@ -102,7 +102,7 @@ theorem symmetric_smooth_tests_L2
   have hFboundAE : ∀ᵐ z ∂μ, |F z| ≤ M := by
     filter_upwards [ae_restrict_mem hQmeas] with z hz
     exact hFbound z hz
-  have hFtwo : MemLp F 2 μ := MemLp.of_bound hF.1 M (by
+  have hFtwo : MemLp F 2 μ := MemLp.of_bound hF.aestronglyMeasurable M (by
     filter_upwards [hFboundAE] with z hz
     simpa only [Real.norm_eq_abs] using hz)
   have hFone : MemLp F 1 μ := hFtwo.mono_exponent (by norm_num)
@@ -113,13 +113,13 @@ theorem symmetric_smooth_tests_L2
   let F₀ : PParabolic.Space n × ℝ → ℝ := Q.indicator F
   let G₀ : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := Q.indicator G
   let L₀ : PParabolic.Space n × ℝ → ℝ := Q.indicator L
-  have hF₀p : MemLp F₀ p.q volume := (memLp_indicator_iff_restrict hQmeas).2 hF
-  have hF₀two : MemLp F₀ 2 volume := (memLp_indicator_iff_restrict hQmeas).2 hFtwo
-  have hF₀one : MemLp F₀ 1 volume := (memLp_indicator_iff_restrict hQmeas).2 hFone
-  have hG₀p : MemLp G₀ p.q volume := (memLp_indicator_iff_restrict hQmeas).2 hG
-  have hG₀one : MemLp G₀ 1 volume := (memLp_indicator_iff_restrict hQmeas).2 hGone
-  have hL₀two : MemLp L₀ 2 volume := (memLp_indicator_iff_restrict hQmeas).2 hL2
-  have hL₀one : MemLp L₀ 1 volume := (memLp_indicator_iff_restrict hQmeas).2 hLone
+  have hF₀p : MemLp F₀ p.q volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hF
+  have hF₀two : MemLp F₀ 2 volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hFtwo
+  have hF₀one : MemLp F₀ 1 volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hFone
+  have hG₀p : MemLp G₀ p.q volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hG
+  have hG₀one : MemLp G₀ 1 volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hGone
+  have hL₀two : MemLp L₀ 2 volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hL2
+  have hL₀one : MemLp L₀ 1 volume := (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hLone
   have htime : ∀ φ : PParabolic.Space n × ℝ → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) φ → HasCompactSupport φ → tsupport φ ⊆ Q →
       (∫ z, F z * fderiv ℝ φ z (0, 1) ∂μ) =
@@ -158,7 +158,7 @@ theorem symmetric_smooth_tests_L2
       · have hvz : v i z = 0 := image_eq_zero_of_notMem_tsupport (fun hs => hz (hvQ i hs))
         simp [F₀', hz, hvz]
     change eLpNorm (fun z => v i z - F₀' z) q volume = _
-    rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hQmeas]
+    rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hQmeas.nullMeasurableSet]
     rfl
   have hgradSupport (i : ℕ) :
       Function.support (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v i)) ⊆ Q := by
@@ -209,7 +209,7 @@ theorem symmetric_smooth_tests_L2
                 eLpNorm f p.q volume) heq
       _ = eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (v i) - G)
           p.q (volume.restrict Q) := by
-          rw [eLpNorm_indicator_eq_eLpNorm_restrict hQmeas]
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hQmeas.nullMeasurableSet]
           rfl
       _ = _ := rfl
   have htimeNormEq (i : ℕ) :
@@ -242,7 +242,7 @@ theorem symmetric_smooth_tests_L2
                 eLpNorm f 1 volume) heq
       _ = eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (v i) - L)
           1 (volume.restrict Q) := by
-          rw [eLpNorm_indicator_eq_eLpNorm_restrict hQmeas]
+          rw [eLpNorm_indicator_eq_eLpNorm_restrict hQmeas.nullMeasurableSet]
           rfl
       _ = _ := rfl
   have hvalueP : Tendsto (fun i => eLpNorm (v i - F₀') p.q volume) atTop (𝓝 0) := by
@@ -265,7 +265,7 @@ theorem symmetric_smooth_tests_L2
     have hvi : MemLp (v i) p.q volume :=
       (hreg i).1.continuous.memLp_of_hasCompactSupport (hreg i).2.1
     have hviμ : MemLp (v i) p.q μ := hvi.mono_measure Measure.restrict_le_self
-    exact (hviμ.sub hF).1
+    exact (hviμ.sub hF).aestronglyMeasurable
   have hp2q : (2 : ℝ≥0∞) ≤ p.q := by
     rw [show (2 : ℝ≥0∞) = ENNReal.ofReal 2 by norm_num, PParabolic.Exponent.q]
     exact ENNReal.ofReal_le_ofReal hp.le
@@ -552,8 +552,8 @@ theorem symmetric_smooth_tests_L2
   have hvalueGlobal : Tendsto (fun m => eLpNorm (w m - F₀') p.q volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (show (1 : ℝ≥0∞) ≤ p.q from Fact.out)
-      (fun m => (hwmem m).sub (hconvFmem m) |>.1)
-      (fun m => (hconvFmem m).sub hF₀p |>.1)
+      (fun m => (hwmem m).sub (hconvFmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvFmem m).sub hF₀p |>.aestronglyMeasurable)
       hstageValError hconvF
     apply hsum.congr
     intro m
@@ -565,8 +565,8 @@ theorem symmetric_smooth_tests_L2
       (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (w m) - G₀') p.q volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (show (1 : ℝ≥0∞) ≤ p.q from Fact.out)
-      (fun m => (hgradWmem m).sub (hconvGmem m) |>.1)
-      (fun m => (hconvGmem m).sub hG₀p |>.1)
+      (fun m => (hgradWmem m).sub (hconvGmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvGmem m).sub hG₀p |>.aestronglyMeasurable)
       hstageGradError hconvG
     apply hsum.congr
     intro m
@@ -578,8 +578,8 @@ theorem symmetric_smooth_tests_L2
       (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (w m) - L₀') 2 volume)
       atTop (𝓝 0) := by
     have hsum := PParabolic.FunctionSpaces.tendsto_eLpNorm_add_of_aestronglyMeasurable (by norm_num : (1 : ℝ≥0∞) ≤ 2)
-      (fun m => (htimeWmem m).sub (hconvLmem m) |>.1)
-      (fun m => (hconvLmem m).sub hL₀two |>.1)
+      (fun m => (htimeWmem m).sub (hconvLmem m) |>.aestronglyMeasurable)
+      (fun m => (hconvLmem m).sub hL₀two |>.aestronglyMeasurable)
       hstageTimeError hconvL
     apply hsum.congr
     intro m

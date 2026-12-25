@@ -624,7 +624,7 @@ end Wiener
 
 namespace Wiener
 
-private def dr64TimeWindow (S : ℝ) (N : ℕ) : Set ℝ :=
+private noncomputable def dr64TimeWindow (S : ℝ) (N : ℕ) : Set ℝ :=
   Ioo (S/8 + S/(8*((N:ℝ)+1))) (S - S/(8*((N:ℝ)+1)))
 
 private theorem dr64TimeWindow_cover {S : ℝ} (hS : 0 < S) :
@@ -785,10 +785,10 @@ private theorem dr64_cappedBand_slice_W11 {n : ℕ} {p : PParabolic.Exponent}
   let g : PParabolic.Space n → PParabolic.HilbertVec n :=
     fun x => if lo < W (x,t) ∧ W (x,t) < hi then -G (x,t) else 0
   have hmask : NullMeasurableSet {x | lo < W (x,t) ∧ W (x,t) < hi} μ :=
-    (nullMeasurableSet_lt aemeasurable_const hWt.1.aemeasurable).inter
-      (nullMeasurableSet_lt hWt.1.aemeasurable aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hWt.aestronglyMeasurable.aemeasurable).inter
+      (nullMeasurableSet_lt hWt.aestronglyMeasurable.aemeasurable aemeasurable_const)
   have hgmeas : AEStronglyMeasurable g μ := by
-    apply (hGt.1.neg.indicator₀ hmask).congr
+    apply (hGt.aestronglyMeasurable.neg.indicator₀ hmask).congr
     filter_upwards with x
     by_cases hx : lo < W (x,t) ∧ W (x,t) < hi
     · simp [g, Set.indicator, hx]
@@ -804,7 +804,7 @@ private theorem dr64_cappedBand_slice_W11 {n : ℕ} {p : PParabolic.Exponent}
   have hfmeas : AEStronglyMeasurable f μ := by
     have hcont : Continuous (fun r : ℝ => min (max (hi-r) 0) (hi-lo)) :=
       by fun_prop
-    exact (hcont.comp_aestronglyMeasurable hWt.1).congr (by
+    exact (hcont.comp_aestronglyMeasurable hWt.aestronglyMeasurable).congr (by
       filter_upwards with x
       rfl)
   have hfmq : MemLp f p.q μ := by
@@ -834,7 +834,7 @@ private theorem dr64_restricted_predicate_congr {n : ℕ}
     (hfg : f =ᵐ[volume.restrict B] g) (P : ℝ → Prop) :
     {x | x ∈ B ∧ P (f x)} =ᵐ[volume] {x | x ∈ B ∧ P (g x)} := by
   filter_upwards [(ae_restrict_iff' hB).mp hfg] with x hx
-  change (x ∈ B ∧ P (f x)) = (x ∈ B ∧ P (g x))
+  change (x ∈ B ∧ P (f x)) ↔ (x ∈ B ∧ P (g x))
   by_cases hxB : x ∈ B
   · rw [hx hxB]
   · simp only [hxB, false_and]
@@ -877,9 +877,9 @@ private theorem dr64_fixed_slice_poincare {n : ℕ} (hn : 1 ≤ n)
   let f : PParabolic.Space n → ℝ := fun x => min (max (hi-W (x,t)) 0) (hi-hi/2)
   let g : PParabolic.Space n → PParabolic.HilbertVec n :=
     fun x => if hi/2 < W (x,t) ∧ W (x,t) < hi then -G (x,t) else 0
-  let w0 := hWt.1.mk (fun x => W (x,t))
-  have hw0 : Measurable w0 := hWt.1.stronglyMeasurable_mk.measurable
-  have heq : (fun x => W (x,t)) =ᵐ[μ] w0 := hWt.1.ae_eq_mk
+  let w0 := hWt.aestronglyMeasurable.mk (fun x => W (x,t))
+  have hw0 : Measurable w0 := hWt.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have heq : (fun x => W (x,t)) =ᵐ[μ] w0 := hWt.aestronglyMeasurable.ae_eq_mk
   let E : Set (PParabolic.Space n) := {x | x ∈ B ∧ L0 < w0 x}
   let L : Set (PParabolic.Space n) := {x | x ∈ B ∧ w0 x ≤ hi/2}
   have hEmeas : MeasurableSet E := hB.inter (measurableSet_lt measurable_const hw0)
@@ -2192,14 +2192,14 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim5_receiver_geometr
   {y | (∀ i, |y.1 i| < 2) ∧ y.2 ∈ Ioo (6:ℝ) 8}
 
 /-- The large backward cylinder attached to a normalized target point. -/
-@[expose] def _root_.PParabolic.Regularity.Internal.dr64ReceiverLargeRegion {n : ℕ} (p : PParabolic.Exponent)
+@[expose] noncomputable def _root_.PParabolic.Regularity.Internal.dr64ReceiverLargeRegion {n : ℕ} (p : PParabolic.Exponent)
     (q : {y : PParabolic.Space n × ℝ // y ∈ PParabolic.Regularity.Internal.dr64ReceiverTarget n}) : Set (PParabolic.Space n × ℝ) :=
   let h := min (1/4:ℝ) (4^(-1/p.val))
   PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPointBackwardCylinder q.val.1
     (min (q.val.2+h^p.val*(3/4)^p.val/2) ((q.val.2+8)/2)) h p
 
 /-- The fixed backward receiver attached to a normalized target point. -/
-@[expose] def _root_.PParabolic.Regularity.Internal.dr64ReceiverRegion {n : ℕ} (p : PParabolic.Exponent)
+@[expose] noncomputable def _root_.PParabolic.Regularity.Internal.dr64ReceiverRegion {n : ℕ} (p : PParabolic.Exponent)
     (q : {y : PParabolic.Space n × ℝ // y ∈ PParabolic.Regularity.Internal.dr64ReceiverTarget n}) : Set (PParabolic.Space n × ℝ) :=
   let h := min (1/4:ℝ) (4^(-1/p.val))
   PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPointBackwardCylinder q.val.1
@@ -2612,7 +2612,6 @@ private theorem dr64_restricted_real_bound_to_volume
     exact measurableSet_le hwM measurable_const
   have hL : L =ᵐ[μ.restrict Q] LM := by
     filter_upwards [hw.aemeasurable.ae_eq_mk] with x hx
-    apply propext
     change (w x ≤ k) ↔ (wM x ≤ k)
     rw [hx]
   have hLfinite : (μ.restrict Q) L ≠ ∞ :=
@@ -2621,16 +2620,11 @@ private theorem dr64_restricted_real_bound_to_volume
   have hBoundENN : (μ.restrict Q) L ≤ ENNReal.ofReal B := by
     rw [← ENNReal.ofReal_toReal hLfinite]
     exact (ENNReal.ofReal_le_ofReal_iff hB).2 hbound
-  have hLpred : ∀ᵐ x ∂μ.restrict Q, x ∈ L ↔ x ∈ LM := by
-    filter_upwards [hL] with x hx
-    change L x ↔ LM x
-    rw [hx]
   have hAEall : ∀ᵐ x ∂μ, x ∈ Q → (x ∈ L ↔ x ∈ LM) :=
-    (ae_restrict_iff' hQ).mp hLpred
+    (ae_restrict_iff' hQ).mp hL
   have hInter : {x | x ∈ Q ∧ x ∈ L} =ᵐ[μ]
       {x | x ∈ Q ∧ x ∈ LM} := by
     filter_upwards [hAEall] with x hx
-    apply propext
     constructor
     · rintro ⟨hxQ, hxL⟩
       exact ⟨hxQ, (hx hxQ).mp hxL⟩
@@ -4257,7 +4251,7 @@ private theorem dr64_step1_claim3_band_measure_sum {n : ℕ} (p : PParabolic.Exp
   have hTaeMem : ∀ j, ∀ᵐ z ∂μ, z ∈ T j ↔ z ∈ D j := by
     intro j
     filter_upwards [hTae j] with z hz
-    exact Iff.of_eq hz
+    exact hz
   have hprevmeas : ∀ j, MeasurableSet (⋃ i ∈ Finset.range j, T i) := by
     intro j
     apply MeasurableSet.iUnion
@@ -4279,7 +4273,6 @@ private theorem dr64_step1_claim3_band_measure_sum {n : ℕ} (p : PParabolic.Exp
         intro i hi
         exact hTaeMem i)
     filter_upwards [hTaeMem j,hprev] with z hzj hzprev
-    apply propext
     dsimp only [E]
     change ((z ∈ T j ∧ z ∈ Q) ∧ z ∉ ⋃ i ∈ Finset.range j, T i) ↔ z ∈ D j
     constructor

@@ -53,7 +53,6 @@ private theorem dr64_restricted_real_bound_to_volume
     exact measurableSet_le hwM measurable_const
   have hL : L =ᵐ[μ.restrict Q] LM := by
     filter_upwards [hw.aemeasurable.ae_eq_mk] with x hx
-    apply propext
     change (w x ≤ k) ↔ (wM x ≤ k)
     rw [hx]
   have hLfinite : (μ.restrict Q) L ≠ ∞ :=
@@ -62,16 +61,12 @@ private theorem dr64_restricted_real_bound_to_volume
   have hBoundENN : (μ.restrict Q) L ≤ ENNReal.ofReal B := by
     rw [← ENNReal.ofReal_toReal hLfinite]
     exact (ENNReal.ofReal_le_ofReal_iff hB).2 hbound
-  have hLpred : ∀ᵐ x ∂μ.restrict Q, x ∈ L ↔ x ∈ LM := by
-    filter_upwards [hL] with x hx
-    change L x ↔ LM x
-    rw [hx]
+  have hLpred : ∀ᵐ x ∂μ.restrict Q, x ∈ L ↔ x ∈ LM := hL
   have hAEall : ∀ᵐ x ∂μ, x ∈ Q → (x ∈ L ↔ x ∈ LM) :=
     (ae_restrict_iff' hQ).mp hLpred
   have hInter : {x | x ∈ Q ∧ x ∈ L} =ᵐ[μ]
       {x | x ∈ Q ∧ x ∈ LM} := by
     filter_upwards [hAEall] with x hx
-    apply propext
     constructor
     · rintro ⟨hxQ, hxL⟩
       exact ⟨hxQ, (hx hxQ).mp hxL⟩
@@ -406,7 +401,6 @@ private theorem dr64_claim13_structural_first {n : ℕ} (hn : 1 ≤ n) :
     have hAE : {z : PParabolic.Space n × ℝ | z ∈ Q ∧ w z ≤ L0/(2:ℝ)^m} =ᵐ[volume.restrict Q]
         {z | w z ≤ L0/(2:ℝ)^m} := by
       filter_upwards [ae_restrict_mem hQmeas] with z hz
-      apply propext
       change (z ∈ Q ∧ w z ≤ L0/(2:ℝ)^m) ↔ w z ≤ L0/(2:ℝ)^m
       simp [hz]
     have hreal : (volume.restrict Q).real {z | w z ≤ L0/(2:ℝ)^m} ≤

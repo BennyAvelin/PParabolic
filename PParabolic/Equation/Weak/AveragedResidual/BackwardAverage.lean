@@ -91,7 +91,7 @@ private theorem tendsto_eLpNorm_backwardTimeAverage_sub {ι : Type*} {l : Filter
       p.q volume = eLpNorm (fun t => PParabolic.Analysis.Internal.movingTimeAverage (h i) (fun r => f (-r)) t-f (-t))
         p.q volume := by
     have he := eLpNorm_comp_measurePreserving (p := p.q)
-      ((PParabolic.Analysis.Internal.memLp_movingTimeAverage p hr (hh i)).sub hr).1
+      ((PParabolic.Analysis.Internal.memLp_movingTimeAverage p hr (hh i)).sub hr).aestronglyMeasurable
       (Measure.measurePreserving_neg (volume : Measure ℝ))
     change eLpNorm (fun t => PParabolic.Analysis.Internal.movingTimeAverage (h i) (fun r => f (-r)) (-t)-f (-(-t)))
       p.q volume = eLpNorm (fun t => PParabolic.Analysis.Internal.movingTimeAverage (h i) (fun r => f (-r)) t-f (-t))

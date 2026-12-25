@@ -10,6 +10,7 @@ public import PParabolic.FunctionSpaces.TimeDependent.DistributionalPrimitive
 public import PParabolic.FunctionSpaces.GelfandTriple.GelfandEnergy
 public import PParabolic.FunctionSpaces.TimeDependent.EvolutionSpaces
 import PParabolic.FunctionSpaces.TimeDependent.TimeIntegral
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 
 /-! Full endpoint integration by parts for the original continuous H path.
@@ -48,12 +49,11 @@ private theorem integral_slice (s t : PParabolic.FunctionSpaces.Evolution.Closed
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := (hx).mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 
@@ -148,7 +148,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.scalar_path_integral
   have hparts := hF.integral_mul_deriv_eq_deriv_mul hφac
   have hFd : (∫ x in b..T, deriv F x * φ x) = ∫ x in b..T, f x * φ x := by
     apply intervalIntegral.integral_congr_ae
-    filter_upwards [hf.ae_hasDerivAt_integral] with x hx hxmem
+    filter_upwards [(IntervalIntegrable.ae_hasDerivAt_integral hf)] with x hx hxmem
     have hx' := (hx (uIoc_subset_uIcc hxmem) b left_mem_uIcc).const_add (u (PParabolic.FunctionSpaces.Evolution.initialTime hbt))
     rw [hx'.deriv]
   rw [hFd] at hparts
@@ -320,7 +320,7 @@ theorem integral_inner_mul_deriv_eq_boundary_sub
   have hFd : (∫ x in b..T, deriv F x * eta x) =
       ∫ x in b..T, scalarDerivativeLift g x * eta x := by
     apply intervalIntegral.integral_congr_ae
-    filter_upwards [hLift.ae_hasDerivAt_integral] with x hx hxmem
+    filter_upwards [(IntervalIntegrable.ae_hasDerivAt_integral hLift)] with x hx hxmem
     have hx' := (hx (uIoc_subset_uIcc hxmem) b left_mem_uIcc).const_add
       (f (PParabolic.FunctionSpaces.Evolution.initialTime hbt))
     rw [hx'.deriv]

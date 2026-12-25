@@ -35,7 +35,9 @@ private theorem singular_finite_source_terminal_strip {n : ℕ} (N m : ℕ)
   let hI : I.Nonempty := ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ _)⟩
   change ∃ δ : ℝ, 0 < δ ∧ ∀ x t, -δ < t → (I.sup' hI ψ) (x,t) = 0
   let δ := 3 * PParabolic.Capacity.Necessity.dyadicTime ((N+m : ℕ):ℤ) / 2
-  have hδ : 0 < δ := by dsimp [δ]; have := PParabolic.Capacity.Internal.Necessity.dyadicTime_pos ((N+m : ℕ):ℤ); positivity
+  have hδ : 0 < δ := by
+    exact div_pos (mul_pos (by norm_num)
+      (PParabolic.Capacity.Internal.Necessity.dyadicTime_pos ((N+m : ℕ):ℤ))) (by norm_num)
   refine ⟨δ, hδ, ?_⟩
   intro x t ht
   have hz (i : ℕ) (hi : i ∈ Finset.range (m+1)) : ψ i (x,t) = 0 := by

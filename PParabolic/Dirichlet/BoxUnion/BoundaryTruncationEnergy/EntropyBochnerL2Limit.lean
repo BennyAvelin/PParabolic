@@ -24,12 +24,13 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
     (μ : Measure α) (ν : Measure β) (r : ℝ≥0∞)
     (B : α → Lp ℝ 2 ν) (hB : MemLp B r μ) (s : α → β → ℝ)
     (w : ℝ → α → Lp ℝ 2 ν) (z : α → Lp ℝ 2 ν) {ε : ℝ} (hε : 0 < ε)
+    (hmeas : ∀ δ : ℝ, 0 < δ → AEStronglyMeasurable (fun t => w δ t - z t) μ)
     (hw : ∀ δ : ℝ, 0 < δ → ∀ᵐ t ∂μ, ∀ᵐ x ∂ν,
       w δ t x = B t x * PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ (s t x))
     (hz : ∀ᵐ t ∂μ, ∀ᵐ x ∂ν, z t x = B t x * PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope ε (s t x)) :
     Tendsto (fun δ : ℝ => eLpNorm (fun t => w δ t - z t) r μ)
       (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by
-  apply PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_uniform_bochner_rate μ ν r B hB (fun δ t => w δ t - z t) hε
+  apply PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_uniform_bochner_rate μ ν r B hB (fun δ t => w δ t - z t) hε hmeas
   intro δ hδ
   filter_upwards [hw δ hδ,hz] with t hwt hzt
   filter_upwards [hwt,hzt,Lp.coeFn_sub (w δ t) (z t)] with x hx hy hsub

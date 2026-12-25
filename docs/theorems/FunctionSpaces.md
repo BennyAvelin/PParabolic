@@ -192,7 +192,7 @@ def _root_.PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual : Lp (PPar
 
 **Audit status:** Not listed in the release axiom audit or comparator index.
 
-**Source:** [`PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean`](../../PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean#L111)
+**Source:** [`PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean`](../../PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean#L118)
 
 **Docstring**
 
@@ -247,7 +247,7 @@ noncomputable def PParabolic.FunctionSpaces.DirichletSpace.higherExponent {n : â
 
 **Audit status:** Not listed in the release axiom audit or comparator index.
 
-**Source:** [`PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean`](../../PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean#L107)
+**Source:** [`PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean`](../../PParabolic/FunctionSpaces/Sobolev/Dirichlet/DirichletSpace.lean#L114)
 
 **Docstring**
 

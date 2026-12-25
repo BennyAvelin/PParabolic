@@ -140,7 +140,7 @@ private theorem mass_minimum_continuous_homogeneous_tail_decay {n : ℕ} (hn : 2
       ContinuousOn V (closure D ×ˢ Icc c T) := by
     dsimp [V]
     exact (hBcontinuous.comp continuous_snd.continuousOn
-      (fun z hz => hz.2.1)).mul
+      (mapsTo_snd_prod.mono_right Icc_subset_Ici_self)).mul
         ((hprofileCont.comp continuous_fst).continuousOn)
   have hprofileClosure : ∀ x ∈ closure D,
       m ≤ PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile p R₁ x ∧

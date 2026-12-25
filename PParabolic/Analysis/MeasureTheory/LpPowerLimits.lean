@@ -72,7 +72,7 @@ theorem tendsto_eLpNorm_two_zero_of_bounded_of_tendsto_eLpNorm_zero
     · exact ENNReal.ofReal_ne_top
   have hbound3 (i : ℕ) : eLpNorm (u i) (ENNReal.ofReal 3) μ ≤ B := by
     have h := eLpNorm_le_of_ae_bound (p := ENNReal.ofReal 3)
-      (f := u i) (C := C) (hbound i)
+      (f := u i) (C := C) (hmem i).aestronglyMeasurable (hbound i)
     simpa only [B, ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3), one_div] using h
   have hlim2 := (ENNReal.tendsto_const_mul_rpow_nhds_zero_of_pos
     (ENNReal.rpow_ne_top_of_nonneg htheta' hB) htheta).comp hlim1'
@@ -101,7 +101,7 @@ eventually in Lp. -/
 theorem eventually_memLp_of_tendsto_eLpNorm_sub_zero
     {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E] {μ : Measure α}
     {q : ℝ≥0∞} {f : α → E} {r : ℕ → α → E}
-    (hf : MemLp f q μ) (hr : ∀ j, AEStronglyMeasurable (r j) μ)
+    (hq : q ≠ 0) (hf : MemLp f q μ) (hr : ∀ j, AEStronglyMeasurable (r j) μ)
     (hlim : Tendsto (fun j => eLpNorm (r j - f) q μ) atTop (𝓝 0)) :
     ∀ᶠ j in atTop, MemLp (r j) q μ := by
   have hsmall : ∀ᶠ j in atTop, eLpNorm (r j - f) q μ < 1 :=
@@ -109,7 +109,7 @@ theorem eventually_memLp_of_tendsto_eLpNorm_sub_zero
       (by norm_num : (0 : ℝ≥0∞) < 1) hlim
   filter_upwards [hsmall] with j hj
   have hdiff : MemLp (r j - f) q μ :=
-    ⟨(hr j).sub hf.1, lt_trans hj (by norm_num : (1 : ℝ≥0∞) < ⊤)⟩
+    (memLp_iff_eLpNorm_of_ne_zero hq).2 (hj.trans ENNReal.one_lt_top)
   have hsum := hdiff.add hf
   have heq : r j = fun x => (r j x - f x) + f x := by
     funext x
@@ -124,6 +124,14 @@ theorem eLpNorm_two_sq_le_of_ae_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f : α → ℝ} {B : ℝ}
     (hB : 0 ≤ B) (hbound : ∀ᵐ z ∂μ, ‖f z‖ ≤ B) :
     eLpNorm f 2 μ ^ 2 ≤ ENNReal.ofReal B * eLpNorm f 1 μ := by
+  by_cases hf : AEStronglyMeasurable f μ
+  swap
+  · have hBpos : 0 < B := by
+      by_contra! h
+      have hzero : f =ᵐ[μ] 0 := hbound.mono fun z hz => norm_eq_zero.mp (le_antisymm (hz.trans h) (norm_nonneg _))
+      exact hf (aestronglyMeasurable_zero.congr hzero.symm)
+    simp only [eLpNorm_of_not_aestronglyMeasurable hf, ENNReal.top_pow (by decide : (2 : ℕ) ≠ 0)]
+    simp [ENNReal.ofReal_ne_zero_iff.mpr hBpos]
   have hpoint : ∀ᵐ z ∂μ,
       ‖‖f z‖ ^ (2 : ℝ)‖ₑ ≤ ENNReal.ofReal B * ‖f z‖ₑ := by
     filter_upwards [hbound] with z hz
@@ -141,13 +149,13 @@ theorem eLpNorm_two_sq_le_of_ae_bound {α : Type*} [MeasurableSpace α]
       _ = ENNReal.ofReal B * ‖f z‖ₑ := by rw [ofReal_norm]
   calc
     _ = eLpNorm (fun z => ‖f z‖ ^ (2 : ℝ)) 1 μ := by
-      rw [eLpNorm_norm_rpow f zero_lt_two]
+      rw [eLpNorm_norm_rpow f hf zero_lt_two]
       norm_num
-    _ = ∫⁻ z, ‖‖f z‖ ^ (2 : ℝ)‖ₑ ∂μ := eLpNorm_one_eq_lintegral_enorm
+    _ = ∫⁻ z, ‖‖f z‖ ^ (2 : ℝ)‖ₑ ∂μ := eLpNorm_one_eq_lintegral_eNorm (hf.norm.aemeasurable.pow_const (2 : ℝ)).aestronglyMeasurable
     _ ≤ ∫⁻ z, ENNReal.ofReal B * ‖f z‖ₑ ∂μ := lintegral_mono_ae hpoint
     _ = ENNReal.ofReal B * eLpNorm f 1 μ := by
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
-        ← eLpNorm_one_eq_lintegral_enorm]
+        ← eLpNorm_one_eq_lintegral_eNorm hf]
 
 /-- Boundedness and support in a finite time slab imply L2 membership. -/
 theorem memLp_two_of_ae_bound_of_time_support_Icc {n : ℕ}
@@ -213,7 +221,8 @@ theorem tendsto_eLpNorm_restrict_Ioi_atTop_zero
   have hformula (T : ℝ) :
       eLpNorm f p.q (volume.restrict (Ioi T)) =
         (ENNReal.ofReal (∫ t in Ioi T, ‖f t‖ ^ p.val ∂volume)) ^ (1 / p.val) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne
+      (hf.restrict (Ioi T)).aestronglyMeasurable, p.q_toReal]
     have hEnergyT : Integrable (fun t => ‖f t‖ ^ p.val)
         (volume.restrict (Ioi T)) := hEnergy.restrict (s := Ioi T)
     have hNonneg : 0 ≤ᵐ[volume.restrict (Ioi T)] fun t => ‖f t‖ ^ p.val :=
@@ -276,7 +285,7 @@ theorem eLpNorm_two_comp_restrict_Ioc_le_tail
         ‖J‖ * (eLpNorm f p.q (volume.restrict (Ioi T))).toReal := by
     have hmul := MeasureTheory.eLpNorm_le_mul_eLpNorm_of_ae_le_mul
       (μ := volume.restrict (Ioi T)) (f := fun t => J (f t)) (g := f) (c := ‖J‖)
-      (Eventually.of_forall fun t => J.le_opNorm (f t)) p.q
+      hJtail.aestronglyMeasurable (Eventually.of_forall fun t => J.le_opNorm (f t)) p.q
     have hmulNeTop : ENNReal.ofReal ‖J‖ *
         eLpNorm f p.q (volume.restrict (Ioi T)) ≠ ⊤ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hf.restrict (Ioi T)).eLpNorm_ne_top

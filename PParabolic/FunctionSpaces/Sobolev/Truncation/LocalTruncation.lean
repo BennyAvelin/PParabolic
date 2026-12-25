@@ -31,7 +31,7 @@ def _root_.PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartW1p 
   memLp := by
     simpa only [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, sub_zero, neg_zero, max_self] using
       PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart u.memLp 0
-  gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.1 (u.gradMemLp i) 0
+  gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.aestronglyMeasurable (u.gradMemLp i) 0
   hasWeakGradient := PParabolic.FunctionSpaces.Internal.Replacement.Order.local_positivePart_weakGradient p ho u
 
 /-- Local weak gradients vanish on the zero level. This is derived from
@@ -123,12 +123,12 @@ private theorem local_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Expo
   let target := PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 u g
   have hBm (k : ℕ) : MemLp (B k) p.q (volume.restrict D) :=
     PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (hus k) hg 0
-  have htm : MemLp target p.q (volume.restrict D) := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.1 hg 0
+  have htm : MemLp target p.q (volume.restrict D) := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.aestronglyMeasurable hg 0
   have hBlim : Tendsto (fun k => eLpNorm (fun x => B k x - target x) p.q
       (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (hBm k).1) htm hg
+      (fun k => (hBm k).aestronglyMeasurable) htm hg
     · intro k
       exact Eventually.of_forall fun x => norm_indicator_le_norm_self _ _
     · filter_upwards [hvalue, hz] with x hx hzx
@@ -137,7 +137,7 @@ private theorem local_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Expo
     PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (us k) (fun x => gs k x - g x)
   have hAlim : Tendsto (fun k => eLpNorm (A k) p.q (volume.restrict D)) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgradient
-      (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le 0 (us k) _)
+      (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le 0 (us k) _ (hus k) ((hgs k).sub hg.aestronglyMeasurable))
   have hsplit (k : ℕ) :
       (fun x => PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (us k) (gs k) x - target x) =
       fun x => A k x + (B k x - target x) := by
@@ -151,10 +151,7 @@ private theorem local_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Expo
       eLpNorm (A k) p.q (volume.restrict D) +
         eLpNorm (fun x => B k x - target x) p.q (volume.restrict D) := by
     rw [hsplit k]
-    exact eLpNorm_add_le
-      (((hgs k).sub hg.1).indicator₀
-        ((hus k).aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi))
-      ((hBm k).1.sub htm.1) Fact.out
+    exact eLpNorm_add_le Fact.out
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [zero_add] using hAlim.add hBlim) (fun _ => zero_le) hbound
 
@@ -181,12 +178,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Replacement.Order.local_positi
   · apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hvalue (fun _ => zero_le)
     intro k
     simpa only [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, sub_zero, neg_zero, max_self] using
-      PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_centeredPositivePart_sub_le (μ := volume.restrict D) 0 (us k) u
+      PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_centeredPositivePart_sub_le (μ := volume.restrict D) 0 (us k) u (hus k) hu.aestronglyMeasurable
   · apply tendsto_of_subseq_tendsto
     intro ns hns
     obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-      (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => hus (ns k)) hu.1
-      (hvalue.comp hns)).exists_seq_tendsto_ae
+      (ENNReal.ofReal_pos.mpr p.pos).ne' (hvalue.comp hns)).exists_seq_tendsto_ae
     exact ⟨ms, Wiener.Replacement.Order.local_levelGradient_tendsto_of_ae p ho hu hg hw
       (fun k => hus (ns (ms k))) (fun k => hgs (ns (ms k))) hae
       (hgradient.comp (hns.comp hms.tendsto_atTop))⟩

@@ -67,7 +67,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_graph
   have hzval : (fun t => (z t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure a b] P := hz
   have hzm : AEStronglyMeasurable z (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hzval.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hzval.symm)
   have hmem : MemLp z p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     hP.congr_norm hzm (hzval.symm.fun_comp norm)
   refine ⟨z,hmem,?_,?_⟩

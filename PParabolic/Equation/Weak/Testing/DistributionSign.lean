@@ -55,7 +55,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ae_nonpos_o
       (congrArg (fun S : Set ℝ => s ∈ S) (PParabolic.FunctionSpaces.Internal.Evolution.support_timeKernel (ε k))).mp hs
     exact (abs_lt.mpr hs').le
   obtain ⟨σ, hσ, hlim⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => (hm k).1) hf.1 hconv).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p.pos).ne' hconv).exists_seq_tendsto_ae
   have hsign (t : ℝ) (ht : t ∈ Ioo a b) : ∀ᶠ k in atTop, fs k t ≤ 0 := by
     have hδ : 0 < min (t-a) (b-t) := lt_min (sub_pos.mpr ht.1) (sub_pos.mpr ht.2)
     filter_upwards [hε.eventually (gt_mem_nhds hδ)] with k hk

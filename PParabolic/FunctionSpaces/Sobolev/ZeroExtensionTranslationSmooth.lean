@@ -169,8 +169,10 @@ private theorem eLpNorm_segmentAverage_le {n : ℕ} (p : PParabolic.Exponent)
         ∫⁻ x, (ENNReal.ofReal |f x|) ^ p.val ∂volume := by
     simp_rw [htrans]
     rw [lintegral_const, hmass, mul_one]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop]
+  have hm : AEStronglyMeasurable (segmentAverage f h) (volume : Measure (PParabolic.Space n)) :=
+    hHcont.aestronglyMeasurable.integral_prod_right'
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop hm,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop hf.aestronglyMeasurable]
   simp only [PParabolic.Exponent.q, ENNReal.toReal_ofReal hp0.le]
   have hpow := calc
       ∫⁻ x, (‖segmentAverage f h x‖ₑ) ^ p.val ∂volume ≤
@@ -274,7 +276,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.smooth_value_translation_bound
   have hfirst :
       eLpNorm (fun x => f (x + h) - f x) p.q volume ≤
         eLpNorm (Wiener.segmentAverage Q h) p.q volume :=
-    eLpNorm_mono_ae (Filter.Eventually.of_forall hpointNorm)
+    eLpNorm_mono_ae
+      (((hf.continuous.comp (continuous_id.add continuous_const)).sub hf.continuous).aestronglyMeasurable)
+      (Filter.Eventually.of_forall hpointNorm)
   have hsecond := Wiener.eLpNorm_segmentAverage_le p Q hQcont h
   have hsum : eLpNorm Q p.q volume ≤
       ∑ i : Fin n, eLpNorm (fun x => |h i| * |(fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i)|)
@@ -291,7 +295,6 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.smooth_value_translation_bound
               p.q volume :=
       eLpNorm_sum_le (s := Finset.univ) (p := p.q) (μ := volume)
         (f := fun i x => |h i| * |(fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i)|)
-        (fun i hi => (continuous_const.mul (continuous_abs.comp (hDcont i))).aestronglyMeasurable)
         hpq
       _ = ∑ i : Fin n,
           eLpNorm (fun x => |h i| * |(fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i)|) p.q volume := by simp
@@ -315,8 +318,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.smooth_value_translation_bound
           (show eLpNorm (fun x => |(fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i)|) p.q volume =
               eLpNorm (fun x => (fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i)) p.q volume by
             simpa only [Real.norm_eq_abs] using
-              (eLpNorm_norm (f := fun x => (fderiv ℝ f x) (PParabolic.FunctionSpaces.Internal.basisVec i))
-                (p := p.q) (μ := volume)))
+              (eLpNorm_norm _ (p := p.q) (hDcont i).aestronglyMeasurable (μ := volume)))
   have hcoord (i : Fin n) : |h i| ≤ PParabolic.spatialLength h := by
     calc
       |h i| = ‖h i‖ := (Real.norm_eq_abs _).symm

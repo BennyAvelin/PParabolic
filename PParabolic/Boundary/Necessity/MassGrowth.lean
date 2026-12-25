@@ -979,8 +979,8 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.exists_original_forced_flu
       (fun x => V (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (fun x => A (x,t.val)) := by
     filter_upwards [hAshare] with t ht
     exact ht.symm
-  have hVm := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).1
-  have hAm := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hA.value_memLp).1
+  have hVm := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hraw.value_memLp).aestronglyMeasurable
+  have hAm := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hA.value_memLp).aestronglyMeasurable
   have hlo := PParabolic.Regularity.Internal.Necessity.ae_prod_le_of_ae_sections (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
     (fun y => V (y.1,y.2.val)) (fun y => A (y.1,y.2.val)) hVm hAm
     (hsec.mono fun _ ht => ht.mono fun _ hx => hx.le)
@@ -1028,7 +1028,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.bounded_compact_forcing_in
       ((volume : Measure (PParabolic.Space n)).prod (volume : Measure ℝ)) K < ⊤)
     exact h.ne
   have hi : MemLp (K.indicator f) 1 μ :=
-    (hf.indicator hK.isClosed.measurableSet).mono_exponent_of_measure_support_ne_top
+    (hf.indicator hK.isClosed.measurableSet.nullMeasurableSet).mono_exponent_of_measure_support_ne_top
       (fun y hy => indicator_of_notMem hy f) hfinite le_top
   have heq : K.indicator f =ᵐ[μ] f := by
     filter_upwards [hzero] with y hy

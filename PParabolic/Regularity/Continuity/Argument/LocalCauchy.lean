@@ -131,13 +131,6 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_cauchy
   refine ⟨H, hHmeas, hHenergy, hgrad, hJbound, hcutoff, hweight, hflux, ?_, hequation⟩
   intro K hK hKU ε hε
   let μ := MeasureTheory.volume.restrict K
-  have hμleQ : μ ≤ MeasureTheory.volume.restrict Q :=
-    Measure.restrict_mono (hKU.trans hUQ) le_rfl
-  have hHmem := (hgrad K hK hKU).1
-  have hHstrong : MeasureTheory.AEStronglyMeasurable H μ := hHmem.1
-  have hgstrong : ∀ k, MeasureTheory.AEStronglyMeasurable (gk k) μ := by
-    intro k
-    exact (henergy k).2.1.mono_measure hμleQ
   have hp : 1 ≤ p.q := le_of_lt (PParabolic.Exponent.q_one_lt p)
   have hsmall : 0 < ENNReal.ofReal (ε / 2) := by positivity
   have hev : ∀ᶠ k : ℕ in Filter.atTop,
@@ -152,10 +145,6 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_cauchy
       _ = ENNReal.ofReal ε := by congr 1; ring
   refine ⟨N, ?_⟩
   intro k l hk hl
-  have hleft : MeasureTheory.AEStronglyMeasurable (fun z => gk k z-H z) μ :=
-    (hgstrong k).sub hHstrong
-  have hright : MeasureTheory.AEStronglyMeasurable (fun z => H z-gk l z) μ :=
-    hHstrong.sub (hgstrong l)
   have hflip : (fun z => H z-gk l z) = fun z => -(gk l z-H z) := by
     funext z
     abel
@@ -165,13 +154,12 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.local_cauchy
       MeasureTheory.eLpNorm (fun z => gk k z-gk l z) p.q μ ≤
           MeasureTheory.eLpNorm (fun z => gk k z-H z) p.q μ +
             MeasureTheory.eLpNorm (fun z => H z-gk l z) p.q μ := by
-          have htriangle := MeasureTheory.eLpNorm_add_le hleft hright hp
           have hidentity : (fun z => gk k z-gk l z) =
               fun z => (gk k z-H z) + (H z-gk l z) := by
             funext z
             abel
           rw [hidentity]
-          exact htriangle
+          exact MeasureTheory.eLpNorm_add_le hp
       _ < ENNReal.ofReal (ε / 2) + ENNReal.ofReal (ε / 2) := by
           apply ENNReal.add_lt_add (hN k hk) ?_
           rw [hflip]

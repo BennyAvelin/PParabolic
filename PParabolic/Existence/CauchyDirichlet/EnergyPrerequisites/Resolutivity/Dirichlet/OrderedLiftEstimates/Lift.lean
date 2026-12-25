@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.FunctionSpaces.ParabolicSobolev.BoundedOpenEnergyPath
 public import PParabolic.FunctionSpaces.Sobolev.BoundaryTrace.SmoothDensity.Restriction
 public import PParabolic.FunctionSpaces.Sobolev.Replacement.Order.FullTruncation
@@ -188,7 +189,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Dirichlet.orderedLift_
       (F.isOpen.mem_nhds hpt)
   have hcurve : HasDerivAt (fun s : ℝ => (x,s))
       ((0 : PParabolic.Space n),(1 : ℝ)) t.val := by
-    simpa using (hasDerivAt_const t.val x).prodMk (hasDerivAt_id t.val)
+    simpa using HasDerivAt.prodMk (hasDerivAt_const t.val x) (hasDerivAt_id t.val)
   have hcomp := hwhole.hasFDerivAt.comp_hasDerivAt_of_eq t.val hcurve rfl
   have hderivF : PParabolic.Existence.Internal.Replacement.liftingTimeDerivative F ⟨x,hxD⟩ t =
       (fderiv ℝ F.toFun (x,t.val)) ((0 : PParabolic.Space n),(1 : ℝ)) := by
@@ -256,7 +257,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Dirichlet.orderedLift_
         (F.isOpen.mem_nhds hpt)
     have hcurve : HasDerivAt (fun q : ℝ => (x,q))
         ((0 : PParabolic.Space n),(1 : ℝ)) r.val := by
-      simpa using (hasDerivAt_const r.val x).prodMk (hasDerivAt_id r.val)
+      simpa using HasDerivAt.prodMk (hasDerivAt_const r.val x) (hasDerivAt_id r.val)
     have hcomp := hwhole.hasFDerivAt.comp_hasDerivAt_of_eq r.val hcurve rfl
     have hderivF : PParabolic.Existence.Internal.Replacement.liftingTimeDerivative F ⟨x,hxD⟩ r =
         (fderiv ℝ F.toFun (x,r.val)) ((0 : PParabolic.Space n),(1 : ℝ)) := by

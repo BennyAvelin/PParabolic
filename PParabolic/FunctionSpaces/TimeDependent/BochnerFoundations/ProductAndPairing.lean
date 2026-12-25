@@ -60,7 +60,7 @@ private theorem norm_power (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞)
   have hq0 : q ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q))
   have hp : 0 < q.toReal := ENNReal.toReal_pos hq0 hq
   have hnorm : ‖v‖ = lpNorm (v : α → E) q μ := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable v)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   rw [hnorm, lpNorm_eq_integral_norm_rpow_toReal hq0 hq (Lp.aestronglyMeasurable v)]
   exact Real.rpow_inv_rpow (integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _) hp.ne'
 private theorem aemeasurable_section_dist (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq : q ≠ ∞) (u : α × β → E)
@@ -97,7 +97,7 @@ private theorem aemeasurable_section_dist (q : ℝ≥0∞) [Fact (1 ≤ q)] (hq 
         _ = u (x, t) - ((v : Lp E q μ) : α → E) x := by rw [hsec]
     rw [dist_eq_norm, Lp.norm_def, eLpNorm_congr_ae hdiff,
       eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q)))
-        hq]
+        hq ((Lp.aestronglyMeasurable (F t - v)).congr hdiff)]
   have hroot : Measurable (fun s : ℝ≥0∞ => ENNReal.toReal (s ^ (1 / q.toReal))) :=
     ENNReal.measurable_toReal.comp ENNReal.continuous_rpow_const.measurable
   have hrootA : AEMeasurable
@@ -325,7 +325,7 @@ private theorem surjective_of_sections [NormedSpace ℝ E] [CompleteSpace E]
     -- on the entire inner Lp space is asserted to be measurable.
     let u : α × β → E := (Prod.snd ⁻¹' s).indicator (fun z => c z.1)
     have hu : MemLp u q (μ.prod ν) :=
-      ((Lp.memLp c).comp_fst ν).indicator (hs.preimage measurable_snd)
+      ((Lp.memLp c).comp_fst ν).indicator (hs.preimage measurable_snd).nullMeasurableSet
     refine ⟨hu.toLp u, ?_⟩
     apply Lp.ext
     filter_upwards [hsec (hu.toLp u),

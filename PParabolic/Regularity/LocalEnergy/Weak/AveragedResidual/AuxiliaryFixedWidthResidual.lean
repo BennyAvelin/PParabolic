@@ -232,7 +232,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
       (fun s => PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension (b+2*h) T Hsrc0 (y.1,s)) y.2) p.q μ := by
     exact PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.memLp_spatial_backwardTimeAverage (volume.restrict D) p hHsrcExt hδ
   have hWmeas : AEStronglyMeasurable WShift μ :=
-    (continuous_id.max continuous_const).comp_aestronglyMeasurable hWsource.1
+    (continuous_id.max continuous_const).comp_aestronglyMeasurable hWsource.aestronglyMeasurable
   have hηjoint : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ => η y.2) μ :=
     (hη.continuous.comp continuous_snd).aestronglyMeasurable
   have hfmeas : AEStronglyMeasurable fShift μ := by
@@ -258,8 +258,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
       _ ≤ k := hcapK
   let Msk : Set (PParabolic.Space n × ℝ) := {y | 0 < WShift y ∧ WShift y ≤ k}
   have hMsk : NullMeasurableSet Msk μ := by
-    apply (nullMeasurableSet_lt aemeasurable_const hWmeas.aemeasurable).inter
-    exact nullMeasurableSet_le hWmeas.aemeasurable aemeasurable_const
+    change NullMeasurableSet ({y | (0 : ℝ) < WShift y} ∩ {y | WShift y ≤ k}) μ
+    exact (nullMeasurableSet_lt aemeasurable_const hWmeas.aemeasurable).inter
+      (nullMeasurableSet_le hWmeas.aemeasurable aemeasurable_const)
   have hηtop : MemLp (fun y : PParabolic.Space n × ℝ => η y.2) ∞ μ := by
     apply memLp_top_of_bound hηjoint 1
     filter_upwards [] with y
@@ -267,7 +268,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
     exact (hη01 y.2).2
   have hGmem : MemLp GShift p.q μ := by
     have hIndAes : AEStronglyMeasurable (Msk.indicator HavgShift) μ :=
-      hHavgMem.1.indicator₀ hMsk
+      hHavgMem.aestronglyMeasurable.indicator₀ hMsk
     have hInd : MemLp (Msk.indicator HavgShift) p.q μ := by
       apply hHavgMem.norm.mono' hIndAes
       filter_upwards [] with y
@@ -275,7 +276,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
       · simp [hy]
       · simp [hy]
     have hsmul : MemLp (fun y => η y.2 • Msk.indicator HavgShift y) p.q μ :=
-      hInd.smul hηtop
+      hηtop.smul hInd
     have heq : GShift =ᵐ[μ] fun y => η y.2 • Msk.indicator HavgShift y := by
       filter_upwards [] with y
       by_cases hy : 0 < WShift y ∧ WShift y ≤ k

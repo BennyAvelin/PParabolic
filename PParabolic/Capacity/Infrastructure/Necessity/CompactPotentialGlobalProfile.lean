@@ -212,7 +212,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_global_lo
         (volume.restrict (Ioo d.bottom T)) := E.comp_memLp' hwMem
     have hWmem : MemLp W p.q (volume.restrict (Ioo s T)) := by
       have hWhole : MemLp ((Ioo d.bottom T).indicator (fun t => E (w t))) p.q volume :=
-        (memLp_indicator_iff_restrict measurableSet_Ioo).2 hWmem0
+        (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hWmem0
       change MemLp (fun t => (Ioo d.bottom T).indicator (fun t => E (w t)) t)
         p.q (volume.restrict (Ioo s T))
       exact hWhole.restrict (Ioo s T)

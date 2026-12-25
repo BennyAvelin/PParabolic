@@ -45,7 +45,7 @@ open scoped ENNReal NNReal Topology
 
 namespace Wiener
 
-private def dr64TimeWindow (S : ℝ) (N : ℕ) : Set ℝ :=
+private noncomputable def dr64TimeWindow (S : ℝ) (N : ℕ) : Set ℝ :=
   Ioo (S/8 + S/(8*((N:ℝ)+1))) (S - S/(8*((N:ℝ)+1)))
 
 private theorem dr64TimeWindow_cover {S : ℝ} (hS : 0 < S) :
@@ -521,7 +521,6 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n :
         have hBDae : B =ᵐ[μ] Dband j := by
           filter_upwards [hQae] with z hz
           change z.1 ∈ K4 ∧ z.2 ∈ Ioo (S/8) S at hz
-          apply propext
           dsimp only [B,Dband]
           change (klo < w z ∧ w z < kj) ↔
             (z ∈ Q ∧ L0/(2:ℝ)^(j+1) < w z ∧ w z < L0/(2:ℝ)^j)
@@ -599,7 +598,6 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n :
       have hAeq : μ A = μ {z | w z ≤ L0/(2:ℝ)^m} := by
         have hAae : A =ᵐ[μ] {z | w z ≤ L0/(2:ℝ)^m} := by
           filter_upwards [hQae] with z hz
-          apply propext
           change (z ∈ Q ∧ w z ≤ L0/(2:ℝ)^m) ↔ w z ≤ L0/(2:ℝ)^m
           exact ⟨fun h => h.2, fun h => ⟨hz,h⟩⟩
         exact measure_congr hAae
@@ -672,19 +670,11 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n :
         simpa [ν, MeasureTheory.IntegrableOn] using hGintBand
       have hgEq : g =ᵐ[μ] Bm.indicator (fun z => H * ‖G z‖) := by
         filter_upwards [hBae] with z hiff
-        have hiff' : Bm z ↔ klo < w z ∧ w z < kj := by
-          have hBz : B z ↔ klo < w z ∧ w z < kj := by rfl
-          rw [hiff]
-          exact hBz
+        have hiff' : z ∈ Bm ↔ klo < w z ∧ w z < kj := hiff
         by_cases hz : klo < w z ∧ w z < kj
-        · have hzM : Bm z := hiff'.mpr hz
-          have hzMmem : z ∈ Bm := by change Bm z; exact hzM
-          simp [g,hz,hzMmem]
-        · have hzM : z ∉ Bm := by
-            intro hzM
-            exact hz (hiff'.mp hzM)
-          have hzMmem : z ∉ Bm := by change ¬ Bm z; exact hzM
-          simp [g,hz,hzMmem]
+        · simp [g, hz, hiff'.mpr hz]
+        · have hzM : z ∉ Bm := fun hzM => hz (hiff'.mp hzM)
+          simp [g, hz, hzM]
       have hg : Integrable g μ := hGintIndicator.congr hgEq.symm
       have hfg : ∀ᵐ t ∂νT,
           (∫ x, f (x,t) ∂νS) ≤ ∫ x, g (x,t) ∂νS := by
@@ -808,7 +798,6 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n :
       have hAae : A =ᵐ[μ] {z | w z ≤ L0/(2:ℝ)^m} := by
         filter_upwards [hQae] with z hz
         dsimp only [A]
-        apply propext
         change (z ∈ Q ∧ w z ≤ L0/(2:ℝ)^m) ↔ w z ≤ L0/(2:ℝ)^m
         constructor
         · exact And.right
@@ -865,7 +854,6 @@ theorem _root_.PParabolic.Regularity.Internal.dr64_step1_claim3_source_node {n :
     have hAae : A =ᵐ[μ] {z | w z ≤ L0/(2:ℝ)^m} := by
       filter_upwards [hQaeFinal] with z hz
       dsimp only [A]
-      apply propext
       change (z ∈ Q ∧ w z ≤ L0/(2:ℝ)^m) ↔ w z ≤ L0/(2:ℝ)^m
       constructor
       · exact And.right

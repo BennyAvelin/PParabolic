@@ -344,13 +344,13 @@ private theorem removal_large_ball_every_trace_whole_capacity {n : ℕ}
           ∀ (K : ℝ) (hLK : L ≤ K),
           PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
             hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-            (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK)) ∧
+            (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK)) ∧
           PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
             hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-            (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK)) ∧
+            (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK)) ∧
           PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
             hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) (fun y => max (ψ y) (φ y)))
-            (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK))) ∧
+            (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK))) ∧
         (∀ (u' v' : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall L) b T),
           PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L) (PParabolic.Analysis.isBounded_euclideanBall L)
             hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ) u' →
@@ -486,11 +486,11 @@ private theorem stabilized_difference_trace_integral_eq {n : ℕ}
     (hu : ∀ (K : ℝ) (hLK : L ≤ K),
       PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
         hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-        (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK)))
+        (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK)))
     (hv : ∀ (K : ℝ) (hLK : L ≤ K),
       PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
         hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) χ)
-        (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK))) :
+        (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK))) :
     ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime b T,
       (∫ x, (((v-u).spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
         (subset_univ (PParabolic.euclideanBall L))) t : PParabolic.Space n → ℝ) x ∂PParabolic.FunctionSpaces.spatialMeasure (univ : Set (PParabolic.Space n))) =
@@ -596,7 +596,7 @@ private theorem removal_stabilized_difference_whole_mass {n : ℕ}
           ∀ (K : ℝ) (hLK : L ≤ K),
           PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
             hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-            (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLK))) ∧
+            (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLK))) ∧
         (PParabolic.Obstacle.LocalEnergy.Degenerate.penaltyPropagationRadius p R a b T + 2 < L →
           ∀ (M : ℝ), 0 < M → PParabolic.Obstacle.LocalEnergy.Degenerate.penaltyPropagationRadius p R a b T + 2 < M →
           ∀ (U V : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall M) b T),
@@ -756,11 +756,11 @@ private theorem removal_whole_coherent_smoothing_pointwise
             (∀ (K : ℝ) (hLK : L₀ ≤ K),
               PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
                 hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ξ)
-                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (fun _ hx => lt_of_lt_of_le hx hLK))) →
+                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (removal_euclideanBall_subset hLK))) →
             P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀)
-              (fun _ hx => lt_of_lt_of_le hx (le_max_left L₀ L)) =
+              (removal_euclideanBall_subset (le_max_left L₀ L)) =
             (paths j T (hbt₁.trans (ht₁t₂.trans_lt ht₂T))).spatialZeroExtension
-              (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx (le_max_right L₀ L))) ∧
+              (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset (le_max_right L₀ L))) ∧
       ∀ K : Set (PParabolic.Space n × ℝ), IsCompact K → K ⊆ (univ : Set (PParabolic.Space n)) ×ˢ Ioi b →
         TendstoUniformlyOn u P atTop K)
     ∃ Pψ Pφ Pmax : PParabolic.Space n × ℝ → ℝ,
@@ -2243,11 +2243,11 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_testing_both_refer
             (∀ (K : ℝ) (hLK : L₀ ≤ K),
               PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
                 hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ξ)
-                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (fun _ hx => lt_of_lt_of_le hx hLK))) →
+                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (removal_euclideanBall_subset hLK))) →
             P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀)
-              (fun _ hx => lt_of_lt_of_le hx (le_max_left L₀ L)) =
+              (removal_euclideanBall_subset (le_max_left L₀ L)) =
             (paths j T (hbt₁.trans (ht₁t₂.trans_lt ht₂T))).spatialZeroExtension
-              (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx (le_max_right L₀ L))) ∧
+              (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset (le_max_right L₀ L))) ∧
       ∀ K : Set (PParabolic.Space n × ℝ), IsCompact K → K ⊆ (univ : Set (PParabolic.Space n)) ×ˢ Ioi b →
         TendstoUniformlyOn u P atTop K)
     ∃ Pψ Pφ Pmax : PParabolic.Space n × ℝ → ℝ,

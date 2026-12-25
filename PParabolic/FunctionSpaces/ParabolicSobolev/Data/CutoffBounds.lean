@@ -32,7 +32,7 @@ private theorem contDiff_spaceTime_mv_eval {n : ℕ} (P : MvPolynomial (Fin n �
       (fun z : PParabolic.Space n × ℝ => Sum.elim z.1 (fun _ => z.2) i) := by
     intro i
     rcases i with j | ⟨⟩
-    · exact (contDiff_apply ℝ ℝ j).comp contDiff_fst
+    · exact (contDiff_apply ℝ (fun _ : Fin n => ℝ) j).comp contDiff_fst
     · exact contDiff_snd
   induction P using MvPolynomial.induction_on with
   | C a =>

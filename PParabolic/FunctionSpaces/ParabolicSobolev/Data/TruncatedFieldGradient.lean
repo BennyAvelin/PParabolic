@@ -90,7 +90,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.homtrunc_A3 {n : ℕ} (p : PPa
     (∀ᵐ x ∂volume, z.val.fst x = c → z.val.snd x = 0) := by
   classical
   refine ⟨PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart (Lp.memLp z.val.fst) c,
-    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (Lp.memLp z.val.fst).1
+    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (Lp.memLp z.val.fst).aestronglyMeasurable
       (Lp.memLp z.val.snd) c, ?_, ?_⟩
   · intro i φ hφ hcφ _
     let K : Set (PParabolic.Space n) := tsupport φ

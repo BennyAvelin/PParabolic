@@ -397,7 +397,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.cylinder_compact_potential
     let : Measure.Regular μ := hμreg
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true trivial (hμsupp hz))
+    exact iff_of_true trivial (hμsupp hz)
   have hμKcap : μ (Subtype.val ⁻¹' d.compactSet) = PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hpStanding d :=
     hμK.symm.trans hμcap
   have hPbounds : ∀ z ∈ Ω, 0 ≤ P z ∧ P z ≤ a := by

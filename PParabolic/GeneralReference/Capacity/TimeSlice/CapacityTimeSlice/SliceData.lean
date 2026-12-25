@@ -50,7 +50,7 @@ theorem pure_zero_old_potential_initial_datum {n : ℕ}
     rw [hμF]
     exact hFcompact.measure_ne_top
   have hmem : MemLp (F.indicator fun _ : Space n => a) 2 μ :=
-    memLp_indicator_const 2 hFmeas a (Or.inr hFfinite)
+    memLp_indicator_const 2 hFmeas.nullMeasurableSet a (Or.inr hFfinite)
   refine ⟨hmem.toLp _, ?_⟩
   exact hmem.coeFn_toLp
 

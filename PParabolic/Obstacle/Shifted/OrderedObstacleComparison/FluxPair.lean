@@ -160,7 +160,6 @@ private theorem c18_restricted_cylinder_measure {n : ℕ} {p : PParabolic.Expone
   have hEq : (S ∩ d.Q : Set (PParabolic.Space n × ℝ)) =ᵐ[(volume : Measure (PParabolic.Space n × ℝ))]
       (d.D ×ˢ Set.Ioo 0 t.val : Set (PParabolic.Space n × ℝ)) := by
     filter_upwards [hAE] with y hy
-    apply propext
     change ((0 < y.2 ∧ y.2 ≤ t.val) ∧
       (y.1 ∈ d.D ∧ 0 < y.2 ∧ y.2 < d.T)) ↔
       (y.1 ∈ d.D ∧ 0 < y.2 ∧ y.2 < t.val)

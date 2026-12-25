@@ -113,13 +113,14 @@ private theorem tendsto_eLpNorm_of_bound
     {μ : Measure α} {r : ℝ≥0∞} {l : Filter ι}
     {f : ι → α → X} {g : ι → α → Y} {C : ℝ}
     (hg : Tendsto (fun i => eLpNorm (g i) r μ) l (𝓝 0))
-    (hb : ∀ i, ∀ᵐ x ∂μ, ‖f i x‖ ≤ C*‖g i x‖) :
+    (hb : ∀ i, ∀ᵐ x ∂μ, ‖f i x‖ ≤ C*‖g i x‖)
+    (hf : ∀ i, AEStronglyMeasurable (f i) μ) :
     Tendsto (fun i => eLpNorm (f i) r μ) l (𝓝 0) := by
   have ht := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hg
     (Or.inr ENNReal.ofReal_ne_top)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [mul_zero] using ht) (fun _ => zero_le)
-  exact fun i => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hb i) r
+  exact fun i => eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hf i) (hb i) r
 
 private theorem tendsto_integral_dual_mul
     {α ι : Type*} [MeasurableSpace α] {μ : Measure α} {l : Filter ι}

@@ -122,7 +122,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_height_fo
   have hθtop : MemLp (fun z : PParabolic.Space n × ℝ => θ z.2) ∞ (volume.restrict Q) :=
     memLp_top_of_bound (hθ.continuous.comp continuous_snd).aestronglyMeasurable C
       (Eventually.of_forall fun z => hC (mem_range_self z.2))
-  have hG : MemLp G p.q (volume.restrict Q) := ((ha1.const_smul lambda).sub ha2).smul hθtop
+  have hG : MemLp G p.q (volume.restrict Q) := hθtop.smul ((ha1.const_smul lambda).sub ha2)
   obtain ⟨M,hM,hMbound⟩ := htime.2.2.2.2.1
   obtain ⟨a',c',haa,hac',hc'c,hsupport⟩ := htime.2.2.2.2.2.1
   have hslices : ∀ᵐ t ∂volume.restrict (Ioo a c),

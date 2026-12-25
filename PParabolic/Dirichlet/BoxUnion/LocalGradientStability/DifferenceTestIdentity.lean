@@ -144,9 +144,7 @@ private theorem dd51_tensor_identity_from_raw
   have hCint : Integrable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T =>
       zraw y * PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative phi (y.1,y.2.val))
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) := by
-    have haux := hzrawMem.integrable_mul hphiTimeST
-    convert haux using 1
-    rfl
+    exact hzrawMem.integrable_mul hphiTimeST
   have hsumInt : (∫ y, A y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) -
       (∫ y, C y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure B b T) = 0 := by
     have hFsum (y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T) :
@@ -524,12 +522,9 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd51_pairing
   let : ENNReal.HolderTriple ∞ p.q p.q :=
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hchiGrad : MemLp (fun x => chi x • gradV x) p.q (PParabolic.FunctionSpaces.spatialMeasure B) :=
-    (Lp.memLp gradV).smul (p := ∞) (q := p.q) (r := p.q) hchiTop
-  have hchiValue : MemLp (fun x => chi x * valV x) p.q (PParabolic.FunctionSpaces.spatialMeasure B) := by
-    have h := (Lp.memLp valV).smul (p := ∞) (q := p.q) (r := p.q) hchiTop
-    convert h using 1
-    ext x
-    rfl
+    hchiTop.smul (q := p.q) (r := p.q) (Lp.memLp gradV)
+  have hchiValue : MemLp (fun x => chi x * valV x) p.q (PParabolic.FunctionSpaces.spatialMeasure B) :=
+    hchiTop.mul (Lp.memLp valV)
   have hIa0 : Integrable (fun x => inner ℝ (H t x)
       (chi x • gradV x)) (PParabolic.FunctionSpaces.spatialMeasure B) :=
     PParabolic.Analysis.Internal.integrable_dual_inner p (Lp.memLp (H t)) hchiGrad
@@ -544,7 +539,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd51_pairing
     (ENNReal.holderTriple_iff p.q ∞ p.q).2 (by simp)
   have hgradValue : MemLp (fun x => valV x • PParabolic.FunctionSpaces.smoothSpatialGradient chi x)
       p.q (PParabolic.FunctionSpaces.spatialMeasure B) :=
-    hgradTop.smul (p := p.q) (q := ∞) (r := p.q) (Lp.memLp valV)
+    (Lp.memLp valV).smul (p := p.q) (q := ∞) (r := p.q) hgradTop
   have hIc0 : Integrable (fun x => inner ℝ (H t x)
       (valV x • PParabolic.FunctionSpaces.smoothSpatialGradient chi x)) (PParabolic.FunctionSpaces.spatialMeasure B) :=
     PParabolic.Analysis.Internal.integrable_dual_inner p (Lp.memLp (H t)) hgradValue
@@ -805,7 +800,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd51_differe
   let : ENNReal.HolderTriple ∞ p.q p.q :=
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hAWeightedG : MemLp (fun y => aCoeff y • Graw y) p.q μ :=
-    hGraw.smul (p := ∞) (q := p.q) (r := p.q) hACoeff
+    hACoeff.smul (q := p.q) (r := p.q) hGraw
   have hAInner : Integrable (fun y => inner ℝ (Hraw y)
       (aCoeff y • Graw y)) μ := PParabolic.Analysis.Internal.integrable_dual_inner p hHraw hAWeightedG
   have hAeq (y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T) :

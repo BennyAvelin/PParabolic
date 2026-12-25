@@ -47,7 +47,7 @@ theorem eLpNorm_smul_map_le_on_finiteMeasure
     (p : PParabolic.Exponent) (hp2 : 2 < p.val)
     (j : X →L[ℝ] Y) (v : α → X) (η' : α → ℝ)
     {C R : ℝ} (hC : 0 ≤ C) (hR : 0 < R)
-    (hη' : ∀ t, ‖η' t‖ ≤ C / R)
+    (hη' : ∀ t, ‖η' t‖ ≤ C / R) (hηm : AEStronglyMeasurable η' μ)
     (hv : MemLp v p.q μ) :
     eLpNorm (fun t => η' t • j (v t)) p.dual.q μ ≤
       ENNReal.ofReal (C / R * ‖j‖) *
@@ -70,7 +70,9 @@ theorem eLpNorm_smul_map_le_on_finiteMeasure
   calc
     eLpNorm (fun t => η' t • j (v t)) p.dual.q μ ≤
         eLpNorm (fun t => (C / R * ‖j‖) * ‖v t‖) p.dual.q μ :=
-      eLpNorm_mono_ae_real (Eventually.of_forall hpoint)
+      eLpNorm_mono_ae_real
+        (hηm.smul (j.continuous.comp_aestronglyMeasurable hv.aestronglyMeasurable))
+        (Eventually.of_forall hpoint)
     _ ≤ ENNReal.ofReal (C / R * ‖j‖) *
         eLpNorm (fun t => ‖v t‖) p.dual.q μ := by
       calc
@@ -83,10 +85,10 @@ theorem eLpNorm_smul_map_le_on_finiteMeasure
           rw [Real.enorm_eq_ofReal_abs, abs_of_nonneg hc]
     _ ≤ ENNReal.ofReal (C / R * ‖j‖) *
         (eLpNorm v p.q μ * μ Set.univ ^ (1 / p.dual.val - 1 / p.val)) := by
-      rw [eLpNorm_norm]
+      rw [eLpNorm_norm _ hv.aestronglyMeasurable]
       simpa only [PParabolic.Exponent.q_toReal] using
         mul_le_mul_of_nonneg_left
-          (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hv.1)
+          (eLpNorm_le_eLpNorm_mul_rpow_measure_univ hpq hv.aestronglyMeasurable)
           (by positivity)
 
 
@@ -123,11 +125,10 @@ theorem cutoff_tail_eLpNorm_tendsto
   have hp0 : p.q ≠ 0 := p.q_ne_zero
   have hptop : p.q ≠ (∞ : ℝ≥0∞) := p.q_lt_top.ne
   have hfin : ∫⁻ t, ‖v t‖ₑ ^ p.val ∂μ < (∞ : ℝ≥0∞) := by
-    have h := (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hptop).1 hv.2
+    have h := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hp0 hptop hv.eLpNorm_lt_top
     simpa [μ, PParabolic.Exponent.q_toReal] using h
   have hmeas (n : ℕ) : AEMeasurable (F n) μ := by
-    apply (hv.1.enorm.pow_const p.val).indicator
-    exact measurableSet_Ioi
+    exact (hv.aestronglyMeasurable.enorm.pow_const p.val).indicator measurableSet_Ioi
   have hanti : ∀ᵐ t ∂μ, Antitone (fun n => F n t) := by
     apply ae_of_all
     intro t n m hnm
@@ -172,8 +173,9 @@ theorem cutoff_tail_eLpNorm_tendsto
   have hnorm (n : ℕ) :
       eLpNorm ((tail n).indicator v) p.q μ =
         (∫⁻ t in tail n, ‖v t‖ₑ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict (measurableSet_Ioi)]
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop]
+    have hs : MeasurableSet (tail n) := measurableSet_Ioi
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet]
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hptop hv.aestronglyMeasurable.restrict]
     simp [tail, μ, PParabolic.Exponent.q_toReal]
   have hroot : Tendsto
       (fun n => (∫⁻ t in tail n, ‖v t‖ₑ ^ p.val ∂μ) ^ (1 / p.val))
@@ -211,7 +213,7 @@ theorem cutoff_tail_eLpNorm_tendsto_real
         eLpNorm ((Ioi (b + R)).indicator v) p.q (volume.restrict (Ioi b)) ≤
           eLpNorm ((Ioi (b + ((N : ℝ) + 1))).indicator v) p.q
             (volume.restrict (Ioi b)) := by
-      apply eLpNorm_mono_ae
+      apply eLpNorm_mono_ae (hv.aestronglyMeasurable.indicator measurableSet_Ioi)
       apply Eventually.of_forall
       intro t
       by_cases ht : t ∈ Ioi (b + R)
@@ -258,13 +260,18 @@ theorem tendsto_eLpNorm_rayCutoff_smul_sub
         · exact hR.le
       rw [Real.smoothTransition.zero_of_nonpos harg]
       ring
-    apply eLpNorm_mono_ae
+    have hm : Continuous (rayCutoff b R) := by
+      unfold rayCutoff
+      fun_prop
+    apply eLpNorm_mono_ae ((hm.aestronglyMeasurable.smul hv.aestronglyMeasurable).sub
+      hv.aestronglyMeasurable)
     apply Eventually.of_forall
     intro t
     have hsmul :
         rayCutoff b R t • v t - v t =
           (rayCutoff b R t - 1) • v t := by
       rw [sub_smul, one_smul]
+    change ‖rayCutoff b R t • v t - v t‖ ≤ _
     rw [hsmul]
     by_cases ht : t ∈ Ioi (b + R)
     · have hcoef :
@@ -384,7 +391,7 @@ theorem continuation_cutoff_value_memLp
     rayCutoff_spec b hR
   have hmeas : AEStronglyMeasurable
       (fun t => rayCutoff b R t • v t) (volume.restrict (Ioi b)) :=
-    hCD.continuous.aestronglyMeasurable.smul hv.1
+    hCD.continuous.aestronglyMeasurable.smul hv.aestronglyMeasurable
   apply hv.of_le hmeas
   filter_upwards with t
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hRange t).1]
@@ -484,7 +491,7 @@ theorem continuationCutoff_deriv_term_restrict_eq
         simp [s, hs]
   calc
     eLpNorm f q μ = eLpNorm (s.indicator f) q μ := eLpNorm_congr_ae hf
-    _ = eLpNorm f q (μ.restrict s) := eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo
+    _ = eLpNorm f q (μ.restrict s) := eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet
     _ = eLpNorm f q (volume.restrict s) := by
       rw [Measure.restrict_restrict_of_subset hsubset]
     _ = eLpNorm f q (volume.restrict (Ioo (b + R) (b + 2 * R))) := rfl
@@ -543,7 +550,8 @@ theorem eLpNorm_deriv_rayCutoff_smul_le_on_strip
     have hpow : 0 < R ^ (2 / p.val) := Real.rpow_pos_of_pos hR _
     field_simp [ne_of_gt hR, ne_of_gt hpow]
   have hbase := eLpNorm_smul_map_le_on_finiteMeasure
-    p hp2 j v (fun t => deriv (rayCutoff b R) t) hC hR hη' hv
+    p hp2 j v (fun t => deriv (rayCutoff b R) t) hC hR hη'
+    ((rayCutoff_spec b hR).choose_spec.2.1.continuous_deriv (by simp)).aestronglyMeasurable hv
   change eLpNorm (fun t => deriv (rayCutoff b R) t • j (v t))
       p.dual.q μ ≤ _ at hbase
   rw [hμ, hexp] at hbase
@@ -656,7 +664,7 @@ theorem tendsto_eLpNorm_deriv_rayCutoff_smul_on_strip
       (fun R : ℝ => ENNReal.ofReal (C * ‖j‖ * R ^ (-(2 / p.val))) *
         eLpNorm v p.q (volume.restrict (Ioi b))) atTop (𝓝 0) := by
     have hmul := ENNReal.Tendsto.mul_const hcoeff
-      (Or.inr (ne_of_lt hv.2))
+      (Or.inr (ne_of_lt hv.eLpNorm_lt_top))
     simpa using hmul
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbound ?_ ?_
   · exact Eventually.of_forall fun R => bot_le
@@ -731,7 +739,7 @@ theorem continuation_cutoff_derivative_error_memLp
       eLpNorm (fun t => deriv (rayCutoff b R) t • j (v t))
         p.dual.q (volume.restrict strip) < (∞ : ℝ≥0∞) := by
     apply lt_of_le_of_lt hstrip
-    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvstrip.2
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvstrip.eLpNorm_lt_top
   have hnorm := continuationCutoff_deriv_term_restrict_eq
     j v b R hR p.dual.q
   have hfull :
@@ -745,8 +753,8 @@ theorem continuation_cutoff_derivative_error_memLp
     have hderivContinuous : Continuous (deriv (rayCutoff b R)) :=
       hCD.continuous_deriv (by simp)
     exact hderivContinuous.aestronglyMeasurable.smul
-      (j.continuous.comp_aestronglyMeasurable hv.1)
-  exact ⟨hmeas, hfull⟩
+      (j.continuous.comp_aestronglyMeasurable hv.aestronglyMeasurable)
+  exact (memLp_iff_eLpNorm_of_ne_zero p.dual.q_ne_zero).2 hfull
 
 
 /--
@@ -905,7 +913,7 @@ private theorem continuation_cutoff_dual_value_memLp
   have hdata := rayCutoff_spec_with_derivative_bound b hR
   have hmeas : AEStronglyMeasurable
       (fun t => rayCutoff b R t • d t)
-      (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hdata.1.continuous.aestronglyMeasurable.smul hd.1
+      (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hdata.1.continuous.aestronglyMeasurable.smul hd.aestronglyMeasurable
   apply hd.of_le hmeas
   filter_upwards with t
   rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hdata.2.1 t).1]
@@ -918,7 +926,7 @@ private theorem cutoff_eLpNorm_add_le
     (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ)
     (hq : 1 ≤ q) :
     eLpNorm (fun t => f t + g t) q μ ≤ eLpNorm f q μ + eLpNorm g q μ := by
-  exact eLpNorm_add_le (μ := μ) (p := q) hf hg hq
+  exact eLpNorm_add_le (μ := μ) (p := q) hq
 
 
 private theorem cutoff_combined_dual_tendsto
@@ -974,10 +982,10 @@ private theorem cutoff_combined_dual_tendsto
       exact hpoint t
     have hleft : AEStronglyMeasurable
         (fun t => rayCutoff b R t • d t - d t)
-        (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hηdsub.1
+        (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hηdsub.aestronglyMeasurable
     have hright : AEStronglyMeasurable
         (fun t => deriv (rayCutoff b R) t • j (v t))
-        (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hη'j.1
+        (PParabolic.FunctionSpaces.Evolution.rayVolume b) := hη'j.aestronglyMeasurable
     have hpone : (1 : ℝ≥0∞) ≤ p.dual.q := p.dual.q_one_lt.le
     calc
       eLpNorm

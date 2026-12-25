@@ -142,6 +142,7 @@ private theorem source_A5_positivePart_norm {n : ℕ} (p : PParabolic.Exponent)
           (PParabolic.FunctionSpaces.spatialMeasure D) :=
         PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le 0
           (z.val.fst.val.fst : PParabolic.Space n → ℝ) (z.val.fst.val.snd : PParabolic.Space n → PParabolic.HilbertVec n)
+          (Lp.aestronglyMeasurable z.val.fst.val.fst) (Lp.aestronglyMeasurable z.val.fst.val.snd)
   have hzeroNorm : ‖w.val.fst‖ ≤ ‖z.val.fst‖ := by
     rw [PParabolic.FunctionSpaces.ZeroTraceClass.norm_eq p hD, PParabolic.FunctionSpaces.ZeroTraceClass.norm_eq p hD]
     exact Real.rpow_le_rpow

@@ -190,14 +190,14 @@ private theorem c6BoundFromOneSelection (p : PParabolic.Exponent) {n : ℕ} (d :
   let err := output.error.err
   have hb : (bN : ℝ → StrongDual ℝ d.V) =ᵐ[PParabolic.FunctionSpaces.timeMeasure d.T]
       PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerPPath d N hN (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerBAtBarPath d epsilon he N hN u) := by
-    simpa [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataEulerC6DualToFun, bN] using output.dual.b.path
+    exact output.dual.b.path
   have hd : (dN : ℝ → StrongDual ℝ d.V) =ᵐ[PParabolic.FunctionSpaces.timeMeasure d.T]
       PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerDStepPath d N hN u := by
-    simpa [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataEulerC6DualToFun, dN] using output.dual.dOutput.stepPath
+    exact output.dual.dOutput.stepPath
   have hflux := output.flux.path
   have herr := output.error.path
   have hinterpBound : ‖bN‖ + ‖dN‖ + ‖flux‖ ≤ CI := by
-    simpa [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataEulerC6DualNorm, bN, dN] using output.flux.norm_bound
+    exact output.flux.norm_bound
   have hinterpEq := output.error.exact_error
   have hKnot : Finset.univ.sup'
       ⟨⟨0, lt_of_lt_of_le Nat.zero_lt_one hN⟩, Finset.mem_univ _⟩

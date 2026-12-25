@@ -48,14 +48,14 @@ private theorem norm_cutoffMultiplier_sub_le (hn : 2 ≤ n) (hb : Bornology.IsBo
   have hf : MemLp (fun x => (q x-r x) • z.val.snd x) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
     apply (Lp.memLp z.val.snd).of_le_mul (c := ‖q-r‖)
       (((q-r).continuous.comp_aestronglyMeasurable aestronglyMeasurable_id).smul
-        (Lp.memLp z.val.snd).1)
+        (Lp.aestronglyMeasurable z.val.snd))
     filter_upwards with x
     change ‖(q x-r x) • z.val.snd x‖ ≤ ‖q-r‖ * ‖z.val.snd x‖
     rw [norm_smul]
     exact mul_le_mul_of_nonneg_right ((q-r).norm_coe_le_norm x) (norm_nonneg _)
   have hg : MemLp (fun x => z.val.fst x • (dq x-dr x)) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
     apply (Lp.memLp z.val.fst).of_le_mul (c := ‖dq-dr‖)
-      ((Lp.memLp z.val.fst).1.smul
+      ((Lp.aestronglyMeasurable z.val.fst).smul
         ((dq-dr).continuous.comp_aestronglyMeasurable aestronglyMeasurable_id))
     filter_upwards with x
     change ‖z.val.fst x • (dq x-dr x)‖ ≤ ‖dq-dr‖ * ‖z.val.fst x‖
@@ -171,7 +171,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
   obtain ⟨C, hC⟩ := (isCompact_range hnorm).bddAbove
   apply (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_composition hb G hG hA hz).of_le_mul (c := C)
     ((Wiener.LocalEnergy.Nonlinear.Spatial.continuous_test_family hn hb q dq hq hcq hsq hdq hqc hdqc G hG hA).comp_aestronglyMeasurable
-      (ha.prodMk hz.1))
+      (ha.prodMk hz.aestronglyMeasurable))
   filter_upwards with t
   exact (L (a t)).le_of_opNorm_le (hC (mem_range_self (a t))) _
 

@@ -90,7 +90,7 @@ private theorem dr21_zero_extension_step (a b : ℝ) (p : PParabolic.Exponent)
   have hweak := PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extension_weak_gradient hDmeas p u
   have hFp : MemLp
       ((PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21IntervalDomain a b).indicator u.toW1pFunction.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hGp : PParabolic.FunctionSpaces.Internal.GradMemLpOn Set.univ p.q
       (fun x i => (PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21IntervalDomain a b).indicator
         (fun y => u.toW1pFunction.grad y i) x) := by
@@ -99,11 +99,11 @@ private theorem dr21_zero_extension_step (a b : ℝ) (p : PParabolic.Exponent)
       (fun y => u.toW1pFunction.grad y i)) p.q
       (volume.restrict Set.univ)
     rw [Measure.restrict_univ]
-    exact (memLp_indicator_iff_restrict hDmeas).2
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2
       (u.toW1pFunction.gradMemLp i)
   have hF2 : MemLp
       ((PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21IntervalDomain a b).indicator u.toW1pFunction.toFun) 2 volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 hL2
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
   rcases happ with ⟨happrox, ⟨hvalue, hgrad⟩⟩
   exact ⟨happrox, hvalue, hgrad, hFp, hGp, hweak, hF2⟩
 
@@ -171,14 +171,14 @@ private theorem dr21_mollification_step (a b : ℝ) (p : PParabolic.Exponent)
   let G : PParabolic.Space 1 → ℝ := (PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21IntervalDomain a b).indicator
     (fun y => u.toW1pFunction.grad y 0)
   have hFp : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hDmeas).2 u.toW1pFunction.memLp
+    (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 u.toW1pFunction.memLp
   have hGp : MemLp G p.q volume := by
-    exact (memLp_indicator_iff_restrict hDmeas).2
+    exact (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2
       (u.toW1pFunction.gradMemLp 0)
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hpTwo : pTwo.q = 2 := by simp [pTwo, PParabolic.Exponent.q]
   have hFtwo : MemLp F pTwo.q volume := by
-    have h := (memLp_indicator_iff_restrict hDmeas).2 hL2
+    have h := (memLp_indicator_iff_restrict hDmeas.nullMeasurableSet).2 hL2
     simpa only [hpTwo] using h
   have hweak := PParabolic.Regularity.Internal.w10p_one_dimensional_zero_extension_weak_gradient
     hDmeas p u
@@ -421,14 +421,14 @@ private theorem dr21_limit_passage_step (a b : ℝ) (p : PParabolic.Exponent)
       rw [PParabolic.Exponent.q]
       exact ENNReal.ofReal_ne_top
     have hm := u.toW1pFunction.gradMemLp 0
-    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hpq0 hpqtop hm.2
+    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hpq0 hpqtop hm.eLpNorm_lt_top
     simpa only [p.q_toReal] using ht
   have hvalueFin :
       (∫⁻ x in PParabolic.Regularity.Internal.Resolutivity.Regularity.dr21IntervalDomain a b,
         ‖u.toW1pFunction.toFun x‖ₑ ^ (2 : ℝ)) < ⊤ := by
     have h2zero : (2 : ℝ≥0∞) ≠ 0 := by norm_num
     have h2top : (2 : ℝ≥0∞) ≠ ⊤ := by norm_num
-    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top h2zero h2top hL2.2
+    have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top h2zero h2top hL2.eLpNorm_lt_top
     have h2real : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
     simpa only [h2real] using ht
   exact ⟨hsmooth, ⟨σ, hσ, hanti, hradius, hgradNorm, hvalueNorm, hae⟩,

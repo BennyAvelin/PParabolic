@@ -52,7 +52,7 @@ private theorem hasDerivAt_integral_gradient_energy_from_domination
       AEStronglyMeasurable (fun z => ‖F z + t • V z‖ ^ p.val / p.val) μ :=
     Filter.Eventually.of_forall fun t => by
       have h := ((Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable
-        (hF.1.add (hV.1.const_smul t)).norm).mul_const p.val⁻¹
+        (hF.aestronglyMeasurable.add (hV.aestronglyMeasurable.const_smul t)).norm).mul_const p.val⁻¹
       exact h.congr (ae_of_all μ fun z => by
         simp only [div_eq_mul_inv, Pi.add_apply, Pi.smul_apply])
   have hint : Integrable (fun z => ‖F z + (0 : ℝ) • V z‖ ^ p.val / p.val) μ := by

@@ -94,7 +94,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.Penalty.capped_backward_t
       exact (hbound z).2
   have hmaskm : AEStronglyMeasurable
       (fun z : PParabolic.Space n × ℝ => if 0 < W z ∧ W z ≤ k then H z else 0) μ := by
-    have hm := hH.1.indicator₀ (hW.aemeasurable.nullMeasurableSet_preimage
+    have hm := hH.aestronglyMeasurable.indicator₀ (hW.aemeasurable.nullMeasurableSet_preimage
       (measurableSet_Ioc (a := 0) (b := k)))
     have he : ((W ⁻¹' Ioc 0 k).indicator H) =
         (fun z => if 0 < W z ∧ W z ≤ k then H z else 0) := by

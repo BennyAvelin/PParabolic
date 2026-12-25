@@ -42,7 +42,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c21RestrictedM
     (d : PParabolic.ShiftedObstacleData n p) (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) :
     MemLp ((Set.Ioo s.val t.val).indicator (fun τ : ℝ => u.1 τ))
       p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-  (Lp.memLp u).indicator measurableSet_Ioo
+  (Lp.memLp u).indicator measurableSet_Ioo.nullMeasurableSet
 
 private theorem c21TimeCut_coe {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) :
@@ -53,7 +53,7 @@ private theorem c21TimeCut_coe {n : ℕ} {p : PParabolic.Exponent}
     infer_instance
   have hs := Ioo_ae_eq_Ioc (μ := PParabolic.FunctionSpaces.timeMeasure d.T) (a := s.val) (b := t.val)
   filter_upwards [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedTest_coe d u s t, hs] with r hr he
-  have hi : r ∈ Set.Ioo s.val t.val ↔ r ∈ Set.Ioc s.val t.val := Iff.of_eq he
+  have hi : r ∈ Set.Ioo s.val t.val ↔ r ∈ Set.Ioc s.val t.val := he
   by_cases hm : r ∈ Set.Ioo s.val t.val
   · exact hr.trans ((Set.indicator_of_mem (hi.mp hm) _).trans (Set.indicator_of_mem hm _).symm)
   · have hm' : r ∉ Set.Ioc s.val t.val := fun h => hm (hi.mpr h)

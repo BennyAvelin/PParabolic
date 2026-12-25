@@ -70,7 +70,7 @@ private theorem cylinder_compact_potential_energy_budget {n : ℕ} (hn : 2 ≤ n
   have hmass : μ univ = μ (Subtype.val ⁻¹' K) := by
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true trivial (hsupp hz))
+    exact iff_of_true trivial (hsupp hz)
   have hEfin : (∫⁻ z, ENNReal.ofReal (‖G z‖ ^ p.val) ∂volume.restrict Ω) ≠ ⊤ := by
     apply ne_of_lt
     exact henergy.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfin)

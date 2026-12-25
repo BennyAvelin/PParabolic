@@ -55,7 +55,7 @@ private theorem multiplier_tendsto {α : Type*} [MeasurableSpace α] {μ : Measu
       atTop (𝓝 0) := by
   let B : ℕ → α → ℝ := fun k x => (φ (us k x) - φ (u x)) * g x
   have hBm (k : ℕ) : AEStronglyMeasurable (B k) μ :=
-    ((hφ.comp_aestronglyMeasurable (hus k)).sub (hφ.comp_aestronglyMeasurable hu)).mul hg.1
+    ((hφ.comp_aestronglyMeasurable (hus k)).sub (hφ.comp_aestronglyMeasurable hu)).mul hg.aestronglyMeasurable
   have hBb (k : ℕ) : ∀ᵐ x ∂μ, ‖B k x‖ ≤ ‖(2 * A) * g x‖ := by
     filter_upwards with x
     have hx : |φ (us k x) - φ (u x)| ≤ 2 * A :=
@@ -80,8 +80,9 @@ private theorem multiplier_tendsto {α : Type*} [MeasurableSpace α] {μ : Measu
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
     apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hφ.comp_aestronglyMeasurable (hus k)).mul ((hgs k).sub hg.aestronglyMeasurable))
     exact Eventually.of_forall fun x => by
-      rw [norm_mul, Real.norm_eq_abs]
+      rw [Pi.mul_apply, norm_mul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_right (hb _) (norm_nonneg _)
   have hsplit (k : ℕ) : (fun x => φ (us k x) * gs k x - φ (u x) * g x) =
       fun x => E k x + B k x := by
@@ -93,8 +94,7 @@ private theorem multiplier_tendsto {α : Type*} [MeasurableSpace α] {μ : Measu
   intro k
   change eLpNorm (fun x => φ (us k x) * gs k x - φ (u x) * g x) p.q μ ≤ _
   rw [hsplit k]
-  exact eLpNorm_add_le ((hφ.comp_aestronglyMeasurable (hus k)).mul ((hgs k).sub hg.1))
-    (hBm k) Fact.out
+  exact eLpNorm_add_le Fact.out
 
 /-- Smooth globally bounded-derivative composition preserves the original
 supported-smooth approximation definition, with literal value and gradient. -/
@@ -119,7 +119,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_w10p_comp_smooth {n : �
     exact (hc.memLp_of_hasCompactSupport
       ((u.approx_hasCompactSupport k).fderiv_apply (𝕜 := ℝ) (PParabolic.FunctionSpaces.Internal.basisVec i))).restrict D
   obtain ⟨σ, hσ, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => (hfm k).1) u.memLp.1 u.tendsto_approx).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p.pos).ne' u.tendsto_approx).exists_seq_tendsto_ae
   let ψ : ℕ → PParabolic.Space n → ℝ := fun k x => G (f (σ k) x)
   let dψ : ℕ → PParabolic.Space n → PParabolic.Space n := fun k x i => deriv G (f (σ k) x) * df (σ k) x i
   have hψs (k : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (ψ k) := hG.comp (u.approx_smooth (σ k))
@@ -135,10 +135,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_w10p_comp_smooth {n : �
     rfl
   have hv := PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound u.memLp hG1 hG0 hA
   have hg (i : Fin n) : MemLp (fun x => deriv G (v x) * g x i) p.q (volume.restrict D) :=
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) hG1 hA
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) hG1 hA
   have hψm (k : ℕ) := PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound (hfm (σ k)) hG1 hG0 hA
   have hdψm (k : ℕ) (i : Fin n) := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
-    (hfm (σ k)).1 (hdfm (σ k) i) hG1 hA
+    (hfm (σ k)).aestronglyMeasurable (hdfm (σ k) i) hG1 hA
   have hweak (k : ℕ) : PParabolic.FunctionSpaces.HasWeakGradientOn D (ψ k) (dψ k) := by
     apply Wiener.weakGradientOn_of_global
     intro i
@@ -150,14 +150,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_w10p_comp_smooth {n : �
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
     apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hψm k).aestronglyMeasurable.sub hv.aestronglyMeasurable)
     filter_upwards with x
-    simpa only [ψ, Real.dist_eq, Real.norm_eq_abs,
+    simpa only [ψ, Pi.sub_apply, Real.dist_eq, Real.norm_eq_abs,
       Real.coe_toNNReal _ (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)] using
       (PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG1 hA).dist_le_mul (f (σ k) x) (v x)
   have hgradient (i : Fin n) : Tendsto (fun k => eLpNorm
       (fun x => dψ k x i - deriv G (v x) * g x i) p.q (volume.restrict D)) atTop (𝓝 0) :=
-    Wiener.multiplier_tendsto p u.memLp.1 (u.gradMemLp i)
-      (fun k => (hfm (σ k)).1) (fun k => (hdfm (σ k) i).1) hae
+    Wiener.multiplier_tendsto p u.memLp.aestronglyMeasurable (u.gradMemLp i)
+      (fun k => (hfm (σ k)).aestronglyMeasurable) (fun k => (hdfm (σ k) i).aestronglyMeasurable) hae
       ((u.tendsto_approx_grad i).comp hσ.tendsto_atTop) hGc (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA) hA
   let w : PParabolic.FunctionSpaces.W10pFunction D p.q :=
     { toW1pFunction :=
@@ -193,13 +194,13 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_w10p_centeredPositivePa
   have hval := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart u.memLp c
   have hgrad (i : Fin n) : MemLp
       (fun x => if c < u.toFun x then u.grad x i else 0) p.q (volume.restrict D) := by
-    exact PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.1 (u.gradMemLp i) c
+    exact PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.aestronglyMeasurable (u.gradMemLp i) c
   apply PParabolic.FunctionSpaces.Internal.exists_w10p_of_eLpNorm_tendsto p hval hgrad ws
   · have ht := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
       (fun k => (PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound u.memLp
         (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c (δ k)) (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_zero c (δ k))
-        (PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_deriv_centeredApprox_le c (δ k))).1) hval u.memLp
+        (PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_deriv_centeredApprox_le c (δ k))).aestronglyMeasurable) hval u.memLp
       (fun k => Eventually.of_forall fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredApprox_le c (δ k) (u.toFun x))
       (Eventually.of_forall fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_centeredApprox c (u.toFun x))
     simpa only [hv] using! ht
@@ -209,8 +210,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_w10p_centeredPositivePa
           (if c < u.toFun x then u.grad x i else 0)) p.q (volume.restrict D)) atTop (𝓝 0) := by
       apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
         (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-        (fun k => ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c (δ k)).comp_aestronglyMeasurable u.memLp.1).mul
-          (u.gradMemLp i).1) (hgrad i) (u.gradMemLp i)
+        (fun k => ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c (δ k)).comp_aestronglyMeasurable u.memLp.aestronglyMeasurable).mul
+          (u.gradMemLp i).aestronglyMeasurable) (hgrad i) (u.gradMemLp i)
       · intro k
         filter_upwards with x
         rw [Pi.mul_apply, norm_mul, Real.norm_eq_abs, abs_of_nonneg (PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_nonneg c (δ k) (u.toFun x))]

@@ -33,11 +33,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_subcritical_s
     MemLp.of_eval_piLp (fun i => u.gradMemLp i)
   have hE : (∫⁻ x, ‖PParabolic.HilbertVec.ofVec (u.grad x)‖ₑ ^ p.val ∂volume.restrict D) ≠ ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top hgrad.2
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top hgrad.eLpNorm_lt_top
     simpa only [ENNReal.toReal_ofReal p.pos.le] using ht.ne
   have hM : (∫⁻ x, ‖u.toFun x‖ₑ ^ d ∂volume.restrict D) ≠ ⊤ := by
     have ht := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (ENNReal.ofReal_pos.mpr hd).ne' ENNReal.ofReal_ne_top hu.2
+      (ENNReal.ofReal_pos.mpr hd).ne' ENNReal.ofReal_ne_top hu.eLpNorm_lt_top
     simpa only [ENNReal.toReal_ofReal hd.le] using ht.ne
   have hslices : ∀ᵐ _t ∂(Measure.dirac (0 : ℝ)), ∃ w : PParabolic.FunctionSpaces.W10pFunction D p.q,
       u.toFun =ᵐ[volume.restrict D] w.toFun ∧
@@ -52,9 +52,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_subcritical_s
   have hs0 : 0 < p.val + p.val * d / (n : ℝ) := by
     have hn0 : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
     exact add_pos p.pos (div_pos (mul_pos p.pos hd) hn0)
-  refine ⟨⟨u.memLp.1, ?_⟩, h.2⟩
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hs0).ne'
-    ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hs0.le]
-  exact ENNReal.rpow_lt_top_of_nonneg (one_div_nonneg.mpr hs0.le) h.1.ne
+  refine ⟨?_, h.2⟩
+  apply (memLp_iff_lintegral_rpow_eNorm_lt_top (ENNReal.ofReal_pos.mpr hs0).ne'
+    ENNReal.ofReal_ne_top u.memLp.aestronglyMeasurable).2
+  rw [ENNReal.toReal_ofReal hs0.le]
+  exact h.1
 
 end Wiener

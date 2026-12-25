@@ -56,11 +56,18 @@ def _root_.PParabolic.FunctionSpaces.DirichletSpace.classEquiv : PParabolic.Func
 
 instance _root_.PParabolic.FunctionSpaces.DirichletSpace.instAddCommGroup : AddCommGroup (PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) := PParabolic.FunctionSpaces.DirichletSpace.classEquiv.addCommGroup
 
-instance _root_.PParabolic.FunctionSpaces.DirichletSpace.instModuleReal : Module ℝ (PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) := PParabolic.FunctionSpaces.DirichletSpace.classEquiv.module ℝ
+def _root_.PParabolic.FunctionSpaces.Internal.DirichletSpace.classAddEquiv :
+    PParabolic.FunctionSpaces.DirichletSpace hn p ho hb ≃+
+      PParabolic.FunctionSpaces.ZeroTraceClass p ho :=
+  { PParabolic.FunctionSpaces.DirichletSpace.classEquiv with
+    map_add' := fun _ _ => rfl }
+
+instance _root_.PParabolic.FunctionSpaces.DirichletSpace.instModuleReal : Module ℝ (PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) :=
+  (PParabolic.FunctionSpaces.Internal.DirichletSpace.classAddEquiv (hn := hn) (p := p) (ho := ho) (hb := hb)).module ℝ
 
 /-- The class identification preserves every real linear combination. -/
 def _root_.PParabolic.FunctionSpaces.DirichletSpace.classLinearEquiv : PParabolic.FunctionSpaces.DirichletSpace hn p ho hb ≃ₗ[ℝ] PParabolic.FunctionSpaces.ZeroTraceClass p ho :=
-  PParabolic.FunctionSpaces.DirichletSpace.classEquiv.linearEquiv ℝ
+  (PParabolic.FunctionSpaces.Internal.DirichletSpace.classAddEquiv (hn := hn) (p := p) (ho := ho) (hb := hb)).linearEquiv ℝ
 
 @[simp] theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.classLinearEquiv_apply (u : PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) :
     PParabolic.FunctionSpaces.DirichletSpace.classLinearEquiv u = u.toClass := rfl

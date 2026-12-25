@@ -259,11 +259,10 @@ private theorem local_bounded_limit_data {n : ℕ} (hn : 1 ≤ n) (p : PParaboli
     hFluxHMem, hFluxGMem, _hPairing⟩
   let μ := volume.restrict K
   let : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
-  have hGae (j : ℕ) : AEStronglyMeasurable (G j) μ :=
-    ((hv j).1.2.1).mono_measure (Measure.restrict_mono hKsubsetU le_rfl)
   have hGmem (j : ℕ) : MemLp (G j) p.q μ := by
     obtain ⟨B, hB, hBg⟩ := hGbound
-    exact ⟨hGae j, (hBg j).trans_lt ENNReal.ofReal_lt_top⟩
+    exact (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr p.pos)).2
+      ((hBg j).trans_lt ENNReal.ofReal_lt_top)
   have hvalueAes (j : ℕ) : AEStronglyMeasurable (v j) μ :=
     ((hv j).1.1).mono_measure (Measure.restrict_mono hKsubsetU le_rfl)
   have hvaluesBounds (j : ℕ) : ∀ᵐ z ∂μ, ‖v j z‖ ≤ C := by

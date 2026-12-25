@@ -471,7 +471,7 @@ theorem exists_common_ae_exhaustion_limit {n : ℕ} (hn : 2 ≤ n)
   have hFmem : ∀ l, MemLp (F l) p.q μ := fun l => (B (m l)).memLp
   have hInMeasure : TendstoInMeasure μ F atTop u.toFun := by
     exact tendstoInMeasure_of_tendsto_eLpNorm
-      (ENNReal.ofReal_pos.mpr p.pos).ne' (fun l => (hFmem l).1) u.memLp.1
+      (ENNReal.ofReal_pos.mpr p.pos).ne'
       (by
         simpa only [F, Pi.sub_apply] using! hvalueConverges)
   obtain ⟨σ, hσ, hae⟩ := hInMeasure.exists_seq_tendsto_ae

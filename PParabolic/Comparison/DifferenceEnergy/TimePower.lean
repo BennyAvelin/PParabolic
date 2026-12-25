@@ -65,7 +65,7 @@ theorem _root_.PParabolic.Comparison.Internal.LocalEnergy.Weak.Testing.ae_integr
       (∫ t, (h⁻¹*(f (x,t+h)-f (x,t))) *
         (ell*(PParabolic.Analysis.Internal.movingTimeAverage h (fun r => f (x,r)) t)^(ell-1)) * eta t) =
       -(∫ t, (PParabolic.Analysis.Internal.movingTimeAverage h (fun r => f (x,r)) t)^ell * deriv eta t) := by
-  filter_upwards [hf.integrable_sq.prod_right_ae,hf.1.prodMk_left] with x hx hxm
+  filter_upwards [hf.integrable_sq.prod_right_ae,hf.aestronglyMeasurable.prodMk_left] with x hx hxm
   have hx2 : MemLp (fun t => f (x,t)) 2 volume :=
     (memLp_two_iff_integrable_sq hxm).mpr hx
   exact Wiener.LocalEnergy.Weak.Testing.integral_steklov_power_time (hx2.locallyIntegrable (by norm_num)) hh hell heta hs

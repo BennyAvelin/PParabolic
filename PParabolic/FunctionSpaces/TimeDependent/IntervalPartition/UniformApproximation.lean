@@ -316,7 +316,13 @@ theorem eLpNorm_uniformTimeAverageProfile_sub_le
       exact mul_nonneg (inv_nonneg.mpr (PParabolic.FunctionSpaces.Internal.Evolution.uniformStep_pos hbt hN).le)
         (integral_nonneg fun _ => norm_nonneg _)
     simpa only [Real.norm_of_nonneg hnonneg] using ht
-  have hbound := eLpNorm_le_mul_eLpNorm_of_ae_le_mul hpoint' r.q
+  have hprofile :
+      AEStronglyMeasurable (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile
+        hbt hN v) μ :=
+    (PParabolic.FunctionSpaces.Internal.Evolution.stronglyMeasurable_uniformStepProfile hbt hN
+      (fun i => PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverage hbt hN v i)).aestronglyMeasurable
+  have hbound := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    (hprofile.sub hv.aestronglyMeasurable) hpoint' r.q
   calc
     _ ≤ ENNReal.ofReal h *
         eLpNorm (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hbt hN g)
@@ -324,6 +330,6 @@ theorem eLpNorm_uniformTimeAverageProfile_sub_le
     _ ≤ ENNReal.ofReal h * eLpNorm g r.q μ :=
       mul_le_mul_of_nonneg_left hcontract bot_le
     _ = _ := by
-      rw [eLpNorm_norm]
+      rw [eLpNorm_norm vprime hvprime.aestronglyMeasurable]
 
 end PParabolic.FunctionSpaces.Internal.Evolution

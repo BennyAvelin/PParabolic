@@ -104,8 +104,8 @@ theorem periodicSmooth_shift_le {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
   have htrans₀ : MeasurePreserving (fun s : Space n => x - s) volume volume := by
     change MeasurePreserving (fun s : Space n => x + -s) volume volume
     exact (measurePreserving_add_left volume x).comp hneg
-  let hmap₁ := (quasiMeasurePreserving_quotient ℓ).comp htrans₁.quasiMeasurePreserving
-  let hmap₀ := (quasiMeasurePreserving_quotient ℓ).comp htrans₀.quasiMeasurePreserving
+  let hmap₁ := QuasiMeasurePreserving.comp (quasiMeasurePreserving_quotient ℓ) htrans₁.quasiMeasurePreserving
+  let hmap₀ := QuasiMeasurePreserving.comp (quasiMeasurePreserving_quotient ℓ) htrans₀.quasiMeasurePreserving
   have hqshift (s : Space n) : quotient ℓ (x + a - s) = quotient ℓ (x - s) + y := by
     funext i
     have ha := congrFun hqa i
@@ -186,7 +186,7 @@ private theorem periodicSmooth_abs_le {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)]
   have htrans : MeasurePreserving (fun s : Space n => x - s) volume volume := by
     change MeasurePreserving (fun s : Space n => x + -s) volume volume
     exact (measurePreserving_add_left volume x).comp hneg
-  let hmap := (quasiMeasurePreserving_quotient ℓ).comp htrans.quasiMeasurePreserving
+  let hmap := QuasiMeasurePreserving.comp (quasiMeasurePreserving_quotient ℓ) htrans.quasiMeasurePreserving
   have hae : ∀ᵐ s ∂volume, |F (x - s)| ≤ M := by
     filter_upwards [hmap.ae hM] with s hs
     exact hs
@@ -331,7 +331,8 @@ theorem exists_torus_lipschitz_representative {n : ℕ} {ℓ : ℝ} [Fact (0 < �
         (periodicSmooth (σ k) (v : FlatTorus n ℓ → ℝ) - (V : FlatTorus n ℓ → ℝ)) 2
           (torusVolume n ℓ) ≤
         eLpNorm (fun _ : FlatTorus n ℓ => dist (f (σ k)) V) 2 (torusVolume n ℓ) :=
-      eLpNorm_mono_ae_real (Eventually.of_forall hpoint)
+      eLpNorm_mono_ae_real ((hcont (σ k)).aestronglyMeasurable.sub V.continuous.aestronglyMeasurable)
+        (Eventually.of_forall hpoint)
     have hconst : eLpNorm (fun _ : FlatTorus n ℓ => dist (f (σ k)) V) 2
         (torusVolume n ℓ) = ENNReal.ofReal (dist (f (σ k)) V) * C := by
       rw [show (fun _ : FlatTorus n ℓ => dist (f (σ k)) V) =
@@ -388,12 +389,12 @@ theorem exists_torus_lipschitz_representative {n : ℕ} {ℓ : ℝ} [Fact (0 < �
           change v z - V z = (v z - periodicSmooth (σ k) (v : FlatTorus n ℓ → ℝ) z) +
             (periodicSmooth (σ k) (v : FlatTorus n ℓ → ℝ) z - V z)
           ring
-        _ ≤ _ := eLpNorm_add_le haes₁ haes₂ Fact.out
+        _ ≤ _ := eLpNorm_add_le Fact.out
     have hlim := le_of_tendsto_of_tendsto tendsto_const_nhds hsum
       (Eventually.of_forall hle)
     exact le_antisymm hlim bot_le
   have hAE : (fun z : FlatTorus n ℓ => v z - V z) =ᵐ[torusVolume n ℓ] 0 :=
-    (eLpNorm_eq_zero_iff (hmeasv.sub hmeasV) (by norm_num)).mp hzero
+    (eLpNorm_eq_zero_iff (by norm_num)).mp hzero
   refine ⟨V, ?_, V.continuous, ?_, ?_⟩
   · filter_upwards [hAE] with z hz
     exact sub_eq_zero.mp hz

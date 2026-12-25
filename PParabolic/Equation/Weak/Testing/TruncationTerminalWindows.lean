@@ -45,7 +45,7 @@ private theorem terminalSquarePrimitive_comp_integrable
     fun_prop
   have hmeas : AEStronglyMeasurable
       (fun z => PParabolic.Regularity.LocalEnergy.terminalTruncationSquarePrimitive ε (c.f z)) volume :=
-    hcont.comp_aestronglyMeasurable c.f2.1
+    hcont.comp_aestronglyMeasurable c.f2.aestronglyMeasurable
   have hbound (z : Space n × ℝ) :
       ‖PParabolic.Regularity.LocalEnergy.terminalTruncationSquarePrimitive ε (c.f z)‖ ≤ (1 / 2 : ℝ) * ‖c.f z‖ ^ 2 := by
     have hval := c.range z

@@ -77,7 +77,7 @@ theorem canonical_glue_tail_boundary {n : ℕ} (hn : 2 ≤ n)
   have hQreal : ∀ᵐ t ∂volume.restrict (Set.Ioo T c),
       ((Qd t).val.snd : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[
         PParabolic.FunctionSpaces.spatialMeasure D.carrier] fun x => Kd (x,t) := by
-    apply ae_mono (Measure.restrict_mono (fun t ht => ht.1) le_rfl)
+    apply ae_mono (Measure.restrict_mono_set volume Set.Ioo_subset_Ioi_self)
     exact hQd
   have hQtime :=
     (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_timeMeasure_iff).2 hQreal

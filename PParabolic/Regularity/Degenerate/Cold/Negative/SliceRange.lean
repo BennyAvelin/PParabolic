@@ -107,11 +107,12 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_l2_pat
   have hcb : c < b := by dsimp [c]; linarith [ht.2]
   have hac : a < c := ht.1.trans_lt htc
   obtain ⟨P,hP⟩ := Wiener.LocalEnergy.Degenerate.cold_l2_path_to_hpath hE hEc hED hpath hcb
+  have hsub : E ×ˢ Ioo a c ⊆ D ×ˢ Ioo a b := by
+    intro z hz
+    exact ⟨hED (subset_closure hz.1), hz.2.1, lt_trans hz.2.2 hcb⟩
   have hboundE : ∀ᵐ z ∂volume.restrict (E ×ˢ Ioo a c),
       1 ≤ v z ∧ v z ≤ L :=
-    hbound.filter_mono (ae_mono (Measure.restrict_mono
-      (fun z hz => show z ∈ D ×ˢ Ioo a b from
-        ⟨hED (subset_closure hz.1), hz.2.1, lt_trans hz.2.2 hcb⟩) le_rfl))
+    hbound.filter_mono (ae_mono (Measure.restrict_mono hsub le_rfl))
   have hprod : ∀ᵐ z ∂(volume.restrict E).prod (volume.restrict (Ioo a c)),
       1 ≤ v z ∧ v z ≤ L := by
     simpa only [Measure.prod_restrict, ← Measure.volume_eq_prod] using hboundE

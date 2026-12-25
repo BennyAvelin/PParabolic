@@ -39,7 +39,7 @@ private theorem hasEnergyOn_coherent {n : ℕ} (p : Exponent)
   · have hμ : Equation.LocalEnergy.Weak.cylinderMeasure D b T = volume.restrict Q := by
       rw [Equation.LocalEnergy.Weak.cylinderMeasure, Measure.prod_restrict]
       rfl
-    exact hμ ▸ hE.gradient_memLp.1
+    exact hμ ▸ hE.gradient_memLp.aestronglyMeasurable
   · intro E hEopen s t hst hc hs
     by_cases hEn : E.Nonempty
     · obtain ⟨x, hx⟩ := hEn

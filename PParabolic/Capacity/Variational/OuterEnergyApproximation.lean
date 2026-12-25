@@ -787,7 +787,7 @@ theorem energyCapacity_le_parabolicCapacity_unitHeight {n : ℕ} (hn : 2 ≤ n)
       refine ⟨huMeas.mono_measure (Measure.restrict_mono hQU le_rfl),
         ⟨w',
           (FunctionSpaces.ZeroTraceClass.toSobolev p d₁.domain.geometry.1).toContinuousLinearMap
-            |>.comp_memLp' (hwLp.mono_measure (Measure.restrict_mono (fun _ ht => ht.1) le_rfl)),
+            |>.comp_memLp' (hwLp.mono_measure (Measure.restrict_mono_set volume Ioo_subset_Ioi_self)),
           ?_, ?_⟩,
         hbottom⟩
       · filter_upwards [ae_restrict_mem (isOpen_Ioo.measurableSet),
@@ -795,7 +795,7 @@ theorem energyCapacity_le_parabolicCapacity_unitHeight {n : ℕ} (hn : 2 ≤ n)
         change (FunctionSpaces.ZeroTraceClass.toSobolev p d₁.domain.geometry.1 (w t)).val ∈
           FunctionSpaces.zeroTraceGraph p d₁.domain.geometry.1
         exact (w t).property
-      · exact ae_mono (Measure.restrict_mono (fun _ ht => ht.1) le_rfl) hwAe
+      · exact ae_mono (Measure.restrict_mono_set volume Ioo_subset_Ioi_self) hwAe
     have hcoh' : Equation.LocalEnergy.Weak.HasCoherentSpatialGradient p Q (u j) (G j) := by
       refine ⟨(hcoh j).1.mono_measure (Measure.restrict_mono hQU le_rfl), ?_⟩
       intro D hD a c hac hc hcl

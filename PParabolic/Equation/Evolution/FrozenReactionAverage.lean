@@ -170,7 +170,7 @@ private theorem integrable_frozen_integrand
       ((μ.prod (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).prod (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) (μ.prod (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) :=
     MeasureTheory.QuasiMeasurePreserving.prodMap
       (quasiMeasurePreserving_fst (μ := μ) (ν := PParabolic.FunctionSpaces.Evolution.timeMeasure b T))
-      (QuasiMeasurePreserving.id (PParabolic.FunctionSpaces.Evolution.timeMeasure b T))
+      (Measure.QuasiMeasurePreserving.id (PParabolic.FunctionSpaces.Evolution.timeMeasure b T))
   have hg' := hp.ae hg
   apply (MemLp.of_bound (PParabolic.Analysis.Internal.aestronglyMeasurable_superposition
     (fun r => (hm r).comp_quasiMeasurePreserving hp)

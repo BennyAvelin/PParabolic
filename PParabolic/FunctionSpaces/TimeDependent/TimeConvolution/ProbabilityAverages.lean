@@ -54,15 +54,8 @@ theorem memLp_probabilityTimeAverage
     (p : Exponent) (ν : Measure ℝ) [SFinite ν] [IsProbabilityMeasure ν]
     (f : ℝ → X) (hf : MemLp f p.q volume) :
     MemLp (probabilityTimeAverage ν f) p.q volume := by
-  let F : ℝ × ℝ → X := fun z => f (z.1 + z.2)
-  have hF : AEStronglyMeasurable F (volume.prod ν) := by
-    exact hf.aestronglyMeasurable.comp_fst.comp_measurePreserving
-      (measurePreserving_add_prod volume ν)
-  constructor
-  · have hm := hF.integral_prod_right'
-    change AEStronglyMeasurable (probabilityTimeAverage ν f) volume
-    exact hm
-  · exact (eLpNorm_probabilityTimeAverage_le p ν f hf).trans_lt hf.eLpNorm_lt_top
+  exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    ((eLpNorm_probabilityTimeAverage_le p ν f hf).trans_lt hf.eLpNorm_lt_top)
 
 /-- A continuous linear map commutes almost everywhere on a bounded terminal
 window with probability averaging of time translates. -/

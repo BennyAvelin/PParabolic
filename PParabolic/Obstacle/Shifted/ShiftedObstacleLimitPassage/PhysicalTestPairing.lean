@@ -112,7 +112,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c29_source_dis
     (fun y => data.q y * φ.val y) ht hg hq
   change Integrable (fun y => PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceDistribution p g (F.valueMap g) data a
     (F.limit g data a) φ.val y) g.μ ∧ _
-  simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceDistribution,neg_mul] using h
+  dsimp only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceDistribution]
+  simpa only [neg_mul] using h
 
 /-- Assuming `hQd` identifies the derivative of `Q` with the test's time
 derivative, the product-space pairing with the regularized solution equals the

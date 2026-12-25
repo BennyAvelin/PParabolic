@@ -45,7 +45,7 @@ theorem integral_kernel_indicator_le_smooth_of_ae_le
     B.indicator (fun _ : PParabolic.Space n => c)
   have hf : MemLp f p.q volume := by
     rw [show f = D.indicator (v : PParabolic.Space n → ℝ) by rfl,
-      memLp_indicator_iff_restrict hD.measurableSet]
+      memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet]
     simpa [PParabolic.FunctionSpaces.spatialMeasure] using (Lp.memLp v)
   have hconv :=
     PParabolic.Analysis.Internal.SpatialLpMollification.convolutionExists_of_memLp

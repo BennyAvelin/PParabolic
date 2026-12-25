@@ -186,13 +186,13 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
     rw [Real.norm_eq_abs,abs_of_nonneg (hθ01 y.2).1]
     exact (hθ01 y.2).2
   have hHdual : MemLp H p.dual.q μ := by
-    apply MemLp.of_bound hE.value_memLp.1 k
+    apply MemLp.of_bound hE.value_memLp.aestronglyMeasurable k
     filter_upwards [] with y
     rw [Real.norm_eq_abs,abs_of_nonneg (hH y).1]
     exact (hH y).2
   have hHsdual (j : ℕ) : MemLp (Hs j) p.dual.q μ := by
     have hB := (PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_average_hasEnergy hb hE (hs j)).value_memLp
-    apply MemLp.of_bound ((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hB.1) k
+    apply MemLp.of_bound ((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hB.aestronglyMeasurable) k
     filter_upwards [] with y
     change ‖min k (max (B j y) 0)‖ ≤ k
     rw [Real.norm_eq_abs,abs_of_nonneg (le_min hk.le (le_max_right _ _))]
@@ -209,19 +209,21 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
     exact mul_le_mul_of_nonneg_right
       (by simpa only [Real.norm_eq_abs,abs_of_nonneg (hθ01 y.2).1] using (hθ01 y.2).2)
       (norm_nonneg _)
+    exact fun j => (hθtop.aestronglyMeasurable.mul (hHsdual j).aestronglyMeasurable).sub
+      (hθtop.aestronglyMeasurable.mul hHdual.aestronglyMeasurable)
   have hTlim := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_integral_mul_fixed (r := p.q) (s := p.dual.q) hAc
-    (hHdual.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hθtop)
-    (fun j => (hHsdual j).smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hθtop) hθdual
+    (hθtop.fun_mul (p := ∞) (q := p.dual.q) (r := p.dual.q) hHdual)
+    (fun j => hθtop.fun_mul (p := ∞) (q := p.dual.q) (r := p.dual.q) (hHsdual j)) hθdual
   have hTint : Integrable (fun y => A y*(θ y.2*H y)) μ := by
     let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
     exact hAc.integrable_mul
-      (hHdual.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hθtop)
+      (hθtop.fun_mul (p := ∞) (q := p.dual.q) (r := p.dual.q) hHdual)
   have hRint : Integrable (fun y => R y*(θ y.2*H y)) μ := by
     let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
     exact hRc.integrable_mul
-      (hE.value_memLp.smul (p := ∞) (q := p.q) (r := p.q) hθtop)
+      (hθtop.fun_mul (p := ∞) (q := p.q) (r := p.q) hE.value_memLp)
   have hFint : Integrable (fun y => inner ℝ (FV y) (θ y.2 • G y)) μ :=
-    PParabolic.Analysis.Internal.integrable_dual_inner p hFVc (hE.gradient_memLp.smul hθtop)
+    PParabolic.Analysis.Internal.integrable_dual_inner p hFVc (hθtop.smul hE.gradient_memLp)
   have hnonpos : (∫ y, A y*(θ y.2*H y) ∂μ)+
       (∫ y, inner ℝ (FV y) (θ y.2 • G y) ∂μ)-
       (∫ y, R y*(θ y.2*H y) ∂μ) ≤ 0 := by
@@ -244,11 +246,11 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
     have hsumint (j : ℕ) : Integrable
         (fun y => inner ℝ (FV y) (θ y.2 • Gs j y)) μ := by
       have hGs := (PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_average_hasEnergy hb hE (hs j)).gradient_memLp
-      exact PParabolic.Analysis.Internal.integrable_dual_inner p hFVc (hGs.smul hθtop)
+      exact PParabolic.Analysis.Internal.integrable_dual_inner p hFVc (hθtop.smul hGs)
     have hTi : Integrable (fun y => A y*(θ y.2*Hs j y)) μ := by
       let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
       exact hAc.integrable_mul
-        ((hHsdual j).smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hθtop)
+        (hθtop.fun_mul (p := ∞) (q := p.dual.q) (r := p.dual.q) (hHsdual j))
     have hRi : Integrable (fun y => R y*(θ y.2*Hs j y)) μ := by
       exact (hj.2.2.1).mono_measure hμ
     rw [← integral_add (f := fun y => A y*(θ y.2*Hs j y))
@@ -276,7 +278,7 @@ private theorem ae_memLp_time_sections
     (hQ : MemLp Q p.q ((volume.restrict D).prod volume)) :
     ∀ᵐ x ∂volume.restrict D, MemLp (fun t => Q (x,t)) p.q volume := by
   have hpow := hQ.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
-  filter_upwards [hQ.1.prodMk_left,hpow.prod_right_ae] with x hsm hi
+  filter_upwards [hQ.aestronglyMeasurable.prodMk_left,hpow.prod_right_ae] with x hsm hi
   have hm : MemLp (fun t => ‖Q (x,t)‖^p.q.toReal) 1 volume :=
     memLp_one_iff_integrable.mpr hi
   have hm' : MemLp (fun t => ‖Q (x,t)‖^p.q.toReal) (p.q/p.q) volume := by
@@ -316,7 +318,7 @@ private theorem backward_quotient_primitive_pairing
     ((hθ.continuous_deriv (by simp)).memLp_of_hasCompactSupport hcθ.deriv :
       MemLp (deriv θ) ∞ ν).comp_snd μx
   have hcap : MemLp (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart k (B y)) p.dual.q μ := by
-    apply MemLp.of_bound ((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hB.1) k
+    apply MemLp.of_bound ((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous.comp_aestronglyMeasurable hB.aestronglyMeasurable) k
     filter_upwards [] with y
     rw [Real.norm_eq_abs,PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart,abs_of_nonneg (le_min hk (le_max_right _ _))]
     exact min_le_left _ _
@@ -326,7 +328,7 @@ private theorem backward_quotient_primitive_pairing
   have hPi : Integrable P μ := by
     let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
     exact hA.integrable_mul
-      (hcap.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hθtop)
+      (hθtop.fun_mul (p := ∞) (q := p.dual.q) (r := p.dual.q) hcap)
   have hEi : Integrable E μ := by
     have hE0 := PParabolic.Equation.Internal.LocalEnergy.Weak.integrable_cappedPositiveEnergy p hB.neg 0 k hk
     have hE0' : Integrable (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (B y)) μ := by
@@ -378,7 +380,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.
       simp only [fr,ρ,Function.comp_apply,neg_neg,Prod.mk.eta]
     rw [hpoint]
     exact eLpNorm_comp_measurePreserving
-      (((PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_spatialMovingTimeAverage μx p hfr (hs j)).sub hfr).1) hρ
+      (((PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_spatialMovingTimeAverage μx p hfr (hs j)).sub hfr).aestronglyMeasurable) hρ
   have hfull : Tendsto (fun j => eLpNorm (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.backwardTimeAverage (s j)
       (fun t => ext (y.1,t)) y.2-ext y) p.q μfull) atTop (𝓝 0) := by
     simpa only [heq] using ht
@@ -424,7 +426,7 @@ private theorem capped_backward_averages_tendsto
   have hAv (j : ℕ) := PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_average_hasEnergy hb hE (hs j)
   have hgrad : Tendsto (fun j => eLpNorm (fun y => GB j y-GQ y) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun j => ((hAv j).gradient_memLp.sub hE.gradient_memLp).1)
+      (fun j => ((hAv j).gradient_memLp.sub hE.gradient_memLp).aestronglyMeasurable)
     intro i
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p (hE.gradient_memLp.eval_piLp i) hs hst
   constructor
@@ -433,8 +435,11 @@ private theorem capped_backward_averages_tendsto
     filter_upwards [] with y
     have hLip := (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).dist_le_mul (B j y) (Q y)
     simpa only [NNReal.coe_one,one_mul,Real.dist_eq,Real.norm_eq_abs] using hLip
-  · apply PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_eLpNorm_band_gradient p hE.value_memLp.1 hE.gradient_memLp 0 k ?_
-      (fun j => (hAv j).value_memLp.1) (fun j => (hAv j).gradient_memLp.1) hval hgrad
+    let hcap := (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz k).continuous
+    exact fun j => (hcap.comp_aestronglyMeasurable (hAv j).value_memLp.aestronglyMeasurable).sub
+      (hcap.comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable)
+  · apply PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_eLpNorm_band_gradient p hE.value_memLp.aestronglyMeasurable hE.gradient_memLp 0 k ?_
+      (fun j => (hAv j).value_memLp.aestronglyMeasurable) (fun j => (hAv j).gradient_memLp.aestronglyMeasurable) hval hgrad
     filter_upwards [(PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.gradient_zero_on_level (hE := hE) ho hb 0),(PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.gradient_zero_on_level (hE := hE) ho hb k)]
       with y hy0 hyk hy
     exact hy.elim hy0 hyk
@@ -553,7 +558,7 @@ private theorem capped_raw_distribution_of_fixed_residual
   have hval := PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p hE.value_memLp hs hst
   have hFconv : Tendsto (fun j => eLpNorm (fun y => Fs j y-F y) p.dual.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p.dual
-      (fun j => (((hFsfull j).mono_measure hμ).sub hF).1)
+      (fun j => (((hFsfull j).mono_measure hμ).sub hF).aestronglyMeasurable)
     intro i
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p.dual (hF.eval_piLp i) hs hst
   have hRconv := PParabolic.Regularity.Internal.LocalEnergy.Weak.AveragedResidual.backward_averages_tendsto p.dual hR hs hst
@@ -572,6 +577,8 @@ private theorem capped_raw_distribution_of_fixed_residual
     exact mul_le_mul_of_nonneg_right
       (by simpa only [Real.norm_eq_abs,abs_of_nonneg (hθ01 y.2).1] using (hθ01 y.2).2)
       (norm_nonneg _)
+    exact fun j => (hθtop.aestronglyMeasurable.mul (hHEs j).value_memLp.aestronglyMeasurable).sub
+      (hθtop.aestronglyMeasurable.mul hHE.value_memLp.aestronglyMeasurable)
   have hθgrad : Tendsto (fun j => eLpNorm (fun y => θ y.2 • GHs j y-θ y.2 • GH y) p.q μ)
       atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hcapconv.2 (C := 1)
@@ -581,14 +588,16 @@ private theorem capped_raw_distribution_of_fixed_residual
     exact mul_le_mul_of_nonneg_right
       (by simpa only [Real.norm_eq_abs,abs_of_nonneg (hθ01 y.2).1] using (hθ01 y.2).2)
       (norm_nonneg _)
+    exact fun j => (hθtop.aestronglyMeasurable.smul (hHEs j).gradient_memLp.aestronglyMeasurable).sub
+      (hθtop.aestronglyMeasurable.smul hHE.gradient_memLp.aestronglyMeasurable)
   have hFlim := PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_integral_inner_of_strong_pair p hF
-    (hHE.gradient_memLp.smul hθtop)
+    (hθtop.smul hHE.gradient_memLp)
     (fun j => (hFsfull j).mono_measure hμ)
-    (fun j => (hHEs j).gradient_memLp.smul hθtop) hFconv hθgrad
+    (fun j => hθtop.smul (hHEs j).gradient_memLp) hFconv hθgrad
   have hRlim := PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_integral_reaction_pairing p hR
-    (hHE.value_memLp.smul hθtop)
+    (hθtop.fun_mul hHE.value_memLp)
     (fun j => (hRsfull j).mono_measure hμ)
-    (fun j => (hHEs j).value_memLp.smul hθtop) hRconv hθval
+    (fun j => hθtop.fun_mul (hHEs j).value_memLp) hRconv hθval
   have hEsm (j : ℕ) : MemLp (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (B j y)) p.q μ := by
     simpa only [Pi.neg_apply,sub_neg_eq_add,zero_add] using
       PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_cappedPositiveEnergy (hAv j).value_memLp.neg 0 k hk.le
@@ -601,6 +610,7 @@ private theorem capped_raw_distribution_of_fixed_residual
     change dist (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (B j y)) (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (Q y)) ≤
       k*dist (B j y) (Q y) at hl
     simpa only [Real.dist_eq,Real.norm_eq_abs] using hl
+    exact fun j => ((hEsm j).sub hEm).aestronglyMeasurable
   have hTlim := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_integral_mul_fixed hdθ hEm hEsm hEconv
   have hTlim' : Tendsto (fun j => -(∫ y, PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (B j y)*deriv θ y.2 ∂μ))
       atTop (𝓝 (-(∫ y, PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositiveEnergy k (Q y)*deriv θ y.2 ∂μ))) := by
@@ -621,10 +631,10 @@ private theorem capped_raw_distribution_of_fixed_residual
       (fun i => (hFsfull j).eval_piLp i) (hRsfull j) εδ hεδ hfixedh
     have ht := backward_quotient_primitive_pairing hb hbt hk.le (hs j) Q0 hQ0 θ hθ hcθ hsθ
     have hFi : Integrable (fun y => inner ℝ (Fs j y) (θ y.2 • GHs j y)) μ :=
-      PParabolic.Analysis.Internal.integrable_dual_inner p ((hFsfull j).mono_measure hμ) ((hHEs j).gradient_memLp.smul hθtop)
+      PParabolic.Analysis.Internal.integrable_dual_inner p ((hFsfull j).mono_measure hμ) (hθtop.smul (hHEs j).gradient_memLp)
     have hRi : Integrable (fun y => Rs j y*(θ y.2*Hs j y)) μ :=
       ((hRsfull j).mono_measure hμ).integrable_mul
-        ((hHEs j).value_memLp.smul (p := ∞) (q := p.q) (r := p.q) hθtop)
+        (hθtop.fun_mul (p := ∞) (q := p.q) (r := p.q) (hHEs j).value_memLp)
     have hAsi : Integrable (fun y => As j y*(θ y.2*Hs j y)) μ := ht.1
     have haux' : (∫ y, As j y*(θ y.2*Hs j y)+
         inner ℝ (Fs j y) (θ y.2 • GHs j y)-Rs j y*(θ y.2*Hs j y) ∂μ) ≤ 0 := by

@@ -294,16 +294,16 @@ theorem _root_.PParabolic.FunctionSpaces.Evolution.exists_dirichlet_positivePart
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := ha.sub hr
   have hP : MemLp P p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     hsub.of_le_mul (c := 1)
-      (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hsub.1)
+      (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hsub.aestronglyMeasurable)
       (Eventually.of_forall fun t => by
         simpa only [one_mul] using
           Wiener.Replacement.norm_positivePartClass_le p ho (a t - r t))
   have hPLp : MemLp (fun t => (P t).val) p.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     (PParabolic.FunctionSpaces.Internal.sobolevGraph p ho).subtypeL.comp_memLp' hP
-  let g := hPLp.1.mk (fun t => (P t).val)
+  let g := hPLp.aestronglyMeasurable.mk (fun t => (P t).val)
   have hgeq : (fun t => (P t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] g :=
-    hPLp.1.ae_eq_mk
+    hPLp.aestronglyMeasurable.ae_eq_mk
   have hvalues : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       g t ∈ PParabolic.FunctionSpaces.zeroTraceGraph p ho := by
     filter_upwards [hgeq, hzero, hnonneg] with t ht hz hnont
@@ -317,7 +317,7 @@ theorem _root_.PParabolic.FunctionSpaces.Evolution.exists_dirichlet_positivePart
       (PParabolic.FunctionSpaces.Internal.isClosed_zeroTraceGraph p ho)
       (PParabolic.FunctionSpaces.DirichletSpace.classContinuousLinearEquiv
         (hn := hn) (p := p) (ho := ho) (hb := hb))
-      g hPLp.1.stronglyMeasurable_mk hvalues
+      g hPLp.aestronglyMeasurable.stronglyMeasurable_mk hvalues
   have hwmem : MemLp w p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     (hbudget p.q ENNReal.ofReal_ne_top 1
       (fun z => by
@@ -353,7 +353,7 @@ private theorem exists_ordered_trace_profile_base {n : ℕ} (hn : 2 ≤ n) (p : 
   let P : PParabolic.FunctionSpaces.Evolution.Time b T → PParabolic.Sobolev p ho := fun t => PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass (Z t)
   have hZ : MemLp Z p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := (hz1.sub hz2).sub (memLp_const _)
   have hP : MemLp P p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hZ.of_le_mul (c := 1) (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hZ.1)
+    hZ.of_le_mul (c := 1) (PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hZ.aestronglyMeasurable)
       (Eventually.of_forall fun t => by simpa only [one_mul] using norm_positivePartClass_le p ho (Z t))
   have hPv (t : PParabolic.FunctionSpaces.Evolution.Time b T) : (fun x => (P t).val.fst x) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
       (fun x => max ((z1 t).val.fst x-(z2 t).val.fst x-k) 0) := by
@@ -378,8 +378,8 @@ private theorem exists_ordered_trace_profile_base {n : ℕ} (hn : 2 ≤ n) (p : 
     exact ⟨hQg,hQzero⟩
   have hPLp : MemLp (fun t => (P t).val) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     (PParabolic.FunctionSpaces.Internal.sobolevGraph p ho).subtypeL.comp_memLp' hP
-  let g := hPLp.1.mk (fun t => (P t).val)
-  have hgeq : (fun t => (P t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] g := hPLp.1.ae_eq_mk
+  let g := hPLp.aestronglyMeasurable.mk (fun t => (P t).val)
+  have hgeq : (fun t => (P t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] g := hPLp.aestronglyMeasurable.ae_eq_mk
   have hvalues : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, g t ∈ PParabolic.FunctionSpaces.zeroTraceGraph p ho := by
     filter_upwards [hgeq,htrace] with t ht htr
     rw [← ht]
@@ -387,7 +387,7 @@ private theorem exists_ordered_trace_profile_base {n : ℕ} (hn : 2 ≤ n) (p : 
   obtain ⟨w,hwm,hw,hbudget⟩ := PParabolic.Analysis.Internal.BochnerFoundations.exists_closedSubspace_profile (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
     (PParabolic.FunctionSpaces.zeroTraceGraph p ho) (PParabolic.FunctionSpaces.Internal.isClosed_zeroTraceGraph p ho)
     (PParabolic.FunctionSpaces.DirichletSpace.classContinuousLinearEquiv (hn := hn) (p := p) (ho := ho) (hb := hb))
-    g hPLp.1.stronglyMeasurable_mk hvalues
+    g hPLp.aestronglyMeasurable.stronglyMeasurable_mk hvalues
   have hwmem : MemLp w p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := (hbudget p.q ENNReal.ofReal_ne_top 1
     (fun a => by
       change ‖a‖ ≤ 1*‖a.toClass‖
@@ -566,17 +566,17 @@ theorem _root_.PParabolic.Equation.Internal.Replacement.full_energy_ordered_spat
     (eLpNorm (fun x => a1 x-a2 x) ⊤ (PParabolic.FunctionSpaces.spatialMeasure D))
 
 private theorem eLpNorm_top_le_ofReal_iff {X : Type*} [MeasurableSpace X] (mu : Measure X) (f : X → ℝ)
-    (k : ℝ) (hk : 0 ≤ k) :
+    (hf : AEStronglyMeasurable f mu) (k : ℝ) (hk : 0 ≤ k) :
     eLpNorm f ⊤ mu ≤ ENNReal.ofReal k ↔ ∀ᵐ x ∂mu, |f x| ≤ k := by
   constructor
   · intro hbnd
-    rw [eLpNorm_exponent_top] at hbnd
+    rw [eLpNorm_exponent_top hf] at hbnd
     filter_upwards [ae_le_eLpNormEssSup (f := f) (μ := mu)] with x hx
     have hx' : ENNReal.ofReal |f x| ≤ eLpNormEssSup f mu := by
       simpa only [Real.enorm_eq_ofReal_abs] using hx
     exact (ENNReal.ofReal_le_ofReal_iff hk).mp (hx'.trans hbnd)
   · intro hbnd
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top hf]
     exact eLpNormEssSup_le_of_ae_bound (by simpa only [Real.norm_eq_abs] using hbnd)
 
 theorem _root_.PParabolic.Equation.Internal.Replacement.parabolicTraceNorm_eq_sInf_bounds {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
@@ -592,6 +592,12 @@ theorem _root_.PParabolic.Equation.Internal.Replacement.parabolicTraceNorm_eq_sI
         (∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, |a1 x-a2 x| ≤ k)} := by
   have _ := hf1
   have _ := hf2
+  let tr := PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl
+  have htraceMeas (t : PParabolic.FunctionSpaces.Evolution.Time b T) :
+      AEStronglyMeasurable (fun xi => tr (f1 t) xi - tr (f2 t) xi)
+        (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) :=
+    (Lp.aestronglyMeasurable (tr (f1 t))).sub (Lp.aestronglyMeasurable (tr (f2 t)))
+  have hinitMeas := (Lp.aestronglyMeasurable a1).sub (Lp.aestronglyMeasurable a2)
   let B := PParabolic.Equation.Internal.Replacement.parabolicTraceNorm hn p D ho hb hl b T f1 f2 a1 a2
   have hbound (k : ℝ) (hk : 0 ≤ k) : B ≤ ENNReal.ofReal k ↔
       (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ xi ∂PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D,
@@ -610,17 +616,17 @@ theorem _root_.PParabolic.Equation.Internal.Replacement.parabolicTraceNorm_eq_sI
           (f := fun t => eLpNorm (fun xi : PParabolic.HilbertVec n => PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-
             PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi) ⊤ (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D))] with t hx
         exact (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) (fun xi : PParabolic.HilbertVec n =>
-          PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi) k hk).mp (hx.trans ht)
-      · exact (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) (fun x => a1 x-a2 x) k hk).mp hi
+          PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi) (htraceMeas t) k hk).mp (hx.trans ht)
+      · exact (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) (fun x => a1 x-a2 x) hinitMeas k hk).mp hi
     · rintro ⟨ht,hi⟩
       have hti : essSup (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => eLpNorm (fun xi : PParabolic.HilbertVec n =>
           PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi)
           ⊤ (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D)) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≤ ENNReal.ofReal k := by
         exact essSup_le_of_ae_le _ (ht.mono fun t hx =>
           (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) (fun xi : PParabolic.HilbertVec n =>
-            PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi) k hk).mpr hx)
+            PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f1 t) xi-PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (f2 t) xi) (htraceMeas t) k hk).mpr hx)
       have hii : eLpNorm (fun x => a1 x-a2 x) ⊤ (PParabolic.FunctionSpaces.spatialMeasure D) ≤ ENNReal.ofReal k :=
-        (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) (fun x => a1 x-a2 x) k hk).mpr hi
+        (Wiener.Replacement.eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) (fun x => a1 x-a2 x) hinitMeas k hk).mpr hi
       exact max_le hti hii
   apply le_antisymm
   · apply le_sInf
@@ -649,25 +655,28 @@ private theorem essSup_section_eLpNorm_top {X Y : Type*}
       essSup (fun t => eLpNorm (fun x => g (x,t)) ⊤ mu) nu :=
     essSup_congr_ae (hfgsec.mono fun t ht => eLpNorm_congr_ae ht)
   rw [hleft,eLpNorm_congr_ae hfg]
+  have hgsec (t : Y) : AEStronglyMeasurable (fun x => g (x,t)) mu :=
+    (hg.comp_measurable measurable_prodMk_right).aestronglyMeasurable
   apply le_antisymm
   · have hb : ∀ᵐ y ∂mu.prod nu, ‖g y‖ₑ ≤ eLpNorm g ⊤ (mu.prod nu) := by
-      simpa only [eLpNorm_exponent_top] using (ae_le_eLpNormEssSup (f := g) (μ := mu.prod nu))
+      simpa only [eLpNorm_exponent_top hg.aestronglyMeasurable] using (ae_le_eLpNormEssSup (f := g) (μ := mu.prod nu))
     have hs := Measure.ae_ae_of_ae_prod
       ((Measure.measurePreserving_swap (μ := nu) (ν := mu)).quasiMeasurePreserving.ae hb)
     exact essSup_le_of_ae_le _ (hs.mono fun t ht => by
-      rw [eLpNorm_exponent_top]
+      change eLpNorm (fun x => g (x,t)) ⊤ mu ≤ _
+      rw [eLpNorm_exponent_top (hgsec t)]
       exact eLpNormEssSup_le_of_ae_enorm_bound ht)
   · let C := essSup (fun t => eLpNorm (fun x => g (x,t)) ⊤ mu) nu
     have hs : ∀ᵐ t ∂nu, ∀ᵐ x ∂mu, ‖g (x,t)‖ₑ ≤ C := by
       filter_upwards [ae_le_essSup (μ := nu) (f := fun t => eLpNorm (fun x => g (x,t)) ⊤ mu)] with t ht
       filter_upwards [ae_le_eLpNormEssSup (f := fun x => g (x,t)) (μ := mu)] with x hx
-      exact hx.trans ht
+      exact hx.trans ((eLpNormEssSup_le_eLpNorm_top).trans ht)
     have hm : MeasurableSet {y : Y × X | ‖g (y.2,y.1)‖ₑ ≤ C} :=
       measurableSet_le (hg.measurable.comp measurable_swap).enorm measurable_const
     have hp : ∀ᵐ y ∂nu.prod mu, ‖g (y.2,y.1)‖ₑ ≤ C := (Measure.ae_prod_iff_ae_ae hm).mpr hs
     have hp' : ∀ᵐ y ∂mu.prod nu, ‖g y‖ₑ ≤ C :=
       (Measure.measurePreserving_swap (μ := mu) (ν := nu)).quasiMeasurePreserving.ae hp
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top hg.aestronglyMeasurable]
     exact eLpNormEssSup_le_of_ae_enorm_bound hp'
 
 private theorem parabolicTraceNorm_joint_data {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent)
@@ -721,7 +730,8 @@ private theorem full_energy_boundary_norm_closed_slices
   rw [PParabolic.Equation.Internal.Replacement.parabolicTraceNorm_eq_sInf_bounds hn p D ho hb hl b T z1 z2 h1.1 h2.1]
   apply le_sInf
   rintro r ⟨k,hk,rfl,htrace,hi⟩
-  apply (eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) _ k hk).mpr
+  apply (eLpNorm_top_le_ofReal_iff (PParabolic.FunctionSpaces.spatialMeasure D) _
+    ((Lp.aestronglyMeasurable (u1 t)).sub (Lp.aestronglyMeasurable (u2 t))) k hk).mpr
   have htr12 : ∀ᵐ tau ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ xi ∂PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D,
       PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (z1 tau) xi ≤ PParabolic.FunctionSpaces.Internal.BoundaryTrace.spatialTrace hn p ho hb hl (z2 tau) xi+k := by
     filter_upwards [htrace] with tau ht
@@ -747,6 +757,9 @@ private theorem full_energy_boundary_norm_closed_slices
   have h21 := (PParabolic.Equation.Internal.Replacement.full_energy_ordered_spatialTrace_shift hn p D ho hb hl hp b T hbt
     u2 u1 z2 z1 d2 d1 h2 h1 he2 he1 k htr21 hi21 t).1
   filter_upwards [h12,h21] with x hx hy
+  change u1 t x ≤ u2 t x + k at hx
+  change u2 t x ≤ u1 t x + k at hy
+  change |u1 t x - u2 t x| ≤ k
   exact abs_le.mpr ⟨by linarith only [hy],by linarith only [hx]⟩
 
 /-- Genuine joint classes satisfy the source product estimate. This bound does
@@ -779,7 +792,7 @@ private theorem exists_boundary_norm_joint_classes
   refine ⟨U1,U2,hshare,?_⟩
   change eLpNorm (fun y => U1 y-U2 y) ⊤ ((PParabolic.FunctionSpaces.spatialMeasure D).prod (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) ≤ _
   rw [← essSup_section_eLpNorm_top (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    (fun y => U1 y-U2 y) ((Lp.memLp U1).1.sub (Lp.memLp U2).1)]
+    (fun y => U1 y-U2 y) ((Lp.aestronglyMeasurable U1).sub (Lp.aestronglyMeasurable U2))]
   have hbound : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, eLpNorm (fun x => U1 (x,t)-U2 (x,t)) ⊤
       (PParabolic.FunctionSpaces.spatialMeasure D) ≤ PParabolic.Equation.Internal.Replacement.parabolicTraceNorm hn p D ho hb hl b T z1 z2
         (u1 (PParabolic.FunctionSpaces.Evolution.initialTime hbt)) (u2 (PParabolic.FunctionSpaces.Evolution.initialTime hbt)) := by
@@ -807,7 +820,7 @@ theorem _root_.PParabolic.Equation.Internal.Replacement.exists_full_energy_joint
         (fun x => G (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] ((z t).val.snd : PParabolic.Space n → PParabolic.HilbertVec n) ∧
         PParabolic.FunctionSpaces.HasWeakGradientOn D (fun x => U (x,t)) (fun x i => G (x,t) i))  := by
   obtain ⟨U,G,hU,hG,hrep,hmom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T z h.1.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T z h.1.aestronglyMeasurable
   have hmem := (hmom p.q ENNReal.ofReal_ne_top h.1).2.2 rfl
   refine ⟨U,G,hU,hG,hmem.1,hmem.2.1,?_⟩
   filter_upwards [hrep,h.2.2.1] with t ht hshared

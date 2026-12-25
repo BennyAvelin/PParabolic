@@ -127,7 +127,8 @@ private theorem plateau_full_restrictHorizon
       (fun t => d (PParabolic.Existence.Evolution.horizonTimeInclusion hcT t)) := by
   refine ⟨PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT he.1,
     PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT he.2.1,
-    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT).ae he.2.2.1,?_⟩
+    QuasiMeasurePreserving.ae
+      (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT) he.2.2.1,?_⟩
   exact PParabolic.FunctionSpaces.Internal.Evolution.HasDistributionalTimeDerivative.restrictHorizon
     (he.2.1.integrable p.dual.q_one_lt.le) he.2.2.2 hcT
 
@@ -283,10 +284,10 @@ private theorem plateau_barrier_order
         simp only [Pi.sub_apply, Pi.neg_apply] at hs1 hs2 hn
         rw [hzx,hinter,hs1,hs2,hn,hqx,hbtx,hvtx] at hhigh
         linarith only [hhigh,hx0]
-      have hrB := PParabolic.IsWeakSupersolutionWith.restrict_open hrawB
-        (prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1,hτ.2⟩)) (ho.prod isOpen_Ioo)
-      have hrV := PParabolic.IsWeakSupersolutionWith.restrict_open hrawV
-        (prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1,hτ.2⟩)) (ho.prod isOpen_Ioo)
+      have hrestrict : D ×ˢ Ioo a c ⊆ D ×ˢ Ioo s c :=
+        Set.prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1, hτ.2⟩)
+      have hrB := PParabolic.IsWeakSupersolutionWith.restrict_open hrawB hrestrict (ho.prod isOpen_Ioo)
+      have hrV := PParabolic.IsWeakSupersolutionWith.restrict_open hrawV hrestrict (ho.prod isOpen_Ioo)
       have hmon := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.plateau_sum_energy_antitone hp hac heB heV hrB hrV
         (hEB a ha hac) (hEV a ha hac) hPB hPV hGB hGV q Z hZ hZv hZg
         χ (hχ.of_le (by simp)) hcχ hsχ hχone (PParabolic.FunctionSpaces.Evolution.initialTime hac)

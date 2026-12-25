@@ -53,7 +53,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_mass_o
   have hrestrict : (PParabolic.FunctionSpaces.spatialMeasure E).restrict D = PParabolic.FunctionSpaces.spatialMeasure D := by
     rw [PParabolic.FunctionSpaces.spatialMeasure,Measure.restrict_restrict hD,inter_eq_left.mpr hDE]
   have hmem : MemLp (D.indicator (u0 : PParabolic.Space n → ℝ)) 2 (PParabolic.FunctionSpaces.spatialMeasure E) := by
-    rw [memLp_indicator_iff_restrict hD,hrestrict]
+    rw [memLp_indicator_iff_restrict hD.nullMeasurableSet,hrestrict]
     exact Lp.memLp u0
   let w0 := hmem.toLp (D.indicator (u0 : PParabolic.Space n → ℝ))
   have hw0 : (w0 : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure E] D.indicator (u0 : PParabolic.Space n → ℝ) :=

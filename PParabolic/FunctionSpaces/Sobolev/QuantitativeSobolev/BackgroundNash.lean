@@ -82,20 +82,25 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_nash_constant
   let μ := volume.restrict D
   let G : ℝ≥0∞ := eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q μ
   let U : ℝ≥0∞ := eLpNorm u.toFun 1 μ
+  have hGmem : MemLp (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q μ :=
+    MemLp.of_eval_piLp u.gradMemLp
   have hGpow : G ^ p.val = ∫⁻ x, ‖PParabolic.HilbertVec.ofVec (u.grad x)‖ₑ ^ p.val ∂μ := by
     change eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) (ENNReal.ofReal p.val) μ ^ p.val = _
     rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr p.pos).ne'
-      ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal p.pos.le, ← ENNReal.rpow_mul,
+      ENNReal.ofReal_ne_top hGmem.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le, ← ENNReal.rpow_mul,
       one_div_mul_cancel p.pos.ne', ENNReal.rpow_one]
   have hqpow : eLpNorm u.toFun (ENNReal.ofReal q) μ ^ q =
       ∫⁻ x, ‖u.toFun x‖ₑ ^ q ∂μ := by
     rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hq0).ne'
-      ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hq0.le, ← ENNReal.rpow_mul,
+      ENNReal.ofReal_ne_top u.memLp.aestronglyMeasurable, ENNReal.toReal_ofReal hq0.le, ← ENNReal.rpow_mul,
       one_div_mul_cancel hq0.ne', ENNReal.rpow_one]
   have hm : eLpNorm u.toFun (ENNReal.ofReal q) μ ^ q ≤
       (C₀ : ℝ≥0∞) * G ^ p.val * U ^ (p.val / (n : ℝ)) := by
     rw [hqpow, hGpow]
-    simpa only [U, eLpNorm_one_eq_lintegral_enorm, ENNReal.rpow_one] using H D hD u hu
+    change _ ≤ (C₀ : ℝ≥0∞) * _ *
+      (eLpNorm u.toFun 1 (volume.restrict D)) ^ (p.val / (n : ℝ))
+    rw [eLpNorm_one_eq_lintegral_eNorm hu.aestronglyMeasurable]
+    simpa only [ENNReal.rpow_one] using H D hD u hu
   have hroot : eLpNorm u.toFun (ENNReal.ofReal q) μ ≤
       ((C₀ : ℝ≥0∞) * G ^ p.val * U ^ (p.val / (n : ℝ))) ^ (1 / q) := by
     have h := ENNReal.rpow_le_rpow hm (one_div_nonneg.mpr hq0.le)
@@ -106,7 +111,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_nash_constant
   have hbound : eLpNorm u.toFun 2 μ ≤ (C : ℝ≥0∞) * G ^ θ * U ^ (1 - θ) := by
     calc
       _ ≤ U ^ β * eLpNorm u.toFun (ENNReal.ofReal q) μ ^ (1 - β) :=
-        PParabolic.Analysis.Internal.eLpNorm_two_le_one_rpow_mul_q_rpow u.memLp.1 hq
+        PParabolic.Analysis.Internal.eLpNorm_two_le_one_rpow_mul_q_rpow u.memLp.aestronglyMeasurable hq
       _ ≤ U ^ β * (((C₀ : ℝ≥0∞) * G ^ p.val * U ^ (p.val / (n : ℝ))) ^ (1 / q)) ^ (1 - β) :=
         mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hroot hβ1)
       _ = U ^ β * ((C₀ : ℝ≥0∞) * G ^ p.val * U ^ (p.val / (n : ℝ))) ^ t := by
@@ -122,11 +127,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_nash_constant
       _ = (C₀ : ℝ≥0∞) ^ t * G ^ θ * U ^ (1 - θ) := by
         rw [← ENNReal.rpow_add_of_nonneg _ _ hβ0 (mul_nonneg (div_nonneg p.pos.le hn0.le) ht), hθeq, hUeq]
       _ ≤ _ := mul_le_mul' (mul_le_mul' hcoef le_rfl) le_rfl
-  have hG : G ≠ ⊤ := (MemLp.of_eval_piLp (fun i => u.gradMemLp i)).2.ne
+  have hG : G ≠ ⊤ := hGmem.eLpNorm_ne_top
   have hfinite : (C : ℝ≥0∞) * G ^ θ * U ^ (1 - θ) < ⊤ :=
     ENNReal.mul_lt_top (ENNReal.mul_lt_top ENNReal.coe_lt_top
       (ENNReal.rpow_lt_top_of_nonneg hθ0 hG))
-      (ENNReal.rpow_lt_top_of_nonneg hθ1 hu.2.ne)
-  exact ⟨⟨u.memLp.1, hbound.trans_lt hfinite⟩, hbound⟩
+      (ENNReal.rpow_lt_top_of_nonneg hθ1 hu.eLpNorm_ne_top)
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num)).mpr (hbound.trans_lt hfinite), hbound⟩
 
 end Wiener

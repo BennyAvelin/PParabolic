@@ -385,12 +385,14 @@ private theorem norm_pFluxLp_difference_le_singular {α : Type*} [MeasurableSpac
       ENNReal.ofReal K * eLpNorm (fun x => b x-c x) p.q μ ^ r := by
     calc
       _ ≤ eLpNorm (fun x => K * ‖b x-c x‖ ^ r) p.dual.q μ := by
-        apply eLpNorm_mono_ae
+        have hcont := PParabolic.Equation.Internal.continuous_pFlux (n := n) p
+        apply eLpNorm_mono_ae ((hcont.comp_aestronglyMeasurable (Lp.memLp b).aestronglyMeasurable).sub
+          (hcont.comp_aestronglyMeasurable (Lp.memLp c).aestronglyMeasurable))
         filter_upwards [] with x
         have h := PParabolic.Equation.Internal.pFlux_holder p hp (b x) (c x)
         have hnonneg : 0 ≤ K * ‖b x - c x‖ ^ r :=
           mul_nonneg hK.le (Real.rpow_nonneg (norm_nonneg _) _)
-        simpa only [K, r, Real.norm_of_nonneg hnonneg] using h
+        simpa only [Pi.sub_apply, K, r, Real.norm_of_nonneg hnonneg] using h
       _ = ENNReal.ofReal K * eLpNorm (fun x => ‖b x-c x‖ ^ r) p.dual.q μ := by
         rw [show (fun x => K * ‖b x-c x‖ ^ r) =
           K • (fun x => ‖b x-c x‖ ^ r) from by funext x; simp]
@@ -398,7 +400,9 @@ private theorem norm_pFluxLp_difference_le_singular {α : Type*} [MeasurableSpac
         congr 1
         rw [← ofReal_norm, Real.norm_of_nonneg hK.le]
       _ = ENNReal.ofReal K * eLpNorm (fun x => b x-c x) p.q μ ^ r := by
-        rw [eLpNorm_norm_rpow _ hr, hq]
+        have hm : AEStronglyMeasurable (fun x => b x - c x) μ :=
+          (Lp.memLp b).aestronglyMeasurable.sub (Lp.memLp c).aestronglyMeasurable
+        rw [eLpNorm_norm_rpow _ hm hr, hq]
   have hnorm : ‖PParabolic.Equation.Internal.pFluxLp p b-PParabolic.Equation.Internal.pFluxLp p c‖ₑ ≤
       ENNReal.ofReal K * ‖b-c‖ₑ ^ r := by
     rw [← hleft, ← hsub]
@@ -533,7 +537,7 @@ private theorem dd12Forcing_apply {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Expon
       ∫ x, inner ℝ
         (PParabolic.Equation.Internal.pFluxLp p (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12LiftGradientLp hn p hD hDb F t) x)
         (v.val.fst.val.snd x) ∂PParabolic.FunctionSpaces.spatialMeasure D := by
-  rw [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12Forcing]
+  delta PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12Forcing
   change -(PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12ScalarDensityToDual p hD
       (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12LiftTimeDerivativeLp p hD hDb F t) v) -
     PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12FluxDensityToDual p hD

@@ -222,7 +222,7 @@ theorem obstacle_energy_double_tests
   have hKclosed : IsClosed K := hK.isClosed
   let q : Space (n + 1) → ℝ := K.indicator fcoord
   have hqmem : MemLp q p.q volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).2 (hfc.restrict K)
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2 (hfc.restrict K)
   have hqsupp : Function.support q ⊆ K := by
     intro y hy
     by_contra hyK

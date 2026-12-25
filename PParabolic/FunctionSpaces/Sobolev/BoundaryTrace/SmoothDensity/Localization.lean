@@ -28,8 +28,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.memLp_compactSmo
     (hu : MemLp u p.q (volume.restrict D))
     (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (hc : HasCompactSupport χ) :
     MemLp (fun x => χ x * u x) p.q (volume.restrict D) := by
-  exact hu.mul' ((hχ.continuous.memLp_of_hasCompactSupport hc).restrict D :
-    MemLp χ ∞ (volume.restrict D))
+  exact ((hχ.continuous.memLp_of_hasCompactSupport hc).restrict D :
+    MemLp χ ∞ (volume.restrict D)).fun_mul hu
 
 /-- The genuine weak product rule permits cutoffs crossing the boundary. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.weakGradient_compactSmooth_mul {n : ℕ} (p : PParabolic.Exponent)
@@ -92,8 +92,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.weakGradient_com
       (hχ.continuous_fderiv (by norm_num)).clm_apply continuous_const
     have hdc := hc.fderiv_apply (𝕜 := ℝ) (PParabolic.FunctionSpaces.Internal.basisVec i)
     exact (PParabolic.FunctionSpaces.Internal.BoundaryTrace.memLp_compactSmooth_mul p (u.gradMemLp i) hχ hc).add
-      (((hd.memLp_of_hasCompactSupport hdc).restrict D :
-        MemLp (fun x => fderiv ℝ χ x (PParabolic.FunctionSpaces.Internal.basisVec i)) ∞ (volume.restrict D)).mul u.memLp)
+      (u.memLp.fun_mul ((hd.memLp_of_hasCompactSupport hdc).restrict D :
+        MemLp (fun x => fderiv ℝ χ x (PParabolic.FunctionSpaces.Internal.basisVec i)) ∞ (volume.restrict D)))
   hasWeakGradient := PParabolic.FunctionSpaces.Internal.BoundaryTrace.weakGradient_compactSmooth_mul p hD u hχ
 
 /-- Zero-extended values and physical gradients are Lp FIELDS whose translations converge.
@@ -107,11 +107,11 @@ private theorem tendsto_zeroExtended_fields_translate {n : ℕ} (p : PParabolic.
       (fun x => D.indicator (fun y => PParabolic.HilbertVec.ofVec (u.grad y)) (x - s) -
         PParabolic.HilbertVec.ofVec (u.grad x)) p.q (volume.restrict D)) (𝓝 0) (𝓝 0) := by
   have hF : MemLp (D.indicator u.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 u.memLp
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 u.memLp
   have hg : MemLp (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q (volume.restrict D) :=
     MemLp.of_eval_piLp u.gradMemLp
   have hG : MemLp (D.indicator (fun x => PParabolic.HilbertVec.ofVec (u.grad x))) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 hg
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 hg
   have hrestrict {X : Type} [NormedAddCommGroup X] {f : PParabolic.Space n → X}
       (hf : MemLp f p.q volume) :
       Tendsto (fun s : PParabolic.Space n => eLpNorm (fun x => f (x - s) - f x)

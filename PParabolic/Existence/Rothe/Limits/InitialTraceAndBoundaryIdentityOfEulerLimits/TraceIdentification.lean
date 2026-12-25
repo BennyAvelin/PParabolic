@@ -119,7 +119,7 @@ theorem InitialTraceAndBoundaryIdentityOfEulerLimits.initial_endpoint_pairing_of
       MeasureTheory.eLpNorm (affine j - step j) 2 μ * μ Set.univ ^ (1 - 1 / (2 : ℝ))
     simpa only [ENNReal.toReal_one, one_div_one, ENNReal.toReal_ofNat] using
       eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num : (1 : ℝ≥0∞) ≤ 2)
-        (((haffineMem j 2).sub (hstepMem j 2)).1)
+        (((haffineMem j 2).sub (hstepMem j 2)).aestronglyMeasurable)
   have haffineL1 : Tendsto (fun j => MeasureTheory.eLpNorm (affine j - limit) 1 μ)
       atTop (𝓝 0) := by
     have hsum : Tendsto
@@ -129,9 +129,8 @@ theorem InitialTraceAndBoundaryIdentityOfEulerLimits.initial_endpoint_pairing_of
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       hsum (fun _ => zero_le)
     intro j
-    have htri := MeasureTheory.eLpNorm_add_le
-      (((haffineMem j 1).sub (hstepMem j 1)).1)
-      (((hstepMem j 1).sub (hlimitMem 1)).1) (by norm_num : 1 ≤ (1 : ℝ≥0∞))
+    have htri := MeasureTheory.eLpNorm_add_le (μ := μ)
+      (f := affine j - step j) (g := step j - limit) (by norm_num : 1 ≤ (1 : ℝ≥0∞))
     calc
       MeasureTheory.eLpNorm (affine j - limit) 1 μ =
           MeasureTheory.eLpNorm ((affine j - step j) + (step j - limit)) 1 μ := by
@@ -240,7 +239,7 @@ theorem InitialTraceAndBoundaryIdentityOfEulerLimits.initial_endpoint_pairing_of
               rw [integral_const_mul]
         _ = C * ‖value‖ * (MeasureTheory.eLpNorm (affine j - limit) 1 μ).toReal := by
               congr 2
-              rw [MeasureTheory.eLpNorm_one_eq_lintegral_enorm]
+              rw [MeasureTheory.eLpNorm_one_eq_lintegral_eNorm hdiffMem.aestronglyMeasurable]
               exact MeasureTheory.integral_norm_eq_lintegral_enorm hdiffMem.aestronglyMeasurable
     have hnormA : Tendsto (fun j => ‖A j - Alimit‖) atTop (𝓝 0) := by
       have hreal := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp haffineL1

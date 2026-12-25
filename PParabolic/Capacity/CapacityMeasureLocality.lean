@@ -139,13 +139,11 @@ theorem _root_.PParabolic.Capacity.Internal.Capacity.compact_capacity_measure_lo
   have hrestrict₁ : μ₁ (Subtype.val ⁻¹' A) = μ₁ (Subtype.val ⁻¹' (A ∩ O)) := by
     apply measure_congr
     filter_upwards [hAE₁] with z hz
-    apply propext
     change (z.val ∈ A ↔ z.val ∈ A ∧ z.val ∈ O)
     exact ⟨fun h => ⟨h,hz⟩,And.left⟩
   have hrestrict₂ : μ₂ (Subtype.val ⁻¹' A) = μ₂ (Subtype.val ⁻¹' (A ∩ O)) := by
     apply measure_congr
     filter_upwards [hAE₂] with z hz
-    apply propext
     change (z.val ∈ A ↔ z.val ∈ A ∧ z.val ∈ O)
     exact ⟨fun h => ⟨h,hz⟩,And.left⟩
   calc

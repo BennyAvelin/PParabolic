@@ -10,6 +10,7 @@ public import PParabolic.FunctionSpaces.Sobolev.SobolevZero
 import PParabolic.FunctionSpaces.Sobolev.LpCoordinates
 import PParabolic.FunctionSpaces.Sobolev.QuantitativeSobolev.BackgroundCoreDensity
 import Mathlib.Analysis.FunctionalSpaces.SobolevInequality
+import Mathlib.Analysis.InnerProductSpace.NormPow
 
 /-! The Euclidean Sobolev and mass interpolation inequalities used in `lem:interpolation`. -/
 
@@ -72,14 +73,15 @@ theorem euclideanFirstOrderSobolev {n : ℕ} (hn : 2 ≤ n) (q : ℝ) (hq : 1 �
       exact_mod_cast FunctionSpaces.Internal.norm_fderiv_le_dim_mul_norm_smooth_spatial_gradient u x
   have hgradient : eLpNorm (fderiv ℝ u) qNN volume ≤ (n : ℝ≥0∞) * eLpNorm g qNN volume := by
     simpa only [ENNReal.smul_def, smul_eq_mul, ENNReal.coe_natCast] using
-      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hpoint qNN
+      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
+        (hu.continuous_fderiv one_ne_zero).aestronglyMeasurable hpoint qNN
   have hSob : eLpNorm u sNN volume ≤ (D : ℝ≥0∞) * eLpNorm g qNN volume := by
     calc
       eLpNorm u sNN volume ≤ _ :=
         eLpNorm_le_eLpNorm_fderiv_of_eq volume hu hcu hqNN hnrank hs_rel
       _ ≤ _ := mul_le_mul' le_rfl hgradient
       _ = _ := by simp only [D, hqNN_real, ENNReal.coe_mul, ENNReal.coe_natCast, mul_assoc]
-  have hreal := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top hg.2.ne) hSob
+  have hreal := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top hg.eLpNorm_ne_top) hSob
   rw [ENNReal.toReal_mul, ENNReal.coe_toReal, toReal_eLpNorm_eq_integral hs₀ hu_mem,
     toReal_eLpNorm_eq_integral hq₀ hg, hsNN_real, hqNN_real] at hreal
   simp only [Real.norm_eq_abs] at hreal
@@ -371,10 +373,11 @@ open Filter
 open scoped Topology
 
 private theorem lintegral_enorm_rpow_eq_eLpNorm_rpow {X E : Type*} [MeasurableSpace X]
-    [NormedAddCommGroup E] (μ : Measure X) (f : X → E) {r : ℝ} (hr : 0 < r) :
+    [NormedAddCommGroup E] (μ : Measure X) (f : X → E) {r : ℝ} (hr : 0 < r)
+    (hf : AEStronglyMeasurable f μ) :
     (∫⁻ x, ‖f x‖ₑ ^ r ∂μ) = eLpNorm f (ENNReal.ofReal r) μ ^ r := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hr).ne'
-    ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hr.le, ← ENNReal.rpow_mul,
+    ENNReal.ofReal_ne_top hf, ENNReal.toReal_ofReal hr.le, ← ENNReal.rpow_mul,
     one_div_mul_cancel hr.ne', ENNReal.rpow_one]
 
 private theorem lintegral_enorm_rpow_eq_ofReal_integral {X E : Type*} [MeasurableSpace X]
@@ -434,7 +437,9 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
   have huLp : MemLp u p.q μ := (memLp_congr_ae hu).mpr w.memLp
   have hG : MemLp G p.q μ := (memLp_congr_ae hg).mpr (W10pFunction.Internal.memLp_grad p w)
   have hu₁ : MemLp u 1 μ :=
-    ⟨huLp.1, by rw [eLpNorm_one_eq_lintegral_enorm]; exact hmass.lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (by
+      rw [eLpNorm_one_eq_lintegral_eNorm huLp.aestronglyMeasurable]
+      exact hmass.lt_top)
   have hw₁ : MemLp w.toFun (ENNReal.ofReal 1) μ := by
     rw [ENNReal.ofReal_one]
     exact (memLp_congr_ae hu).mp hu₁
@@ -455,7 +460,7 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
     exact hu.mono fun x hx => congrArg (fun t => φ k x - t) hx.symm
   have hgrad' : Tendsto (fun k => eLpNorm (fun x => g k x - G x) p.q μ) atTop (𝓝 0) := by
     apply FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun k => (hgLp k).1.sub hG.1)
+      (fun k => (hgLp k).aestronglyMeasurable.sub hG.aestronglyMeasurable)
     intro i
     refine (hgrad i).congr fun k => eLpNorm_congr_ae ?_
     exact hg.mono fun x hx => by
@@ -464,18 +469,20 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
       rw [hx]
       rfl
   have hmassLim : Tendsto (fun k => ∫⁻ x, ‖φ k x‖ₑ ∂μ) atTop (𝓝 (∫⁻ x, ‖u x‖ₑ ∂μ)) := by
-    simpa only [eLpNorm_one_eq_lintegral_enorm] using
+    simpa only [eLpNorm_one_eq_lintegral_eNorm (hφ₁ _).aestronglyMeasurable,
+      eLpNorm_one_eq_lintegral_eNorm hu₁.aestronglyMeasurable] using
       tendsto_eLpNorm_of_sub hφ₁ hu₁ hmass'
   have hgLim : Tendsto (fun k => ∫⁻ x, ‖g k x‖ₑ ^ p.val ∂μ) atTop
       (𝓝 (∫⁻ x, ‖G x‖ₑ ^ p.val ∂μ)) := by
-    simp_rw [lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos]
+    simp_rw [lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos (hgLp _).aestronglyMeasurable,
+      lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos hG.aestronglyMeasurable]
     exact (tendsto_eLpNorm_of_sub hgLp hG hgrad').ennrpow_const _
   let M := ∫⁻ x, ‖u x‖ₑ ∂μ
   let E := ∫⁻ x, ‖G x‖ₑ ^ p.val ∂μ
   have hE : E ≠ ⊤ := by
     dsimp only [E]
-    rw [lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos]
-    exact ENNReal.rpow_ne_top_of_nonneg p.pos.le hG.2.ne
+    rw [lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos hG.aestronglyMeasurable]
+    exact ENNReal.rpow_ne_top_of_nonneg p.pos.le hG.eLpNorm_ne_top
   have hCM : ENNReal.ofReal C * M ^ a ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.rpow_ne_top_of_nonneg ha hmass)
   have hlim : Tendsto
@@ -511,12 +518,23 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
       rw [ofReal_integral_eq_lintegral_ofReal hmφ (Eventually.of_forall fun x => norm_nonneg _)]
       simp only [ofReal_norm]
     rw [hmEq] at hreal
-    simpa only [μ, lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ hs,
-      lintegral_enorm_rpow_eq_eLpNorm_rpow _ _ p.pos, ← eLpNorm_one_eq_lintegral_enorm,
-      eLpNorm_restrict_eq_of_support_subset hv, eLpNorm_restrict_eq_of_support_subset hgD] using hreal
-  have hmeas (k : ℕ) : AEStronglyMeasurable (φ k) μ := (hφ₁ k).1
+    have hrpow {F : Type} [NormedAddCommGroup F] {w : Space n → F}
+        (hw : Function.support w ⊆ D) {r : ℝ} (hr : 0 < r) :
+        (∫⁻ x, ‖w x‖ₑ ^ r ∂μ) = ∫⁻ x, ‖w x‖ₑ ^ r := by
+      apply setLIntegral_eq_of_support_subset
+      intro x hx
+      apply hw
+      intro hxw
+      apply hx
+      simp [hxw, ENNReal.zero_rpow_of_pos hr]
+    rw [hrpow hv hs, hrpow hgD p.pos]
+    have hm : (∫⁻ x, ‖φ k x‖ₑ ∂μ) = ∫⁻ x, ‖φ k x‖ₑ := by
+      simpa only [ENNReal.rpow_one] using hrpow hv (r := 1) zero_lt_one
+    rw [hm]
+    exact hreal
+  have hmeas (k : ℕ) : AEStronglyMeasurable (φ k) μ := (hφ₁ k).aestronglyMeasurable
   obtain ⟨σ, hσ, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' hmeas huLp.1 hval').exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p.pos).ne' hval').exists_seq_tendsto_ae
   have hmoment : (∫⁻ x, ‖u x‖ₑ ^ s ∂μ) ≤ ENNReal.ofReal C * M ^ a * E := by
     calc
       _ = ∫⁻ x, liminf (fun k => ‖φ (σ k) x‖ₑ ^ s) atTop ∂μ := by
@@ -530,10 +548,10 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
       _ = _ := (hlim.comp hσ.tendsto_atTop).liminf_eq
   have hfin := ENNReal.mul_ne_top hCM hE
   have huLpS : MemLp u (ENNReal.ofReal s) μ := by
-    refine ⟨huLp.1, ?_⟩
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hs).ne'
-      ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hs.le]
-    exact ENNReal.rpow_lt_top_of_nonneg (by positivity) (hmoment.trans_lt hfin.lt_top).ne
+    apply (memLp_iff_lintegral_rpow_eNorm_lt_top (ENNReal.ofReal_pos.mpr hs).ne'
+      ENNReal.ofReal_ne_top huLp.aestronglyMeasurable).2
+    rw [ENNReal.toReal_ofReal hs.le]
+    exact hmoment.trans_lt hfin.lt_top
   have huS : Integrable (fun x => ‖u x‖ ^ s) μ := by
     simpa only [ENNReal.toReal_ofReal hs.le] using
       huLpS.integrable_norm_rpow (ENNReal.ofReal_pos.mpr hs).ne' ENNReal.ofReal_ne_top
@@ -541,7 +559,7 @@ theorem massInterpolationZeroTrace {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp�
   have hmReal : M.toReal = ∫ x, ‖u x‖ ∂μ := by
     dsimp only [M]
     rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall fun x => norm_nonneg _)
-      huLp.1.norm]
+      huLp.aestronglyMeasurable.norm]
     simp only [ofReal_norm]
   have hEInt : Integrable (fun x => ‖G x‖ ^ p.val) μ := by
     simpa only [Exponent.q_toReal] using

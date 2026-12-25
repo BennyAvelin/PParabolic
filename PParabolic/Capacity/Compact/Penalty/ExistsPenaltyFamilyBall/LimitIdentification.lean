@@ -137,7 +137,7 @@ theorem local_bochner_sobolev_and_horizon_weak_formulation_of_selected_suprema {
       PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.congr_ae
         henergyV hsupAECyl EventuallyEq.rfl
     exact (PParabolic.Equation.Internal.SobolevFoundations.local_profile_iff_energy
-      p hE hEbounded s t U henergyU.value_memLp.1).mpr ⟨HT, henergyU⟩
+      p hE hEbounded s t U henergyU.value_memLp.aestronglyMeasurable).mpr ⟨HT, henergyU⟩
   refine ⟨hlocal, ?_⟩
   intro T hct
   obtain ⟨w, HT, muT, hsup, hsupU, hidentity, hmeasure⟩ := horizonData T hct

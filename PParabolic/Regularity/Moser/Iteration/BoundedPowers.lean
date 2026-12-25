@@ -57,8 +57,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Moser.Iteration.integr
     (hpos.mono fun _ hx => hx.le) hi).2 (by
       have hs : Function.support (fun x => (f x)^r) =ᵐ[mu] (univ : Set X) := by
         filter_upwards [hpos] with x hx
-        change ((f x)^r ≠ 0) = True
-        exact propext ⟨fun _ => trivial, fun _ => hx.ne'⟩
+        change ((f x)^r ≠ 0) ↔ True
+        exact ⟨fun _ => trivial, fun _ => hx.ne'⟩
       rw [measure_congr hs, Measure.measure_univ_pos]
       exact hmu)
 

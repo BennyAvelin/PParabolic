@@ -70,7 +70,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.exists_joint_represe
     PParabolic.FunctionSpaces.DirichletSpace.gradientLinearIsometry.toContinuousLinearMap.comp_memLp' hz
   obtain ⟨eG, _, heG⟩ := PParabolic.FunctionSpaces.Internal.Evolution.exists_spaceTimeLp_equiv_iteratedLp hb b T (E := PParabolic.HilbertVec n) p
   let G := eG.symm (hg.toLp (fun t => (z t).gradientLp))
-  refine ⟨U, G, ⟨(Lp.memLp U).1, (Lp.memLp G).1, ?_⟩, ?_, Lp.memLp G⟩
+  refine ⟨U, G, ⟨(Lp.memLp U).aestronglyMeasurable, (Lp.memLp G).aestronglyMeasurable, ?_⟩, ?_, Lp.memLp G⟩
   · filter_upwards [heU (hu.toLp (PParabolic.FunctionSpaces.Evolution.HPath.interior u)), hu.coeFn_toLp,
       heG (hg.toLp (fun t => (z t).gradientLp)), hg.coeFn_toLp]
       with t hU htU hG htG

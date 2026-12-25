@@ -60,7 +60,7 @@ theorem exists_graph_shifted_posPart {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p :
     measurableSet_lt measurable_const hfMeas
   have hMfun : Continuous (fun s : ℝ => max (s - c) 0) := by fun_prop
   have hMsm : AEStronglyMeasurable M μ := by
-    exact hMfun.comp_aestronglyMeasurable hfP.1
+    exact hMfun.comp_aestronglyMeasurable hfP.aestronglyMeasurable
   have hshiftP : MemLp (fun z => f z - c) p.q μ := by
     have h := hfP.add (memLp_const (-c))
     change MemLp (f + fun _ => -c) p.q μ
@@ -78,8 +78,8 @@ theorem exists_graph_shifted_posPart {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p :
   have hMP : MemLp M p.q μ := hshiftP.of_le hMsm hMbound
   have hM2 : MemLp M 2 μ := hshift2.of_le hMsm hMbound
   have hgradTargetSM : AEStronglyMeasurable gradTarget μ :=
-    hgP.1.indicator hlevel
-  have hgradTargetMem : MemLp gradTarget p.q μ := hgP.indicator hlevel
+    hgP.aestronglyMeasurable.indicator hlevel
+  have hgradTargetMem : MemLp gradTarget p.q μ := hgP.indicator hlevel.nullMeasurableSet
   have hδpos (k : ℕ) : 0 < δ k := by
     simpa [δ] using
       (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k).property
@@ -143,7 +143,7 @@ theorem exists_graph_shifted_posPart {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p :
   have hvalueErrorSM (k : ℕ) : AEStronglyMeasurable (valueError k) μ := by
     have hhinge : AEStronglyMeasurable
         (fun z => smoothHinge c (δ k) (f z)) μ :=
-      (hhingeSpec k).1.continuous.comp_aestronglyMeasurable hfP.1
+      (hhingeSpec k).1.continuous.comp_aestronglyMeasurable hfP.aestronglyMeasurable
     exact hhinge.sub hMsm
   have hvalueErrorBound (k : ℕ) : ∀ᵐ z ∂μ, ‖valueError k z‖ ≤ 1 := by
     filter_upwards with z
@@ -178,7 +178,7 @@ theorem exists_graph_shifted_posPart {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p :
   have hgradApproxSM (k : ℕ) : AEStronglyMeasurable (gradApprox k) μ := by
     have hderiv : Continuous (deriv (smoothHinge c (δ k))) :=
       (hhingeSpec k).1.continuous_deriv (by norm_num)
-    exact hderiv.comp_aestronglyMeasurable hfP.1 |>.smul hgP.1
+    exact hderiv.comp_aestronglyMeasurable hfP.aestronglyMeasurable |>.smul hgP.aestronglyMeasurable
   have hgradApproxBound (k : ℕ) : ∀ᵐ z ∂μ, ‖gradApprox k z‖ ≤ ‖g z‖ := by
     filter_upwards with z
     have h := (hhingeSpec k).2.1 (f z)

@@ -387,7 +387,7 @@ open FunctionSpaces.DirichletSpace (zeroExtension_indicator_ae zeroExtensionWitn
 private theorem slab_zero_extension_memLp {n : ℕ} {D D₀ : Set (Space n)} (hD : IsOpen D)
     {E : Type*} [NormedAddCommGroup E] {r : ℝ≥0∞} (u : Lp E r (spatialMeasure D)) :
     MemLp (D.indicator (u : Space n → E)) r (spatialMeasure D₀) :=
-  ((memLp_indicator_iff_restrict hD.measurableSet).mpr (Lp.memLp u)).restrict D₀
+  ((memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).mpr (Lp.memLp u)).restrict D₀
 
 public noncomputable def slab_zeroExtensionLp {n : ℕ} {D D₀ : Set (Space n)} (hD : IsOpen D)
     {E : Type*} [NormedAddCommGroup E] {r : ℝ≥0∞} (u : Lp E r (spatialMeasure D)) :
@@ -406,7 +406,7 @@ public theorem slab_zeroExtensionLp_norm {n : ℕ} {D D₀ : Set (Space n)}
     [Fact (1 ≤ r)] (u : Lp E r (spatialMeasure D)) :
     ‖slab_zeroExtensionLp hD (D₀ := D₀) u‖ = ‖u‖ := by
   rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (slab_zeroExtensionLp_ae hD u),
-    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet]
+    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet.nullMeasurableSet]
   change (eLpNorm _ r ((volume.restrict D₀).restrict D)).toReal =
     (eLpNorm _ r (volume.restrict D)).toReal
   rw [Measure.restrict_restrict_of_subset hsub]
@@ -510,10 +510,10 @@ theorem correction_spatial_energy_zero_extension {n : ℕ} (p : Exponent)
   · have hm : MeasurableSet (spaceTimeCylinder D b c) := hD.measurableSet.prod measurableSet_Ioo
     have hQ : spaceTimeCylinder D b c ⊆ spaceTimeCylinder D₀ b c := prod_mono hsub Subset.rfl
     refine ⟨?_, ?_, ?_⟩
-    · rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm,
+    · rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm.nullMeasurableSet,
         Measure.restrict_restrict_of_subset hQ, ← slab_cylinder_measure_eq]
       exact W.energy.value_memLp
-    · rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm,
+    · rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm.nullMeasurableSet,
         Measure.restrict_restrict_of_subset hQ, ← slab_cylinder_measure_eq]
       exact W.energy.gradient_memLp
     · apply (ae_timeMeasure_iff (b := b) (T := c) (P := fun t =>
@@ -1211,7 +1211,7 @@ public theorem weighted_truncation_profile {n : ℕ} (hn : 1 ≤ n) (p : Exponen
         (div_nonneg (le_max_right _ _) hε.le)), norm_one]
       exact min_le_left _ _
     rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (MemLp.coeFn_toLp hone)]
-    exact ENNReal.toReal_mono hone.eLpNorm_lt_top.ne (eLpNorm_mono_ae hbound)
+    exact ENNReal.toReal_mono hone.eLpNorm_lt_top.ne (eLpNorm_mono_ae (Lp.aestronglyMeasurable _) hbound)
   obtain ⟨s, hs, hsv, hsg⟩ :=
     Dirichlet.Internal.Resolutivity.Dirichlet.bounded_graph_cutoff_mixed_path p hD hDb v hv _ hvbound
       φ.val φ.property.1 φ.property.2.1
@@ -1914,7 +1914,7 @@ private theorem correction_joined_energy {n : ℕ} (p : Exponent) {b c : ℝ}
       MemLp (fun z => ∑ i, (C i).indicator (f i) z) p.q μ := by
     apply memLp_finsetSum (f := fun i => (C i).indicator (f i))
     intro i _
-    rw [memLp_indicator_iff_restrict (hCm i), hμ]
+    rw [memLp_indicator_iff_restrict (hCm i).nullMeasurableSet, hμ]
     exact hf i
   refine ⟨?_, ?_, ?_⟩
   · rw [slab_cylinder_measure_eq]
@@ -2184,7 +2184,6 @@ theorem successive_correction_interior_weak_equality {n : ℕ} (hn : 1 ≤ n) (p
       rw [Measure.volume_eq_prod]
       exact Measure.quasiMeasurePreserving_snd.ae hn
     filter_upwards [hzn] with z hz
-    apply propext
     change z ∈ O.carrier ↔ z ∈ ⋃ i, C i
     constructor
     · intro hzO
@@ -2696,7 +2695,6 @@ theorem successive_correction_distributional_inequality {n : ℕ} (hn : 1 ≤ n)
       rw [Measure.volume_eq_prod]
       exact Measure.quasiMeasurePreserving_snd.ae hn
     filter_upwards [hzn] with z hz
-    apply propext
     change z ∈ U ↔ z ∈ ⋃ i, C i
     constructor
     · intro hzU
@@ -2979,11 +2977,11 @@ private theorem correction_positive_energy_interval {n : ℕ} (p : Exponent) {D 
     have hm : MemLp d p.dual.q (timeMeasure b (b+H)) := by
       have hh := (Internal.evolution_continuous_memLp_on_Icc (hec k) l r p.dual.q)
       exact Equation.Internal.LocalEnergy.Weak.memLp_timeMeasure_iff.mpr
-        (((memLp_indicator_iff_restrict measurableSet_Icc).mpr hh).restrict _)
+        (((memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet).mpr hh).restrict _)
     let K : Set (Time b (b+H)) := Subtype.val ⁻¹' I
     have hK : MeasurableSet K := measurable_subtype_coe measurableSet_Icc
     let s := K.indicator w
-    have hs := hw.indicator hK
+    have hs := hw.indicator hK.nullMeasurableSet
     have hspos : ∀ᵐ t ∂timeMeasure b (b+H), ∀ᵐ x ∂spatialMeasure D, 0 ≤ (s t).val.snd x := by
       filter_upwards [hwpos] with t ht
       by_cases hi : t ∈ K
@@ -3420,7 +3418,7 @@ theorem nested_slab_correction_order {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     change MemLp (Q₁.indicator W₁.value) p.q (cylinderMeasure D b c)
     have hm : MeasurableSet Q₁ := hD₁.measurableSet.prod measurableSet_Ioo
     have hQ : Q₁ ⊆ spaceTimeCylinder D b c := prod_mono hsub Subset.rfl
-    rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm,
+    rw [slab_cylinder_measure_eq, memLp_indicator_iff_restrict hm.nullMeasurableSet,
       Measure.restrict_restrict_of_subset hQ, ← slab_cylinder_measure_eq D₁ b c]
     exact W₁.energy.value_memLp
   apply Internal.raw_order_of_spatial_sections W.energy.value_memLp.aestronglyMeasurable

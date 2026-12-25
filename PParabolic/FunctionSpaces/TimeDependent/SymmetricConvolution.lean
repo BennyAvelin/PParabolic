@@ -8,6 +8,7 @@ module
 public import PParabolic.Analysis.Euclidean
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.BumpFunction.Normed
 public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
 import PParabolic.Capacity.Infrastructure.Necessity.CompactPotentialSymmetricAdmissibility
 import PParabolic.Capacity.Infrastructure.Necessity.SymmetricTimePairingCancellation
@@ -296,7 +297,7 @@ theorem quasiMeasurePreserving_time_input {n : ℕ} (μ : Measure (Space n))
   have hFst : Measure.QuasiMeasurePreserving Prod.fst
       ((μ.prod ν).prod ν) (μ.prod ν) :=
     Measure.quasiMeasurePreserving_fst
-  have hcomp := hFst.comp hPerm.quasiMeasurePreserving
+  have hcomp := QuasiMeasurePreserving.comp hFst hPerm.quasiMeasurePreserving
   change Measure.QuasiMeasurePreserving
     (fun z : (Space n × ℝ) × ℝ => (z.1.1, z.2))
     ((μ.prod ν).prod ν) (μ.prod ν) at hcomp

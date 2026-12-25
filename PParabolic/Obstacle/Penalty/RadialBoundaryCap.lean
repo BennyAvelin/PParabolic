@@ -501,7 +501,7 @@ private theorem capSphereMeasure_scale (n : ℕ) (hn : 2 ≤ n)
       simp only [AffineMap.homothety_apply, vsub_eq_sub, sub_zero, vadd_eq_add, add_zero, m]
     rw [hm, NNReal.rpow_natCast, inv_pow] at hh
     dsimp only [μ, PParabolic.Analysis.Internal.LocalEnergy.Singular.normalizedEuclideanHausdorff]
-    rw [Measure.map_smul, hh, smul_comm]
+    rw [Measure.map_smul _ hmm.aemeasurable, hh, smul_comm]
   have hpre : m ⁻¹' Metric.sphere (0 : PParabolic.HilbertVec n) r = Metric.sphere 0 1 := by
     ext x
     simp only [mem_preimage, Metric.mem_sphere, dist_zero_right, m, norm_smul,
@@ -514,7 +514,7 @@ private theorem capSphereMeasure_scale (n : ℕ) (hn : 2 ≤ n)
   have hs' : μ.restrict (Metric.sphere 0 r) =
       (‖r‖₊ ^ (n - 1)) • Measure.map m (μ.restrict (Metric.sphere 0 1)) := by
     rw [hs, smul_smul, mul_inv_cancel₀ (pow_ne_zero _ (nnnorm_ne_zero_iff.mpr hr.ne')), one_smul]
-  rw [PParabolic.Obstacle.Internal.Evolution.Penalty.capSphereMeasure, hs', Measure.map_smul,
+  rw [PParabolic.Obstacle.Internal.Evolution.Penalty.capSphereMeasure, hs', Measure.map_smul _ ht.aemeasurable,
     ← PParabolic.Analysis.Internal.LocalEnergy.Singular.map_toSphere_eq_normalizedEuclideanHausdorff n hn,
     Measure.map_map hmm measurable_subtype_coe, Measure.map_map ht (hmm.comp measurable_subtype_coe)]
   rfl

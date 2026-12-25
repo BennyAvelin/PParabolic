@@ -7,7 +7,7 @@ module
 public import PParabolic.Dirichlet.BoxUnion.BoundaryDecayIteration.LocalCylinder
 public import PParabolic.FunctionSpaces.TimeDependent.TimeInterval
 import Mathlib.Tactic
-import PParabolic.Dirichlet.BoxUnion.BoundaryDecayIteration.FixedJointAE
+public import PParabolic.Dirichlet.BoxUnion.BoundaryDecayIteration.FixedJointAE
 namespace Wiener
 end Wiener
 namespace Wiener.Resolutivity

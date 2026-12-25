@@ -478,7 +478,7 @@ theorem capacity_and_gradient_bounds_of_penalty_measures {n : ℕ} (hn : 2 ≤ n
     have hmassset : ν j KΩ = ν j Set.univ := by
       apply measure_congr
       filter_upwards [hνae] with z hz
-      exact propext (iff_of_true hz (Set.mem_univ z))
+      exact iff_of_true hz (Set.mem_univ z)
     have hMassCap : ENNReal.ofReal (M j) ≤
         PParabolic.parabolicCapacity hn p hp d := by
       rw [hMmass j, ← hmassset, ← hμcap]

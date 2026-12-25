@@ -202,8 +202,6 @@ private theorem sourceOpPenaltyBridge_t75 {n : ℕ} {p : PParabolic.Exponent} (d
     PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheProductPenalty d epsilon he P u =
       PParabolic.Existence.Internal.Existence.Rothe.rotheProductPenalty
         (↑d : PParabolic.RotheData n p) epsilon he P u := by
-  simp only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheProductPenalty, PParabolic.Existence.Internal.Existence.Rothe.rotheProductPenalty,
-    PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCoefficient_evolution]
   rfl
 
 /-- The whole source-time operator agrees after identifying its flux and

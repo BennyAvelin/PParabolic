@@ -326,7 +326,7 @@ theorem exists_affine_excess_volume_recurrence {n : ℕ} (hn : 2 ≤ n) (p : Exp
   let f : Space n → ℝ := (Abar k).indicator fun _ => (1 : ℝ)
   have hAbar_k_finite : μ (Abar k) < ⊤ := by rw [hAbar_measure k]; exact hμAfinite k
   have hf : MemLp f (ENNReal.ofReal r) μ :=
-    memLp_indicator_const (ENNReal.ofReal r) (hAbar_meas k) 1
+    memLp_indicator_const (ENNReal.ofReal r) (hAbar_meas k).nullMeasurableSet 1
       (Or.inr (ne_of_lt hAbar_k_finite))
   have hfnonneg : 0 ≤ᵐ[μ] f := by
     filter_upwards with x
@@ -473,9 +473,8 @@ theorem exists_affine_excess_volume_recurrence {n : ℕ} (hn : 2 ≤ n) (p : Exp
       0 < b₁.toFun x - b₂.toFun x - k))]
     apply (ENNReal.ofReal_le_ofReal_iff (le_of_lt (by linarith [hlevel]))).2
     exact le_of_lt (by linarith [hlevel])
-  have hcheb := MeasureTheory.meas_ge_le_mul_pow_eLpNorm_enorm μ
+  have hcheb := MeasureTheory.meas_ge_le_mul_pow_eLpNorm_eNorm μ (f := w.toFun)
     (by exact (ENNReal.ofReal_pos.mpr hpstarpos).ne') ENNReal.ofReal_ne_top
-    hWstar.aestronglyMeasurable
     (by exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr hkℓ)).ne')
     (by intro h; simp at h)
   have hAell_measure : μ (A ℓ) ≤

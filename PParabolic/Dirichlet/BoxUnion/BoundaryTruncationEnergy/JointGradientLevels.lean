@@ -28,8 +28,8 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_s
     (hvs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => v (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.snd)
     (hGs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => G (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.fst.val.snd)
     (c : ℝ) : ∀ᵐ z ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b, v z = c → G z = 0 := by
-  let H := hG.1.mk G
-  have hGH : G =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] H := hG.1.ae_eq_mk
+  let H := hG.aestronglyMeasurable.mk G
+  have hGH : G =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] H := hG.aestronglyMeasurable.ae_eq_mk
   have hHs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => H (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.fst.val.snd := by
     have hrep : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, G (x,t) = H (x,t) :=
       Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hGH)
@@ -41,7 +41,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_s
     have he : {z | v z = c → H z = 0} = ({z | v z = c}ᶜ ∪ {z | H z = 0}) := by ext z; simp [imp_iff_not_or]
     rw [he]
     exact (measurableSet_eq_fun hv measurable_const).compl.union
-      (measurableSet_eq_fun hG.1.stronglyMeasurable_mk.measurable measurable_const)
+      (measurableSet_eq_fun hG.aestronglyMeasurable.stronglyMeasurable_mk.measurable measurable_const)
   have hlevel : ∀ᵐ z ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b, v z = c → H z = 0 := by
     apply (Measure.ae_prod_iff_ae_ae hm).2
     apply (Measure.ae_ae_comm hm).2

@@ -153,6 +153,7 @@ theorem coefficientCapacityTransport (hn : 2 ≤ n) (p : Exponent) (hp : IsWiene
     change k • Measure.map F (k⁻¹ • Measure.map F.symm η) = η
     rw [Measure.map_smul, F.map_map_symm, smul_smul,
       ENNReal.mul_inv_cancel (ENNReal.ofReal_pos.mpr hk).ne' ENNReal.ofReal_ne_top, one_smul]
+    exact F.measurable.aemeasurable
   have hM : admissibleCapacityMasses p A d =
       (fun m => k * m) '' admissibleCapacityMasses p B e := by
     ext x

@@ -49,8 +49,7 @@ private theorem averaged_l2_trace_timeAffine
         eLpNorm (fun x => a*u (x,t)+c+F*(t-s)-(a*g x+c)) 2 μ ≤
           ‖a‖ₑ*eLpNorm (fun x => u (x,t)-g x) 2 μ+B h := by
       filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hsm,
-        ae_restrict_mem measurableSet_Ioo] with t ht hmem
-      have hdiff := (ht.sub hg.aestronglyMeasurable).const_smul a
+        ae_restrict_mem measurableSet_Ioo] with t _ht hmem
       have heq : (fun x => a*u (x,t)+c+F*(t-s)-(a*g x+c)) =
           a • (fun x => u (x,t)-g x) + (fun _ : α => F*(t-s)) := by
         funext x
@@ -71,7 +70,7 @@ private theorem averaged_l2_trace_timeAffine
         _ = eLpNorm (a • (fun x => u (x,t)-g x) + (fun _ : α => F*(t-s))) 2 μ := by rw [heq]
         _ ≤ eLpNorm (a • (fun x => u (x,t)-g x)) 2 μ +
             eLpNorm (fun _ : α => F*(t-s)) 2 μ :=
-          eLpNorm_add_le hdiff aestronglyMeasurable_const (by norm_num)
+          eLpNorm_add_le (by norm_num)
         _ ≤ ‖a‖ₑ*eLpNorm (fun x => u (x,t)-g x) 2 μ+B h := by
           rw [eLpNorm_const_smul]
           exact add_le_add le_rfl hconst

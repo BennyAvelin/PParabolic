@@ -191,7 +191,6 @@ private theorem ballOrthant_pairwise {n : ℕ} (x : PParabolic.Space n) (r : ℝ
 private theorem ballOrthant_partition_ae {n : ℕ} (x : PParabolic.Space n) (r : ℝ) :
     (⋃ s, PParabolic.Dirichlet.Internal.Comparison.ballOrthant x r s) =ᵐ[volume] {y : PParabolic.Space n | PParabolic.spatialLength (y-x) < r} := by
   filter_upwards [ae_ne_center_coordinate x] with y hy
-  apply propext
   constructor
   · intro h
     obtain ⟨s,hs⟩ := mem_iUnion.mp h

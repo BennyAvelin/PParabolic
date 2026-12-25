@@ -94,9 +94,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_c11_boun
   · intro L
     simpa only [σ, uTail] using huWeak L
   · intro L
-    simpa only [Wiener.Resolutivity.Obstacle.proveRN155cTailDualTimeNormedAddCommGroup,
-      Wiener.Resolutivity.Obstacle.proveRN155cTailDualTimeNormedSpace, Wiener.Resolutivity.Obstacle.proveRN155cTailDualTimeModule,
-      σ, duTail] using hduWeak L
+    exact hduWeak L
   · intro L
     simpa only [σ, xiTail] using hxiWeak L
   · intro v

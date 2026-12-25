@@ -54,14 +54,14 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
     intro r hr hrR
     convert hdeficit r hr hrR using 1
     funext t
-    apply eLpNorm_congr_norm_ae
-    filter_upwards with x
-    rw [Real.norm_eq_abs, Real.norm_eq_abs]
-    rcases le_total (v (x,t)) b with h | h
-    · rw [min_eq_left h, max_eq_right (sub_nonneg.mpr h),
-        abs_of_nonpos (sub_nonpos.mpr h), abs_of_nonneg (sub_nonneg.mpr h)]
-      ring
-    · simp [min_eq_right h, max_eq_left (sub_nonpos.mpr h)]
+    rw [show (fun x => min (v (x,t)) b-b) = -(fun x => max 0 (b-v (x,t))) by
+      funext x
+      simp only [Pi.neg_apply]
+      rcases le_total (v (x,t)) b with h | h
+      · rw [min_eq_left h, max_eq_right (sub_nonneg.mpr h)]
+        ring
+      · simp [min_eq_right h, max_eq_left (sub_nonpos.mpr h)]]
+    exact eLpNorm_neg _ _ _
   have h := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.plateau_complement_and_trace p R b s S hR hb hsS
     (fun y => min (v y) b) (fun y => if v y < b then G y else 0)
     hm hn (fun _ => b) ht (fun _ _ _ => Eventually.of_forall (fun _ => le_rfl))
@@ -96,12 +96,10 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
   let : IsFiniteMeasure μ := isFiniteMeasure_restrict.mpr
     (PParabolic.Analysis.isBounded_euclideanBall (n := n) r).measure_lt_top.ne
   let F := fun t (x : PParabolic.Space n) => ‖max 0 (b-v (x,t))‖ₑ ^ (2 : ℝ)
-  have hm : ∀ᶠ t in l, AEMeasurable (F t) μ := by
+  have hm : ∀ᶠ t in l, AEStronglyMeasurable (fun x => max 0 (b-v (x,t))) μ := by
     filter_upwards [self_mem_nhdsWithin] with t ht
-    have hv := (hmeas t ht).mono_measure hμ
-    have hd : AEStronglyMeasurable (fun x => max 0 (b-v (x,t))) μ :=
-      (continuous_const.max (continuous_const.sub continuous_id)).comp_aestronglyMeasurable hv
-    exact hd.enorm.pow_const _
+    exact (continuous_const.max (continuous_const.sub continuous_id)).comp_aestronglyMeasurable
+      ((hmeas t ht).mono_measure hμ)
   have hbound : ∀ᶠ t in l, ∀ᵐ x ∂μ, F t x ≤ (ENNReal.ofReal b)^(2 : ℝ) := by
     filter_upwards [self_mem_nhdsWithin] with t ht
     filter_upwards [ae_mono hμ (hnonneg t ht)] with x hx
@@ -122,13 +120,16 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
   have hfin : (∫⁻ _ : PParabolic.Space n, (ENNReal.ofReal b)^(2 : ℝ) ∂μ) ≠ ∞ := by
     simp [lintegral_const, ENNReal.mul_ne_top, measure_ne_top]
   have hi := tendsto_lintegral_filter_of_dominated_convergence'
-    (μ := μ) (f := fun _ => 0) (fun _ => (ENNReal.ofReal b)^(2 : ℝ)) hm hbound hfin hlim
+    (μ := μ) (f := fun _ => 0) (fun _ => (ENNReal.ofReal b)^(2 : ℝ)) (hm.mono fun _ ht => ht.enorm.pow_const _) hbound hfin hlim
   have hn : Tendsto (fun t => eLpNorm (fun x => max 0 (b-v (x,t))) 2 μ) l (𝓝 0) := by
     simp only [lintegral_zero] at hi
     have hh := (ENNReal.continuous_rpow_const (y := (1/2 : ℝ))).tendsto (0 : ℝ≥0∞) |>.comp hi
-    simpa only [Function.comp_def, F, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ∞), ENNReal.toReal_ofNat,
-      ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1/2)] using hh
+    apply (show Tendsto (fun t => (∫⁻ x, F t x ∂μ)^(1/2 : ℝ)) l (𝓝 0) by
+      simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1/2)]
+        using hh).congr'
+    filter_upwards [hm] with t ht
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+      (by norm_num : (2 : ℝ≥0∞) ≠ ∞) ht, ENNReal.toReal_ofNat]
   apply hn.mono_left
   change PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S ≤ 𝓝[A ∩ Ioo s S] s
   rw [nhdsWithin_inter]
@@ -146,6 +147,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
       Tendsto (fun t => eLpNorm (fun x => v (x,t)-v0 x) 2
         (volume.restrict (PParabolic.euclideanBall (n := n) r)))
         (PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S) (𝓝 0))
+    (hvmeas : ∀ r : ℝ, 0 < r → r < R →
+      ∀ᶠ t in PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S,
+        AEStronglyMeasurable (fun x => v (x,t)) (volume.restrict (PParabolic.euclideanBall (n := n) r)))
     (horder : ∀ r : ℝ, 0 < r → r < R →
       ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall (n := n) r), b ≤ v0 x) :
     ∀ r : ℝ, 0 < r → r < R →
@@ -153,10 +157,11 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
         (volume.restrict (PParabolic.euclideanBall (n := n) r)))
         (PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S) (𝓝 0) := by
   intro r hr hrR
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (htrace r hr hrR)
-  · intro t; exact bot_le
-  · intro t
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (htrace r hr hrR)
+  · exact Eventually.of_forall fun _ => bot_le
+  · filter_upwards [hvmeas r hr hrR] with t ht
     apply eLpNorm_mono_ae
+      ((continuous_const.max (continuous_const.sub continuous_id)).comp_aestronglyMeasurable ht)
     filter_upwards [horder r hr hrR] with x hx
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (le_max_left _ _)]
     apply max_le (abs_nonneg _)

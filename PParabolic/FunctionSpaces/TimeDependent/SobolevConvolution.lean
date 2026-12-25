@@ -154,7 +154,7 @@ theorem exists_common_sobolev_slice_at_each_time_of_time_convolution
     funext z
     exact Prod.ext rfl rfl
   have hfExtProduct : MemLp fExt p.q (μ.prod volume) := by
-    apply (memLp_indicator_iff_restrict hQmeas).2
+    apply (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2
     have hrestrict : (μ.prod volume).restrict Q = volume.restrict Q := by
       dsimp [μ, PParabolic.FunctionSpaces.spatialMeasure]
       rw [show Q = D ×ˢ Ioo b T by rfl, ← Measure.prod_restrict]
@@ -164,7 +164,7 @@ theorem exists_common_sobolev_slice_at_each_time_of_time_convolution
     rw [hrestrict]
     exact hf
   have hgExtProduct : MemLp gExt p.q (μ.prod volume) := by
-    apply (memLp_indicator_iff_restrict hQmeas).2
+    apply (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2
     have hrestrict : (μ.prod volume).restrict Q = volume.restrict Q := by
       dsimp [μ, PParabolic.FunctionSpaces.spatialMeasure]
       rw [show Q = D ×ˢ Ioo b T by rfl, ← Measure.prod_restrict]
@@ -210,8 +210,7 @@ theorem exists_common_sobolev_slice_at_each_time_of_time_convolution
       ((fun z : PParabolic.Space n × ℝ => κ z.2) *
         (fun z => fExt (z.1,t-z.2))) p.q
       (μ.prod (volume.restrict (Icc (-h) h)))
-    exact hrestricted.smul (p := ∞) (q := p.q) (r := p.q)
-      (hkernelNorm (volume.restrict (Icc (-h) h)))
+    exact (hkernelNorm (volume.restrict (Icc (-h) h))).smul hrestricted
   have hrawGradient :
       MemLp (fun z : PParabolic.Space n × ℝ =>
         κ z.2 • gExt (z.1,t-z.2)) p.q
@@ -225,8 +224,7 @@ theorem exists_common_sobolev_slice_at_each_time_of_time_convolution
       ((fun z : PParabolic.Space n × ℝ => κ z.2) •
         (fun z => gExt (z.1,t-z.2))) p.q
       (μ.prod (volume.restrict (Icc (-h) h)))
-    exact hrestricted.smul (p := ∞) (q := p.q) (r := p.q)
-      (hkernelNorm (volume.restrict (Icc (-h) h)))
+    exact (hkernelNorm (volume.restrict (Icc (-h) h))).smul hrestricted
   have hkernelIntegrable :
       Integrable (fun s : ℝ => κ s • Z (t-s)) volume := by
     exact hκsupp.convolutionExists_left (lsmul ℝ ℝ) hκcont

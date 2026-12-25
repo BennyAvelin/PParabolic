@@ -346,7 +346,7 @@ private theorem value_aestronglyMeasurable_of_coherent (hU : IsOpen U)
   obtain ⟨hD, hst, hc, hU'⟩ := c.val.property
   have he := hG.2 _ hD _ _ hst hc hU'
   simpa only [cyl, spaceTimeCylinder, Equation.LocalEnergy.Weak.cylinderMeasure,
-    Measure.prod_restrict, ← Measure.volume_eq_prod] using he.value_memLp.1
+    Measure.prod_restrict, ← Measure.volume_eq_prod] using he.value_memLp.aestronglyMeasurable
 
 /-- On an open domain the p-flux version of `eq:riesz` is the prototype relation. -/
 theorem isRieszMeasure_pLaplace_of_isOpen (hU : IsOpen U)

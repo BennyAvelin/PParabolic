@@ -59,8 +59,11 @@ private theorem dc24_boundaryMaximum_mono {n : ℕ} (p : PParabolic.Exponent)
       exact le_max_right _ _
   have hsmallLow : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r),
       (0:EReal) ≤ ((D.indicator w x:ℝ):EReal) := by
-    filter_upwards [ae_mono
-      (Measure.restrict_mono_set volume (fun _ hx => hx.trans_le hrs)) hposS] with x hx
+    have hballSub : PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r ⊆
+        PParabolic.Elliptic.Internal.Comparison.centeredBall x0 s := by
+      intro x hx
+      exact hx.trans_le hrs
+    filter_upwards [ae_mono (Measure.restrict_mono_set volume hballSub) hposS] with x hx
     exact EReal.coe_le_coe_iff.mpr hx
   have hlargeUp : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 s),
       ((D.indicator w x:ℝ):EReal) ≤ (max B 0:EReal) := by

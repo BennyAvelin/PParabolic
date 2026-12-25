@@ -158,7 +158,8 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.memLp_forward_average_on_f
     rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
   have hF : MemLp F p.q (μ.prod volume) := by
     change MemLp (S.indicator H) p.q (μ.prod volume)
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+    have hS : MeasurableSet S := MeasurableSet.univ.prod measurableSet_Ioi
+    rw [memLp_indicator_iff_restrict hS.nullMeasurableSet, hmeasure]
     exact hH
   have havg := PParabolic.Capacity.Internal.memLp_forward_exponential_future μ p hF hτ
   have hν : volume.restrict (B ×ˢ Ioo a c) ≤ μ.prod volume := by

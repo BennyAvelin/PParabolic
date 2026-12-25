@@ -189,7 +189,7 @@ private theorem sourceA4_norm_toLp_eq_lpNorm
     {α X : Type*} [MeasurableSpace α] [NormedAddCommGroup X]
     {μ : Measure α} {q : ℝ≥0∞} {f : α → X}
     (hf : MemLp f q μ) : ‖hf.toLp f‖ = lpNorm f q μ := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
 
 private theorem sourceA4_tendsto_lpNorm_of_strong
     {ι : Type*} {l : Filter ι} {α X : Type*} [MeasurableSpace α]
@@ -223,12 +223,12 @@ private theorem sourceA4_tendsto_integral_norm_dual_pairing_sub_of_strong
   have hF0 : Tendsto (fun i => lpNorm (F i-w) p.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b c)) l (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero,
-      toReal_eLpNorm ((hF _).sub hw).aestronglyMeasurable] using
+      toReal_eLpNorm] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hFlim
   have hG0 : Tendsto (fun i => lpNorm (G i-d) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b c)) l (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero,
-      toReal_eLpNorm ((hG _).sub hd).aestronglyMeasurable] using
+      toReal_eLpNorm] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hGlim
   have hlim : Tendsto (fun i =>
       lpNorm (G i-d) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b c) *
@@ -267,10 +267,7 @@ private theorem sourceA4_tendsto_integral_norm_dual_pairing_sub_of_strong
     _ ≤ _ := by
       have h₁ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p ((hG i).sub hd) (hF i)
       have h₂ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p hd ((hF i).sub hw)
-      simp only [toReal_eLpNorm ((hG i).sub hd).aestronglyMeasurable,
-        toReal_eLpNorm (hF i).aestronglyMeasurable,
-        toReal_eLpNorm hd.aestronglyMeasurable,
-        toReal_eLpNorm ((hF i).sub hw).aestronglyMeasurable] at h₁ h₂
+      simp only [toReal_eLpNorm] at h₁ h₂
       exact add_le_add h₁ h₂
 
 private theorem sourceA4_tendsto_integral_test_mul_dual_pairing_of_strong
@@ -481,7 +478,7 @@ private theorem sourceA4_differenceQuotient_bounds {n : ℕ} {p : PParabolic.Exp
   have hdiv := And.intro
     (div_le_div_of_nonneg_right hbound.1 hh.le)
     (div_le_div_of_nonneg_right hbound.2 hh.le)
-  simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient,
+  simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient.eq_def,
     PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.hToDual_apply, map_smul, smul_apply,
     smul_eq_mul, div_eq_mul_inv, mul_comm] using hdiv
 
@@ -961,8 +958,8 @@ private theorem sourceA4_integrated_difference_quotient_sandwich
   have hqmem : MemLp q p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure (0+δ) (T-δ)) := by
     have heq : (fun t : PParabolic.FunctionSpaces.Evolution.Time (0+δ) (T-δ) => q t) =
         (fun t => abstractPositivePathQuotient J U hδ hh hsmall t) := by
-      funext t
-      simp only [q, PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient, abstractPositivePathQuotient, hJ]
+      subst J
+      rfl
     simpa only [heq] using hqmem0
   have hwi := PParabolic.FunctionSpaces.Internal.Evolution.memLp_innerTimeProfile hδ hw
   have hws := PParabolic.FunctionSpaces.Internal.Evolution.memLp_shiftedInnerTimeProfile p hδ hw hh hsmall
@@ -1142,7 +1139,7 @@ private theorem sourceA4_step1 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
             (PParabolic.FunctionSpaces.Evolution.Time.toClosed (PParabolic.FunctionSpaces.Internal.Evolution.innerTime hδ t))
             (PParabolic.FunctionSpaces.Internal.Evolution.shiftedInnerClosedTime hδ hh hsmall t) := by
     intro δ h hδ hh hsmall t v
-    simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient] using
+    simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient.eq_def] using
       abstractPathDifferenceQuotient_eq_scalar_average
         (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD) U hf hinc hδ hh hsmall t v
   let J : PParabolic.MixedGraph p hD →L[ℝ] PParabolic.FunctionSpaces.ValueLp D := PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD
@@ -1573,9 +1570,7 @@ private theorem sourceA4_step2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
   have hEintegrable : Integrable
       (fun t : PParabolic.FunctionSpaces.Evolution.Time 0 T => Epath (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
       (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 T) := by
-    convert sourceA4_integrable_energyTime U using 1
-    funext t
-    rfl
+    exact sourceA4_integrable_energyTime U
   have hprimitiveAE :=
     PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_absolutelyContinuous_representative
       (X := ℝ) hT
@@ -1635,7 +1630,7 @@ private theorem sourceA4_step2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
             (PParabolic.FunctionSpaces.Evolution.Time.toClosed (PParabolic.FunctionSpaces.Internal.Evolution.innerTime hδ t))
             (PParabolic.FunctionSpaces.Internal.Evolution.shiftedInnerClosedTime hδ (hh i) (hsmall i) t) := by
       intro i t v
-      simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient] using
+      simpa only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient.eq_def] using
         abstractPathDifferenceQuotient_eq_scalar_average
           (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD) U hf hinc hδ (hh i) (hsmall i) t v
     have hquotLp : Tendsto (fun i => eLpNorm
@@ -1687,9 +1682,7 @@ private theorem sourceA4_step2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
               (PParabolic.FunctionSpaces.Internal.Evolution.innerTimeProfile hδ w t)
             ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (0+δ) (T-δ)) := by
         apply integral_congr_ae
-        exact Eventually.of_forall fun t => by
-          simp only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient,
-            abstractPositivePathQuotient, J]
+        exact Eventually.of_forall fun _ => rfl
       have hsource := hgeneric.1.congr' (Eventually.of_forall heq)
       simpa only [htarget] using hsource
     have houter₂ : Tendsto (fun i => ∫ t : PParabolic.FunctionSpaces.Evolution.Time (0+δ) (T-δ),
@@ -1708,9 +1701,7 @@ private theorem sourceA4_step2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
               (PParabolic.FunctionSpaces.Internal.Evolution.shiftedInnerTimeProfile hδ (hh i) (hsmall i) w t)
             ∂PParabolic.FunctionSpaces.Evolution.timeMeasure (0+δ) (T-δ)) := by
         apply integral_congr_ae
-        exact Eventually.of_forall fun t => by
-          simp only [PParabolic.FunctionSpaces.Internal.Resolutivity.Obstacle.sourceA4PathDifferenceQuotient,
-            abstractPositivePathQuotient, J]
+        exact Eventually.of_forall fun _ => rfl
       have hsource := hgeneric.2.1.congr' (Eventually.of_forall heq)
       simpa only [htarget] using hsource
     have hmiddle : Tendsto (fun i => ∫ t : PParabolic.FunctionSpaces.Evolution.Time (0+δ) (T-δ),

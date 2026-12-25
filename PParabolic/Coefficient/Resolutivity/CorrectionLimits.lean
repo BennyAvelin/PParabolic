@@ -41,9 +41,8 @@ private theorem correction_limit_equation {n : ℕ} (hn : 1 ≤ n) (p : Exponent
   obtain ⟨C, hC, hG⟩ := hbound
   have hnorm (j : ℕ) : MemLp (G j) p.q (volume.restrict Q) ∧
       lpNorm (G j) p.q (volume.restrict Q) ≤ C.toReal := by
-    have hmeas : AEStronglyMeasurable (G j) (volume.restrict Q) := (hu j).2.1
-    refine ⟨⟨hmeas, (hG j).trans_lt hC⟩, ?_⟩
-    rw [← toReal_eLpNorm hmeas]
+    refine ⟨(memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 ((hG j).trans_lt hC), ?_⟩
+    rw [← toReal_eLpNorm]
     exact ENNReal.toReal_mono hC.ne (hG j)
   obtain ⟨J, hJ, _⟩ := shifted_local_gradient_compactness hn p ν Λ A Q Θ.carrier
     hQ Θ.isOpen hsub a ha q hq u G v hu

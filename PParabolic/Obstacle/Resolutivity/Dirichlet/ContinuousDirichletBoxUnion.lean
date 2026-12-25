@@ -708,9 +708,9 @@ private theorem dd6_compose_limit {n N : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exp
           (fun x => (S j).path.interior
             (PParabolic.Existence.Evolution.horizonTimeInclusion hT t) x +
             (F j).toFun (x,t.val)) := by
-      have hTinc :=
+      have hTinc := QuasiMeasurePreserving.ae
         (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
-          (b := a) (T₁ := b) (T₂ := a + ((b-a)+1)) hT).ae hRep
+          (b := a) (T₁ := b) (T₂ := a + ((b-a)+1)) hT) hRep
       filter_upwards [hTinc] with t ht
       have htval :
           (PParabolic.Existence.Evolution.horizonTimeInclusion hT t).val = t.val := rfl

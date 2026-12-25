@@ -85,6 +85,7 @@ theorem tendsto_eLpNorm_one_of_tendsto_L2 {α : Type*} [MeasurableSpace α]
 theorem tendsto_eLpNorm_bounded_mul {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {q : ℝ≥0∞} {u : ℕ → α → ℝ} (a : α → ℝ) (C : ℝ)
     (_hC : 0 ≤ C) (ha : ∀ x, |a x| ≤ C)
+    (hm : ∀ k, AEStronglyMeasurable (fun x => a x * u k x) μ)
     (hu : Tendsto (fun k => eLpNorm (u k) q μ) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => a x * u k x) q μ) atTop (𝓝 0) := by
   have hupper : Tendsto (fun k => ENNReal.ofReal C * eLpNorm (u k) q μ)
@@ -95,7 +96,7 @@ theorem tendsto_eLpNorm_bounded_mul {α : Type*} [MeasurableSpace α]
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
     (fun _ => zero_le)
   intro k
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hm k) ?_ q
   filter_upwards [] with x
   rw [Real.norm_eq_abs,abs_mul]
   exact mul_le_mul_of_nonneg_right (ha x) (abs_nonneg (u k x))
@@ -115,7 +116,7 @@ theorem tendsto_eLpNorm_add {α : Type*} [MeasurableSpace α]
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
     (fun _ => zero_le)
   intro k
-  exact eLpNorm_add_le (huMeas k) (hvMeas k) hq
+  exact eLpNorm_add_le hq
 
 /-- On a finite measure space, strong Lʳ convergence implies strong Lᵠ convergence when q ≤ r and 0 ≤ 1 / q.toReal - 1 / r.toReal. -/
 theorem tendsto_eLpNorm_of_exponent_le {α : Type*} [MeasurableSpace α]
@@ -152,6 +153,6 @@ theorem tendsto_eLpNorm_add_of_aestronglyMeasurable {α X : Type*} [MeasurableSp
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
     (fun _ => zero_le)
   intro i
-  exact eLpNorm_add_le (huMem i) (hvMem i) hq
+  exact eLpNorm_add_le hq
 
 end PParabolic.FunctionSpaces

@@ -9,6 +9,7 @@ public import PParabolic.Equation.Weak.TraceFilter
 public import PParabolic.Analysis.Geometry.EuclideanBall
 import PParabolic.Equation.Evolution.TruncationDissipativity
 import PParabolic.Equation.Weak.Basic.DownwardJump
+import PParabolic.Equation.Weak.TruncatedEnergyOpen
 import PParabolic.Existence.Rothe.Variational.GelfandEulerEstimate
 namespace Wiener
 end Wiener
@@ -123,19 +124,33 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.plateau_com
   · filter_upwards [hnonneg] with y hy
     exact ⟨sub_nonneg.mpr (min_le_right _ _), sub_le_self _ (le_min hy hb.le)⟩
   · intro r hr hrR
-    have hbound : ∀ t : ℝ,
+    let D := PParabolic.euclideanBall (n := n) r
+    have hQD : D ×ˢ Ioo s S ⊆ PParabolic.euclideanBall R ×ˢ Ioo s S :=
+      fun z hz => ⟨(show PParabolic.spatialLength z.1 < r from hz.1).trans hrR, hz.2⟩
+    have hjoint := (PParabolic.IsWeakSupersolutionWith.Internal.source_cylinder_measurable
+      (hu := hv) hQD).1
+    have hsections : ∀ᵐ t ∂volume.restrict (Ioo s S),
+        AEStronglyMeasurable (fun x => v (x,t)) (volume.restrict D) := hjoint.prodMk_right
+    have hnear : ∀ᶠ t in PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S,
+        AEStronglyMeasurable (fun x => v (x,t)) (volume.restrict D) := by
+      apply Filter.eventually_inf.mpr
+      refine ⟨Ioo s S, self_mem_nhdsWithin, _, (ae_restrict_iff' measurableSet_Ioo).mp hsections, ?_⟩
+      intro t ht
+      exact ht.2 ht.1
+    have hbound : ∀ᶠ t in PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S,
         eLpNorm (fun x => b-min (v (x,t)) b) 2
           (volume.restrict (PParabolic.euclideanBall (n := n) r)) ≤
         eLpNorm (fun x => v (x,t)-v0 x) 2
           (volume.restrict (PParabolic.euclideanBall (n := n) r)) := by
-      intro t
-      apply eLpNorm_mono_ae
+      filter_upwards [hnear] with t ht
+      apply eLpNorm_mono_ae (aestronglyMeasurable_const.sub ((continuous_id.min continuous_const).comp_aestronglyMeasurable ht))
       filter_upwards [htrace_order r hr hrR] with x hx
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr (min_le_right _ _))]
+      change |b - min (v (x,t)) b| ≤ |v (x,t) - v0 x|
+      rw [abs_of_nonneg (sub_nonneg.mpr (min_le_right _ _))]
       rcases le_total (v (x,t)) b with hvb | hvb
       · rw [min_eq_left hvb]
         exact (show b-v (x,t) ≤ v0 x-v (x,t) by linarith).trans (by rw [← neg_sub]; exact neg_le_abs _)
       · simp only [min_eq_right hvb, sub_self, abs_nonneg]
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (htrace r hr hrR) (fun _ => bot_le) hbound
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+      (htrace r hr hrR) (Eventually.of_forall fun _ => bot_le) hbound
 end Wiener.LocalEnergy.Degenerate

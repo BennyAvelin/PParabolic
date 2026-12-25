@@ -6,6 +6,7 @@ Authors: Benny Avelin
 module
 public import PParabolic.FunctionSpaces.Sobolev.QuantitativeSobolev.Source
 import Mathlib.MeasureTheory.Integral.MeanInequalities
+import Mathlib.Analysis.InnerProductSpace.NormPow
 namespace Wiener
 end Wiener
 
@@ -105,7 +106,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_smooth_compact_highExpo
     have hm := hz.continuous.memLp_of_hasCompactSupport (μ := volume)
       (p := ENNReal.ofReal s) hzc
     have H := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (ne_of_gt (ENNReal.ofReal_pos.mpr hs0)) ENNReal.ofReal_ne_top hm.2
+      (ne_of_gt (ENNReal.ofReal_pos.mpr hs0)) ENNReal.ofReal_ne_top hm.eLpNorm_lt_top
     simpa only [I, ENNReal.toReal_ofReal hs0.le] using H.ne
   by_cases hIz : I = 0
   · change I ≤ _
@@ -124,7 +125,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_smooth_compact_highExpo
       (a : ℝ≥0∞) * E ^ (1 / p.val) * I ^ β * M ^ (1 / (n : ℝ)) := by
     calc
       I ^ (1 / (q : ℝ)) = eLpNorm v q volume := by
-        rw [eLpNorm_nnreal_eq_lintegral hq.symm.pos.ne']
+        rw [eLpNorm_nnreal_eq_lintegral hq.symm.pos.ne' hv.continuous.aestronglyMeasurable]
         congr 2
         apply lintegral_congr
         intro x
@@ -133,7 +134,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_smooth_compact_highExpo
       _ ≤ (K : ℝ≥0∞) * eLpNorm (fderiv ℝ v) 1 volume :=
         eLpNorm_le_eLpNorm_fderiv_one volume hv hvc hqSpace
       _ = (K : ℝ≥0∞) * ∫⁻ x, ‖fderiv ℝ v x‖ₑ ∂volume := by
-        rw [eLpNorm_one_eq_lintegral_enorm]
+        rw [eLpNorm_one_eq_lintegral_eNorm (hv.continuous_fderiv (by norm_num)).aestronglyMeasurable]
       _ ≤ (K : ℝ≥0∞) * (a : ℝ≥0∞) *
           ∫⁻ x, ‖z x‖ₑ ^ (α - 1) * ‖fderiv ℝ z x‖ₑ ∂volume := by
         rw [mul_assoc]
@@ -144,7 +145,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_smooth_compact_highExpo
             apply lintegral_mono
             intro x
             simpa only [v, a, mul_assoc] using!
-              (enorm_fderiv_norm_rpow_le (hz.differentiable one_ne_zero)
+              (eNorm_fderiv_norm_rpow_le (hz.differentiable one_ne_zero)
                 (show (1 : ℝ≥0) < a from hα1) (x := x))
           _ = _ := lintegral_const_mul' _ _ ENNReal.coe_ne_top
       _ ≤ (K : ℝ≥0∞) * (a : ℝ≥0∞) *

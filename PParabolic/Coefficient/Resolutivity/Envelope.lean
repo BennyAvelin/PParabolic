@@ -87,11 +87,8 @@ theorem _root_.PParabolic.Coefficient.Internal.energy_test_density
   have hζTop : MemLp ζ ∞ (volume.restrict U) :=
     hζ.continuous.memLp_of_hasCompactSupport hcζ
   have hfR : MemLp f 2 (volume.restrict U) := by
-    let : ENNReal.HolderTriple (2 : ℝ≥0∞) ∞ 2 :=
-      (ENNReal.holderTriple_iff 2 ∞ 2).2 (by simp)
     change MemLp (ζ * v) 2 (volume.restrict U)
-    rw [mul_comm ζ v]
-    exact hζTop.mul hv2
+    exact MemLp.mul (p := ∞) (q := 2) (r := 2) hζTop hv2
   have hf : MemLp f 2 volume :=
     Wiener.Resolutivity.memLp_of_compact_support η.property.2.1
       (hfR.mono_measure (Measure.restrict_mono η.property.2.2 le_rfl)) hsf
@@ -134,8 +131,8 @@ theorem _root_.PParabolic.Coefficient.Internal.vitali_finite_measure_lp
     (g : ℕ → α → E) (gLimit : α → E) (hui : UniformIntegrable g r μ)
     (hae : ∀ᵐ z ∂μ, Tendsto (fun j => g j z) atTop (𝓝 (gLimit z))) :
     MemLp gLimit r μ ∧ Tendsto (fun j : ℕ => eLpNorm (g j - gLimit) r μ) atTop (𝓝 0) := by
-  have hg := hui.memLp_of_ae_tendsto hae
-  exact ⟨hg, tendsto_Lp_finite_of_tendsto_ae hr.le hrf hui.1 hg hui.2.1 hae⟩
+  have hg := hui.memLp_of_ae_tendsto hae (zero_lt_one.trans hr).ne'
+  exact ⟨hg, tendsto_Lp_finite_of_tendsto_ae hr.le hrf hui.aestronglyMeasurable hg hui.unifIntegrable hae⟩
 
 theorem _root_.PParabolic.Coefficient.Internal.signed_correction_sources
     {n : ℕ} (Q : Set (Space n × ℝ)) (S : Space n × ℝ → ℝ)
@@ -146,7 +143,7 @@ theorem _root_.PParabolic.Coefficient.Internal.signed_correction_sources
   dsimp only
   constructor
   · filter_upwards [enorm_ae_le_eLpNormEssSup S (volume.restrict Q)] with z hz
-    rw [← eLpNorm_exponent_top] at hz
+    rw [← eLpNorm_exponent_top hS.aestronglyMeasurable] at hz
     have hz' := ENNReal.toReal_mono hS.eLpNorm_ne_top hz
     rw [Real.enorm_eq_ofReal_abs, ENNReal.toReal_ofReal (abs_nonneg _)] at hz'
     linarith only [neg_abs_le (S z), hz']
@@ -385,10 +382,10 @@ theorem _root_.PParabolic.Coefficient.Internal.background_gradient_ae
   obtain ⟨_, _, σ, hσ, hσae⟩ :=
     global_gradient_upgrade p Q Θ hsub hQ u G v Gv hu hv hzero hvzero hb hloc
   obtain ⟨C, hC, hGC⟩ := hb
-  refine ⟨⟨eLpNorm F p.q (volume.restrict Q) + C, ENNReal.add_lt_top.mpr ⟨hF.2, hC⟩, ?_⟩,
+  refine ⟨⟨eLpNorm F p.q (volume.restrict Q) + C, ENNReal.add_lt_top.mpr ⟨hF.eLpNorm_lt_top, hC⟩, ?_⟩,
     σ, hσ, ?_⟩
   · intro j
-    exact (eLpNorm_add_le hF.aestronglyMeasurable (hu j).1 p.q_one_lt.le).trans
+    exact (eLpNorm_add_le p.q_one_lt.le).trans
       (add_le_add le_rfl (hGC j))
   · filter_upwards [hσae] with z hz
     exact tendsto_const_nhds.add hz
@@ -456,8 +453,7 @@ theorem _root_.PParabolic.Coefficient.Internal.common_ae_competitor_limit
     ∃ σ : ℕ → ℕ, StrictMono σ ∧ ∀ᵐ z ∂(volume.restrict Θ.carrier),
       Tendsto (fun m => U m z) atTop (𝓝 (((F+H+w) z : ℝ) : EReal)) ∧
       Tendsto (fun j => V (σ j) z) atTop (𝓝 (((F+H+w) z : ℝ) : EReal)) := by
-  have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-    (fun j => (hwjLp j).aestronglyMeasurable) hwLp.aestronglyMeasurable hwj
+  have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0) hwj
   obtain ⟨σ, hσ, hσw⟩ := hmeasure.exists_seq_tendsto_ae
   have hμ : volume.restrict Θ.carrier ≤ volume.restrict Q :=
     Measure.restrict_mono hsub le_rfl
@@ -534,7 +530,7 @@ private theorem zero_dimensional_time_test
       Regularity.Internal.LocalEnergy.Weak.compact_time_convolution_extension_eq hC'U hh hroom
         (Regularity.Internal.LocalEnergy.Weak.scaled_deriv_kernel_support hκs hh.1) d hz
   have htime := Wiener.Resolutivity.global_l2_time_convolution_square_by_parts
-    ((memLp_indicator_iff_restrict hC'.measurableSet).mpr hd₂)
+    ((memLp_indicator_iff_restrict hC'.measurableSet.nullMeasurableSet).mpr hd₂)
     hκ hκc hh.1 hκn hκi η.val η.property.1 η.property.2.1
   change (∫ z, η.val z ^ 2 * v z * D z) = -∫ z, η.val z * testTimeDerivative η.val z * (v z)^2 at htime
   have hleft : (∫ z, η.val z ^ 2 * v z * D z) = 0 := by
@@ -958,12 +954,13 @@ integral of a measurable representative with the same spatial sections. -/
 private theorem eLpNorm_le_of_spatial_sections {n : ℕ} {D : Set (Space n)}
     {T : ℝ} {r : ℝ≥0∞} (hr : r ≠ 0) (hrTop : r ≠ ∞)
     {f g : Space n × ℝ → ℝ}
+    (hf : AEStronglyMeasurable f ((spatialMeasure D).prod (volume.restrict (Ioo 0 T))))
     (hg : AEStronglyMeasurable g ((spatialMeasure D).prod (volume.restrict (Ioo 0 T))))
     (h : ∀ᵐ t ∂volume.restrict (Ioo 0 T), ∀ᵐ x ∂spatialMeasure D, f (x,t) = g (x,t)) :
     eLpNorm f r ((spatialMeasure D).prod (volume.restrict (Ioo 0 T))) ≤
       eLpNorm g r ((spatialMeasure D).prod (volume.restrict (Ioo 0 T))) := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hr hrTop,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal hr hrTop]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hr hrTop hf,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal hr hrTop hg]
   apply ENNReal.rpow_le_rpow _ (by positivity)
   rw [← lintegral_prod_swap, lintegral_prod_symm _ (hg.enorm.pow_const _)]
   refine (lintegral_prod_le _).trans (lintegral_mono_ae ?_)
@@ -987,11 +984,12 @@ private theorem eLpNorm_le_add_proj {α X Y Z : Type*} [MeasurableSpace α]
     simpa only [Pi.add_apply, a, b, ht, ht', Real.norm_eq_abs,
       abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))] using h (w t)
   calc
-    eLpNorm w q μ ≤ eLpNorm (a + b) q μ := eLpNorm_mono_ae hab
-    _ ≤ eLpNorm a q μ + eLpNorm b q μ :=
-      eLpNorm_add_le (Lp.aestronglyMeasurable (F.compLpL q μ w)).norm
-        (Lp.aestronglyMeasurable (G.compLpL q μ w)).norm Fact.out
-    _ = _ := by simp only [a, b, eLpNorm_norm]
+    eLpNorm w q μ ≤ eLpNorm (a + b) q μ := eLpNorm_mono_ae (Lp.aestronglyMeasurable w) hab
+    _ ≤ eLpNorm a q μ + eLpNorm b q μ := eLpNorm_add_le Fact.out
+    _ = _ := by
+      simp only [a, b,
+        eLpNorm_norm _ (Lp.aestronglyMeasurable (F.compLpL q μ w)),
+        eLpNorm_norm _ (Lp.aestronglyMeasurable (G.compLpL q μ w))]
 
 private theorem withLp_norm_le_fst_add_snd {Y Z : Type*} {q : ℝ≥0∞} [Fact (1 ≤ q)]
     [NormedAddCommGroup Y] [NormedAddCommGroup Z] (x : WithLp q (Y × Z)) :
@@ -1232,6 +1230,7 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
     (u : ℕ → Space n × ℝ → ℝ) (G : ℕ → Space n × ℝ → HilbertVec n) :
     let Q := spaceTimeCylinder D₀ 0 T
     (∀ j, HasZeroLateralProfileOn p hD (Ioo 0 T) (u j) (G j)) →
+    (∀ j, AEStronglyMeasurable (u j) (volume.restrict Q)) →
     (∀ j, AEStronglyMeasurable (G j) (volume.restrict Q)) →
     (∃ M : ℝ, ∀ᵐ z ∂(volume.restrict Q), ∀ j, |u j z| ≤ M) →
     (∃ C : ℝ≥0∞, C < ∞ ∧ ∀ j, eLpNorm (G j) p.q (volume.restrict Q) ≤ C) →
@@ -1246,7 +1245,7 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
         Tendsto (fun j => ∫ z in Q, inner ℝ (G j z) (v z)) atTop
           (𝓝 (∫ z in Q, inner ℝ (Gv z) (v z)))) := by
   classical
-  intro Q hprofile hGmeas hvalue hgradient horder
+  intro Q hprofile humeas hGmeas hvalue hgradient horder
   let μ := spatialMeasure D₀
   let ν : Measure ℝ := volume.restrict (Ioo 0 T)
   let m := μ.prod ν
@@ -1259,7 +1258,7 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
   let : IsFiniteMeasure ν := isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   obtain ⟨M, hM⟩ := hvalue
   obtain ⟨C, hC, hCG⟩ := hgradient
-  rw [← hm] at hM hCG hGmeas horder
+  rw [← hm] at hM hCG humeas hGmeas horder
   choose profile hmem hsections using hprofile
   let s (j : ℕ) : Lp X p.q ν := (hmem j).toLp (profile j)
   obtain ⟨V, J, hVsec, hJsec, hVinj, hProjBound⟩ :=
@@ -1275,6 +1274,8 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
     exact hx.trans ((congrArg (fun w : X => w.val.snd x) hs).trans hx')
   obtain ⟨v, f, hv, hfsec, hboundV, hfmem, hstrong⟩ :=
     bounded_monotone_section_limits u (V ∘ s) M hM horder husec
+  have hvmeas : AEStronglyMeasurable v m :=
+    aestronglyMeasurable_of_tendsto_ae atTop humeas hv
   have hsStrong : Tendsto (fun j => V (s j)) atTop (𝓝 ((hfmem p.q).toLp f)) :=
     Lp.tendsto_Lp_of_tendsto_eLpNorm f (hfmem p.q) (hstrong p.q (Fact.out : 1 ≤ p.q) p.q_lt_top)
   have hsBound : ∃ B : ℝ, ∀ j, ‖s j‖ ≤ B := by
@@ -1284,7 +1285,7 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
     rw [Lp.norm_def]
     apply ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hB, hC.ne⟩)
     have hvB : eLpNorm (V (s j)) p.q m ≤ B :=
-      eLpNorm_mono_ae ((hboundV j).mono fun _ hz => hz.trans (le_abs_self M))
+      eLpNorm_mono_ae (Lp.aestronglyMeasurable _) ((hboundV j).mono fun _ hz => hz.trans (le_abs_self M))
     have hgC : eLpNorm (J (s j)) p.q m ≤ C :=
       (eLpNorm_congr_ae (hGae j)).le.trans (hCG j)
     exact (hProjBound (s j)).trans (add_le_add hvB hgC)
@@ -1310,7 +1311,8 @@ theorem _root_.PParabolic.Coefficient.Internal.monotone_zero_lateral_energy_limi
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hstrong r hr hrTop)
       (fun _ => zero_le) fun j => ?_
     apply eLpNorm_le_of_spatial_sections (ne_of_gt (zero_lt_one.trans_le hr)) hrTop.ne
-      ((Lp.aestronglyMeasurable (V (s j))).sub (hfmem r).1)
+      ((humeas j).sub hvmeas)
+      ((Lp.aestronglyMeasurable (V (s j))).sub (hfmem r).aestronglyMeasurable)
     filter_upwards [husec j, hfsec] with t ht hft
     filter_upwards [ht, hft] with x hx hfx
     simp only [Pi.sub_apply, hx, hfx]

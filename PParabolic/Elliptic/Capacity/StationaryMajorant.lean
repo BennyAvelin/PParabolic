@@ -101,11 +101,11 @@ private theorem stationary_local_carriers {n : ℕ} (p : Exponent)
   have hVm : AEStronglyMeasurable (fun z : Space n × ℝ => -w z.1)
       (volume.restrict (D ×ˢ Ioi s)) := by
     rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
-    exact hw.1.neg.comp_fst
+    exact hw.aestronglyMeasurable.neg.comp_fst
   have hGm : AEStronglyMeasurable (fun z : Space n × ℝ => -G z.1)
       (volume.restrict (D ×ˢ Ioi s)) := by
     rw [Measure.volume_eq_prod, ← Measure.prod_restrict]
-    exact hG.1.neg.comp_fst
+    exact hG.aestronglyMeasurable.neg.comp_fst
   have hlocal (U : Set (Space n)) (hU : IsOpen U) (a b : ℝ) (hab : a < b)
       (hc : IsCompact (closure (spaceTimeCylinder U a b)))
       (hsub : closure (spaceTimeCylinder U a b) ⊆ D ×ˢ Ioi s) :

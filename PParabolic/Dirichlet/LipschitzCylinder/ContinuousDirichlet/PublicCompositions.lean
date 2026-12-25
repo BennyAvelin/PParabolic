@@ -288,7 +288,7 @@ private theorem poisson_w10p_coordinate_moment_centered_for_composition {n : ℕ
   let ψ : PParabolic.Space n → ℝ := fun y => χ y*c y
   have hc : ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) c := by
     dsimp [c]
-    exact (contDiff_apply ℝ ℝ i).sub contDiff_const
+    exact (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).sub contDiff_const
   have hψ : ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) ψ := by
     dsimp [ψ]
     exact hχ.mul hc

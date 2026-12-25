@@ -798,7 +798,7 @@ private theorem isSeparable_dual_measure_range {X : Type*}
   let μ := PParabolic.FunctionSpaces.Evolution.timeMeasure b T
   let : Fact (p.q ≠ ∞) := ⟨p.q_lt_top.ne⟩
   let B : X →L[ℝ] Lp ℝ p.q μ →L[ℝ] Lp X p.q μ :=
-    (ContinuousLinearMap.smulRightL ℝ ℝ X (ContinuousLinearMap.id ℝ ℝ)).compLpL₂ p.q μ
+    (ContinuousLinearMap.smulRightL ℝ ℝ ℝ ℝ X (ContinuousLinearMap.id ℝ ℝ)).compLpL₂ p.q μ
   let F : Lp ℝ p.q μ →L[ℝ] StrongDual ℝ X := (L.postcomp X).comp B.flip
   have hsep : IsSeparable (range F) := isSeparable_range F.continuous
   apply hsep.mono
@@ -1065,9 +1065,9 @@ private theorem dual_density_memLp {X : Type*}
     linarith only [htri, hp, hclose]
   have hb : eLpNorm (fun t => ‖g t‖) p.dual.q μ ≤ ENNReal.ofReal ‖L‖ :=
     Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall (fun n => (hf n).2))
-      (fun n => (hf n).1.aestronglyMeasurable) (Eventually.of_forall ht)
-  rw [eLpNorm_norm] at hb
-  exact ⟨⟨hgm.aestronglyMeasurable, lt_of_le_of_lt hb ENNReal.ofReal_lt_top⟩, hb⟩
+      (fun n => (hf n).1.aestronglyMeasurable) hgm.aestronglyMeasurable.norm (Eventually.of_forall ht)
+  rw [eLpNorm_norm _ hgm.aestronglyMeasurable] at hb
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero p.dual.q_ne_zero).2 (hb.trans_lt ENNReal.ofReal_lt_top), hb⟩
 
 private theorem exists_dual_Lp_density {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]

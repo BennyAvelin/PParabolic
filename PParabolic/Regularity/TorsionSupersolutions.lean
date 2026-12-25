@@ -38,7 +38,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.torsion_weak_
   have hcoord (i : Fin n) :
       (∫ x, x i * fderiv ℝ φ x (PParabolic.FunctionSpaces.Internal.basisVec i) ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)) =
         -(∫ x, φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)) := by
-    have hc : ContDiff ℝ ∞ (fun x : PParabolic.Space n => x i) := contDiff_apply ℝ ℝ i
+    have hc : ContDiff ℝ ∞ (fun x : PParabolic.Space n => x i) := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).contDiff
     have h := PParabolic.FunctionSpaces.Internal.BoundaryTrace.hasWeakGradientOn_globalSmooth (D := PParabolic.euclideanBall R) hc i φ hφ hφc hφs
     have hd (x : PParabolic.Space n) : fderiv ℝ (fun x : PParabolic.Space n => x i) x (PParabolic.FunctionSpaces.Internal.basisVec i) = 1 := by
       change fderiv ℝ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i) x
@@ -187,10 +187,10 @@ private theorem torsion_tensor_localEnergy {n : ℕ} (p : PParabolic.Exponent) (
     PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_of_continuous_bounded hU hbU hG p.q
   have hv : MemLp (fun y : PParabolic.Space n × ℝ => B y.2*PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile p R1 y.1)
       p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure U a b) :=
-    (hFp.comp_fst (volume.restrict (Ioo a b))).smul (hBLp.comp_snd (volume.restrict U))
+    (hBLp.comp_snd (volume.restrict U)).mul (hFp.comp_fst (volume.restrict (Ioo a b)))
   have hg : MemLp (fun y : PParabolic.Space n × ℝ => B y.2 • PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionGradient p y.1)
       p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure U a b) :=
-    (hGp.comp_fst (volume.restrict (Ioo a b))).smul (hBLp.comp_snd (volume.restrict U))
+    (hBLp.comp_snd (volume.restrict U)).smul (hGp.comp_fst (volume.restrict (Ioo a b)))
   refine ⟨hv,hg,Eventually.of_forall fun t => ?_⟩
   have hw : PParabolic.FunctionSpaces.HasWeakGradientOn U (PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile (n := n) p R1)
       (fun x i => fderiv ℝ (PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile p R1) x (PParabolic.FunctionSpaces.Internal.basisVec i)) :=
@@ -569,7 +569,7 @@ private theorem torsion_amplitude_joint_continuity {n : ℕ} (hn : 1 ≤ n) (p :
         (div_pos haPos hm) ht).continuousAt.continuousWithinAt
     · exact (PParabolic.Regularity.Internal.LocalEnergy.Singular.singularAmplitude_continuous p hp _ _ _ hM hk hA c).continuousOn
   refine ⟨hBc, ?_⟩
-  exact (hBc.comp continuous_snd.continuousOn (fun y hy => hy.2)).mul
+  exact (hBc.comp continuous_snd.continuousOn (mapsTo_snd_prod)).mul
     (((PParabolic.Regularity.Internal.LocalEnergy.Singular.torsionProfile_contDiff_one p R1).continuous.comp continuous_fst).continuousOn)
 
 /-- Full torsion calculation and continuity for the same literal amplitude. -/

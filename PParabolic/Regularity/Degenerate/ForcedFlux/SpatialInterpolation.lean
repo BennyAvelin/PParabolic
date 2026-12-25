@@ -40,9 +40,9 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_spatial_in
   let g : PParabolic.Space n → PParabolic.HilbertVec n := fun x => PParabolic.HilbertVec.ofVec (u.grad x)
   let φ : PParabolic.Space n → ℝ := fun x => (u x)^(1/(n:ℝ))
   have hgm : MemLp g p.q μ := MemLp.of_eval_piLp (fun i => u.gradMemLp i)
-  have hg : AEStronglyMeasurable g μ := hgm.1
+  have hg : AEStronglyMeasurable g μ := hgm.aestronglyMeasurable
   have hφ : AEStronglyMeasurable φ μ :=
-    (Real.continuous_rpow_const (one_div_nonneg.mpr hn0.le)).comp_aestronglyMeasurable u.memLp.1
+    (Real.continuous_rpow_const (one_div_nonneg.mpr hn0.le)).comp_aestronglyMeasurable u.memLp.aestronglyMeasurable
   let nq : ℝ≥0∞ := ENNReal.ofReal (n:ℝ)
   have hp0 : p.q ≠ 0 := (ENNReal.ofReal_pos.mpr p.pos).ne'
   have hr0 : r.q ≠ 0 := (ENNReal.ofReal_pos.mpr r.pos).ne'
@@ -60,12 +60,12 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_forced_spatial_in
       filter_upwards [hrange] with x hx
       dsimp only [φ]
       rw [Real.norm_eq_abs,abs_of_nonneg hx.1]
-    rw [eLpNorm_congr_ae he,eLpNorm_norm_rpow u.toFun (one_div_pos.mpr hn0)]
+    rw [eLpNorm_congr_ae he,eLpNorm_norm_rpow u.toFun u.memLp.aestronglyMeasurable (one_div_pos.mpr hn0)]
     have hq : nq*ENNReal.ofReal (1/(n:ℝ)) = 1 := by
       rw [← ENNReal.ofReal_mul hn0.le,mul_one_div_cancel hn0.ne',ENNReal.ofReal_one]
     rw [hq]
   have hh : eLpNorm (φ • g) r.q μ ≤ eLpNorm φ nq μ*eLpNorm g p.q μ :=
-    eLpNorm_smul_le_mul_eLpNorm hg hφ
+    eLpNorm_smul_le_mul_eLpNorm hφ hg
   rw [hφnorm] at hh
   have Hsob := H D ho hb K u hrange
   change eLpNorm (fun x => (u x)^a) p.q μ ≤ (C:ℝ≥0∞)*eLpNorm (fun x => (a*(u x)^(a-1)) • PParabolic.HilbertVec.ofVec (u.grad x)) r.q μ at Hsob

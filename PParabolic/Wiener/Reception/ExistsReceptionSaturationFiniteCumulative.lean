@@ -66,7 +66,7 @@ theorem exists_reception_saturation_finite_cumulative
         (p.val < 2 → ∀ x ∈ euclideanBall R, ∀ t ∈ Icc (-η*s) (η*s),
           ∃ hz : (x,t) ∈ cylinder d.toReferenceCylinder,
             c₀*q ≤ capacitaryPotential hn p hp d ⟨(x,t), hz⟩)) ∧
-      -- C7: every reference cylinder containing zero, both Wiener ranges.
+      -- Every reference cylinder containing zero, in both Wiener ranges.
       (∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
         (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
         let T : IntrinsicData n p := ⟨Θ, L, Cstar, hΘ, hbΘ, hzero, hL, hCstar, hLs⟩
@@ -87,7 +87,7 @@ theorem exists_reception_saturation_finite_cumulative
               IsOpen O ∧ (0 : Space n × ℝ) ∈ O ∧ O ⊆ cylinder Q ∧ Disjoint O K ∧
               (∀ z : cylinder Q, z.val ∈ O → H-a ≤ capacitaryPotential hn p hp d z) ∧
               ContinuousOn (capacitaryPotential hn p hp d) (Subtype.val ⁻¹' O)) ∧
-      -- C9 singular clause: finite references only, no height reduction.
+      -- Singular range with finite references and no height reduction.
       (p.val < 2 →
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),
@@ -101,7 +101,7 @@ theorem exists_reception_saturation_finite_cumulative
         ∀ hz : (0 : Space n × ℝ) ∈ cylinder d.toReferenceCylinder,
           capacitaryPotential hn p hp d ⟨0, hz⟩ ≤
             min a (C * ∑ j ∈ Finset.Icc N m, intrinsicWienerTerm hn p hp T a ha j)) ∧
-      -- Finite-reference consequence of C9's degenerate bound.
+      -- Finite-reference consequence of the degenerate bound.
       (2 < p.val → ∃ A : ℝ, 1 < A ∧
         ∀ (Θ : Set (Space n × ℝ)) (hΘ : IsOpen Θ)
           (hbΘ : Bornology.IsBounded Θ) (hzero : (0 : Space n × ℝ) ∈ frontier Θ),

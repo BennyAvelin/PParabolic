@@ -87,7 +87,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Caccioppoli.physical_d
     simpa only [Real.norm_eq_abs] using
       (PParabolic.Regularity.Internal.LocalEnergy.Caccioppoli.integrable_norm_rpow_weighted p hU hdp hdb).mul_bdd htp htb
   have hU2 : MemLp U 2 (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) :=
-    MemLp.of_bound hU.1 Mu (by simpa only [Real.norm_eq_abs] using hbound)
+    MemLp.of_bound hU.aestronglyMeasurable Mu (by simpa only [Real.norm_eq_abs] using hbound)
   have hθdcont : Continuous (deriv θ) := hθ.continuous_deriv (by simp)
   obtain ⟨J, hJ⟩ := hθdcont.norm.bddAbove_range_of_hasCompactSupport hcθ.deriv.norm
   have hθdm : AEStronglyMeasurable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => |deriv θ y.2.val|)

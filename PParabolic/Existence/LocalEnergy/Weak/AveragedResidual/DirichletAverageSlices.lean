@@ -69,7 +69,7 @@ theorem _root_.PParabolic.Existence.Internal.LocalEnergy.Weak.Testing.zeroTrace_
       rw [dif_neg ht]
   have hZ : MemLp Z p.q volume := by
     rw [← hind]
-    exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hZrestrict
+    exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hZrestrict
   have hZsecVol : ∀ᵐ t ∂volume.restrict (Ioo b T),
       ((Z t).val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (fun x => H (x,t)) ∧
       ((Z t).val.snd : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]

@@ -50,13 +50,13 @@ private theorem norm_power_class {α E : Type*} [MeasurableSpace α]
       ‖m.toLp (fun x => ‖u x‖ ^ (p.val - 1))‖ = ‖u‖ ^ (p.val - 1) := by
   let r : ℝ := p.val - 1
   have hr : 0 < r := sub_pos.mpr p.one_lt
-  have hm := (Lp.memLp u).norm_rpow_div (ENNReal.ofReal r)
+  have hm := (Lp.memLp u).norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hm
   have hexp : p.q / ENNReal.ofReal r = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
   rw [hexp] at hm
   refine ⟨hm, ?_⟩
-  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ hr]
+  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ (Lp.aestronglyMeasurable u) hr]
   have heq : p.dual.q * ENNReal.ofReal r = p.q := by
     rw [← hexp]
     exact ENNReal.div_mul_cancel (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top
@@ -78,7 +78,7 @@ private theorem vectorNemytskii_norm_bound {α : Type*} [MeasurableSpace α]
   have haNorm : ‖a‖ = ‖hg.toLp g‖ := by
     calc
       ‖a‖ = (eLpNorm (fun x => ‖g x‖) p.dual.q μ).toReal := Lp.norm_toLp _ _
-      _ = (eLpNorm g p.dual.q μ).toReal := by rw [eLpNorm_norm]
+      _ = (eLpNorm g p.dual.q μ).toReal := by rw [eLpNorm_norm g hg.aestronglyMeasurable]
       _ = ‖hg.toLp g‖ := (Lp.norm_toLp g hg).symm
   have hcmp : ‖PParabolic.Analysis.Internal.vectorNemytskii p G hm hc g hg C hG u‖ ≤ |C| * ‖a + b‖ := by
     apply Lp.norm_le_mul_norm_of_ae_le_mul
@@ -145,8 +145,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerUniformSo
     change AEStronglyMeasurable (fun x => PParabolic.Equation.Internal.regularizedFlux p d.delta (a x + z) -
       PParabolic.Equation.Internal.regularizedFlux p d.delta (a x)) μ
     exact ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable
-      (ht.2.1.1.add aestronglyMeasurable_const)).sub
-      ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable ht.2.1.1)
+      (ht.2.1.aestronglyMeasurable.add aestronglyMeasurable_const)).sub
+      ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable ht.2.1.aestronglyMeasurable)
   have hc : ∀ᵐ x ∂μ, Continuous (G x) := by
     exact Filter.Eventually.of_forall fun x =>
       (PParabolic.Existence.Internal.shiftedFlux_continuity p d.delta (fun _ : Unit => a x) continuous_const).2.1 ()
@@ -154,7 +154,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerUniformSo
   have hg : MemLp g p.dual.q μ := by
     have hbase : MemLp (fun x => ‖a x‖ + (d.delta : ℝ)) p.q μ :=
       ht.2.1.norm.add (memLp_const (d.delta : ℝ))
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm

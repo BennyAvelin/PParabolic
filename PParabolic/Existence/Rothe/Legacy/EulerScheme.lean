@@ -81,7 +81,7 @@ instance _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSc
 
 local instance _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeDualContinuousENorm {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) : ContinuousENorm (StrongDual ℝ d.V) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 local instance _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeDualESeminormedAddMonoid {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.ShiftedObstacleData n p) : ESeminormedAddMonoid (StrongDual ℝ d.V) :=

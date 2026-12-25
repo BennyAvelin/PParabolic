@@ -9,6 +9,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Analysis.Calculus.Deriv.Prod
 namespace Wiener
 end Wiener
 namespace Wiener.LocalEnergy
@@ -36,7 +37,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.PrimitiveDifference
     (x : PParabolic.Space n) (t : ℝ) :
     HasDerivAt (fun r => q (x,r)) (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative q (x,t)) t := by
   have H := ((hq.differentiable one_ne_zero (x,t)).hasFDerivAt).comp_hasDerivAt t
-    ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
+    (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))
   exact H
 
 theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.PrimitiveDifference.continuous_timeDerivative {q : PParabolic.Space n × ℝ → ℝ} (hq : ContDiff ℝ 1 q) :

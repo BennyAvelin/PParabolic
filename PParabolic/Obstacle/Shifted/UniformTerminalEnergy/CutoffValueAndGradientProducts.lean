@@ -175,7 +175,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedM
     (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) :
     MemLp ((Set.Ioc s.val t.val).indicator (fun τ : ℝ => u.1 τ))
       p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-  (Lp.memLp u).indicator (measurableSet_Ioc)
+  (Lp.memLp u).indicator measurableSet_Ioc.nullMeasurableSet
 
 noncomputable def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedTest {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
     (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) : d.X :=
@@ -187,7 +187,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedT
     (fun τ : ℝ => (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedTest d u s t).1 τ) =ᵐ[
       PParabolic.FunctionSpaces.timeMeasure d.T]
       (Set.Ioc s.val t.val).indicator (fun τ : ℝ => u.1 τ) :=
-  by simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedTest] using (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedMemLp d u s t).coeFn_toLp
+  (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedMemLp d u s t).coeFn_toLp
 
 
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedPairing {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
@@ -226,11 +226,10 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c20RestrictedP
           apply setIntegral_congr_set
           filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ))
             (a := s.val) (b := t.val)] with r hr
-          apply propext
           change (r ∈ Set.Ioo (0 : ℝ) d.T ∧ r ∈ Set.Ioc s.val t.val) ↔
             r ∈ Set.Ioc s.val t.val
           have hio : r ∈ Set.Ioo s.val t.val ↔ r ∈ Set.Ioc s.val t.val :=
-            Iff.of_eq hr
+            hr
           constructor
           · exact And.right
           · intro h

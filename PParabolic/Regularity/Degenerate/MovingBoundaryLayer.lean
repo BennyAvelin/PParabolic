@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 public import PParabolic.Equation.Weak.RawOpen
 public import PParabolic.Analysis.Geometry.EuclideanBall
 public import PParabolic.Regularity.Degenerate.PlateauBoundaryLayer
@@ -711,7 +713,7 @@ private theorem exists_moving_boundary_layer {n : ℕ} (hn : 1 ≤ n)
     · intro x t _ht _hx
       exact ⟨rfl,rfl⟩
     · intro phi
-      exact local_classical_distributional_identities p.val _ B
+      exact local_classical_distributional_identities p.val (PParabolic.euclideanBall R.val ×ˢ Ioo s S) B
         (fun y hy => hregular y ⟨by exact (show PParabolic.spatialLength y.1 < R.val from hy.1).le,hy.2⟩) hfluxreg τ L
         (hae.mono (fun _ h => congrArg Prod.fst h)) (hae.mono (fun _ h => congrArg Prod.snd h)) phi
     · refine ⟨PParabolic.Regularity.Internal.LocalEnergy.Degenerate.local_contDiff_hasEnergyOnOpen p.val _ ((PParabolic.Analysis.isOpen_euclideanBall R.val).prod isOpen_Ioo) B

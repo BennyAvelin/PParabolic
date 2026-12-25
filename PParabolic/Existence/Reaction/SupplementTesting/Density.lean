@@ -48,7 +48,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementTesting.finite_
         (S ⁻¹' {c.val}).indicator (fun _ => (1:ℝ)) t) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) < ENNReal.ofReal δ := by
     exact PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_scalar_smooth_approximation b T hbt q hq
       ((S ⁻¹' {c.val}).indicator (fun _ => (1:ℝ)))
-      ((memLp_const (1:ℝ)).indicator (S.measurableSet_fiber c.val)) δ hδ
+      ((memLp_const (1:ℝ)).indicator (S.measurableSet_fiber c.val).nullMeasurableSet) δ hδ
   choose ψ hψsm hψc hψs hψ using hcut
   let a : C → PParabolic.FunctionSpaces.Evolution.Time b T → ℝ := fun c t => ψ c t.val-
     (S ⁻¹' {c.val}).indicator (fun _ => (1:ℝ)) t
@@ -86,7 +86,8 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementTesting.finite_
         ENNReal.ofReal ‖c.val‖ * eLpNorm (a c) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
       calc
         _ = eLpNorm (‖c.val‖ • a c) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-          eLpNorm_congr_norm_ae (Eventually.of_forall fun t => by
+          eLpNorm_congr_norm_ae ((ha c).smul_const c.val) ((ha c).const_smul ‖c.val‖)
+            (Eventually.of_forall fun t => by
             simp only [Pi.smul_apply, norm_smul, Real.norm_of_nonneg (norm_nonneg c.val)]
             exact mul_comm _ _)
         _ = _ := by rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (norm_nonneg c.val)]
@@ -96,7 +97,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementTesting.finite_
     rw [heq]
     calc
       _ ≤ ∑ c : C, eLpNorm (fun t => a c t • c.val) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-        eLpNorm_sum_le (fun c _ => (ha c).smul_const c.val) Fact.out
+        eLpNorm_sum_le Fact.out
       _ ≤ ∑ c : C, ENNReal.ofReal ‖c.val‖ * ENNReal.ofReal δ := Finset.sum_le_sum fun c _ => hnormc c
       _ = ENNReal.ofReal ((∑ c : C, ‖c.val‖)*δ) := by
         rw [← Finset.sum_mul, ← ENNReal.ofReal_sum_of_nonneg (fun c _ => norm_nonneg c.val),
@@ -119,8 +120,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementTesting.finite_
     calc
       _ ≤ eLpNorm (fun t => V t-S t) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) +
           eLpNorm (fun t => S t-g t) q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-        eLpNorm_add_le (hV.sub S.stronglyMeasurable.aestronglyMeasurable)
-          (S.stronglyMeasurable.aestronglyMeasurable.sub hg.aestronglyMeasurable) Fact.out
+        eLpNorm_add_le Fact.out
       _ ≤ ENNReal.ofReal (ε/4) + ENNReal.ofReal (ε/2) :=
         add_le_add hsum (((eLpNorm_sub_comm (S : PParabolic.FunctionSpaces.Evolution.Time b T → X) g q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) ▸ hS).le)
       _ = ENNReal.ofReal (ε/4+ε/2) := (ENNReal.ofReal_add (by positivity) (by positivity)).symm

@@ -87,7 +87,7 @@ theorem weak_pairing_nonpos_of_separated_support {n : ℕ} (p : Exponent)
   let : IsFiniteMeasure (volume.restrict Q) :=
     isFiniteMeasure_restrict.mpr hQbounded.measure_lt_top.ne
   have hess : eLpNormEssSup w (volume.restrict Q) < (⊤ : ℝ≥0∞) := by
-    simpa only [eLpNorm_exponent_top] using hwBound.2
+    simpa only [eLpNorm_exponent_top hwBound.aestronglyMeasurable] using hwBound.eLpNorm_lt_top
   obtain ⟨B, hB⟩ := (eLpNormEssSup_lt_top_iff_isBoundedUnder).mp hess
   have hB' : ∀ᵐ z ∂(volume.restrict Q), ‖w z‖ ≤ (B : ℝ) := by
     filter_upwards [hB] with z hz
@@ -100,7 +100,7 @@ theorem weak_pairing_nonpos_of_separated_support {n : ℕ} (p : Exponent)
     · simpa only [Set.indicator_of_mem hzQ] using (hz hzQ).trans (le_max_left _ _)
     · simp [Set.indicator_of_notMem hzQ]
   have hwQ : MemLp (Q.indicator w) p.q volume :=
-    (memLp_indicator_iff_restrict hQmeas).2 hw
+    (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 hw
   have hAint : Integrable (Q.indicator A) volume :=
     (integrable_indicator_iff hQmeas).2 (hA.integrable p.dual.q_one_lt.le)
   have hwint : Integrable (Q.indicator w) volume :=

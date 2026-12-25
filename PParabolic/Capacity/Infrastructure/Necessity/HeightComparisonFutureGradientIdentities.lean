@@ -1114,18 +1114,18 @@ private theorem compactPotential_height_exponential_test_gradients
     (PParabolic.Analysis.isOpen_euclideanBall d.radius) (PParabolic.Analysis.isBounded_euclideanBall d.radius)
     d.bottom lambda q hQmeas hQbound hτ ht.le
   have hqg := PParabolic.Capacity.Internal.Necessity.exponential_future_gradient_integrable p (PParabolic.euclideanBall d.radius)
-    (PParabolic.Analysis.isBounded_euclideanBall d.radius) d.bottom QGrad hQLp.1 hQInt hτ ht.le
+    (PParabolic.Analysis.isBounded_euclideanBall d.radius) d.bottom QGrad hQLp.aestronglyMeasurable hQInt hτ ht.le
   have hqw := exponential_future_weak_gradient p (PParabolic.euclideanBall d.radius)
     (PParabolic.Analysis.isOpen_euclideanBall d.radius) (PParabolic.Analysis.isBounded_euclideanBall d.radius)
-    d.bottom lambda q QGrad hQmeas hQbound hQLp.1 hQInt hQE hτ ht
+    d.bottom lambda q QGrad hQmeas hQbound hQLp.aestronglyMeasurable hQInt hQE hτ ht
   have hpv := PParabolic.Capacity.Internal.Necessity.exponential_future_value_integrable (PParabolic.euclideanBall d.radius)
     (PParabolic.Analysis.isOpen_euclideanBall d.radius) (PParabolic.Analysis.isBounded_euclideanBall d.radius)
     d.bottom lambda phiOne hPhiMeas hPhiBound hτ ht.le
   have hpg := PParabolic.Capacity.Internal.Necessity.exponential_future_gradient_integrable p (PParabolic.euclideanBall d.radius)
-    (PParabolic.Analysis.isBounded_euclideanBall d.radius) d.bottom PhiGrad hPhiLp.1 hPhiInt hτ ht.le
+    (PParabolic.Analysis.isBounded_euclideanBall d.radius) d.bottom PhiGrad hPhiLp.aestronglyMeasurable hPhiInt hτ ht.le
   have hpw := exponential_future_weak_gradient p (PParabolic.euclideanBall d.radius)
     (PParabolic.Analysis.isOpen_euclideanBall d.radius) (PParabolic.Analysis.isBounded_euclideanBall d.radius)
-    d.bottom lambda phiOne PhiGrad hPhiMeas hPhiBound hPhiLp.1 hPhiInt hPhiE hτ ht
+    d.bottom lambda phiOne PhiGrad hPhiMeas hPhiBound hPhiLp.aestronglyMeasurable hPhiInt hPhiE hτ ht
   exact ⟨hqv,hqg,hqw,hpv,hpg,hpw⟩
 
 end Wiener.Necessity
@@ -1143,35 +1143,8 @@ variable {μ : Measure A} {ν : Measure B} [SFinite μ] [IsProbabilityMeasure ν
 private theorem average_bound (p : PParabolic.Exponent) {F : A × B → X}
     (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) p.q μ ≤ C) :
-    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
-    (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-    (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal, one_div]
-  apply (ENNReal.rpow_inv_le_iff p.pos).2
-  calc
-    ∫⁻ t, ‖∫ s, F (t, s) ∂ν‖ₑ ^ p.val ∂μ ≤
-        ∫⁻ t, ∫⁻ s, ‖F (t, s)‖ₑ ^ p.val ∂ν ∂μ := by
-      apply lintegral_mono_ae
-      filter_upwards [hF.prodMk_left] with t ht
-      have hn : ‖∫ s, F (t, s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t, s)) p.q ν :=
-        (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le (show 1 ≤ p.q from Fact.out) ht)
-      convert ENNReal.rpow_le_rpow hn p.pos.le using 1
-      rw [eLpNorm_eq_eLpNorm'
-        (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top),
-        p.q_toReal, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-    _ = ∫⁻ s, ∫⁻ t, ‖F (t, s)‖ₑ ^ p.val ∂μ ∂ν :=
-      lintegral_lintegral_swap (hF.enorm.pow_const _)
-    _ ≤ ∫⁻ _s, C ^ p.val ∂ν := by
-      apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
-      rw [eLpNorm_eq_eLpNorm' (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal] at hs
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-      exact ENNReal.rpow_le_rpow hs p.pos.le
-    _ = C ^ p.val := by simp only [lintegral_const, measure_univ, mul_one]
+    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C :=
+  PParabolic.Analysis.Internal.MovingTimeAverages.eLpNorm_probability_average_le p hF hC
 end Average
 private theorem timeShiftMeasurable {α : Type*} [MeasurableSpace α] :
     Measurable (fun z : (α × ℝ) × ℝ => (z.1.1, z.1.2 + z.2)) := by
@@ -1240,7 +1213,7 @@ private theorem memLp_probability_forward_time_average {α : Type*} [MeasurableS
   have hb := average_bound p hm (C := eLpNorm f p.q (μ.prod volume))
     (Eventually.of_forall fun r => (eLpNorm_comp_measurePreserving hf.aestronglyMeasurable
       (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ r)).le)
-  exact ⟨hm.integral_prod_right', hb.trans_lt hf.eLpNorm_lt_top⟩
+  exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 (hb.trans_lt hf.eLpNorm_lt_top)
 private theorem integrableOn_future_exp_base {τ : ℝ} (hτ : 0 < τ) (b : ℝ) :
     IntegrableOn (fun s : ℝ => Real.exp (-s / τ)) (Ioi b) := by
   have ht : Tendsto (fun s : ℝ => Real.exp (-s / τ)) atTop (𝓝 0) := by
@@ -1445,7 +1418,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_actual_fu
       simpa only [p.q_toReal] using hInt
     have hext : MemLp Hext p.q ((volume.restrict D).prod volume) := by
       change MemLp (S.indicator H) p.q ((volume.restrict D).prod volume)
-      rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+      rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet, hmeasure]
       exact hH
     have havg := PParabolic.Capacity.Internal.memLp_forward_exponential_future (volume.restrict D) p hext hτ
     have hrestrict : ((volume.restrict D).prod (volume.restrict (Ioo d.bottom T))) ≤

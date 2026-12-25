@@ -1406,7 +1406,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_good_b
       (PParabolic.Analysis.isOpen_euclideanBall R).measurableSet
     have hmem0 : MemLp ((PParabolic.euclideanBall (n := n) R).indicator (fun x => v (x,s))) 2
         (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) (6*R))) := by
-      apply (memLp_indicator_iff_restrict hBmeas).2
+      apply (memLp_indicator_iff_restrict hBmeas.nullMeasurableSet).2
       rw [show (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) (6*R))).restrict
           (PParabolic.euclideanBall (n := n) R) = PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) R) by
         change (volume.restrict (PParabolic.euclideanBall (n := n) (6*R))).restrict

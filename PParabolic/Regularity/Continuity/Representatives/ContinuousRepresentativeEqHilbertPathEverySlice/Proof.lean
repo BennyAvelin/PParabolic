@@ -90,7 +90,7 @@ private theorem b1_continuousRepresentative_sliceLp_continuous
   have hnorm : Tendsto (fun k => eLpNorm (f k - g) 2 μ) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (by norm_num : (2 : ℝ≥0∞) ≠ 0) ENNReal.ofNat_ne_top
-      (fun k => (hmemf k).1) hmemg hmemc hdom hpoint
+      (fun k => (hmemf k).aestronglyMeasurable) hmemg hmemc hdom hpoint
   have hLp := (Lp.tendsto_Lp_iff_tendsto_eLpNorm''
       (μ := μ) (p := (2 : ℝ≥0∞)) f hmemf g hmemg).2 hnorm
   change Tendsto (fun k =>

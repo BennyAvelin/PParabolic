@@ -108,7 +108,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     (by simpa only [hd] using hA)
   have hg (i : Fin n) : MemLp (fun x => deriv (fun s => G s - G 0) (u.toFun x) *
       u.grad x i) p.q (volume.restrict D) :=
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) hc
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) hc
       (by simpa only [hd] using hA)
   have hsum := PParabolic.FunctionSpaces.Internal.weakGradient_add_of_memLp ho p hm (memLp_const (G 0)) hg
     (fun _ => (MemLp.zero : MemLp (fun _ : PParabolic.Space n => (0 : ℝ)) p.q (volume.restrict D))) hw hconst
@@ -121,7 +121,7 @@ def _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.comp
     {A : ℝ} (hA : ∀ s, |deriv G s| ≤ A) (z : PParabolic.Sobolev p ho) : PParabolic.Sobolev p ho := by
   let : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure D) := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   let hv := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp (Lp.memLp z.val.fst) hG hA
-  let hg := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.fst).1
+  let hg := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.fst).aestronglyMeasurable
     (Lp.memLp z.val.snd) hG hA
   refine ⟨WithLp.toLp p.q (hv.toLp _, hg.toLp _), ?_⟩
   let u : PParabolic.FunctionSpaces.W1pFunction D p.q :=
@@ -145,7 +145,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     (hG : ContDiff ℝ 1 G) {A : ℝ} (hA : ∀ s, |deriv G s| ≤ A) (z : PParabolic.Sobolev p ho) :
     (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.composition hb G hG hA z).val.snd =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
       fun x => deriv G (z.val.fst x) • z.val.snd x := by
-  exact (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.fst).1
+  exact (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (Lp.memLp z.val.fst).aestronglyMeasurable
     (Lp.memLp z.val.snd) hG hA).coeFn_toLp
 
 end Wiener.LocalEnergy.Nonlinear.Spatial

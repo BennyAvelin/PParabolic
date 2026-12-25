@@ -239,10 +239,13 @@ private theorem HasPlateauDeficitTrace.of_l2_initial_trace {n : ℕ} {R b s S : 
       Tendsto (fun t => eLpNorm (fun x => v (x,t)-v0 x) 2
         (volume.restrict (PParabolic.euclideanBall (n := n) r)))
         (PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S) (𝓝 0))
+    (hvmeas : ∀ r : ℝ, 0 < r → r < R →
+      ∀ᶠ t in PParabolic.Equation.LocalEnergy.Weak.initialTraceFilter s S,
+        AEStronglyMeasurable (fun x => v (x,t)) (volume.restrict (PParabolic.euclideanBall (n := n) r)))
     (horder : ∀ r : ℝ, 0 < r → r < R →
       ∀ᵐ x ∂volume.restrict (PParabolic.euclideanBall (n := n) r), b ≤ v0 x) :
     PParabolic.Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S v := by
-  have hfilter := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence_l2_right_limit_deficit R b s S v v0 htrace horder
+  have hfilter := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence_l2_right_limit_deficit R b s S v v0 htrace hvmeas horder
   exact HasPlateauDeficitTrace.of_initialTraceFilter hR (by simpa only [max_comm] using hfilter)
 
 theorem _root_.PParabolic.Supersolutions.Internal.LocalEnergy.exists_suff_persistence_from_deficit_trace

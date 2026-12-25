@@ -40,7 +40,7 @@ theorem _root_.PParabolic.Equation.Internal.lp_gradient_energy_directional_deriv
     exact PParabolic.Analysis.Internal.integrable_euclidean_norm_rpow p (ha.add (hb.const_smul s))
   · have hmeas : AEStronglyMeasurable
         (fun x : PParabolic.Space n => inner ℝ (PParabolic.Equation.pFlux p (a x)) (b x)) volume :=
-      ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable ha.1).inner hb.1
+      ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable ha.aestronglyMeasurable).inner hb.aestronglyMeasurable
     apply hdom.2.2.mono' hmeas
     filter_upwards [] with x
     have hnorm : ‖inner ℝ (PParabolic.Equation.pFlux p (a x)) (b x)‖ ≤

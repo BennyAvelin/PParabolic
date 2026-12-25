@@ -44,7 +44,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.homogeneous_replacement_
   have hs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, (fun x => V (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (4*R))] (fun x => W (x,t.val)) := by
     filter_upwards [hsV,hsW] with t ht hs
     exact ht.trans hs.symm
-  have hsmV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hV.value_memLp).1
+  have hsmV := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hV.value_memLp).aestronglyMeasurable
   have hsmW : AEStronglyMeasurable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => W (y.1,y.2.val))
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall (4*R)) b T) :=
     ((PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (n := n) b T).aestronglyMeasurable_map_iff).mp

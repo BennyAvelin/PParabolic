@@ -61,7 +61,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.w10p_zero_extension_l1_transla
   intro u h hh
   let value : PParabolic.Space n → ℝ := Set.indicator U u.toW1pFunction.toFun
   have hvalue : MemLp value p.q volume := by
-    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet).2
+    exact (MeasureTheory.memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).2
       u.toW1pFunction.memLp
   let d : PParabolic.Space n → ℝ := fun x => value (x + h) - value x
   have hdelta_mem : MemLp d p.q volume := by
@@ -106,7 +106,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.w10p_zero_extension_l1_transla
             exact congrArg (fun f : PParabolic.Space n → ℝ => eLpNorm f 1 volume)
               hdelta_eq_indicator
       _ = eLpNorm d 1 (volume.restrict S) :=
-        MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hScompact.measurableSet
+        MeasureTheory.eLpNorm_indicator_eq_eLpNorm_restrict hScompact.measurableSet.nullMeasurableSet
   have hcompare :
       eLpNorm d 1 (volume.restrict S) ≤
         eLpNorm d p.q (volume.restrict S) *

@@ -30,7 +30,7 @@ namespace Wiener.Evolution
 private theorem norm_toLp_eq_lpNorm {α X : Type*} [MeasurableSpace α]
     [NormedAddCommGroup X] {μ : Measure α} {q : ℝ≥0∞} {f : α → X}
     (hf : MemLp f q μ) : ‖hf.toLp f‖ = lpNorm f q μ := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
 
 private theorem tendsto_lpNorm_of_strong {α X : Type*} [MeasurableSpace α]
     [NormedAddCommGroup X] {μ : Measure α} {q : ℝ≥0∞} (hq : 1 ≤ q)
@@ -94,10 +94,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.tendsto_integral_nor
   let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
   have hFn := Wiener.Evolution.tendsto_lpNorm_of_strong p.q_one_lt.le hF hz hFlim
   have hF0 : Tendsto (fun j => lpNorm (F j - z) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm ((hF _).sub hz).aestronglyMeasurable]
+    simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm]
       using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hFlim
   have hG0 : Tendsto (fun j => lpNorm (G j - d) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) atTop (𝓝 0) := by
-    simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm ((hG _).sub hd).aestronglyMeasurable]
+    simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm]
       using (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hGlim
   have hlim : Tendsto (fun j =>
       lpNorm (G j - d) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) * lpNorm (F j) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) +
@@ -129,10 +129,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.tendsto_integral_nor
     _ ≤ _ := by
       have h₁ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p ((hG j).sub hd) (hF j)
       have h₂ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p hd ((hF j).sub hz)
-      simp only [toReal_eLpNorm ((hG j).sub hd).aestronglyMeasurable,
-        toReal_eLpNorm (hF j).aestronglyMeasurable,
-        toReal_eLpNorm hd.aestronglyMeasurable,
-        toReal_eLpNorm ((hF j).sub hz).aestronglyMeasurable] at h₁ h₂
+      simp only [toReal_eLpNorm] at h₁ h₂
       exact add_le_add h₁ h₂
 
 private theorem tendsto_slice_integral_of_integral_norm_sub {b T : ℝ}
@@ -245,8 +242,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.cauchySeq_smoothGelf
       2 * (eLpNorm (G jk.1 - G jk.2) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal *
         (eLpNorm (F jk.1 - F jk.2) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal at he
     rw [Wiener.Evolution.integral_norm_sq_eq_lpNorm_sq ((hK jk.1).sub (hK jk.2)),
-      toReal_eLpNorm ((hG jk.1).sub (hG jk.2)).aestronglyMeasurable,
-      toReal_eLpNorm ((hF jk.1).sub (hF jk.2)).aestronglyMeasurable] at he
+      toReal_eLpNorm, toReal_eLpNorm] at he
     exact he
   have hnonneg (jk) : 0 ≤ R jk :=
     le_trans (sq_nonneg _) (hbound jk (PParabolic.FunctionSpaces.Evolution.initialTime hbt))
@@ -303,8 +299,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.existsUnique_closedT
     (continuous_eval_const t).tendsto U |>.comp hU
   have hAE : (fun t => J (z t)) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] U.interior := by
     apply tendstoInMeasure_ae_unique
-      (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-        (fun j => (hK j).aestronglyMeasurable) hJz.aestronglyMeasurable hJlim)
+      (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0) hJlim)
     exact tendstoInMeasure_of_tendsto_ae (fun j => (hK j).aestronglyMeasurable)
       (Eventually.of_forall fun t => hpoint (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
   have hpair := PParabolic.FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time p hd hz

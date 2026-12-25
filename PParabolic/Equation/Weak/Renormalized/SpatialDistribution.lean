@@ -116,6 +116,6 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_
     (hf : MemLp f q (μ.restrict s)) (hsf : Function.support f ⊆ s) :
     MemLp f q μ := by
   have heq : s.indicator f = f := indicator_eq_self.2 hsf
-  exact heq ▸ ((memLp_indicator_iff_restrict hs).2 hf)
+  exact heq ▸ ((memLp_indicator_iff_restrict hs.nullMeasurableSet).2 hf)
 
 end Wiener.LocalEnergy.Weak.Renormalized

@@ -1,0 +1,11 @@
+{
+  "challenge_module": "PParabolicPalomar.Wiener.Challenge",
+  "solution_module": "PParabolicPalomar.Wiener.Solution",
+  "theorem_names": [
+    "PParabolicPalomar.Wiener.wienerCriterion",
+    "PParabolicPalomar.Wiener.wienerCriterion_intrinsic",
+    "PParabolicPalomar.Wiener.wienerCriterion_capacityDifference"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

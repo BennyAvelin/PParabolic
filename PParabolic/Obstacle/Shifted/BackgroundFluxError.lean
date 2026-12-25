@@ -111,7 +111,7 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
       (f := fun x => E x)
       (g := fun x => ‖(b - a) x‖ ^ (p.val - 1))
       (c := (2 : ℝ) ^ (3 - p.val))
-      (by
+      (Lp.aestronglyMeasurable E) (by
         filter_upwards [hpoint] with x hx
         simpa only [Real.norm_eq_abs,
           abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)] using hx)
@@ -123,7 +123,7 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
       have hden : p.val - 1 ≠ 0 := ne_of_gt (sub_pos.mpr p.one_lt)
       field_simp
     have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ)
-      (fun x => (b - a) x) (sub_pos.mpr p.one_lt)
+      (fun x => (b - a) x) (Lp.aestronglyMeasurable (b - a)) (sub_pos.mpr p.one_lt)
     rw [hexp] at hpow
     have hsmall' :
         (eLpNorm (fun x => ‖(b - a) x‖ ^ (p.val - 1)) p.dual.q μ).toReal ≤
@@ -192,11 +192,11 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
       field_simp [ne_of_gt p.pos]
       ring
     have hSpow : MemLp (fun x => S x ^ e) s.q μ := by
-      have hbase := hS.norm_rpow_div (ENNReal.ofReal e)
+      have hbase := hS.norm_rpow_div (q := ENNReal.ofReal e) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
       rw [hdiv, ENNReal.toReal_ofReal hepos.le] at hbase
       have hsm : AEStronglyMeasurable (fun x => S x ^ e) μ := by
         have hcont := Real.continuous_rpow_const (le_of_lt hepos)
-        exact ((hcont.measurable.comp_aemeasurable hS.1.aemeasurable).aestronglyMeasurable)
+        exact ((hcont.measurable.comp_aemeasurable hS.aestronglyMeasurable.aemeasurable).aestronglyMeasurable)
       apply hbase.mono hsm
       filter_upwards with x
       rw [Real.norm_of_nonneg (Real.rpow_nonneg (hSnon x) e),
@@ -204,17 +204,15 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
         Real.norm_of_nonneg (hSnon x)]
     have hSbound : eLpNorm S p.q μ ≤ ENNReal.ofReal (‖a‖ + ‖b‖ + ‖z‖) := by
       have haN : eLpNorm (fun x => ‖a x‖) p.q μ = ENNReal.ofReal ‖a‖ := by
-        rw [eLpNorm_norm, Lp.norm_def a, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top a)]
+        rw [eLpNorm_norm _ (Lp.aestronglyMeasurable a), Lp.norm_def a, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top a)]
       have hbN : eLpNorm (fun x => ‖b x‖) p.q μ = ENNReal.ofReal ‖b‖ := by
-        rw [eLpNorm_norm, Lp.norm_def b, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top b)]
+        rw [eLpNorm_norm _ (Lp.aestronglyMeasurable b), Lp.norm_def b, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top b)]
       have hzN : eLpNorm (fun x => ‖z x‖) p.q μ = ENNReal.ofReal ‖z‖ := by
-        rw [eLpNorm_norm, Lp.norm_def z, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top z)]
-      have hsum1 := eLpNorm_add_le ((Lp.memLp a).norm.1) ((Lp.memLp b).norm.1)
-        (show 1 ≤ p.q from Fact.out)
-      have hab : MemLp (fun x => ‖a x‖ + ‖b x‖) p.q μ :=
-        (Lp.memLp a).norm.add (Lp.memLp b).norm
-      have hsum2 := eLpNorm_add_le hab.1
-        ((Lp.memLp z).norm.1) (show 1 ≤ p.q from Fact.out)
+        rw [eLpNorm_norm _ (Lp.aestronglyMeasurable z), Lp.norm_def z, ENNReal.ofReal_toReal (Lp.eLpNorm_ne_top z)]
+      have hsum1 := eLpNorm_add_le (f := fun x => ‖a x‖) (g := fun x => ‖b x‖)
+        (μ := μ) (show 1 ≤ p.q from Fact.out)
+      have hsum2 := eLpNorm_add_le (f := fun x => ‖a x‖ + ‖b x‖) (g := fun x => ‖z x‖)
+        (μ := μ) (show 1 ≤ p.q from Fact.out)
       change eLpNorm (fun x => (‖a x‖ + ‖b x‖) + ‖z x‖) p.q μ ≤ _
       calc
         _ ≤ eLpNorm (fun x => ‖a x‖ + ‖b x‖) p.q μ + eLpNorm (fun x => ‖z x‖) p.q μ := hsum2
@@ -228,7 +226,7 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
       have hh := ENNReal.toReal_mono ENNReal.ofReal_ne_top hSbound
       simpa only [ENNReal.toReal_ofReal (add_nonneg (add_nonneg (norm_nonneg a) (norm_nonneg b)) (norm_nonneg z))] using hh
     have hpowEq : eLpNorm (fun x => S x ^ e) s.q μ = eLpNorm S p.q μ ^ e := by
-      have hbase := eLpNorm_norm_rpow (p := s.q) (μ := μ) S hepos
+      have hbase := eLpNorm_norm_rpow (p := s.q) (μ := μ) S hS.aestronglyMeasurable hepos
       have hae : (fun x => S x ^ e) =ᵐ[μ] fun x => ‖S x‖ ^ e := by
         filter_upwards with x
         rw [Real.norm_of_nonneg (hSnon x)]
@@ -253,17 +251,17 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
       (f := fun x => E x)
       (g := fun x => ‖d x‖ * S x ^ e)
       (c := 2 * (p.val - 1))
-      (by
+      (Lp.aestronglyMeasurable E) (by
         filter_upwards [hpoint] with x hx
         have hnon : 0 ≤ ‖d x‖ * S x ^ e := mul_nonneg (norm_nonneg _) (Real.rpow_nonneg (hSnon x) _)
         simpa only [Real.norm_eq_abs, abs_of_nonneg hnon] using hx)
       p.dual.q
     have hHolder := by
       haveI : ENNReal.HolderTriple p.q s.q p.dual.q := htriple
-      exact eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm
-        (p := p.q) (q := s.q) (r := p.dual.q)
-        ((Lp.memLp d).norm.1) hSpow.1 (fun u v : ℝ => u * v) 1
-        (by filter_upwards with x; simp)
+      exact eLpNorm_le_eLpNorm_mul_eLpNorm_of_eNorm
+        (p := p.q) (q := s.q) (r := p.dual.q) (fun u v : ℝ => u * v) 1
+        (fun hf hg => hf.mul hg) (Lp.aestronglyMeasurable d).norm hSpow.aestronglyMeasurable
+        (Filter.Eventually.of_forall fun x => by simp [eNorm_mul])
     have hEtop : eLpNorm E p.dual.q μ ≠ ⊤ := (Lp.memLp E).eLpNorm_ne_top
     have hdtop : eLpNorm d p.q μ ≠ ⊤ := (Lp.memLp d).eLpNorm_ne_top
     have hSpowtop : eLpNorm (fun x => S x ^ e) s.q μ ≠ ⊤ := hSpow.eLpNorm_ne_top
@@ -279,7 +277,7 @@ theorem _root_.PParabolic.Obstacle.Internal.background_error_C25 (p : PParabolic
         _ ≤ _ := by
           have hh := mul_le_mul_of_nonneg_left hHolder
             (show (0 : ENNReal) ≤ ENNReal.ofReal (2 * (p.val - 1)) from bot_le)
-          simpa only [ENNReal.coe_one, one_mul, eLpNorm_norm] using hh
+          simpa only [one_mul, eLpNorm_norm _ (Lp.aestronglyMeasurable d)] using hh
     have hreal := ENNReal.toReal_mono hRtop htot
     rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hCdeg.le,
       ENNReal.toReal_mul, hpowEq, ← ENNReal.toReal_rpow] at hreal

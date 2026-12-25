@@ -43,7 +43,8 @@ theorem _root_.PParabolic.Regularity.Internal.Reception.Singular.evolution_path_
   have hwr := hw.restrictHorizon hcT.le
   have hf0 : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       f (x,PParabolic.Existence.Evolution.horizonTimeInclusion hcT.le t) = 0 := by
-    have ht := (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hcT.le).ae hft
+    have ht := MeasureTheory.QuasiMeasurePreserving.ae
+      (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hcT.le) hft
     filter_upwards [ht] with t ht
     exact ht.mono fun _ hx => hx t.property.2
   have hw0 : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionWitness hn p ho hb hp (fun _ _ _ => 0)

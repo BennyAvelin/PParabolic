@@ -89,7 +89,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_mass_o
     (fun τ => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (z τ)) d U M
     hfull hpde hrep.1 (hrep.2.2.mono (fun _ h => h.1)) habs
   have hrepA : PParabolic.FunctionSpaces.Evolution.AreJointRepresentatives hn p ho hb u z U a := by
-    refine ⟨hrep.1,(Lp.memLp a).1,?_⟩
+    refine ⟨hrep.1,(Lp.memLp a).aestronglyMeasurable,?_⟩
     filter_upwards [hrep.2.2,ha] with τ hτ hat
     exact ⟨hτ.1,hat⟩
   have hinit : (∫ x, (u (PParabolic.FunctionSpaces.Evolution.initialTime hT) x)^2*η x^p.val ∂PParabolic.FunctionSpaces.spatialMeasure D) = 0 := by

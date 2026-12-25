@@ -346,7 +346,7 @@ private theorem raw_linear_add {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent
         (L u).toZeroExtensionL1_ae.add (L v).toZeroExtensionL1_ae
   have hmem (w : PParabolic.FunctionSpaces.DirichletSpace hn p hD hDb) :
       MeasureTheory.MemLp (D.indicator (w.scalarLp : PParabolic.Space n → ℝ)) p.q volume :=
-    (MeasureTheory.memLp_indicator_iff_restrict hD.measurableSet).2
+    (MeasureTheory.memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2
       (MeasureTheory.Lp.memLp w.scalarLp)
   have hconv (w : PParabolic.FunctionSpaces.DirichletSpace hn p hD hDb) :
       MeasureTheory.ConvolutionExists κ (D.indicator (w.scalarLp : PParabolic.Space n → ℝ))
@@ -457,10 +457,10 @@ private theorem signed_slice {n : ℕ}
   let G : PParabolic.Space n → PParabolic.Space n :=
     fun x i => D.indicator (fun y => u.grad y i) x
   have hF : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).2
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
       (u.memLp.mono_measure (Measure.restrict_mono hKD le_rfl))
   have hG (i : Fin n) : MemLp (fun x => G x i) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 (u.gradMemLp i)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 (u.gradMemLp i)
   have hFzero : F =ᵐ[volume] D.indicator u.toFun := by
     have h := (ae_restrict_iff' hD.measurableSet).1 hu
     filter_upwards [h] with x hx
@@ -755,7 +755,7 @@ theorem exists_spatial_smoothing_slice_operator {n : ℕ} (hn : 2 ≤ n)
     (((hrawsmooth k v).continuous.memLp_of_hasCompactSupport (hrawcompact k v)).restrict D).coeFn_toLp
   have hmem (v : PParabolic.FunctionSpaces.DirichletSpace hn p hD hDb) :
       MemLp (D.indicator ((M v).scalarLp : PParabolic.Space n → ℝ)) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 (Lp.memLp (M v).scalarLp)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 (Lp.memLp (M v).scalarLp)
   have hnonneg (v : PParabolic.FunctionSpaces.DirichletSpace hn p hD hDb)
       (hv : 0 ≤ (M v).scalarLp) :
       ∀ᵐ x ∂volume, 0 ≤ D.indicator ((M v).scalarLp : PParabolic.Space n → ℝ) x := by

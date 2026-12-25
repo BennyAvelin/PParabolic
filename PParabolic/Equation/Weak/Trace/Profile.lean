@@ -57,7 +57,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_infty_c
   have hA0 : 0 ≤ A := (norm_nonneg (q 0)).trans (hA (mem_range_self 0))
   let w := fun t => PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.cutoffMultiplier hn hb q hq hcq hsq (z t)
   have hw := PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_cutoffProfile (hn := hn) (hb := hb) q hq hcq hsq hz
-  have hmeas := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hw).1
+  have hmeas := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hw).aestronglyMeasurable
   apply MemLp.of_bound hmeas (measureUnivNNReal (PParabolic.FunctionSpaces.spatialMeasure D) ^ (2 : ℝ≥0∞).toReal⁻¹ * (A * M))
   filter_upwards [hbound] with t ht
   apply Lp.norm_le_of_ae_bound (mul_nonneg hA0 hM)

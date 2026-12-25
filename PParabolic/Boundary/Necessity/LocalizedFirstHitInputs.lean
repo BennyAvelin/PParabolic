@@ -192,6 +192,7 @@ private theorem bounded_source_restricted_growth_continuous {n : ℕ} (p ρ M : 
     filter_upwards [hev] with s hs
     have hdir (a b : ℝ) (hsab : ∀ r : {r : ℝ // ρ ≤ r}, F a r ≤ F b r + η/3) :
         N a ≤ N b + η/3 := by
+      let : Nonempty {r : ℝ // ρ ≤ r} := ⟨⟨ρ, le_rfl⟩⟩
       apply csSup_le (Set.range_nonempty (F a))
       rintro _ ⟨r,rfl⟩
       have h := hmem b r
@@ -384,7 +385,7 @@ private theorem continuous_source_ball_l1_path {n : ℕ} (R b T : ℝ) (_hbt : b
           D.indicator (fun x => U (x,s.val)-U (x,t.val)) := by
       exact (indicator_sub D (fun x : PParabolic.Space n => U (x,s.val))
         (fun x : PParabolic.Space n => U (x,t.val))).symm
-    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hDm]
+    simp_rw [heq, eLpNorm_indicator_eq_eLpNorm_restrict hDm.nullMeasurableSet]
     exact hl
   let Q : C(PParabolic.FunctionSpaces.Evolution.ClosedTime b T, Lp ℝ 1 (volume : Measure (PParabolic.Space n))) := ⟨Qfun,hQc⟩
   refine ⟨Q,?_,?_⟩
@@ -1170,6 +1171,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.localized_running_norm_ini
     have hh := (PParabolic.Boundary.Internal.Necessity.bounded_source_normalized_mass_tail p M hp hM U hU hU0 hUM q.val ρ hρ).1
     exact hh.trans (le_csSup (hA q) ⟨⟨ρ,le_rfl⟩,rfl⟩)
   have hNinit : N (PParabolic.FunctionSpaces.Evolution.initialTime hbt) ≤ N₀ := by
+    let : Nonempty {r : ℝ // ρ ≤ r} := ⟨⟨ρ, le_rfl⟩⟩
     apply csSup_le (Set.range_nonempty (fun r : {r : ℝ // ρ ≤ r} =>
       r.val ^ (-PParabolic.Capacity.Internal.Necessity.growthNu n p) * ∫ x in PParabolic.euclideanBall r.val, U (x,b)))
     rintro _ ⟨r,rfl⟩

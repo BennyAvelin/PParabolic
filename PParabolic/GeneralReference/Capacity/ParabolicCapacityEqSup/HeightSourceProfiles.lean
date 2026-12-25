@@ -280,7 +280,8 @@ private theorem hpath_initial_eq_zero_of_square_average {n : ℕ}
       _ = eLpNorm (fun x => u (x, τ.val)) 2 μ ^ (2 : ℝ) :=
         by
           simpa using (eLpNorm_nnreal_pow_eq_lintegral
-            (f := fun x => u (x, τ.val)) (p := (2 : NNReal)) (by norm_num)).symm
+            (f := fun x => u (x, τ.val)) (p := (2 : NNReal)) (by norm_num)
+            ((Lp.aestronglyMeasurable (P.interior τ)).congr hτ)).symm
       _ = ‖P.interior τ‖ₑ ^ (2 : ℝ) := by rw [hnorm]
   have hlower : ENNReal.ofReal ((c / 2) ^ 2) ≤
       (ENNReal.ofReal h)⁻¹ *
@@ -403,7 +404,7 @@ private theorem zeroTrace_solution_energy_path {n : ℕ} (hn : 2 ≤ n) (p : PPa
       |u (x,t.val)| ≤ M :=
     (ae_restrict_iff_subtype measurableSet_Ioo).mp (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hbound)
   have hH : MemLp (fun t => PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (w t)) ∞ (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-    have hm := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hwLp).1
+    have hm := ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueContinuousLinearMap hp).comp_memLp' hwLp).aestronglyMeasurable
     apply MemLp.of_bound hm (measureUnivNNReal (PParabolic.FunctionSpaces.spatialMeasure D) ^ (2 : ℝ≥0∞).toReal⁻¹ * M)
     filter_upwards [hu, hrawbound] with t ht hMt
     apply Lp.norm_le_of_ae_bound hM

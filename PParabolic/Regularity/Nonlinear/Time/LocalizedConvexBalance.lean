@@ -5,6 +5,8 @@ Authors: Benny Avelin
 -/
 module
 
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
+
 public import PParabolic.FunctionSpaces.TimeDependent.TimeInterval
 public import PParabolic.FunctionSpaces.Sobolev.Multiplier.PowerCutoff
 public import PParabolic.FunctionSpaces.TimeDependent.BochnerPrimitive

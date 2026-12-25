@@ -24,7 +24,7 @@ private theorem sourceA4_norm_toLp_eq_lpNorm
     {α X : Type*} [MeasurableSpace α] [NormedAddCommGroup X]
     {μ : Measure α} {q : ℝ≥0∞} {f : α → X}
     (hf : MemLp f q μ) : ‖hf.toLp f‖ = lpNorm f q μ := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
 
 private theorem sourceA4_tendsto_lpNorm_of_strong
     {ι : Type*} {l : Filter ι} {α X : Type*} [MeasurableSpace α]
@@ -58,12 +58,12 @@ private theorem sourceA4_tendsto_integral_norm_dual_pairing_sub_of_strong
   have hF0 : Tendsto (fun i => lpNorm (F i-w) p.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b c)) l (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero,
-      toReal_eLpNorm ((hF _).sub hw).aestronglyMeasurable] using
+      toReal_eLpNorm] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hFlim
   have hG0 : Tendsto (fun i => lpNorm (G i-d) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b c)) l (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero,
-      toReal_eLpNorm ((hG _).sub hd).aestronglyMeasurable] using
+      toReal_eLpNorm] using
       (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hGlim
   have hlim : Tendsto (fun i =>
       lpNorm (G i-d) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b c) *
@@ -102,10 +102,7 @@ private theorem sourceA4_tendsto_integral_norm_dual_pairing_sub_of_strong
     _ ≤ _ := by
       have h₁ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p ((hG i).sub hd) (hF i)
       have h₂ := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p hd ((hF i).sub hw)
-      simp only [toReal_eLpNorm ((hG i).sub hd).aestronglyMeasurable,
-        toReal_eLpNorm (hF i).aestronglyMeasurable,
-        toReal_eLpNorm hd.aestronglyMeasurable,
-        toReal_eLpNorm ((hF i).sub hw).aestronglyMeasurable] at h₁ h₂
+      simp only [toReal_eLpNorm] at h₁ h₂
       exact add_le_add h₁ h₂
 
 private theorem sourceA4_tendsto_integral_test_mul_dual_pairing_of_strong

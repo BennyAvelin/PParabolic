@@ -291,7 +291,7 @@ theorem intrinsic_wiener_term_le_tsum_clock_row {n : ℕ} (hn : 2 ≤ n)
       rw [clockColumnTerm, if_pos hactive]
       exact ENNReal.ofReal_le_ofReal hclockUpper
     change ENNReal.ofReal q ≤ ∑' k : ℕ, clockColumnTerm p j k (A k)
-    exact hterm.trans (ENNReal.le_tsum k)
+    exact hterm.trans (le_tsum (fun i => clockColumnTerm p j i (A i)) k)
   change ENNReal.ofReal
     (PParabolic.intrinsicWienerTerm hn p (Or.inr hp) T a ha j) ≤ row
   by_cases hfinite : row < ⊤
@@ -389,8 +389,8 @@ theorem summable_intrinsic_tail_of_elliptic_density {n : ℕ} (hn : 2 ≤ n)
     calc
       (∑' m : ℕ, clockColumnTerm p (J + m) k (A k)) ≤
           ∑' j : ℕ, clockColumnTerm p j k (A k) :=
-        ENNReal.tsum_comp_le_tsum_of_injective
-          (fun i j hij => Nat.add_left_cancel hij) _
+        tsum_comp_le_tsum_of_injective (f := fun m : ℕ => J + m)
+          (fun _ _ hij => Nat.add_left_cancel hij) (fun j => clockColumnTerm p j k (A k))
       _ ≤
           ENNReal.ofReal
             (clockBinFactor p * A k /

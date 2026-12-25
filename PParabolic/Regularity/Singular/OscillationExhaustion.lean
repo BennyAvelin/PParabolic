@@ -397,7 +397,7 @@ private theorem exists_supported_initial_value {n : ℕ} {U S : Set (PParabolic.
       (∫ x, w0 x ∂PParabolic.FunctionSpaces.spatialMeasure U) = ∫ x, H x ∂PParabolic.FunctionSpaces.spatialMeasure S := by
   classical
   let : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure U) := isFiniteMeasure_restrict.mpr hbU.measure_lt_top.ne
-  have hm : MemLp (S.indicator (H : PParabolic.Space n → ℝ)) 2 (PParabolic.FunctionSpaces.spatialMeasure U) := (Lp.memLp H).indicator hS
+  have hm : MemLp (S.indicator (H : PParabolic.Space n → ℝ)) 2 (PParabolic.FunctionSpaces.spatialMeasure U) := (Lp.memLp H).indicator hS.nullMeasurableSet
   let w0 := hm.toLp (S.indicator (H : PParabolic.Space n → ℝ))
   have hval : (w0 : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure U] S.indicator (H : PParabolic.Space n → ℝ) := hm.coeFn_toLp
   have hi : Integrable (fun x => H x) (PParabolic.FunctionSpaces.spatialMeasure U) := (Lp.memLp H).integrable (by norm_num)

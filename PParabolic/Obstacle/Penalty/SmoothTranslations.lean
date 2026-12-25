@@ -990,7 +990,7 @@ private theorem zero_trace_spatial_translation_gradient_error {n : ℕ} (p : PPa
   simp_rw [smooth_spatial_translation_fderiv _ (u.approx_smooth k)]
   have hc : Continuous (fun x => fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)) :=
     ((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply continuous_const
-  exact spatial_translation_eLpNorm_sub p D _ _ hc.aestronglyMeasurable (u.gradMemLp i).1 q
+  exact spatial_translation_eLpNorm_sub p D _ _ hc.aestronglyMeasurable (u.gradMemLp i).aestronglyMeasurable q
 
 /-- Spatial translation preserves the literal supported-smooth definition of
 zero trace, with exactly the translated value and coordinate gradient. -/
@@ -1005,7 +1005,7 @@ private theorem zero_trace_witness_spatial_translate {n : ℕ} (p : PParabolic.E
         (volume.restrict ((fun x => x+q) ⁻¹' D))) Filter.atTop (𝓝 0) :=
     u.tendsto_approx.congr' (Filter.Eventually.of_forall fun k =>
       (spatial_translation_eLpNorm_sub p D _ _
-        (u.approx_smooth k).continuous.aestronglyMeasurable u.memLp.1 q).symm)
+        (u.approx_smooth k).continuous.aestronglyMeasurable u.memLp.aestronglyMeasurable q).symm)
   have hgradient (i : Fin n) : Filter.Tendsto
       (fun k => eLpNorm (fun x => fderiv ℝ (fun y => u.approx k (y+q)) x (PParabolic.FunctionSpaces.Internal.basisVec i) -
         u.toW1pFunction.grad (x+q) i) p.q (volume.restrict ((fun x => x+q) ⁻¹' D)))

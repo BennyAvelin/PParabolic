@@ -105,7 +105,7 @@ private theorem localBochner_of_coherentGradient {n : ℕ}
     let r := i.val
     have hE := hG.2 r.D r.hD r.b r.T r.hbT r.compact r.subset
     rw [← PParabolic.Regularity.LocalEnergy.Moser.cylinderMeasure_eq_volume_restrict]
-    exact hE.value_memLp.1
+    exact hE.value_memLp.aestronglyMeasurable
   have huAEM : AEStronglyMeasurable u (volume.restrict U) := by
     rw [hcover, aestronglyMeasurable_iUnion_iff]
     exact hlocalAEM
@@ -121,7 +121,7 @@ private theorem localBochner_of_coherentGradient {n : ℕ}
   have hDbounded : Bornology.IsBounded D := hDc.isBounded.subset subset_closure
   have hE := hG.2 D hD a b hab hc hsub
   exact (PParabolic.Equation.Internal.SobolevFoundations.local_profile_iff_energy
-    p hD hDbounded a b u hE.value_memLp.1).mpr ⟨G, hE⟩
+    p hD hDbounded a b u hE.value_memLp.aestronglyMeasurable).mpr ⟨G, hE⟩
 
 /-- Transfer a supplied Riesz representation to any other coherent gradient
 of the same real representative. -/

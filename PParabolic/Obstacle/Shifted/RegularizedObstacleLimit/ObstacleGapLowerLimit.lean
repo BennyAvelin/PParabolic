@@ -648,15 +648,9 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14_step2_subt
       ∫ y, inner ℝ (xiSeq k y-xi y) (Gm (uSeq k) y-Gm u y)
         ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d =
       ∫ y, (muSeq k y-mu y) * (P (uSeq k) y-P u y)
-        ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d := by
-  have hPen : Wiener.Resolutivity.Obstacle.c14RN168cPenaltyEquation d P Gm uSeq u duSeq xiSeq muSeq :=
-    hPenEq
-  have hLim : Wiener.Resolutivity.Obstacle.c14RN168cLimitEquation d P Gm du xi mu :=
-    hLimitEq
-  have h := Wiener.Resolutivity.Obstacle.c14RN168c_subtractEquations d P Gm uSeq u duSeq du xiSeq xi
-    muSeq mu hqIntegrable hPen hLim
-  change Wiener.Resolutivity.Obstacle.c14RN168cReactionIdentity d P Gm uSeq u duSeq du xiSeq xi muSeq mu at h
-  exact h
+        ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d :=
+  Wiener.Resolutivity.Obstacle.c14RN168c_subtractEquations d P Gm uSeq u duSeq du xiSeq xi
+    muSeq mu hqIntegrable hPenEq hLimitEq
 
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14_step2_obstacle_gap_memLp_q
     {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)

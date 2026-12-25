@@ -41,7 +41,7 @@ theorem exists_plateau_persistence_of_energy_trace {n : ℕ} (hn : 2 ≤ n)
         0 ≤ v y ∧ v y ≤ M) →
       Regularity.Internal.LocalEnergy.HasPlateauSourceEnergy hn p R s S
         (fun y => v (x0+y.1,y.2)) (fun y => G (x0+y.1,y.2)) →
-      -- Deficit-trace premise (manuscript, `suff:persistence`).
+      -- Deficit-trace premise for the persistence estimate.
       Regularity.Internal.LocalEnergy.HasPlateauDeficitTrace R b s S (fun y => v (x0+y.1,y.2)) →
       ∀ z : spaceTimeCylinder (FunctionSpaces.quantitativePhysicalBall x0 R) s S,
         spatialLength (z.val.1-x0) < R/2 →

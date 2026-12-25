@@ -135,7 +135,7 @@ theorem ellipticCapacity_cutoff_lintegral_gradient_rpow_lt_top {n : ℕ} (p : Ex
     FunctionSpaces.Internal.memLp_smoothSpatialGradient p hφ hcφ
   have hnorm' : eLpNorm' (FunctionSpaces.smoothSpatialGradient φ) p.val
       (volume.restrict G) < ⊤ := by
-    rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne]
+    rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne hgradMem.aestronglyMeasurable]
     exact hgradMem.eLpNorm_lt_top
   have hlin :
       (∫⁻ x in G, ‖FunctionSpaces.smoothSpatialGradient φ x‖ₑ ^ p.val) =

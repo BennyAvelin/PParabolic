@@ -54,7 +54,7 @@ private theorem dd36_graph_translation_of_first_order_error
       rw [eLpNorm_const_smul, Real.enorm_eq_ofReal_abs, abs_of_nonneg (mul_nonneg hC (abs_nonneg _))]
     change eLpNorm (R i - A i) p.q μ ≤ ENNReal.ofReal (C * |h i|) * eLpNorm (G i) p.q μ
     rw [← heq]
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae ((hR i).sub (hA i)).aestronglyMeasurable
     filter_upwards [herr i] with x hx
     simpa only [Pi.sub_apply, Pi.smul_apply, norm_smul, Real.norm_eq_abs,
       abs_of_nonneg (mul_nonneg hC (abs_nonneg _))] using hx
@@ -62,8 +62,7 @@ private theorem dd36_graph_translation_of_first_order_error
   have hle : ∀ i, eLpNorm (R i - w) p.q μ ≤
       eLpNorm (R i - A i) p.q μ + eLpNorm (A i - w) p.q μ := by
     intro i
-    have hs := eLpNorm_add_le ((hR i).sub (hA i)).aestronglyMeasurable
-      ((hA i).sub hw).aestronglyMeasurable p.q_one_lt.le
+    have hs := eLpNorm_add_le (μ := μ) (f := R i - A i) (g := A i - w) p.q_one_lt.le
     convert hs using 1
     congr 1
     funext x

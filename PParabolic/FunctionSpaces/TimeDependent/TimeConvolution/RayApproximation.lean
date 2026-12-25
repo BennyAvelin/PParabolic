@@ -95,7 +95,7 @@ theorem tendsto_eLpNorm_timeConvolution_sub_on_ray
       eLpNorm z q μray =
           eLpNorm ((Set.Ioo b T).indicator z) q μray := eLpNorm_congr_ae hz
       _ = eLpNorm z q (μray.restrict (Set.Ioo b T)) :=
-        eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo
+        eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet
       _ = eLpNorm z q (volume.restrict (Set.Ioo b T)) := by
         rw [Measure.restrict_restrict_of_subset hsubset]
       _ = eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => z t.val) q

@@ -86,7 +86,7 @@ private theorem tendsto_timeLp_of_uniform_bound
   refine ⟨hUr, hfr, ?_⟩
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
   have hfin (j : ℕ) : eLpNorm (d j) r.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≠ ∞ :=
-    ((hfr j).sub hUr).2.ne
+    ((hfr j).sub hUr).eLpNorm_ne_top
   have hreal := (ENNReal.tendsto_toReal_zero_iff hfin).mpr he
   convert hreal using 1
   ext j
@@ -362,7 +362,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.exists_euler_common_limit
     PParabolic.Existence.Internal.Evolution.tendsto_eLpNorm_affineProfile_sub_step_zero hbt u E E hknots hjumps r hr
   have hdistgap : Tendsto (fun j => dist (UhatLp j) (UbarLp j)) atTop (𝓝 0) := by
     have hfin (j : ℕ) : eLpNorm (fun t => Uhat j t - Ubar j t) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≠ ∞ :=
-      (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hbt (Nat.succ_pos j) (u j) p.q).2.ne
+      (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hbt (Nat.succ_pos j) (u j) p.q).eLpNorm_ne_top
     have hreal := (ENNReal.tendsto_toReal_zero_iff hfin).mpr (hgap p.val p.one_lt.le)
     convert hreal using 1
     ext j

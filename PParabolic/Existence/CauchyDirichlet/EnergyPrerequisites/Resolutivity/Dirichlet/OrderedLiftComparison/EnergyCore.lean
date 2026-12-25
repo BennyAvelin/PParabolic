@@ -50,12 +50,7 @@ private theorem dd2_dual_eval_integrable
   let _ : NormedSpace ℝ (PParabolic.MixedGraph p hD) :=
     PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD
   let ev : StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ] ℝ :=
-    @ContinuousLinearMap.apply ℝ (PParabolic.MixedGraph p hD) ℝ
-      (inferInstance : SeminormedAddCommGroup (PParabolic.MixedGraph p hD))
-      (inferInstance : SeminormedAddCommGroup ℝ)
-      (inferInstance : NontriviallyNormedField ℝ)
-      (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD)
-      (inferInstance : NormedSpace ℝ ℝ) v
+    ContinuousLinearMap.apply ℝ ℝ v
   have heval : (fun t => d t v) = fun t => ev (d t) := rfl
   rw [heval]
   have hmem : MemLp (fun t => ev (d t)) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by

@@ -59,9 +59,9 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.map_timeWindo
     exact ⟨⟨t.val, hta⟩, ht, rfl⟩
 
 theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.quasiMeasurePreserving_timeWindowInclusion (hba : b ≤ a) (hcT : c ≤ T) :
-    Measure.QuasiMeasurePreserving (PParabolic.Equation.LocalEnergy.Weak.Trace.timeWindowInclusion hba hcT)
+    MeasureTheory.QuasiMeasurePreserving (PParabolic.Equation.LocalEnergy.Weak.Trace.timeWindowInclusion hba hcT)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-  ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.continuous_timeWindowInclusion hba hcT).measurable,
+  ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.continuous_timeWindowInclusion hba hcT).measurable.aemeasurable,
     Measure.absolutelyContinuous_of_le (by
       rw [PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.map_timeWindowInclusion]
       exact Measure.restrict_le_self)⟩

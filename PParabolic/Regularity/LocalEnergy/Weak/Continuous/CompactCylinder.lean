@@ -80,9 +80,13 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_s
         (fun s hs => ⟨subset_closure hx,hs⟩)
     simpa only [ContinuousWithinAt, Pi.sub_apply, sub_self, enorm_zero] using
       (hv.sub (continuousWithinAt_const (b := u (x,t)))).enorm
-  simpa only [eLpNorm_one_eq_lintegral_enorm, lintegral_zero] using
-    (tendsto_lintegral_filter_of_dominated_convergence'
-      (fun _ : PParabolic.Space n => ENNReal.ofReal (2*M)) hmeas hbound hfinite hlim)
+  have hl := tendsto_lintegral_filter_of_dominated_convergence'
+    (fun _ : PParabolic.Space n => ENNReal.ofReal (2*M)) hmeas hbound hfinite hlim
+  rw [lintegral_zero] at hl
+  apply hl.congr'
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  exact (eLpNorm_one_eq_lintegral_eNorm
+    (((hslice s hs).sub (hslice t ht)).aestronglyMeasurable hUm)).symm
 /-- The actual spatial integral varies continuously on the compact time window. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.continuousOn_integral_compact_cylinder
     (hU : IsCompact (closure U)) (hUm : MeasurableSet U)

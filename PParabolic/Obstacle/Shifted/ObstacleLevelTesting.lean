@@ -286,11 +286,11 @@ private theorem cData_capped_penalty_step2
     have hzeroPath :
         (PParabolic.FunctionSpaces.Internal.sourceTimeInclusion p hD d.T (0 : d.X) : ℝ → d.H) =ᵐ[
           PParabolic.FunctionSpaces.timeMeasure d.T] 0 := by
-      simpa only [map_zero] using
-        (Lp.coeFn_zero d.H p.q (PParabolic.FunctionSpaces.timeMeasure d.T))
+      rw [ContinuousLinearMap.map_zero]
+      exact (Lp.coeFn_zero d.H p.q (PParabolic.FunctionSpaces.timeMeasure d.T))
     have htimeEq := htimeValueZero.trans hzeroPath.symm
     exact Lp.ext htimeEq
-  have hPVzero : P v = 0 := by rw [hvZeroX]; exact map_zero P
+  have hPVzero : P v = 0 := by rw [hvZeroX]; exact P.map_zero
   have hPVzeroAE : (P v : PParabolic.Space n × ℝ → ℝ) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d] 0 := by
     rw [hPVzero]
     exact Lp.coeFn_zero ℝ p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)

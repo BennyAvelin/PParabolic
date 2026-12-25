@@ -27,12 +27,8 @@ theorem measurePreserving_prod_time_sub_of_isProbabilityMeasure {A : Type*}
       ((μ.prod volume).prod ν) (μ.prod volume) := by
   have hj := PParabolic.Regularity.Internal.LocalEnergy.Weak.measurePreserving_joint_time_sub
     μ ν
-  have hf : MeasurePreserving Prod.fst ((μ.prod volume).prod ν)
-      (μ.prod volume) := @measurePreserving_fst (A × ℝ) ℝ _ _
-        (μ.prod volume) ν inferInstance inferInstance
-  convert hf.comp hj using 1
-  funext z
-  rfl
+  have hf := measurePreserving_fst (μ := μ.prod (volume : Measure ℝ)) (ν := ν)
+  exact hf.comp hj
 
 namespace Integrable
 

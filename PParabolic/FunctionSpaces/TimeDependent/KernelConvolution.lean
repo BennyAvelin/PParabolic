@@ -6,6 +6,7 @@ Authors: Benny Avelin
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import PParabolic.Regularity.Analysis.SmoothApproximation.TimeConvolutionL1
 import PParabolic.Regularity.Analysis.SmoothApproximation.TimeConvolutionLp
 import PParabolic.Regularity.Analysis.SmoothApproximation.TimeDerivativeConvolution
@@ -68,13 +69,13 @@ private theorem signed_time_convolution_bound {n : ℕ}
         ((volume : Measure (PParabolic.Space n)).prod volume) := by
       simpa only [← Measure.volume_eq_prod] using hf
     have hnorm := hfprod.norm
-    simpa only [← Measure.volume_eq_prod, B, eLpNorm_norm] using
+    simpa only [← Measure.volume_eq_prod, B, eLpNorm_norm f hf.aestronglyMeasurable] using
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution
         (volume : Measure (PParabolic.Space n)) p hnorm hr hrC hrP hrI)
   have hAmeas : AEStronglyMeasurable (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f) volume := by
     exact (hκ.aestronglyMeasurable.comp_snd.mul
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.aestronglyMeasurable_joint_time_sub
-        (volume : Measure (PParabolic.Space n)) volume hf.1)).integral_prod_right'
+        (volume : Measure (PParabolic.Space n)) volume hf.aestronglyMeasurable)).integral_prod_right'
   have hpoint (z : PParabolic.Space n × ℝ) :
       ‖PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f z‖ ≤ ‖m • B z‖ := by
     calc
@@ -90,11 +91,11 @@ private theorem signed_time_convolution_bound {n : ℕ}
         field_simp [show m ≠ 0 from hm.ne']
       _ ≤ _ := le_abs_self _
   have hnorm : eLpNorm (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f) p.q volume ≤
-      eLpNorm (m • B) p.q volume := eLpNorm_mono_ae (Eventually.of_forall hpoint)
-  refine ⟨⟨hAmeas, hnorm.trans_lt (hB.1.const_smul m).2⟩, hnorm.trans ?_⟩
+      eLpNorm (m • B) p.q volume := eLpNorm_mono_ae hAmeas (Eventually.of_forall hpoint)
+  refine ⟨(hB.1.const_smul m).of_le hAmeas (Eventually.of_forall hpoint), hnorm.trans ?_⟩
   calc
     _ = ENNReal.ofReal m * eLpNorm B p.q volume := by
-      rw [eLpNorm_const_smul, Real.enorm_eq_ofReal (show 0 ≤ m from hm.le)]
+      rw [eLpNorm_const_smul, Real.eNorm_eq_ofReal (show 0 ≤ m from hm.le)]
     _ ≤ _ := calc
       _ ≤ ENNReal.ofReal m * eLpNorm f p.q volume :=
         mul_le_mul_of_nonneg_left hB.2 (by positivity)
@@ -208,13 +209,13 @@ private theorem time_convolution_memLp {n : ℕ}
         ((volume : Measure (PParabolic.Space n)).prod volume) := by
       simpa only [← Measure.volume_eq_prod] using hf
     have hnorm := hfprod.norm
-    simpa only [← Measure.volume_eq_prod, B, eLpNorm_norm] using
+    simpa only [← Measure.volume_eq_prod, B, eLpNorm_norm f hf.aestronglyMeasurable] using
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution
         (volume : Measure (PParabolic.Space n)) p hnorm hκ hκc hκn hκi)
   have hAmeas : AEStronglyMeasurable (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f) volume := by
     exact (hκ.aestronglyMeasurable.comp_snd.mul
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.aestronglyMeasurable_joint_time_sub
-        (volume : Measure (PParabolic.Space n)) volume hf.1)).integral_prod_right'
+        (volume : Measure (PParabolic.Space n)) volume hf.aestronglyMeasurable)).integral_prod_right'
   have hpoint (z : PParabolic.Space n × ℝ) :
       ‖PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f z‖ ≤ ‖B z‖ := by
     have hBpos : 0 ≤ B z := integral_nonneg (fun s => smul_nonneg (hκn s) (norm_nonneg _))
@@ -223,9 +224,7 @@ private theorem time_convolution_memLp {n : ℕ}
       _ = B z := by
         simp only [B, norm_mul, Real.norm_eq_abs, abs_of_nonneg (hκn _), smul_eq_mul]
       _ = ‖B z‖ := by rw [Real.norm_eq_abs, abs_of_nonneg hBpos]
-  have hnorm : eLpNorm (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution κ f) p.q volume ≤
-      eLpNorm B p.q volume := eLpNorm_mono_ae (Eventually.of_forall hpoint)
-  exact ⟨hAmeas, hnorm.trans_lt hB.1.2⟩
+  exact hB.1.of_le hAmeas (Eventually.of_forall hpoint)
 
 private theorem derivative_kernel_mass_pos {ρ : ℝ → ℝ}
     (hρ : ContDiff ℝ (⊤ : ℕ∞) ρ) (hρc : HasCompactSupport ρ)
@@ -467,7 +466,7 @@ private theorem kernel_derivative_identity {n : ℕ} {α β : ℝ}
     have huat : HasFDerivAt u (fderiv ℝ u (z.1,t)) (z.1,t) :=
       (hu.differentiable (by norm_num)).differentiableAt.hasFDerivAt
     have hcurve : HasDerivAt (fun s : ℝ => (z.1,s)) (0,1) t := by
-      simpa using (hasDerivAt_const t z.1).prodMk (hasDerivAt_id t)
+      exact HasDerivAt.prodMk (hasDerivAt_const t z.1) (hasDerivAt_id t)
     have htemp := huat.comp_hasDerivAt t hcurve
     change HasDerivAt (fun s : ℝ => u (z.1,s)) _ t at htemp
     simpa only [PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative] using htemp
@@ -647,24 +646,6 @@ theorem exists_smooth_fixed_timeKernel_approximation {n : ℕ}
     PParabolic.FunctionSpaces.Evolution.derivative_kernel_mass_pos hρ hρc hρmass
   let pTwo : PParabolic.Exponent := ⟨2, by norm_num⟩
   have hpTwo : pTwo.q = 2 := by norm_num [pTwo, PParabolic.Exponent.q]
-  have hCρ'fMem : MemLp (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution (deriv ρ) f) 1 volume := by
-    apply memLp_one_iff_integrable.mpr
-    have hi := PParabolic.Regularity.Internal.LocalEnergy.Weak.integrable_signed_joint_time_convolution
-      (memLp_one_iff_integrable.mp hf1)
-      (hρ'cont.integrable_of_hasCompactSupport hρ'compact)
-    exact hi.1
-  have hCρellMem : MemLp Lρ 1 volume := by
-    apply memLp_one_iff_integrable.mpr
-    have hi := PParabolic.Regularity.Internal.LocalEnergy.Weak.integrable_signed_joint_time_convolution
-      (memLp_one_iff_integrable.mp hell1)
-      (hρ.continuous.integrable_of_hasCompactSupport hρc)
-    exact hi.1
-  have hρ'uiMem (i : ℕ) :
-      MemLp (PParabolic.FunctionSpaces.Evolution.timeKernelConvolution (deriv ρ) (u i)) 1 volume := by
-    apply memLp_one_iff_integrable.mpr
-    have hi := PParabolic.Regularity.Internal.LocalEnergy.Weak.integrable_signed_joint_time_convolution
-      (huInt i) (hρ'cont.integrable_of_hasCompactSupport hρ'compact)
-    exact hi.1
   have hFρMem : MemLp Fρ p.q volume :=
     PParabolic.FunctionSpaces.Evolution.time_convolution_memLp p hf hρ.continuous hρc hρn hρmass
   have hvalueBound (i : ℕ) : eLpNorm (V i - Fρ) p.q volume ≤
@@ -765,22 +746,20 @@ theorem exists_smooth_fixed_timeKernel_approximation {n : ℕ}
       simpa using hlimAAi.add hlimAiB
     have htri (i : ℕ) : eLpNorm (A-B) 1 volume ≤
         eLpNorm (A-Ai i) 1 volume + eLpNorm (Ai i-B) 1 volume := by
-      have hadd := eLpNorm_add_le ((hCρ'fMem.sub (hρ'uiMem i)).1)
-        ((hρ'uiMem i).sub hCρellMem).1 (by norm_num : (1:ℝ≥0∞) ≤ 1)
+
       have heq : A-B = (A-Ai i) + (Ai i-B) := by
         funext z
         simp only [Pi.add_apply, Pi.sub_apply]
         ring
       calc
         eLpNorm (A-B) 1 volume = eLpNorm ((A-Ai i)+(Ai i-B)) 1 volume := by rw [heq]
-        _ ≤ _ := hadd
+        _ ≤ _ := eLpNorm_add_le le_rfl
     have hconst : Tendsto (fun _ : ℕ => eLpNorm (A-B) 1 volume) atTop (𝓝 0) :=
       tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
         (fun _ => zero_le) htri
     exact tendsto_nhds_unique tendsto_const_nhds hconst
   have hidentity : PParabolic.FunctionSpaces.Evolution.timeKernelConvolution (deriv ρ) f =ᵐ[volume] Lρ := by
-    have hsubmem := hCρ'fMem.sub hCρellMem
-    have hzero := (eLpNorm_eq_zero_iff hsubmem.1 one_ne_zero).mp hidentityNorm
+    have hzero := (eLpNorm_eq_zero_iff one_ne_zero).mp hidentityNorm
     filter_upwards [hzero] with z hz
     exact sub_eq_zero.mp hz
   have hUiTwo (i : ℕ) : MemLp (u i) 2 volume := hUiMemLp i 2

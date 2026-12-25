@@ -52,7 +52,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd34_origina
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, v (x,t) = u (x,t) :=
     (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_timeMeasure_iff (b := a) (T := b)
       (P := fun t => ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, v (x,t) = u (x,t))).mp hsliceT
-  have hvm : AEStronglyMeasurable v (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) := hE.value_memLp.1
+  have hvm : AEStronglyMeasurable v (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) := hE.value_memLp.aestronglyMeasurable
   have hum : AEStronglyMeasurable u (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b) := by
     rw [hmeasure]
     exact hu.1
@@ -72,7 +72,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd34_origina
   have hcoh : PParabolic.Equation.LocalEnergy.Weak.HasCoherentSpatialGradient p (PParabolic.spaceTimeCylinder D a b) u g := by
     refine ⟨?_,?_⟩
     · rw [← hmeasure]
-      exact hE'.gradient_memLp.1
+      exact hE'.gradient_memLp.aestronglyMeasurable
     · intro U hU c d hcd hcompact hsub
       by_cases hn : U.Nonempty
       · obtain ⟨x,hx⟩ := hn

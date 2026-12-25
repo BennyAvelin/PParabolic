@@ -201,7 +201,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.bounded_reduction_envelope
   have hμMassK : μSource (Subtype.val ⁻¹' K) = μSource Set.univ := by
     apply measure_congr
     filter_upwards [hμAE] with z hz
-    exact propext (iff_of_true hz (Set.mem_univ z))
+    exact iff_of_true hz (Set.mem_univ z)
   have hMassK : Tendsto (fun j => (ν j) Set.univ) atTop
       (𝓝 (μSource (Subtype.val ⁻¹' K))) := by
     rw [hμMassK]

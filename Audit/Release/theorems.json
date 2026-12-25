@@ -837,6 +837,56 @@
     },
     {
       "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.lipschitzGraph_regular_singular",
+      "module": "PParabolic.Examples.API.LipschitzGraph"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.powerDomain_regular_iff_singular",
+      "module": "PParabolic.Examples.API.PowerDomain"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.cuspDomain_regular_iff",
+      "module": "PParabolic.Examples.API.Cusp"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.initialBottom_regular",
+      "module": "PParabolic.Examples.API.InitialBottom"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.smallTube_regular_degenerate",
+      "module": "PParabolic.Examples.API.SmallTube"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.lipschitzCriticalDomain_not_regular",
+      "module": "PParabolic.Examples.API.CriticalDomain"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Examples.lipschitzCriticalDomain_regular_singular",
+      "module": "PParabolic.Examples.API.CriticalDomain"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.IsCauchyDirichletSolution.eq",
+      "module": "PParabolic.Existence.API.CauchyDirichletUniqueness"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.Supersolutions.Comparison.continuous_local_cylinder_comparison",
+      "module": "PParabolic.Dirichlet.API.ContinuousCylinderComparison"
+    },
+    {
+      "kind": "axiom_audit_only",
+      "lean_name": "PParabolic.extinction_singular",
+      "module": "PParabolic.Regularity.API.SingularExtinction"
+    },
+    {
+      "kind": "axiom_audit_only",
       "lean_name": "PParabolic.isResolutive",
       "module": "PParabolic.Perron.API.Resolutivity"
     },

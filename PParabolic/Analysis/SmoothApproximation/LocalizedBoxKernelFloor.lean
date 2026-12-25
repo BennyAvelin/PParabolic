@@ -46,7 +46,7 @@ private theorem localized_spatial_convolution_lower_bound
   let g : PParabolic.Space n → ℝ := B.indicator (fun _ : PParabolic.Space n => c)
   have hf : MemLp f p.q volume := by
     rw [show f = D.indicator (v : PParabolic.Space n → ℝ) by rfl,
-      memLp_indicator_iff_restrict hD.measurableSet]
+      memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet]
     simpa [PParabolic.FunctionSpaces.spatialMeasure] using (Lp.memLp v)
   have hconv :=
     PParabolic.Analysis.Internal.SpatialLpMollification.convolutionExists_of_memLp

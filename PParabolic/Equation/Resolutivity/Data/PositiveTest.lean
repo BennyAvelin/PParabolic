@@ -377,7 +377,7 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolven
     rw [Lp.norm_def, eLpNorm_congr_ae (MemLp.coeFn_toLp hdata)]
   have hdataBound : ∀ᵐ x ∂volume, |d x| ≤ M := by
     have hess : ∀ᵐ x ∂volume, ‖d x‖ₑ ≤ eLpNorm d (⊤ : ENNReal) volume := by
-      rw [eLpNorm_exponent_top, eLpNormEssSup_eq_essSup_enorm]
+      rw [eLpNorm_exponent_top hdata.aestronglyMeasurable, eLpNormEssSup_eq_essSup_enorm]
       exact ae_le_essSup
     have hMnorm : eLpNorm d (⊤ : ENNReal) volume = ENNReal.ofReal M := by
       calc
@@ -417,7 +417,7 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.wholeSpaceResolven
       (⊤ : ENNReal) volume ≠ ⊤ := ne_of_lt hOut.eLpNorm_lt_top
   have hOutBound : eLpNorm (fun x => U₁.val.fst x - U₂.val.fst x)
       (⊤ : ENNReal) volume ≤ ENNReal.ofReal M := by
-    rw [eLpNorm_exponent_top, eLpNormEssSup_eq_essSup_enorm]
+    rw [eLpNorm_exponent_top hOut.aestronglyMeasurable, eLpNormEssSup_eq_essSup_enorm]
     have hEnormBound : (fun x => ‖U₁.val.fst x - U₂.val.fst x‖ₑ) ≤ᵐ[volume]
         fun _ => ENNReal.ofReal M := by
       filter_upwards [hnormBound] with x hx

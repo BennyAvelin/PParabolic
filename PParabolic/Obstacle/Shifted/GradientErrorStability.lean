@@ -271,10 +271,10 @@ private theorem c23PastCoercivity {n : ℕ} {p : PParabolic.Exponent} (d : PPara
     have hdiff : (d.aExtension y + g₁ y) - (d.aExtension y + g₂ y) = g y := by
       dsimp [g, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceGradientFn]
       abel
-    change c23B9Constant p * ‖g y‖ ^ p.val ≤ mono y
+    dsimp only [c23B9Constant, mono, c23MonotonicityIntegrand]
+    change (2 : ℝ) ^ (2 - p.val) / (p.val - 1) * ‖g y‖ ^ p.val ≤ inner ℝ _ (g y)
     rw [← hdiff]
-    simpa [c23B9Constant, mono, c23MonotonicityIntegrand, g,
-      PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceGradientFn] using hB9
+    exact hB9
   have hIntegral := integral_mono_ae hleft hright
     (ae_of_all (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) fun y => by
       by_cases hy : y.2 ∈ Set.Ioo (0 : ℝ) t
@@ -335,10 +335,10 @@ private theorem c23_holder {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.S
   have h := c23_integral_norm_mul_norm_le p (Lp.memLp E) (Lp.memLp g)
   have hE : ‖E‖ = (eLpNorm (E : PParabolic.Space n × ℝ → PParabolic.HilbertVec n)
       p.dual.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)).toReal := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable E)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   have hg : ‖g‖ = (eLpNorm (g : PParabolic.Space n × ℝ → PParabolic.HilbertVec n)
       p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)).toReal := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable g)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   rw [← hE, ← hg] at h
   exact h
 
@@ -544,9 +544,10 @@ private theorem c23_c21_from_adapter {n : ℕ} {p : PParabolic.Exponent} (hp : 2
     rfl
   convert (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c21_comparison_for_c23 d hp bNeighborhood hbOpen bExtension hbSmooth hbContains
     r₁ r₂ t ht) using 1 <;>
-    simp only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceTimeDifference, hcast, c23PastIntegral,
+    (dsimp only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceTimeDifference, c23PastIntegral,
       c23C21MonotonicityIntegrand, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceErrorFn,
-      PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceGradientFn, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SecondData] <;> rfl
+      PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SourceGradientFn, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c23SecondData] <;>
+      first | rfl | rw [hcast])
 
 /-- The first stability estimate, with every bound stated for the same fixed
 source objects. -/
@@ -592,8 +593,8 @@ private theorem c23_step1 {n : ℕ} {p : PParabolic.Exponent} (hp : 2 < p.val) (
   have hC21Mono : c23C21MonotonicityIntegrand d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂ =
       c23MonotonicityIntegrand d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂ := by
     funext y
-    simp [c23C21MonotonicityIntegrand, c23MonotonicityIntegrand, hd0,
-      PParabolic.Equation.Internal.regularizedFlux_zero_parameter]
+    dsimp only [c23C21MonotonicityIntegrand, c23MonotonicityIntegrand]
+    simp only [hd0, PParabolic.Equation.Internal.regularizedFlux_zero_parameter]
   have hcoercive := c23PastCoercivity d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂
   have hgradientAE := c23SourceGradientClass_ae d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂
   have hgradIntegral := c23PastLpNorm_rpow d G
@@ -747,8 +748,8 @@ private theorem c23_step2 {n : ℕ} {p : PParabolic.Exponent} (hp : 2 < p.val) (
   have hC21Mono : c23C21MonotonicityIntegrand d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂ =
       c23MonotonicityIntegrand d hp bNeighborhood hbOpen bExtension hbSmooth hbContains r₁ r₂ := by
     funext y
-    simp [c23C21MonotonicityIntegrand, c23MonotonicityIntegrand, hd0,
-      PParabolic.Equation.Internal.regularizedFlux_zero_parameter]
+    dsimp only [c23C21MonotonicityIntegrand, c23MonotonicityIntegrand]
+    simp only [hd0, PParabolic.Equation.Internal.regularizedFlux_zero_parameter]
   have hc : 0 < cp := (PParabolic.Existence.Internal.Resolutivity.pFlux_degenerate_coercivity p hp.le).1
   have he : 0 ≤ e := norm_nonneg _
   have hg : 0 ≤ g := norm_nonneg _

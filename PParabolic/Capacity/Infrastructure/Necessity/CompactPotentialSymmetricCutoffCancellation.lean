@@ -208,7 +208,7 @@ private theorem compactPotential_gradient_double_time_convolution_limit
   have hdouble : Tendsto (fun j => eLpNorm (D j-EH) p.q (μ.prod volume)) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
     intro j
-    have htri := eLpNorm_add_le ((hD j).sub (hA j)).1 ((hA j).sub hH).1
+    have htri := eLpNorm_add_le (μ := μ.prod volume) (f := D j - A j) (g := A j - EH)
       (show 1 ≤ p.q from Fact.out)
     have hident : (D j-EH) = (D j-A j)+(A j-EH) := by ext z; simp only [Pi.sub_apply,Pi.add_apply]; abel
     have hcont := vector_joint_convolution_sub_le p (hA j) hH (hc j) (hs j) (hpos j) (hmass j)

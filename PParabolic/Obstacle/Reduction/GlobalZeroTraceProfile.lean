@@ -43,6 +43,7 @@ private theorem zeroTrace_profile_norm_bound {n : ℕ} [NeZero n]
     (hEnergyBound : (∫ z in GeneralReference.continuation D b,
       ‖G z‖ ^ p.val) ≤ A)
     (w : ℝ → FunctionSpaces.ZeroTraceClass p D.geometry.1)
+    (hwmeas : AEStronglyMeasurable w (volume.restrict (Ioo b T)))
     (hwgradient : ∀ᵐ t ∂volume.restrict (Ioo b T),
       ((w t).val.snd : Space n → HilbertVec n) =ᵐ[
         FunctionSpaces.spatialMeasure D.carrier] fun x => G (x, t)) :
@@ -103,13 +104,13 @@ private theorem zeroTrace_profile_norm_bound {n : ℕ} [NeZero n]
     Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
       hGprod Wgrad hwgradSections
   have hgradNorm : eLpNorm Wgrad p.q τ ≤ (ENNReal.ofReal A) ^ (1 / p.val) := by
-    rw [← heLp, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      p.q_ne_zero p.q_lt_top.ne, p.q_toReal, one_div]
+    rw [← heLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      p.q_ne_zero p.q_lt_top.ne hGprod, p.q_toReal, one_div]
     exact ENNReal.rpow_le_rpow hprodLin (inv_nonneg.mpr p.pos.le)
   have hwNorm : eLpNorm w p.q τ ≤
       ENNReal.ofReal Cgraph * eLpNorm Wgrad p.q τ := by
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
-    exact Eventually.of_forall fun t => hGraph (w t)
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hwmeas
+      (Eventually.of_forall fun t => hGraph (w t)) p.q
   calc
     eLpNorm w p.q τ ≤ ENNReal.ofReal Cgraph * eLpNorm Wgrad p.q τ := hwNorm
     _ ≤ ENNReal.ofReal Cgraph * (ENNReal.ofReal A) ^ (1 / p.val) :=
@@ -163,7 +164,7 @@ theorem obstacle_global_zero_profile {n : ℕ} (hn : 2 ≤ n)
     obtain ⟨w, hw, hwvalue, hwgradient⟩ := hprofiles T hT
     refine ⟨w, hw, ?_, ?_⟩
     · exact zeroTrace_profile_norm_bound p D b T A Cgraph hGraph G
-        hcoh₂.1 hEnergy hEnergyBound w hwgradient
+        hcoh₂.1 hEnergy hEnergyBound w hw.aestronglyMeasurable hwgradient
     · filter_upwards [hwvalue, ae_restrict_mem measurableSet_Ioo] with t hvalue ht
       apply hvalue.trans
       filter_upwards [ae_restrict_mem D.geometry.1.measurableSet] with x hx

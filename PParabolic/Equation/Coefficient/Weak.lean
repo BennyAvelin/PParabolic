@@ -102,7 +102,7 @@ theorem integrable_weakIntegrand_on_cylinder {ν Λ : ℝ} [IsPStructure p ν Λ
   have hf := memLp_flux p (ν := ν) (Λ := Λ) A hμle h.gradient_memLp
   rw [Exponent.dual_q] at hf
   exact (h.value_memLp.neg.integrable_mul ht).add
-    ((hf.norm.integrable_mul hg.norm).mono' (hf.1.inner hg.1)
+    ((hf.norm.integrable_mul hg.norm).mono' (hf.aestronglyMeasurable.inner hg.aestronglyMeasurable)
       (ae_of_all μ fun z => norm_inner_le_norm _ _))
 
 /-- Local coherent energy gives all the signed pairings of `def:weak-solutions`. -/

@@ -80,7 +80,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_w10p_s
   have hum : MemLp (fun x => max (g x) 0) p.q μ := by
     simpa only [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart,sub_zero,neg_zero,max_self] using PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart hgm 0
   have hDm (i : Fin n) : MemLp (fun x => if 0 < g x then G x i else 0) p.q μ :=
-    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hgm.1 (hGm.eval_piLp i) 0
+    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hgm.aestronglyMeasurable (hGm.eval_piLp i) 0
   let δ : ℕ → ℝ := fun k => 1/((k:ℝ)+1)
   have hδ (k : ℕ) : 0 < δ k := by dsimp only [δ]; positivity
   have hδlim : Tendsto δ atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
@@ -91,7 +91,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_w10p_s
       (fun x => (ws k).toFun x-max (g x) 0) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (hwm k).1) hum hgm
+      (fun k => (hwm k).aestronglyMeasurable) hum hgm
     · intro k
       filter_upwards [ae_restrict_mem (PParabolic.Regularity.Internal.LocalEnergy.Singular.isOpen_reflectionCap R e a).measurableSet] with x hx
       change ‖PParabolic.Regularity.Internal.LocalEnergy.Singular.capPositiveApprox e a (δ k) f x‖ ≤ ‖g x‖
@@ -113,7 +113,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.exists_w10p_s
       (fun x => (ws k).grad x i-(if 0 < g x then G x i else 0)) p.q μ) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => ((ws k).gradMemLp i).1) (hDm i) (hGm.eval_piLp i)
+      (fun k => ((ws k).gradMemLp i).aestronglyMeasurable) (hDm i) (hGm.eval_piLp i)
     · intro k
       filter_upwards [ae_restrict_mem (PParabolic.Regularity.Internal.LocalEnergy.Singular.isOpen_reflectionCap R e a).measurableSet] with x hx
       rw [hder k hx i,norm_mul,Real.norm_eq_abs,abs_of_nonneg (PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_nonneg _ _ _)]

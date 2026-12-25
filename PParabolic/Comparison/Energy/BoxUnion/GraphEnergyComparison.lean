@@ -108,10 +108,7 @@ private theorem sourceMixed_dual_increment {a b : ℝ} (hab : a < b)
       (inferInstance : NormedAddCommGroup ℝ) (PParabolic.Comparison.Internal.Resolutivity.Dirichlet.sourceDualGroup p hD)
       ℝ ℝ inferInstance inferInstance inferInstance (PParabolic.Comparison.Internal.Resolutivity.Dirichlet.sourceDualSpace p hD)
       (RingHom.id ℝ) inferInstance d
-      (@ContinuousLinearMap.apply ℝ (PParabolic.MixedGraph p hD) ℝ
-        (PParabolic.Comparison.Internal.Resolutivity.Dirichlet.sourceGraphGroup p hD).toSeminormedAddCommGroup
-        inferInstance inferInstance
-        (PParabolic.Comparison.Internal.Resolutivity.Dirichlet.sourceGraphSpace p hD) inferInstance v) hdInt
+      (ContinuousLinearMap.apply ℝ ℝ v) hdInt
   let u : C(PParabolic.FunctionSpaces.Evolution.ClosedTime a b, ℝ) :=
     ⟨fun τ => inner ℝ (U τ) (PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD v),
       U.continuous.inner continuous_const⟩
@@ -234,7 +231,7 @@ private theorem source_graph_timeCutoff_admissible {n : ℕ} (p : PParabolic.Exp
         0 ≤ (((PParabolic.FunctionSpaces.Internal.Evolution.timeSlice (PParabolic.FunctionSpaces.Evolution.initialTime hab) t).indicator v) τ).val.snd x) := by
   have hslice : MeasurableSet (PParabolic.FunctionSpaces.Internal.Evolution.timeSlice (PParabolic.FunctionSpaces.Evolution.initialTime hab) t) :=
     PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_timeSlice _ _
-  refine ⟨hv.indicator hslice, ?_⟩
+  refine ⟨hv.indicator hslice.nullMeasurableSet, ?_⟩
   filter_upwards [hvnonneg] with τ hτ
   by_cases hs : τ ∈ PParabolic.FunctionSpaces.Internal.Evolution.timeSlice (PParabolic.FunctionSpaces.Evolution.initialTime hab) t
   · simpa only [Set.indicator_of_mem hs] using hτ
@@ -351,7 +348,7 @@ private theorem source_matching_paths_graph
   have hzsubA : AEMeasurable zsub (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by
     have hcod : AEMeasurable
         (fun t : PParabolic.FunctionSpaces.Evolution.Time a b => ⟨P t, hzero t⟩ : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.FunctionSpaces.Internal.zeroTraceSubspace p hD)
-        (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hP.1.aemeasurable.subtype_mk (hfs := fun t => hzero t)
+        (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hP.aestronglyMeasurable.aemeasurable.subtype_mk (hfs := fun t => hzero t)
     exact e.symm.continuous.measurable.comp_aemeasurable hcod
   have hzsubSm : AEStronglyMeasurable zsub (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     hzsubA.aestronglyMeasurable
@@ -365,7 +362,7 @@ private theorem source_matching_paths_graph
   let w : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.MixedGraph p hD :=
     Set.codRestrict raw (PParabolic.MixedGraph p hD) hgraph
   have hrawsm : AEStronglyMeasurable raw (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by
-    have hpair := hzsubSm.prodMk hQ.1
+    have hpair := hzsubSm.prodMk hQ.aestronglyMeasurable
     have hcont : Continuous (fun z : PParabolic.FunctionSpaces.ZeroTraceClass p hD × PParabolic.FunctionSpaces.ValueLp D => WithLp.toLp 1 z) := by
       fun_prop
     exact hcont.comp_aestronglyMeasurable hpair
@@ -476,7 +473,7 @@ private theorem source_positivePart_ae_graph
     PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartClass (Z t)
   let Q : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.FunctionSpaces.ValueLp D := fun t => Lp.posPart (U.interior t)
   have hPsm : AEStronglyMeasurable P (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hZ.1
+    PParabolic.FunctionSpaces.Internal.Replacement.Order.continuous_positivePartClass.comp_aestronglyMeasurable hZ.aestronglyMeasurable
   have hP : MemLp P p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hZ.of_le hPsm
     (Filter.Eventually.of_forall fun t => source_positivePartSobolev_norm_le p hD (Z t))
   have hUsm : AEStronglyMeasurable (fun t : PParabolic.FunctionSpaces.Evolution.Time a b => U.interior t) (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
@@ -970,9 +967,9 @@ private theorem source_graph_fluxPairing_integrable
   have hW : MemLp W p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     (PParabolic.FunctionSpaces.Internal.sourceMixedGraphToSobolev p hD).comp_memLp' hw
   obtain ⟨_U,Gu,_hU,_hGu,hUsec,hUmom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p hD a b u hu.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p hD a b u hu.aestronglyMeasurable
   obtain ⟨_V,Gw,_hV,_hGw,hWsec,hWmom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p hD a b W hW.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p hD a b W hW.aestronglyMeasurable
   obtain ⟨_,hGu,_,_⟩ := (hUmom p.q p.q_lt_top.ne hu).2.2 rfl
   obtain ⟨_,hGw,_,_⟩ := (hWmom p.q p.q_lt_top.ne hW).2.2 rfl
   have hprod := PParabolic.Equation.Internal.integrable_pFlux_inner p hGu hGw

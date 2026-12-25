@@ -583,7 +583,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerNormLpEqIntegr
     (hf : AEStronglyMeasurable f μ) :
     (eLpNorm f (.ofReal p) μ).toReal =
       (∫ x, ‖f x‖ ^ p ∂μ) ^ (1 / p) := by
-  rw [toReal_eLpNorm hf, lpNorm_eq_integral_norm_rpow_toReal
+  rw [toReal_eLpNorm, lpNorm_eq_integral_norm_rpow_toReal
     (by simp [hp.not_ge]) ENNReal.ofReal_ne_top hf,
     ENNReal.toReal_ofReal hp.le, one_div]
 
@@ -596,8 +596,8 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerLpHolder {α :
     simpa only [PParabolic.Exponent.dual_q] using Lp.memLp f
   have hg : MemLp (fun x => g x) (ENNReal.ofReal p.val) μ := Lp.memLp g
   have h := integral_mul_norm_le_Lp_mul_Lq hpq hf hg
-  rw [← PParabolic.Existence.Internal.Existence.Rothe.eulerNormLpEqIntegralRpow hpq.pos hf.1,
-    ← PParabolic.Existence.Internal.Existence.Rothe.eulerNormLpEqIntegralRpow hpq.symm.pos hg.1] at h
+  rw [← PParabolic.Existence.Internal.Existence.Rothe.eulerNormLpEqIntegralRpow hpq.pos hf.aestronglyMeasurable,
+    ← PParabolic.Existence.Internal.Existence.Rothe.eulerNormLpEqIntegralRpow hpq.symm.pos hg.aestronglyMeasurable] at h
   have hfn : (eLpNorm (fun x => f x)
       (ENNReal.ofReal p.conjugate) μ).toReal = ‖f‖ := by
     simpa only [PParabolic.Exponent.dual_q] using (Lp.norm_def f).symm

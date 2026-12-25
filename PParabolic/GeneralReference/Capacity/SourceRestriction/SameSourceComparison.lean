@@ -318,7 +318,7 @@ theorem compare_same_source_backward_residual
   have hKmeas : MeasurableSet d.compactSet := d.isCompact.isClosed.measurableSet
   have hRrestrict : MemLp R₀ p.dual.q (volume.restrict U) := by
     dsimp [R₀]
-    exact (hfdual.indicator hKmeas).sub hfdual
+    exact (hfdual.indicator hKmeas.nullMeasurableSet).sub hfdual
   have hRinner : MemLp R₀ p.dual.q
       (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     rw [hCyl]
@@ -503,7 +503,7 @@ private theorem compare_same_path
     rw [hμvol]
     exact hf.mono_measure (Measure.restrict_mono hsub le_rfl)
   have hR : MemLp R p.dual.q μ :=
-    ((hfinner.indicator d.isCompact.measurableSet).sub hfinner).mono_exponent le_top
+    ((hfinner.indicator d.isCompact.measurableSet.nullMeasurableSet).sub hfinner).mono_exponent le_top
   have hback := compare_same_source_backward_residual p A d hsub u f G
     hu hU hf heq v H hV hVsource
   have hdist := PParabolic.Comparison.Energy.signedCapDistribution_of_backward_residual hn p ho hb hbt

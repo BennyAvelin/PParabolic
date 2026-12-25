@@ -109,8 +109,9 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.boundaryMaximum_exact_and
           exact le_max_right _ _
       have hsmallLow : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r),
           (0 : EReal) ≤ ((D.indicator w x : ℝ) : EReal) := by
-        filter_upwards [ae_mono
-          (Measure.restrict_mono_set volume (fun _ hx => hx.trans_le hrs)) hposS] with x hx
+        have hsubset : PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r ⊆
+            PParabolic.Elliptic.Internal.Comparison.centeredBall x0 s := fun _ hx => hx.trans_le hrs
+        filter_upwards [ae_mono (Measure.restrict_mono_set volume hsubset) hposS] with x hx
         exact EReal.coe_le_coe_iff.mpr hx
       have hlargeUp : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 s),
           ((D.indicator w x : ℝ) : EReal) ≤ (max B 0 : EReal) := by
@@ -344,7 +345,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_boundary_masked_
   have hmaskMeas : AEStronglyMeasurable (fun x => min (w x / ε) 1)
       (volume.restrict S) := by
     apply (continuous_id.min continuous_const).comp_aestronglyMeasurable
-    simpa only [div_eq_mul_inv, mul_comm] using hwm.1.const_mul ε⁻¹
+    simpa only [div_eq_mul_inv, mul_comm] using hwm.aestronglyMeasurable.const_mul ε⁻¹
   have hmaskBound : ∀ᵐ x ∂volume.restrict S, ‖min (w x / ε) 1‖ ≤ 1 := by
     filter_upwards [hposS] with x hx
     rw [Real.norm_eq_abs, abs_of_nonneg (le_min (div_nonneg hx hε.le) zero_le_one)]
@@ -411,8 +412,8 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_boundary_masked_
   let Q := {x | x ∈ D ∧ 0 < w x ∧ w x < ε}
   have hcondS : NullMeasurableSet {x | 0 < w x ∧ w x < ε}
       (volume.restrict S) := by
-    exact (nullMeasurableSet_lt aemeasurable_const hwm.1.aemeasurable).inter
-      (nullMeasurableSet_lt hwm.1.aemeasurable aemeasurable_const)
+    exact (nullMeasurableSet_lt aemeasurable_const hwm.aestronglyMeasurable.aemeasurable).inter
+      (nullMeasurableSet_lt hwm.aestronglyMeasurable.aemeasurable aemeasurable_const)
   have hcondNested : NullMeasurableSet {x | 0 < w x ∧ w x < ε}
       ((volume.restrict D).restrict B) := by
     rw [← hμ]
@@ -590,7 +591,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_boundary_zero_ex
           isFiniteMeasure_restrict.mpr (PParabolic.Elliptic.Internal.Comparison.centeredBall_isBounded x0 r).measure_lt_top.ne
         have hdiv : AEStronglyMeasurable (fun x => D.indicator w x / ε)
             (volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r)) := by
-          simpa [div_eq_mul_inv, mul_comm] using hwm.1.const_mul ε⁻¹
+          simpa [div_eq_mul_inv, mul_comm] using hwm.aestronglyMeasurable.const_mul ε⁻¹
         have hα : AEStronglyMeasurable (fun x => min ((D.indicator w x)/ε) 1)
             (volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r)) :=
           (continuous_id.min continuous_const).comp_aestronglyMeasurable hdiv
@@ -976,7 +977,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_boundary_source_
       ae_mono (Measure.restrict_mono_set volume hUB) hposB
     have hboundU : ∀ᵐ x ∂μU, W x ≤ max B₀ 0 :=
       ae_mono (Measure.restrict_mono_set volume hUB) hboundB
-    have hpath := @PParabolic.Elliptic.Internal.Comparison.exists_affine_L2_path_of_bounded (PParabolic.Space n) _ μU hμU W hWmem.1 hposU
+    have hpath := @PParabolic.Elliptic.Internal.Comparison.exists_affine_L2_path_of_bounded (PParabolic.Space n) _ μU hμU W hWmem.aestronglyMeasurable hposU
       ⟨max B₀ 0, hboundU⟩ M F
     obtain ⟨v, hvcont, hv⟩ := hpath
     let knots : Fin 2 → PParabolic.FunctionSpaces.ValueLp U := Fin.cases (v a) (fun _ => v c)
@@ -1085,7 +1086,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.elliptic_boundary_source_
     have hμρ : IsFiniteMeasure μρ :=
       isFiniteMeasure_restrict.mpr (PParabolic.Elliptic.Internal.Comparison.centeredBall_isBounded x0 ρ).measure_lt_top.ne
     obtain ⟨vρ, _hvρcont, hvρ⟩ := @PParabolic.Elliptic.Internal.Comparison.exists_affine_L2_path_of_bounded (PParabolic.Space n) _ μρ hμρ (D.indicator w)
-      hWmemρ.1 hposρ ⟨max B₀ 0, hboundρ⟩ M F
+      hWmemρ.aestronglyMeasurable hposρ ⟨max B₀ 0, hboundρ⟩ M F
     have hV0 : MemLp (fun x => PParabolic.Elliptic.Internal.Comparison.ellipticAffineSupersolution D w F M (x,0)) 2 μρ := by
       exact (Lp.memLp (vρ 0)).ae_eq (by
         filter_upwards [hvρ 0] with x hx

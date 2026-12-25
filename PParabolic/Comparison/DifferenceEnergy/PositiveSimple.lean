@@ -25,9 +25,9 @@ theorem _root_.PParabolic.Comparison.Internal.exists_cone_simple_approximation {
       Tendsto (fun k => eLpNorm (fun t => s k t-f t) p.q μ) atTop (𝓝 0) := by
   let : MeasurableSpace X := borel X
   let : BorelSpace X := ⟨rfl⟩
-  let g := hf.1.mk f
-  have hgm : Measurable g := hf.1.stronglyMeasurable_mk.measurable
-  have heq : f =ᵐ[μ] g := hf.1.ae_eq_mk
+  let g := hf.aestronglyMeasurable.mk f
+  have hgm : Measurable g := hf.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have heq : f =ᵐ[μ] g := hf.aestronglyMeasurable.ae_eq_mk
   have hgp : MemLp g p.q μ := (memLp_congr_ae heq).mp hf
   have hgc : ∀ᵐ t ∂μ, g t ∈ closure C := by
     filter_upwards [hC,heq] with t ht he
@@ -36,7 +36,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_cone_simple_approximation {
   refine ⟨s,fun k => SimpleFunc.memLp_approxOn hgm hgp hC0 MemLp.zero k,
     fun k t => SimpleFunc.approxOn_mem hgm hC0 k t,?_⟩
   have ht := SimpleFunc.tendsto_approxOn_Lp_eLpNorm hgm hC0 p.q_lt_top.ne hgc
-    (by simpa only [sub_zero] using hgp.2)
+    (by simpa only [sub_zero] using hgp.eLpNorm_lt_top)
   apply ht.congr
   intro k
   exact eLpNorm_congr_ae (EventuallyEq.rfl.sub heq.symm)

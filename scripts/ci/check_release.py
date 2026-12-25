@@ -1,9 +1,27 @@
 #!/usr/bin/env python3
-"""Run source and metadata checks for a PParabolic release checkout."""
+"""Run source and metadata checks for a PParabolic release checkout.
+
+The development-name gate is a best-effort check of Lean identifier components.
+Each release requires an independent review of the identifier components absent
+from the same file at the previous public release.
+
+The baseline is from public commit 587c465. Inheritance is file-scoped, including
+the documented NormalizedMomentAndLevelRecurrenceSetup split. The baseline contains
+all original components, so changing the matcher requires no baseline refresh.
+CI reads the checked-in archive (canonical JSON compressed with zlib and encoded as
+lowercase Base32). This check needs no Git history.
+
+Run python3 scripts/release/gen_inherited_identifiers.py with a local repository
+containing the pinned public commit (use --repo if needed, and --check to verify).
+Keep the revision pinned when editing Lean.
+"""
 
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
+from collections.abc import Iterator
 from functools import lru_cache
 import json
 import os
@@ -11,6 +29,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import zlib
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,7 +41,7 @@ try:
 finally:
     sys.path.pop(0)
 
-MAX_LEAN_LINES = 10_500
+MAX_LEAN_LINES = 10_000
 MAX_CHALLENGE_LINES = 1_000
 MAX_CHALLENGE_BYTES = 100 * 1024
 STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
@@ -38,6 +57,83 @@ LEAN_SOURCE_LINK = re.compile(
     r"(?P<fragment>#L(?P<line>[0-9]+))\)"
 )
 
+# Lean's identifier character classes from Init.Meta.Defs, including escaped
+# name components and the suffix characters used in ordinary Lean names.
+LEAN_ID_FIRST = (
+    r"A-Za-z_\u03b1-\u03ba\u03bc-\u03c9\u0391-\u039f\u03a1-\u03a2"
+    r"\u03a4-\u03a9\u03ca-\u03fb\u1f00-\u1ffe\u2100-\u214f"
+    r"\U0001d49c-\U0001d59f\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f"
+)
+LEAN_ID_REST = LEAN_ID_FIRST + r"0-9'!?\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a\u2c7c"
+LEAN_ID_CHARACTER = re.compile(rf"[{LEAN_ID_REST}]")
+LEAN_NAME_COMPONENT = re.compile(
+    rf"«(?P<escaped>[^»]*)»|(?<![{LEAN_ID_REST}])(?P<plain>[{LEAN_ID_FIRST}][{LEAN_ID_REST}]*)"
+)
+
+# Task codes recur as standalone, snake_case and CamelCase name segments.
+# Single-letter codes need more context because they also denote indexed
+# quantities and regularity classes. C1, C2 and W11 remain mathematical
+# spellings outside the specific task compounds.
+NUMBERED_TASK_ROOTS = (
+    "bg", "bga", "bgs", "br", "cmp", "cpc", "dc", "dd", "dp",
+    "dpdd", "dr", "eus", "hcf", "kdr", "los", "lpm", "mmu", "ncp", "niu",
+    "pen", "pnp", "rc", "rcp", "rfc", "rfub", "rgu", "rn", "rot", "rx", "rxf",
+    "sc", "wsb",
+)
+TASK_BOUNDARY = rf"(?<![{LEAN_ID_REST.replace('_', '')}])"
+CAMEL_BOUNDARY = rf"(?:{TASK_BOUNDARY}|(?<=[a-z0-9]))"
+CAMEL_TASK_ROOTS = "|".join(
+    spelling for root in NUMBERED_TASK_ROOTS for spelling in (root.upper(), root.capitalize())
+)
+DEVELOPMENT_IDENTIFIER = re.compile(
+    rf"{TASK_BOUNDARY}(?i:{'|'.join(NUMBERED_TASK_ROOTS)})[0-9]+"
+    rf"|{CAMEL_BOUNDARY}(?:{CAMEL_TASK_ROOTS}|HC)[0-9]+"
+    rf"|{TASK_BOUNDARY}hc[0-9]+(?=[_A-Z])"
+    rf"|{CAMEL_BOUNDARY}(?:DCB|DRPOS|HCStep[0-9]+|Te[0-9]+)(?=$|[^a-z])"
+    rf"|{TASK_BOUNDARY}(?i:dcb|drpos)(?=$|[^a-z])"
+    rf"|{TASK_BOUNDARY}(?i:p[0-9]+e)(?=$|[^a-z])"
+    rf"|{TASK_BOUNDARY}(?i:box)[0-9]+[a-z]{{0,2}}(?=[_A-Z])"
+    rf"|{TASK_BOUNDARY}[cC](?:[3-9]|[1-9][0-9]+)(?:_[0-9]+)*[a-z]*(?=[_A-Z])"
+    rf"|{TASK_BOUNDARY}[abdeABDEF][1-9][0-9]*(?:_[0-9]+)*[a-z]{{0,2}}(?=[_A-Z])"
+    rf"|{TASK_BOUNDARY}c1_(?:full_majorant|stationary)|(?:^|_)tc_c1(?=_|[A-Z]|$)"
+    rf"|{TASK_BOUNDARY}(?:[sS]ource_?A|[cC]appedPenaltyA|homtrunc_A)[0-9]+"
+    rf"|{TASK_BOUNDARY}[sS]ource_?C(?:[3-9]|[1-9][0-9]+)"
+    rf"|{TASK_BOUNDARY}(?:[cC]Data[A-Za-z]*_?C|[rR]othe[A-Za-z]*_?[CT]|"
+    rf"[eE]uler[A-Za-z]*_?[CT]|[eE]volutionEulerC)[0-9]+"
+    rf"|{TASK_BOUNDARY}eulerAssemblyGroup[0-9]+"
+    rf"|{CAMEL_BOUNDARY}C[1-9][0-9]+[a-z]*(?=[_A-Z])"
+    r"|(?<=[a-z0-9]{2})C[1-9][0-9]+[a-z]*(?=$|[!?'])"
+    rf"|{CAMEL_BOUNDARY}G?C1(?:One|Lambda)"
+    rf"|{CAMEL_BOUNDARY}D[0-9]+(?:[ab](?=[A-Z_]|$)|Inner|GoodSlices|Smoothing)"
+    rf"|{CAMEL_BOUNDARY}(?:E2a(?=[A-Z_]|$)|F[789][a-z]?(?=[A-Z_!?']|$)|C[3-9]Step[0-9]+)"
+    rf"|{TASK_BOUNDARY}FullE[0-9]+Provider"
+    r"|(?<=[a-z0-9])E(?:[589]|1[03])(?=$|[!?'])"
+    rf"|{TASK_BOUNDARY}d1selected(?=[A-Z_])"
+    r"|(?<=[A-Za-z0-9]_)[A-BD-F][1-9][0-9]*[a-z]{0,2}(?=$|[!?'_A-Z])"
+    r"|(?<=[A-Za-z0-9]_)[cCdDeEfFtT][1-9][0-9]+[a-z]*(?=$|[!?'_A-Z])"
+    r"|(?<=[A-Za-z0-9]_)(?:c[3-9]|box[0-9]+[a-z]{0,2})(?=$|[!?'_])"
+    r"|(?<=[A-Za-z0-9]_)f[789][a-z](?=[_A-Z]|$)"
+    r"|RegSolSplicePacket"
+)
+# The binder shorthand is case-sensitive. Keep C1 and C2 for regularity
+# and constants, and zero-indexed A and C for mathematical parameters.
+DEVELOPMENT_BINDER = re.compile(
+    rf"(?:{TASK_BOUNDARY}h|{CAMEL_BOUNDARY}H)(?:A[1-9][0-9]*|C(?:[3-9]|[1-9][0-9]+))"
+    rf"|{TASK_BOUNDARY}(?i:final_?s)[0-9]+"
+    rf"|{CAMEL_BOUNDARY}Final_?[Ss][0-9]+"
+    rf"|{TASK_BOUNDARY}h(?:{'|'.join(NUMBERED_TASK_ROOTS)})[1-9][0-9]*"
+    rf"|{TASK_BOUNDARY}(?:h?Cdr[1-9][0-9]*|hD6[0-9]+)"
+    rf"|{TASK_BOUNDARY}hE(?:[589]|1[03])(?:red|limit)(?=$|[^a-z])"
+    rf"|{TASK_BOUNDARY}(?:h?Ue8(?:cont)?|E8seq)(?=$|[^a-z])"
+)
+
+INHERITED_REVISION = "587c465d060940ad735318ac2ea8364c05bc0755"
+INHERITED_IDENTIFIERS = Path("scripts/release/inherited_identifiers.b32")
+
+PRIVATE_WORK_WORDS = "work|workspace|research|campaign"
+INTERNAL_DOCUMENT_WORDS = "study|session|approval|scope|packet|handoff|notes"
+PRIVATE_AUDIT_WORDS = "opus|sol"
+
 FORBIDDEN_REFERENCES = {
     "absolute-home-path": re.compile(
         r"(?<![\w/])/(?:home|Users|root)/[^\s`'\"<>]+"
@@ -50,23 +146,23 @@ FORBIDDEN_REFERENCES = {
         r"|\bPParabolic\.Frozen(?:\.[A-Za-z_][\w']*)*\b", re.IGNORECASE
     ),
     "private-work-path": re.compile(
-        r"(?<![\w.-])[\w.-]*_(?:work|workspace|research|campaign)\b"
-        r"|(?<![\w.-])(?:[\w.-]*[_-])?(?:work|workspace|research|campaign)(?:[\\/]|$)"
-        r"|(?<![\w.-])(?:release[-_]infra|(?:opus|sol)[-_]audit)(?:[\\/]|\b)",
+        rf"(?<![\w.-])[\w.-]*_(?:{PRIVATE_WORK_WORDS})\b"
+        rf"|(?<![\w.-])(?:[\w.-]*[_-])?(?:{PRIVATE_WORK_WORDS})(?:[\\/]|$)"
+        rf"|(?<![\w.-])(?:release[-_]infra|(?:{PRIVATE_AUDIT_WORDS})[-_]audit)(?:[\\/]|\b)",
         re.IGNORECASE,
     ),
     "internal-document-file": re.compile(
-        r"\b(?:[\w.-]*[_-])?(?:study|session|approval|review|scope|packet|handoff|notes)"
+        rf"\b(?:[\w.-]*[_-])?(?:{INTERNAL_DOCUMENT_WORDS}|review)"
         r"(?:[_-][\w.-]*)?\.(?:md|txt|jsonl?|toml|tsv|ya?ml|pdf|lean)\b",
         re.IGNORECASE,
     ),
     "campaign-label": re.compile(
         r"\b(?!(?:SHA-\d{3}|UTF-8)\b)(?:[A-Z]{2,5}-\d{1,4}|"
-        r"(?!W\d{2}p?\b)[A-Z]\d{2,3}[a-z]?(?:[.-][A-Za-z0-9][\w.-]*)?|"
-        r"(?!W\d{2}p?\b)[A-Z]\d{1,2}[a-z]?[.][A-Za-z0-9][\w.-]*|"
+        r"(?P<ambiguous_numbered_label>(?!W\d{2}p?\b)[A-Z]\d{2,3}[a-z]?"
+        r"(?:[.-][A-Za-z0-9][\w.-]*)?|(?!W\d{2}p?\b)[A-Z]\d{1,2}[a-z]?[.][A-Za-z0-9][\w.-]*)|"
         r"(?:V-)?R\d{1,2}[a-z]?-[A-Z]\w*|V-R\d{1,2}[a-z]?|"
         r"(?:campaign|phase|batch|round)\s+[A-Z0-9-]+|"
-        r"(?:plan|release)-[A-Z][\w-]*|(?:sol|opus)-audit(?:[-_]\d+)?|"
+        rf"(?:plan|release)-[A-Z][\w-]*|(?:{PRIVATE_AUDIT_WORDS})-audit(?:[-_]\d+)?|"
         r"(?:[Pp]\d{1,3}[a-z]?[.-][A-Za-z0-9][\w.-]*|plan-[a-z][\w-]*))\b"
         r"|\b(?:step|phase|round|batch)[_-]?\d+[a-z]?[\\/]",
     ),
@@ -87,6 +183,33 @@ FORBIDDEN_REFERENCES = {
         re.IGNORECASE,
     ),
 }
+
+# Split identifier words before folding case, including an acronym followed by
+# a title-case word (for example PDEHandoff). Digits stay with their words.
+IDENTIFIER_CASE_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+IDENTIFIER_SEPARATOR = re.compile(r"[\W_]+")
+PROCESS_IDENTIFIER = re.compile(
+    rf"\b(?:h?(?:{PRIVATE_WORK_WORDS}|{INTERNAL_DOCUMENT_WORDS}|"
+    r"payload|provider|prototype|legacy|stub|task|batch(?:es)?|closeout|worker|"
+    r"scaffold|scratch|placeholder|shim|codex|claude|agent|subagent|"
+    r"dispatch(?:ed|es|ing|er)?|orchestrat[a-z]*|worktree|wip|todo|fixme|tbd|xxx|hack)s?"
+    rf"|production sequence|release infra|(?:{PRIVATE_AUDIT_WORDS}) audit"
+    r"|work in progress|to do|fix me)(?=\b|[0-9])"
+)
+REVIEW_MARKER = r"(?:(?:re ?)?review(?:er)?s?|audit(?: ?(?:fix|round))?)"
+TASK_ROUND = rf"(?:r|round|rev|fix|base|rebase|prove|{REVIEW_MARKER})"
+PACKET_NUMBER = r"[a-f] ?[1-9][0-9]*(?: ?[a-z]{1,3}[0-9]?)?"
+RELEASE_TASK_IDENTIFIER = re.compile(
+    rf"\b(?:(?:rel(?:ease)?|port) ?[0-9]+"
+    rf"|(?:rel|port|pal ?(?:wie|res)) ?(?:fix|{REVIEW_MARKER})(?: ?[0-9]+|\b)"
+    rf"|pal ?(?:wie|res|scope) ?[0-9]+"
+    rf"|{REVIEW_MARKER} ?(?:[0-9]+|{PACKET_NUMBER}\b)"
+    rf"|{PACKET_NUMBER}(?: ?{TASK_ROUND} ?[0-9]+| ?{REVIEW_MARKER}\b| [0-9]+\b)"
+    r"|cl ?w ?[0-9]+"
+    r"|ts ?[0-9]+ ?v ?[0-9]+"
+    r"|phase ?[0-9]+"
+    rf"|(?:{'|'.join(NUMBERED_TASK_ROOTS)}) [0-9]+)"
+)
 
 
 def strip_comments_and_strings(source: str) -> str:
@@ -122,7 +245,12 @@ def strip_comments_and_strings(source: str) -> str:
                 out.append("\n" if ch == "\n" else " ")
                 i += 1
             continue
-        if ch == "'":
+        if not in_string and ch == "«":
+            end = lean_identifier_escape_end(source, i)
+            out.append(source[i:end])
+            i = end
+            continue
+        if not in_string and ch == "'":
             end = lean_char_literal_end(source, i)
             if end is not None:
                 out.extend("\n" if char == "\n" else " " for char in source[i:end])
@@ -173,7 +301,7 @@ def strip_comments_and_strings(source: str) -> str:
             i = end
         elif ch == '"':
             in_string = True
-            interpolated_string = i >= 2 and source[i - 2 : i] == "s!"
+            interpolated_string = is_lean_interpolated_quote(source, i)
             out.append(" ")
             i += 1
         else:
@@ -227,6 +355,9 @@ def retain_lean_comments_and_strings(source: str) -> str:
                 escaped = False
             i += 1
             continue
+        if ch == "«":
+            i = lean_identifier_escape_end(source, i)
+            continue
         if ch == "-" and nxt == "-":
             line_comment = True
             out[i] = out[i + 1] = "-"
@@ -244,12 +375,22 @@ def retain_lean_comments_and_strings(source: str) -> str:
     return "".join(out)
 
 
+def is_lean_interpolated_quote(source: str, offset: int) -> bool:
+    """Recognize String, Format and MessageData interpolation at an opening quote."""
+    return (
+        offset >= 2
+        and source[offset - 2 : offset] in {"s!", "f!", "m!"}
+        and (offset == 2 or not LEAN_ID_CHARACTER.fullmatch(source[offset - 3]))
+    )
+
+
 def lean_interpolation_end(source: str, start: int) -> int | None:
     """Find a string interpolation's closing brace, skipping nested Lean literals/comments."""
     i = start + 1
     brace_depth = 1
     comment_depth = 0
     in_string = False
+    interpolated_string = False
     escaped = False
     line_comment = False
     while i < len(source):
@@ -277,9 +418,23 @@ def lean_interpolation_end(source: str, start: int) -> int | None:
                 escaped = True
             elif ch == '"':
                 in_string = False
+            elif interpolated_string and ch == "{":
+                if nxt == "{":
+                    i += 2
+                    continue
+                end = lean_interpolation_end(source, i)
+                if end is None:
+                    return None
+                i = end + 1
+                continue
             i += 1
             continue
+        if ch == "«":
+            i = lean_identifier_escape_end(source, i)
+            continue
         if ch == "'" and (end := lean_char_literal_end(source, i)) is not None:
+            i = end
+        elif ch == "r" and (end := lean_raw_string_end(source, i)) is not None:
             i = end
         elif ch == "-" and nxt == "-":
             line_comment = True
@@ -289,6 +444,7 @@ def lean_interpolation_end(source: str, start: int) -> int | None:
             i += 2
         elif ch == '"':
             in_string = True
+            interpolated_string = is_lean_interpolated_quote(source, i)
             i += 1
         elif ch == "{":
             brace_depth += 1
@@ -301,6 +457,13 @@ def lean_interpolation_end(source: str, start: int) -> int | None:
         else:
             i += 1
     return None
+
+
+def lean_identifier_escape_end(source: str, start: int) -> int:
+    end = source.find("»", start + 1)
+    if end == -1:
+        raise ValueError("unterminated Lean identifier escape")
+    return end + 1
 
 
 def lean_raw_string_end(source: str, start: int) -> int | None:
@@ -327,6 +490,8 @@ def lean_raw_string_end(source: str, start: int) -> int | None:
 def lean_char_literal_end(source: str, start: int) -> int | None:
     """Return the end of a supported one-character Lean literal, if present."""
     if start + 2 >= len(source) or source[start] != "'":
+        return None
+    if start and LEAN_ID_CHARACTER.fullmatch(source[start - 1]):
         return None
     if source[start + 1] != "\\":
         if source[start + 2] == "'" and source[start + 1] not in "\r\n":
@@ -361,7 +526,7 @@ def lean_char_literal_end(source: str, start: int) -> int | None:
 
 def library_lean_files() -> list[Path]:
     files: list[Path] = []
-    for top in ("PParabolic", "Audit"):
+    for top in ("PParabolic", "Audit", "PParabolicPalomar"):
         directory = ROOT / top
         if directory.exists():
             files.extend(directory.rglob("*.lean"))
@@ -574,6 +739,66 @@ def validate_comparator_configs(
     return len(configs), valid_challenges, comparator_targets
 
 
+def validate_palomar_configs(
+    errors: list[str], tracked_paths: set[Path] | None
+) -> tuple[int, set[Path]]:
+    surface = ROOT / "PParabolicPalomar"
+    expected = {surface / group / "comparator.json" for group in ("Resolutivity", "Wiener")}
+    actual = set(surface.rglob("comparator.json"))
+    if expected != actual:
+        errors.append("Palomar requires the Resolutivity and Wiener comparator configurations")
+    challenges = set()
+    for path in sorted(expected & actual):
+        relative = path.relative_to(ROOT)
+        try:
+            if path.is_symlink() or path.stat().st_size > 1024 * 1024:
+                raise ValueError("config must be a regular file of at most 1 MiB")
+            config = json.loads(path.read_text(encoding="utf-8"))
+            required = {"challenge_module", "solution_module", "theorem_names", "permitted_axioms"}
+            optional = {"definition_names", "enable_nanoda"}
+            if not isinstance(config, dict) or not required <= config.keys() <= required | optional:
+                raise ValueError("invalid comparator keys")
+            group = path.parent.name
+            module = f"PParabolicPalomar.{group}"
+            for kind in ("Challenge", "Solution"):
+                if config[f"{kind.lower()}_module"] != f"{module}.{kind}":
+                    raise ValueError(f"{kind} module does not match the file path")
+            for key in ("theorem_names", "definition_names", "permitted_axioms"):
+                names = config.get(key, [])
+                if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+                    raise ValueError(f"{key} must contain nonempty names")
+                if len(names) != len(set(names)):
+                    raise ValueError(f"{key} contains repeated names")
+            if not config["theorem_names"] or config.get("definition_names"):
+                raise ValueError("the entries require theorem targets and no definition holes")
+            if set(config["permitted_axioms"]) != STANDARD_AXIOMS:
+                raise ValueError("unexpected permitted axioms")
+            if "enable_nanoda" in config and type(config["enable_nanoda"]) is not bool:
+                raise ValueError("enable_nanoda must be a boolean")
+            challenge, solution, vocabulary = [
+                path.with_name(f"{kind}.lean") for kind in ("Challenge", "Solution", "Vocabulary")
+            ]
+            for source in (path, challenge, solution, vocabulary):
+                if not source.is_file() or source.is_symlink():
+                    raise ValueError(f"missing regular file {source.relative_to(ROOT)}")
+                if tracked_paths is not None and source.resolve() not in tracked_paths:
+                    raise ValueError(f"untracked file {source.relative_to(ROOT)}")
+            if (source_line_count(challenge) > MAX_CHALLENGE_LINES
+                    or challenge.stat().st_size > MAX_CHALLENGE_BYTES):
+                raise ValueError("Challenge exceeds the line or byte limit")
+            if not set(config["theorem_names"]) <= (
+                source_theorem_names(str(challenge)) & source_theorem_names(str(solution))
+            ):
+                raise ValueError("configured theorem is missing from Challenge or Solution")
+            imports = module_imports(config["challenge_module"])
+            if not imports or any(not name.startswith("Mathlib.") for name in imports):
+                raise ValueError("Challenge must import only Mathlib modules")
+            challenges.add(challenge.resolve())
+        except (OSError, ValueError) as exc:
+            errors.append(f"{relative}: {exc}")
+    return len(actual), challenges
+
+
 @lru_cache(maxsize=None)
 def source_theorem_names(source_path: str) -> frozenset[str]:
     """Return theorem and lemma names declared in one Lean source file."""
@@ -581,8 +806,11 @@ def source_theorem_names(source_path: str) -> frozenset[str]:
     scopes: list[tuple[str, str | None]] = []
     declarations: set[str] = set()
     namespace_re = re.compile(r"^\s*namespace\s+([A-Za-z_][\w'.]*)\s*$")
-    section_re = re.compile(r"^\s*section(?:\s+[A-Za-z_][\w']*)?\s*$")
-    end_re = re.compile(r"^\s*end(?:\s+[A-Za-z_][\w']*)?\s*$")
+    section_re = re.compile(
+        r"^\s*(?:@\[[^\n]*?\]\s*)*(?:(?:noncomputable|public|private|meta)\s+)*"
+        r"section(?:\s+[A-Za-z_][\w']*)?\s*$"
+    )
+    end_re = re.compile(r"^\s*end(?:\s+[A-Za-z_][\w'.]*)?\s*$")
     theorem_re = re.compile(
         r"^\s*(?:(?:private|protected|noncomputable|unsafe|partial|nonrec|local|scoped|public)\s+)*"
         r"(?:theorem|lemma)\s+([A-Za-z_][\w'.]*)\b"
@@ -702,11 +930,11 @@ def validate_theorem_index(
     if (
         kind_counts["frozen_theorem"] != 114
         or kind_counts["headline_api"] != 6
-        or kind_counts["axiom_audit_only"] != 7
+        or kind_counts["axiom_audit_only"] != 17
     ):
         errors.append(
             f"{THEOREM_INDEX.relative_to(ROOT)}: expected 114 frozen theorems, six comparator API statements, "
-            "and seven axiom-audit-only statements"
+            "and seventeen axiom-audit-only statements"
         )
     for group, expected_targets in comparator_targets.items():
         actual_targets = indexed_targets.get(group, set())
@@ -816,7 +1044,117 @@ def mask_source_link_fragments(source: str, markdown: Path) -> str:
     return LEAN_SOURCE_LINK.sub(mask, source)
 
 
+@lru_cache(maxsize=16384)
+def identifier_words(name: str) -> str:
+    return IDENTIFIER_SEPARATOR.sub(" ", IDENTIFIER_CASE_BOUNDARY.sub(" ", name)).lower().strip()
+
+
+@lru_cache(maxsize=16384)
+def identifier_denial(name: str) -> str | None:
+    """Return a reference rule label or the development-identifier diagnostic."""
+    for label, pattern in FORBIDDEN_REFERENCES.items():
+        # A bare numbered prose label can also name a mathematical quantity
+        # or regularity class. Code classifies those spellings with the task
+        # patterns below.
+        if label == "campaign-label":
+            if any(not match["ambiguous_numbered_label"] for match in pattern.finditer(name)):
+                return label
+        elif pattern.search(name):
+            return label
+
+    if DEVELOPMENT_IDENTIFIER.search(name) or DEVELOPMENT_BINDER.search(name):
+        return "development-identifier"
+    words = identifier_words(name)
+    if PROCESS_IDENTIFIER.search(words) or RELEASE_TASK_IDENTIFIER.search(words):
+        return "development-identifier"
+    return None
+
+
+def is_development_identifier(name: str) -> bool:
+    return identifier_denial(name) is not None
+
+
+def identifier_spans(code: str) -> Iterator[tuple[str, int, int]]:
+    for match in LEAN_NAME_COMPONENT.finditer(code):
+        name = match["plain"] if match["plain"] is not None else match["escaped"]
+        yield name, match.start(), match.end()
+
+
+def identifier_components(code: str) -> Iterator[tuple[str, int]]:
+    """Yield the full Lean name component and its source offset from masked code."""
+    for name, start, _ in identifier_spans(code):
+        yield name, start
+
+
+def qualified_development_offsets(components: list[tuple[str, int]]) -> set[int]:
+    """Find development markers whose spelling spans multiple dotted components."""
+    words = [identifier_words(name) for name, _ in components]
+    spans = []
+    start = 0
+    for word, (_, offset) in zip(words, components):
+        end = start + len(word)
+        spans.append((start, end, offset))
+        start = end + 1
+    offsets = set()
+    qualified_words = " ".join(words)
+    for pattern in (PROCESS_IDENTIFIER, RELEASE_TASK_IDENTIFIER):
+        for match in pattern.finditer(qualified_words):
+            covered = [
+                offset for start, end, offset in spans
+                if start < match.end() and match.start() < end
+            ]
+            if len(covered) > 1:
+                offsets.update(covered)
+    return offsets
+
+
+def introduced_identifier_denials(
+    code: str, inherited: set[str]
+) -> Iterator[tuple[str, int, str]]:
+    qualified = []
+    last_end = 0
+    for name, start, end in identifier_spans(code):
+        if qualified and code[last_end:start] != ".":
+            yield from component_denials(qualified, inherited)
+            qualified = []
+        qualified.append((name, start))
+        last_end = end
+    if qualified:
+        yield from component_denials(qualified, inherited)
+
+
+def component_denials(
+    components: list[tuple[str, int]], inherited: set[str]
+) -> Iterator[tuple[str, int, str]]:
+    fresh = [(name, offset) for name, offset in components if name not in inherited]
+    if not fresh:
+        return
+    qualified_offsets = qualified_development_offsets(components) if len(components) > 1 else set()
+    for name, offset in fresh:
+        if (denial := identifier_denial(name)) is not None:
+            yield name, offset, denial
+        elif offset in qualified_offsets:
+            yield name, offset, "development-identifier"
+
+
+def decode_inherited_identifiers(archive: bytes) -> bytes:
+    """Unpack the text archive into its UTF-8 JSON payload."""
+    try:
+        return zlib.decompress(base64.b32decode(b"".join(archive.split()), casefold=True))
+    except (binascii.Error, zlib.error) as exc:
+        raise ValueError("invalid inherited identifier archive") from exc
+
+
+def inherited_identifiers() -> dict[str, list[str]]:
+    archive = (ROOT / INHERITED_IDENTIFIERS).read_bytes()
+    baseline = json.loads(decode_inherited_identifiers(archive))
+    if baseline["revision"] != INHERITED_REVISION or not baseline["files"]:
+        raise ValueError("invalid inherited identifier baseline revision or inventory")
+    return baseline["files"]
+
+
 def scan_release_text(paths: list[Path], errors: list[str]) -> None:
+    inherited = inherited_identifiers()
     for path in paths:
         try:
             relative_text = path.relative_to(ROOT).as_posix()
@@ -853,7 +1191,16 @@ def scan_release_text(paths: list[Path], errors: list[str]) -> None:
         if is_lean:
             # Imports are code, so the prose-preserving view above intentionally
             # masks them. Check the frozen-module rule against Lean code too.
-            views.append((strip_comments_and_strings(source), {"tier-path": FORBIDDEN_REFERENCES["tier-path"]}))
+            code = strip_comments_and_strings(source)
+            views.append((code, {"tier-path": FORBIDDEN_REFERENCES["tier-path"]}))
+            allowed = set(inherited.get(relative_text, ()))
+            for name, offset, denial in introduced_identifier_denials(code, allowed):
+                line = source.count("\n", 0, offset) + 1
+                if denial == "development-identifier":
+                    errors.append(f"{relative_text}:{line}: introduced development identifier {name}")
+                else:
+                    # Reference rules can match secrets inside escaped names.
+                    errors.append(f"{relative_text}:{line}: forbidden reference ({denial}) in introduced identifier")
         reported: set[str] = set()
         for view, rules in views:
             for label, pattern in rules.items():
@@ -928,6 +1275,8 @@ def main() -> int:
     comparator_count, configured_challenges, comparator_targets = validate_comparator_configs(
         errors, release_mode=not args.library_only, tracked_paths=tracked_paths
     )
+    palomar_count, palomar_challenges = validate_palomar_configs(errors, tracked_paths)
+    configured_challenges.update(palomar_challenges)
     validate_theorem_index(
         errors, release_mode=not args.library_only, tracked_paths=tracked_paths,
         comparator_targets=comparator_targets,
@@ -966,7 +1315,7 @@ def main() -> int:
 
     if args.library_only:
         text_paths: set[Path] = {ROOT / "README.md", ROOT / "scripts" / "ci" / "run_comparator.sh"}
-        for directory in (ROOT / ".github", ROOT / "Audit"):
+        for directory in (ROOT / ".github", ROOT / "Audit", ROOT / "PParabolicPalomar"):
             if directory.exists():
                 text_paths.update(path for path in directory.rglob("*") if path.is_file())
         text_paths.update(path for path in (ROOT / "docs").rglob("*")
@@ -987,16 +1336,16 @@ def main() -> int:
             if re.search(r"[<>](?=[A-Za-z\\])", math):
                 errors.append("README.md: use a math command instead of < or > before a letter or command")
                 break
-        if "leanprover/lean4:v4.33.1" not in readme:
+        if "leanprover/lean4:v4.37.1" not in readme:
             errors.append("README.md: pinned Lean toolchain is missing or stale")
-        if "0df444a360eaa60ab8c11dca51a86af692955474" not in readme:
+        if "58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf" not in readme:
             errors.append("README.md: pinned Mathlib revision is missing or stale")
 
     if errors:
         for error in errors:
             print(f"FAIL {error}", file=sys.stderr)
         return 1
-    print(f"PASS {label} source checks: {len(files)} Lean files, {comparator_count} comparator configurations")
+    print(f"PASS {label} source checks: {len(files)} Lean files, {comparator_count} Audit and {palomar_count} Palomar comparator configurations")
     return 0
 
 

@@ -483,7 +483,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c26_c22_smooth
   have hval0 : Tendsto (Subtype.val : C24Parameter → NNReal) C24Limit
       (𝓝 (0 : NNReal)) := hval.mono_right nhdsWithin_le_nhds
   have hvalReal : Tendsto (fun δ : C24Parameter => (δ.val : ℝ)) C24Limit
-      (𝓝 0) := (continuous_subtype_val.tendsto (0 : NNReal)).comp hval0
+      (𝓝 0) := by
+    simpa only [NNReal.coe_zero] using NNReal.tendsto_coe.mpr hval0
   have hEstimate : ∀ δ : C24Parameter,
       sSup (Set.range (fun t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T =>
         ‖U₁ δ t - U₂ δ t‖ ^ 2)) + ‖G₁ δ - G₂ δ‖ ^ 2 ≤

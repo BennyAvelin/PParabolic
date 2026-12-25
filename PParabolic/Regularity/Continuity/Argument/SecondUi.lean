@@ -163,12 +163,13 @@ private theorem rn68_second_exists_uniform_integral_bound_norm_sum
     calc
       _ ≤ eLpNorm ((fun x => ‖f x‖) + (fun x => ‖g x‖)) p.q μ +
           eLpNorm (fun x => ‖hseq m x‖) p.q μ :=
-        eLpNorm_add_le ((hf.norm.add hg.norm).1) ((hseqLp m).norm.1) p.q_one_lt.le
+        eLpNorm_add_le p.q_one_lt.le
       _ ≤ eLpNorm (fun x => ‖f x‖) p.q μ + eLpNorm (fun x => ‖g x‖) p.q μ +
           eLpNorm (fun x => ‖hseq m x‖) p.q μ := by
-        exact add_le_add (eLpNorm_add_le hf.norm.1 hg.norm.1 p.q_one_lt.le) le_rfl
+        exact add_le_add (eLpNorm_add_le p.q_one_lt.le) le_rfl
       _ ≤ C := by
-        rw [eLpNorm_norm, eLpNorm_norm, eLpNorm_norm]
+        rw [eLpNorm_norm f hf.aestronglyMeasurable, eLpNorm_norm g hg.aestronglyMeasurable,
+          eLpNorm_norm (hseq m) (hseqLp m).aestronglyMeasurable]
         simpa [C, add_assoc, add_comm, add_left_comm] using
           (add_le_add_left (hB m)
             (eLpNorm f p.q μ + eLpNorm g p.q μ))
@@ -196,7 +197,7 @@ private theorem rn68_second_exists_uniform_integral_bound_norm_sum
       _ = (eLpNorm' (s m) p.val μ) ^ p.val :=
         lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
       _ = (eLpNorm (s m) p.q μ) ^ p.val := by
-        rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' hpq0 hpqTop]
+        rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' hpq0 hpqTop (hsMem m).aestronglyMeasurable]
   have hpowBound : (eLpNorm (s m) p.q μ) ^ p.val ≤ C ^ p.val :=
     ENNReal.rpow_le_rpow (hsBound m) (le_of_lt p.pos)
   have hrealBound : (∫ x, s m x ^ p.val ∂μ) ≤ M := by

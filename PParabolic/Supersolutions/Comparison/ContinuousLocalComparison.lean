@@ -173,9 +173,9 @@ private theorem paired_forward_positive_cap_tests {n : ℕ} {p : PParabolic.Expo
     rw [Real.norm_eq_abs,abs_of_nonneg (hf0 z)]
     exact (mul_le_of_le_one_left (le_min hε.le (le_max_right _ _)) (hη01 z).2).trans (min_le_left _ _)
   have h₁ := PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.source_forward_bounded_test_nonpos Hu hD hb hu hh (tsupport η) hcη hsη
-    _ _ (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue_support η id W) hd.1.1 ε hfB hf0 hd.2 hweak
+    _ _ (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue_support η id W) hd.1.aestronglyMeasurable ε hfB hf0 hd.2 hweak
   have h₂ := (PParabolic.IsWeakSupersolutionWith.Internal.forward_bounded_test (hu := Hv) D hD hc a b hab hQ h hh (tsupport η) hcη hsη
-    _ _ (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue_support η id W) hd.1.1 ε hfB hf0 hd.2 hweak)
+    _ _ (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue_support η id W) hd.1.aestronglyMeasurable ε hfB hf0 hd.2 hweak)
   simpa only [PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue,PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient,id_eq,deriv_id,mul_one,W,H] using And.intro h₁ h₂
 
 /-- The genuine capped positive-part distributional inequality for the ORIGINAL
@@ -306,7 +306,7 @@ theorem _root_.PParabolic.Supersolutions.Internal.Comparison.two_source_positive
   have hW : MemLp (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart ε (u y-v y)) ∞ μ := by
     apply memLp_top_of_bound
       ((PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz ε).continuous.comp_aestronglyMeasurable
-        (hEu.value_memLp.1.sub hEv.value_memLp.1)) ε
+        (hEu.value_memLp.aestronglyMeasurable.sub hEv.value_memLp.aestronglyMeasurable)) ε
     filter_upwards with y
     change ‖min ε (max (u y-v y) 0)‖ ≤ ε
     rw [Real.norm_eq_abs,abs_of_nonneg (le_min hε.le (le_max_right _ _))]

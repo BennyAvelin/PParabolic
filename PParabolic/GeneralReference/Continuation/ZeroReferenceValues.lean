@@ -114,7 +114,7 @@ theorem HasZeroReferenceValues.paste_at_time {n : ℕ}
     exact hQtail
   have hQoldRest : MemLp Qold p.q (μ.restrict Aᶜ) := hQold.restrict Aᶜ
   have hQmem : MemLp Q p.q μ := by
-    exact MemLp.piecewise (μ := μ) hA hQtailRest hQoldRest
+    exact MemLp.piecewise (μ := μ) hA.nullMeasurableSet hQtailRest hQoldRest
   have hQtailOn : ∀ᵐ t ∂μ, t ∈ A →
       ((Qtail t).val.fst : PParabolic.Space n → ℝ) =ᵐ[
         PParabolic.FunctionSpaces.spatialMeasure D.carrier] fun x => V (x, t) :=
@@ -328,7 +328,7 @@ theorem HasZeroReferenceValues.exists_global_dirichlet_profile {n : ℕ}
       D.geometry.2.2.1 := (Ioi b).indicator fFuture
   have hf : MemLp f p.q volume := by
     change MemLp ((Ioi b).indicator fFuture) p.q volume
-    rw [memLp_indicator_iff_restrict measurableSet_Ioi]
+    rw [memLp_indicator_iff_restrict measurableSet_Ioi.nullMeasurableSet]
     exact hfFuture
   let μ := FunctionSpaces.spatialMeasure D.carrier
   let ν := volume.restrict (Ioi b)
@@ -350,11 +350,9 @@ theorem HasZeroReferenceValues.exists_global_dirichlet_profile {n : ℕ}
     PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hHmeas W hHsections
   have hHmem : MemLp H p.q (volume.restrict U) := by
-    refine ⟨?_, ?_⟩
-    · rw [← hprod]
-      exact hHmeas
-    · rw [← hprod, hHnorm]
-      exact hW.2
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    rw [← hprod, hHnorm]
+    exact hW.eLpNorm_lt_top
   have hEnergy : Integrable (fun z => ‖H z‖ ^ p.val)
       (volume.restrict U) := by
     simpa only [p.q_toReal] using

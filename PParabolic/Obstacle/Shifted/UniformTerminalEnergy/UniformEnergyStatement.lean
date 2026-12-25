@@ -324,23 +324,31 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step
   have hTime :=
     @Wiener.Resolutivity.Obstacle.cData_C20_step1_time_estimate_claim p n d maps _sections w f U mu _hC14 c C hcoer
   have hEnergyResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_energy_assertion d maps w U mu := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_energy_assertion] using hEnergy
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_energy_assertion
+    exact hEnergy
   have hContactResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_contact_assertion d maps w mu := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_contact_assertion] using hContact
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_contact_assertion
+    exact hContact
   have hReactionResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_reaction_sign_assertion d maps w mu := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_reaction_sign_assertion] using hReaction
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_reaction_sign_assertion
+    exact hReaction
   have hBarrierResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_barrier_assertion d maps w := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_barrier_assertion] using hBarrier
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_barrier_assertion
+    exact hBarrier
   have hForcingPointwiseResult :
       PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_pointwise_assertion d maps w := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_pointwise_assertion] using hForcingPointwise
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_pointwise_assertion
+    exact hForcingPointwise
   have hForcingIntegralResult :
       PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_integral_assertion d maps w := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_integral_assertion] using hForcingIntegral
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_forcing_integral_assertion
+    exact hForcingIntegral
   have hFluxResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_flux_coercivity_assertion d maps w c C := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_flux_coercivity_assertion] using hFlux
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_flux_coercivity_assertion
+    exact hFlux
   have hTimeResult : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_time_estimate_assertion d maps w U c C := by
-    simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_time_estimate_assertion] using hTime
+    unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cData_C20_step1_time_estimate_assertion
+    exact hTime
   exact ⟨hEnergyResult, hContactResult, hReactionResult, hBarrierResult,
     hForcingPointwiseResult, hForcingIntegralResult, hFluxResult, hTimeResult⟩
 

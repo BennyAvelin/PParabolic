@@ -81,7 +81,7 @@ private theorem dd51_glue_mixed_profiles
   classical
   let P : α → PParabolic.FunctionSpaces.ZeroTraceClass p hD × PParabolic.FunctionSpaces.ValueLp D := fun t => (w t, L t)
   have hP : MemLp P p.q μ := by
-    apply (hw.norm.add hL.norm).mono' (hw.1.prodMk hL.1)
+    apply (hw.norm.add hL.norm).mono' (hw.aestronglyMeasurable.prodMk hL.aestronglyMeasurable)
     filter_upwards with t
     rw [Prod.norm_def]
     exact max_le (le_add_of_nonneg_right (norm_nonneg _))
@@ -93,7 +93,7 @@ private theorem dd51_glue_mixed_profiles
   have hZv : (fun t => (Z t).val) =ᵐ[μ] P := hZ
   have hZm : AEStronglyMeasurable Z μ :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hZv.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hZv.symm)
   have hZp : MemLp Z p.q μ := hP.congr_norm hZm (hZv.symm.fun_comp norm)
   obtain ⟨v, hv, hfst, hsnd⟩ := dd51_repack_zeroTraceL2_path p hD Z hZp
   refine ⟨v, hv, ?_, ?_⟩
@@ -139,7 +139,7 @@ private theorem dd51_glue_bounded_source
     change ‖L t x‖ ≤ ‖K x‖
     rw [hx, hxK]
     exact hb.trans (le_abs_self C)
-  have hLp : MemLp L p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := (memLp_top_of_bound hL2.1 ‖K‖ hbn).mono_exponent le_top
+  have hLp : MemLp L p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := (memLp_top_of_bound hL2.aestronglyMeasurable ‖K‖ hbn).mono_exponent le_top
   have hmatch : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ((w t).val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] L t := by
     filter_upwards [hcompat, hLs] with t hwf hLf
     exact hwf.trans hLf.symm
@@ -247,7 +247,7 @@ private theorem dd51_bounded_product_data
   have hm := PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr hmem
   constructor
   · exact (((hη.continuous.comp (continuous_subtype_val.comp continuous_snd)).mul
-      (hq.continuous.comp continuous_fst)).aestronglyMeasurable).mul hm.1
+      (hq.continuous.comp continuous_fst)).aestronglyMeasurable).mul hm.aestronglyMeasurable
   · have ht := PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff.mpr hbounded
     filter_upwards [ht] with y hy
     rw [norm_mul, norm_mul]

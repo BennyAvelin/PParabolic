@@ -45,6 +45,6 @@ theorem tendstoInMeasure_interior {n : ℕ}
       (𝓝 (Pstar (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))) at heval
     simpa only [PParabolic.FunctionSpaces.Evolution.HPath.interior] using heval
   exact tendstoInMeasure_of_tendsto_ae
-    (fun j => (P j).memLp_interior p.q |>.1) hae
+    (fun j => (P j).memLp_interior p.q |>.aestronglyMeasurable) hae
 
 end PParabolic.FunctionSpaces.Evolution.HPath

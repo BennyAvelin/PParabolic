@@ -4,6 +4,34 @@
 
 ## Theorems
 
+<a id="theorem-pparabolic-iscauchydirichletsolution-eq-83a1c47d"></a>
+### `PParabolic.IsCauchyDirichletSolution.eq`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Existence/API/CauchyDirichletUniqueness.lean`](../../PParabolic/Existence/API/CauchyDirichletUniqueness.lean#L23)
+
+**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (uniqueness). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu).
+
+**Docstring**
+
+Solutions with the same initial value and bounded nonincreasing reaction agree.
+
+Let $`n\ge2`$, $`D\subset\mathbb R^n`$ open and bounded, $`p\gt1`$ with $`\frac{2n}{n+2}\lt p`$, $`b\lt T`$, and $`M\in\mathbb R`$. Let $`g:D\times(b,T)\times\mathbb R\to\mathbb R`$ be a Carathéodory reaction. Suppose there is a full-measure set of $`(x,t)\in D\times(b,T)`$ such that, for every $`s\in\mathbb R`$, $`|g(x,t,s)|\le M`$ and $`s\mapsto g(x,t,s)`$ is nonincreasing. Then any two `IsCauchyDirichletSolution` paths in $`C([b,T];L^2(D))`$ with the same initial datum $`q_0\in L^2(D)`$ and reaction $`g`$ are equal.
+
+```lean
+theorem IsCauchyDirichletSolution.eq
+    {n : ℕ} {hn : 2 ≤ n} {p : Exponent} {D : Set (Space n)}
+    {ho : IsOpen D} {hb : Bornology.IsBounded D} {b T M : ℝ}
+    {g : Space n → Time b T → ℝ → ℝ}
+    (hp : IsEnergyExponent n p) (hbt : b < T)
+    (hg : Equation.Evolution.IsBoundedNonincreasingReaction D b T M g)
+    {q₀ : ValueLp D} {u₁ u₂ : HPath D b T}
+    (h₁ : IsCauchyDirichletSolution hn p ho hb hp hbt q₀ g u₁)
+    (h₂ : IsCauchyDirichletSolution hn p ho hb hp hbt q₀ g u₂) :
+    u₁ = u₂
+```
+
 <a id="theorem-pparabolic-existence-rothe-exists-weak-derivative-of-bounded-limits-60ca3633"></a>
 ### `PParabolic.Existence.Rothe.exists_weak_derivative_of_bounded_limits`
 
@@ -314,34 +342,6 @@ theorem exists_initial_euler_approximation_pos
       Tendsto (fun h => toValueLp hp (w h)) (𝓝[>] (0 : ℝ)) (𝓝 q0) ∧
       Tendsto (fun h => h * ‖w h‖ ^ p.val) (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
       ∀ h : ℝ, 0 < h → ‖toValueLp hp (w h)‖ ≤ ‖q0‖ + 1
-```
-
-<a id="theorem-pparabolic-iscauchydirichletsolution-eq-83a1c47d"></a>
-### `PParabolic.IsCauchyDirichletSolution.eq`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Existence/API/CauchyDirichletUniqueness.lean`](../../PParabolic/Existence/API/CauchyDirichletUniqueness.lean#L23)
-
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 3.8 (uniqueness). The paper invokes [\[Lions\]](../REFERENCES.md#ref-lions), [\[Zeidler, Theorem 30.A\]](../REFERENCES.md#ref-zeidler) and [\[Liu, Theorem 1.1 and Remarks 1.1(1) and 1.2(2)\]](../REFERENCES.md#ref-liu).
-
-**Docstring**
-
-Solutions with the same initial value and bounded nonincreasing reaction agree.
-
-Let $`n\ge2`$, $`D\subset\mathbb R^n`$ open and bounded, $`p\gt1`$ with $`\frac{2n}{n+2}\lt p`$, $`b\lt T`$, and $`M\in\mathbb R`$. Let $`g:D\times(b,T)\times\mathbb R\to\mathbb R`$ be a Carathéodory reaction. Suppose there is a full-measure set of $`(x,t)\in D\times(b,T)`$ such that, for every $`s\in\mathbb R`$, $`|g(x,t,s)|\le M`$ and $`s\mapsto g(x,t,s)`$ is nonincreasing. Then any two `IsCauchyDirichletSolution` paths in $`C([b,T];L^2(D))`$ with the same initial datum $`q_0\in L^2(D)`$ and reaction $`g`$ are equal.
-
-```lean
-theorem IsCauchyDirichletSolution.eq
-    {n : ℕ} {hn : 2 ≤ n} {p : Exponent} {D : Set (Space n)}
-    {ho : IsOpen D} {hb : Bornology.IsBounded D} {b T M : ℝ}
-    {g : Space n → Time b T → ℝ → ℝ}
-    (hp : IsEnergyExponent n p) (hbt : b < T)
-    (hg : Equation.Evolution.IsBoundedNonincreasingReaction D b T M g)
-    {q₀ : ValueLp D} {u₁ u₂ : HPath D b T}
-    (h₁ : IsCauchyDirichletSolution hn p ho hb hp hbt q₀ g u₁)
-    (h₂ : IsCauchyDirichletSolution hn p ho hb hp hbt q₀ g u₂) :
-    u₁ = u₂
 ```
 
 ## Definitions

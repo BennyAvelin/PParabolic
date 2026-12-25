@@ -328,29 +328,30 @@ private theorem signed_cutoff_pairing_tendsto {n : ℕ} {p : Exponent}
   have hm := ((hu.sub hv).memLp_compact hU hK hKU).1
   have hD : MemLp D p.q μ := by
     apply (hG.sub hH).norm.mono'
-      (((hG.sub hH).1).indicator₀ (nullMeasurableSet_lt hm.1.norm.aemeasurable aemeasurable_const))
+      (((hG.sub hH).aestronglyMeasurable).indicator₀ (nullMeasurableSet_lt hm.aestronglyMeasurable.norm.aemeasurable aemeasurable_const))
     filter_upwards with z
     exact norm_indicator_le_norm_self _ _
   have hDseq (j : ℕ) : MemLp (Dseq j) p.q μ := by
     apply (hDs j).norm.mono'
-      ((hDs j).1.indicator₀ (nullMeasurableSet_lt (hws j).1.norm.aemeasurable aemeasurable_const))
+      ((hDs j).aestronglyMeasurable.indicator₀ (nullMeasurableSet_lt (hws j).aestronglyMeasurable.norm.aemeasurable aemeasurable_const))
     filter_upwards with z
     exact norm_indicator_le_norm_self _ _
   have hζ : MemLp (ζ : Space n × ℝ → ℝ) ∞ μ :=
     memLp_top_of_bound ζ.continuous.aestronglyMeasurable ‖ζ‖
       (Eventually.of_forall fun z => ζ.norm_coe_le_norm z)
   have hmask := hu.signed_mask_tendsto_compact hU hv K hK hKU ε
-    (fun j => (hws j).1) (fun j => (hDs j).1) hwt hDt
+    (fun j => (hws j).aestronglyMeasurable) (fun j => (hDs j).aestronglyMeasurable) hwt hDt
   have hweighted : Tendsto (fun j => eLpNorm
       (fun z => ζ z • Dseq j z-ζ z • D z) p.q μ) atTop (𝓝 0) := by
     apply Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hmask (C := ‖ζ‖)
-    intro j
-    filter_upwards with z
-    rw [← smul_sub, norm_smul]
-    exact mul_le_mul_of_nonneg_right (ζ.norm_coe_le_norm z) (norm_nonneg _)
-  have hi := Analysis.Internal.integrable_dual_inner p hF (hD.smul hζ)
-  have ht := Regularity.Internal.LocalEnergy.Weak.tendsto_integral_inner_of_strong_pair p hF (hD.smul hζ)
-    hFs (fun j => (hDseq j).smul hζ) hFt hweighted
+    · intro j
+      filter_upwards with z
+      rw [← smul_sub, norm_smul]
+      exact mul_le_mul_of_nonneg_right (ζ.norm_coe_le_norm z) (norm_nonneg _)
+    · exact fun j => ((hζ.smul (r := p.q) (hDseq j)).sub (hζ.smul hD)).aestronglyMeasurable
+  have hi := Analysis.Internal.integrable_dual_inner p hF (hζ.smul hD)
+  have ht := Regularity.Internal.LocalEnergy.Weak.tendsto_integral_inner_of_strong_pair p hF (hζ.smul hD)
+    hFs (fun j => hζ.smul (hDseq j)) hFt hweighted
   have htarget (z : Space n × ℝ) : inner ℝ (F z) (D z) =
       if |u z-v z| < ε then inner ℝ (F z) (G z-H z) else 0 := by
     dsimp only [D]
@@ -410,8 +411,8 @@ private theorem signed_convolution_action_approximation {n : ℕ} {p : Exponent}
     (φ j).property.1.continuous.memLp_of_hasCompactSupport (φ j).property.2.1
   have hφgm (j : ℕ) : MemLp (Equation.LocalEnergy.Weak.testSpatialGradient (φ j).val) p.q volume :=
     Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient (φ j).property.1 (φ j).property.2.1 _ _
-  have hvloc := Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j => ((hφm j).sub hfp).1) hφv C
-  have hgloc := Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j => ((hφgm j).sub hgp).1) hφg C
+  have hvloc := Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j => ((hφm j).sub hfp).aestronglyMeasurable) hφv C
+  have hgloc := Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j => ((hφgm j).sub hgp).aestronglyMeasurable) hφg C
   let : IsFiniteMeasure (volume.restrict C) := isFiniteMeasure_restrict.mpr hC.measure_lt_top.ne
   obtain ⟨hact,hacts,hDconv,hconv⟩ := Regularity.Internal.LocalEnergy.Weak.bounded_coefficient_test_action_tendsto p hDm hFh
     (hfp.restrict C) (hgp.restrict C) (fun j => (hφm j).restrict C) (fun j => (hφgm j).restrict C)
@@ -490,8 +491,8 @@ private theorem abs_integral_signed_band_add_cutoff_le {n : ℕ} {p : Exponent}
     memLp_top_of_bound dζ.continuous.aestronglyMeasurable ‖dζ‖
       (Eventually.of_forall dζ.norm_coe_le_norm)
   have hY (a : Point n → ℝ) (ha : MemLp a p.q m) : MemLp (Y a) p.q m :=
-    hdζm.smul ((signedTruncation_lipschitz e).comp_memLp
-      (by change max (-e) (min 0 e) = 0; simp [he.le]) ha)
+    ((signedTruncation_lipschitz e).comp_memLp
+      (by change max (-e) (min 0 e) = 0; simp [he.le]) ha).smul hdζm
   have hX (a : Point n → ℝ) (B : VectorField n) (ha : MemLp a p.q m) (hB : MemLp B p.dual.q m) :
       Integrable (X a B) m := by
     simpa only [X, Y, real_inner_smul_right] using Analysis.Internal.integrable_dual_inner p hB (hY a ha)
@@ -521,13 +522,14 @@ private theorem abs_integral_signed_band_add_cutoff_le {n : ℕ} {p : Exponent}
     have hYt : Tendsto (fun j => eLpNorm (fun z => Y (W (σ j)) z - Y w z) p.q m) atTop (𝓝 0) := by
       apply Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul
         (hWlim.comp hσt) (C := ‖dζ‖)
-      intro j
-      filter_upwards with z
-      simp only [Y, ← sub_smul, norm_smul]
-      have h := (signedTruncation_lipschitz e).norm_sub_le (W (σ j) z) (w z)
-      simp only [NNReal.coe_one, one_mul] at h
-      exact (mul_le_mul_of_nonneg_right h (norm_nonneg _)).trans
-        ((mul_le_mul_of_nonneg_left (dζ.norm_coe_le_norm z) (norm_nonneg _)).trans_eq (mul_comm _ _))
+      · intro j
+        filter_upwards with z
+        simp only [Y, ← sub_smul, norm_smul]
+        have h := (signedTruncation_lipschitz e).norm_sub_le (W (σ j) z) (w z)
+        simp only [NNReal.coe_one, one_mul] at h
+        exact (mul_le_mul_of_nonneg_right h (norm_nonneg _)).trans
+          ((mul_le_mul_of_nonneg_left (dζ.norm_coe_le_norm z) (norm_nonneg _)).trans_eq (mul_comm _ _))
+      · exact fun j => ((hY _ (hcon _ (hσ j)).1).sub (hY w hWC)).aestronglyMeasurable
     have hXt := tendsto_integral_inner_of_strong_pair p hFC (hY w hWC)
       (fun j => (hcon _ (hσ j)).2.2) (fun j => hY _ (hcon _ (hσ j)).1) (hAlim.comp hσt) hYt
     exact hEt.add (by simpa only [X,Y,real_inner_smul_right] using hXt)
@@ -658,10 +660,10 @@ private theorem nonneg_smoothed_action {n : ℕ} (p : Exponent)
   have hs (j : ℕ) : MemLp (testSpatialGradient (ψ j)) p.q m :=
     (Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient (hψ j).1 (hψ j).2.1 _ _).restrict C
   have htV := tendsto_eLpNorm_restrict_of_global
-    (fun j => (((hψ j).1.continuous.memLp_of_hasCompactSupport (p := 2) (hψ j).2.1).sub hf).1) hψv C
+    (fun j => (((hψ j).1.continuous.memLp_of_hasCompactSupport (p := 2) (hψ j).2.1).sub hf).aestronglyMeasurable) hψv C
   have htG := tendsto_eLpNorm_restrict_of_global
     (fun j => ((Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient
-      (hψ j).1 (hψ j).2.1 p.q volume).sub hg).1) hψg C
+      (hψ j).1 (hψ j).2.1 p.q volume).sub hg).aestronglyMeasurable) hψg C
   let p₂ : Exponent := ⟨2, by norm_num⟩
   have hp₂ : p₂.q = 2 := by norm_num [p₂, Exponent.q]
   have hpd : p₂.dual.q = 2 := by norm_num [p₂, Exponent.dual_q, Exponent.conjugate]
@@ -743,7 +745,7 @@ private theorem lower_cutoff_energy {n : ℕ} {p : Exponent}
     (hφ.continuous.memLp_of_hasCompactSupport hcφ).restrict C
   have hVm {v : Point n → ℝ} {q : VectorField n} (hv : MemLp v p.q m) (hq : MemLp q p.q m) :
       MemLp (V v q) p.q m :=
-    (hq.smul hφm).sub (hdφm.smul ((memLp_const B).sub hv))
+    (hφm.smul hq).sub (((memLp_const B).sub hv).smul hdφm)
   have hVt : Tendsto (fun h => eLpNorm (fun z => V (W h) (Q h) z - V u G z) p.q m)
       (𝓝[>] 0) (𝓝 0) := by
     have h₁ := ENNReal.Tendsto.const_mul (a := eLpNorm (φ : Point n → ℝ) ∞ m) hQt
@@ -767,11 +769,11 @@ private theorem lower_cutoff_energy {n : ℕ} {p : Exponent}
       simp only [V, smul_sub, sub_smul]
       abel
     rw [he]
-    have hq' : MemLp ((φ : Point n → ℝ) • q) p.q m := hq.smul hφm
-    have hw' : MemLp (w • testSpatialGradient φ) p.q m := hdφm.smul hw
-    exact (eLpNorm_add_le hq'.1 hw'.1 p.q_one_lt.le).trans
-      (add_le_add (eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm p.q hq.1 φ)
-        (eLpNorm_smul_le_eLpNorm_mul_eLpNorm_top p.q (testSpatialGradient φ) hw.1))
+    have hq' : MemLp ((φ : Point n → ℝ) • q) p.q m := hφm.smul hq
+    have hw' : MemLp (w • testSpatialGradient φ) p.q m := hw.smul hdφm
+    exact (eLpNorm_add_le p.q_one_lt.le).trans
+      (add_le_add (eLpNorm_smul_le_eLpNorm_top_mul_eLpNorm p.q hφm.aestronglyMeasurable)
+        (eLpNorm_smul_le_eLpNorm_mul_eLpNorm_top p.q hdφm.aestronglyMeasurable))
   have ht := Raw.tendsto_integral_dual_inner_of_eLpNorm p (l := 𝓝[>] 0) (μ := m)
     (Fs := A) (Vs := fun h => V (W h) (Q h)) (hF.mono_measure hm) (hVm (hu'.mono_measure hm) (hG'.mono_measure hm))
     (by
@@ -887,9 +889,9 @@ private theorem lower_cutoff_energy {n : ℕ} {p : Exponent}
       eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds hh0)] with h hp hsmall
     exact htest h ⟨hp, hsmall⟩
   have hE := Analysis.Internal.integrable_dual_inner p (hF.mono_measure hm)
-    ((hG'.mono_measure hm).smul hφm)
+    (hφm.smul (hG'.mono_measure hm))
   have hX := Analysis.Internal.integrable_dual_inner p (hF.mono_measure hm)
-    (hdφm.smul ((memLp_const B).sub (hu'.mono_measure hm)))
+    (((memLp_const B).sub (hu'.mono_measure hm)).smul hdφm)
   simp only [V, inner_sub_right, Pi.smul_apply', Pi.sub_apply, real_inner_smul_right] at hineq hE hX
   rw [integral_sub hE hX] at hineq
   exact sub_le_iff_le_add.mp hineq
@@ -966,7 +968,7 @@ private theorem bounded_supersolution_gradient_power {n : ℕ} (p : Exponent) {�
   have hPi : Integrable P m :=
     ((hpower hG).mul_of_top_left hφm).congr (ae_of_all _ fun z => mul_comm _ _)
   have hEi : Integrable (fun z => φ z * inner ℝ (F z) (G i z)) m := by
-    refine (Analysis.Internal.integrable_dual_inner p hF' (hG.smul hφm)).congr (ae_of_all _ fun z => ?_)
+    refine (Analysis.Internal.integrable_dual_inner p hF' (hφm.smul hG)).congr (ae_of_all _ fun z => ?_)
     exact real_inner_smul_right _ _ _
   have hlow : ν * (∫ z, P z ∂m) ≤ ∫ z, φ z * inner ℝ (F z) (G i z) ∂m := by
     rw [← integral_const_mul]
@@ -980,7 +982,7 @@ private theorem bounded_supersolution_gradient_power {n : ℕ} (p : Exponent) {�
       (Equation.Internal.LocalEnergy.Weak.Renormalized.hasCompactSupport_testSpatialGradient hcφ)).restrict C
   have hXi : Integrable (fun z => (B - u i z) * inner ℝ (F z) (testSpatialGradient φ z)) m := by
     refine (Analysis.Internal.integrable_dual_inner p hF'
-      (hdφm.smul ((memLp_const B).sub ((hu i).memLp_compact hU hC hCU).1))).congr
+      (((memLp_const B).sub ((hu i).memLp_compact hU hC hCU).1).smul hdφm)).congr
         (ae_of_all _ fun z => ?_)
     exact real_inner_smul_right _ _ _
   have hcross : (∫ z, (B - u i z) * inner ℝ (F z) (testSpatialGradient φ z) ∂m) ≤
@@ -1079,14 +1081,14 @@ theorem _root_.PParabolic.Coefficient.Internal.rieszGradientBound {n : ℕ} {p :
 uniform norm for the dual flux. -/
 private theorem riesz_flux_norm_bound {n : ℕ} {p : Exponent} {ν Λ : ℝ} (A : StructureOperator n)
     [IsPStructure p ν Λ A] {m : Measure (Point n)} (hm : m ≤ volume)
-    {G : VectorField n} {C : ℝ} (hC : 0 ≤ C)
+    {G : VectorField n} (hG : MemLp G p.q m) {C : ℝ} (hC : 0 ≤ C)
     (hbound : eLpNorm G p.q m ≤ ENNReal.ofReal C) :
     eLpNorm (fun z => A z (G z)) p.dual.q m ≤ ENNReal.ofReal (Λ * C ^ (p.val - 1)) := by
   have hΛ := IsPStructure.Λ_pos (p := p) (ν := ν) (Λ := Λ) (𝒜 := A)
   have hg := ae_mono hm (IsPStructure.growth (p := p) (ν := ν) (Λ := Λ) (𝒜 := A))
   calc
     _ ≤ eLpNorm (Λ • fun z => Equation.pFlux p (G z)) p.dual.q m := by
-      apply eLpNorm_mono_ae
+      apply eLpNorm_mono_ae (memLp_flux p (ν := ν) (Λ := Λ) A hm hG).aestronglyMeasurable
       filter_upwards [hg] with z hz
       simpa only [Pi.smul_apply, norm_smul, Real.norm_of_nonneg hΛ.le, Equation.Internal.norm_pFlux]
         using hz (G z)
@@ -1120,10 +1122,10 @@ private theorem riesz_flux_bounds {n : ℕ} (p : Exponent) {ν Λ : ℝ} (A : St
     exact sub_nonneg.mpr ((div_le_iff₀ p.dual.pos).mpr (by simpa using p.dual.one_lt.le))
   refine ⟨C, C * d.toReal, hC, mul_nonneg hC ENNReal.toReal_nonneg, fun i => ?_⟩
   have hFi := memLp_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self (hbound i).1
-  have hnorm := riesz_flux_norm_bound (ν := ν) (Λ := Λ) A Measure.restrict_le_self hB (hbound i).2
+  have hnorm := riesz_flux_norm_bound (ν := ν) (Λ := Λ) A Measure.restrict_le_self (hbound i).1 hB (hbound i).2
   refine ⟨hFi, hnorm, ?_⟩
   rw [ENNReal.ofReal_mul hC, ENNReal.ofReal_toReal hd]
-  exact (eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.dual.q_one_lt.le hFi.1).trans
+  exact (eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.dual.q_one_lt.le hFi.aestronglyMeasurable).trans
     (by gcongr)
 
 /-- Uniform local flux in the conjugate norm and in L¹. -/
@@ -1188,7 +1190,7 @@ private theorem riesz_mass_bound {n : ℕ} {p : Exponent} {A : StructureOperator
   let F : VectorField n := fun z => A z (G i z)
   have hFi := memLp_one_iff_integrable.mp (hF i).1
   have hnorm : (∫ z, ‖F z‖ ∂m) ≤ D := by
-    rw [integral_norm_eq_lintegral_enorm hFi.1, ← eLpNorm_one_eq_lintegral_enorm]
+    rw [integral_norm_eq_lintegral_enorm hFi.1, ← eLpNorm_one_eq_lintegral_eNorm hFi.aestronglyMeasurable]
     exact ENNReal.toReal_le_of_le_ofReal hD (hF i).2
   have hconst : Integrable (fun _ : Point n => B * Bt) m := integrable_const _
   have hmajor := hconst.add (hFi.norm.const_mul Bg)
@@ -1270,14 +1272,13 @@ private theorem riesz_defect_band {n : ℕ} (p : Exponent) {ν Λ : ℝ}
   obtain ⟨hEi, _, hBd⟩ := abs_integral_signed_band_add_cutoff_le hU
     (hu i).1.rawEnergy (hu j).1.rawEnergy hM (hb i) (hb j) (μ i) (μ j) hrep hC hC' hCC hC'U
     ((hF' i).1.sub (hF' j).1) hh0 hbuffer hκ hcκ hκS hκ0 hκ1 ζ hζ hcζ hsζ dζ hdζ he
-  have hWm := (((hu i).1.rawEnergy.sub (hu j).1.rawEnergy).memLp_compact hU hC hCU).1.1
+  have hWm := (((hu i).1.rawEnergy.sub (hu j).1.rawEnergy).memLp_compact hU hC hCU).1.aestronglyMeasurable
   let : IsFiniteMeasure m := isFiniteMeasure_restrict.mpr hC.measure_lt_top.ne
   have hfI : MemLp f 1 m := ((hF i).1.sub (hF j).1).mono_exponent p.dual.q_one_lt.le
   have hfn : (eLpNorm f 1 m).toReal ≤ 2 * B := by
     apply ENNReal.toReal_le_of_le_ofReal (by positivity)
     rw [two_mul, ENNReal.ofReal_add hB hB]
-    exact (eLpNorm_sub_le ((hF i).1.mono_exponent p.dual.q_one_lt.le).1
-      ((hF j).1.mono_exponent p.dual.q_one_lt.le).1 le_rfl).trans
+    exact (eLpNorm_sub_le le_rfl).trans
       (add_le_add (hF i).2 (hF j).2)
   have hXb := (signed_flux_cutoff_bound hfI hWm dζ he).2.trans
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfn he.le) (norm_nonneg _))
@@ -1336,31 +1337,37 @@ private theorem unifIntegrable_one_of_bounded_eLpNorm {α E : Type*} [Measurable
   have hr : 0 < r := by
     dsimp only [r]
     exact sub_pos.mpr ((div_lt_iff₀ p.pos).mpr (by simpa only [one_mul] using p.one_lt))
+  apply unifIntegrable_iff'.2
   intro ε hε
-  let δ : ℝ := (ε/(C+1))^r⁻¹
+  by_cases he : ε = ⊤
+  · exact ⟨1, zero_lt_one, fun _ _ _ _ => he ▸ le_top⟩
+  have hεr : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' he
+  let δ : ℝ := (ε.toReal / (C+1)) ^ r⁻¹
   have hCp : 0 < C+1 := by linarith only [hC]
-  have hδ : 0 < δ := Real.rpow_pos_of_pos (div_pos hε hCp) _
-  refine ⟨δ,hδ,?_⟩
+  have hδ : 0 < δ := Real.rpow_pos_of_pos (div_pos hεr hCp) _
+  refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.mpr hδ, ?_⟩
   intro j s hs hμs
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs]
   have hcomp := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ.restrict s) p.q_one_lt.le
-    (hf j).1.restrict
+    (hf j).aestronglyMeasurable.restrict
   have hrest : eLpNorm (f j) p.q (μ.restrict s) ≤ ENNReal.ofReal C :=
     (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hbound j)
   have hμs' : (μ.restrict s) univ ≤ ENNReal.ofReal δ := by simpa only [Measure.restrict_apply_univ] using hμs
-  have hrpow : δ^r = ε/(C+1) := by
+  have hrpow : δ^r = ε.toReal/(C+1) := by
     dsimp only [δ]
-    rw [← Real.rpow_mul (div_pos hε hCp).le,inv_mul_cancel₀ hr.ne',Real.rpow_one]
+    rw [← Real.rpow_mul (div_pos hεr hCp).le,inv_mul_cancel₀ hr.ne',Real.rpow_one]
   have heq : (ENNReal.ofReal C)*(ENNReal.ofReal δ)^r = ENNReal.ofReal (C*δ^r) := by
     rw [ENNReal.ofReal_rpow_of_nonneg hδ.le hr.le,ENNReal.ofReal_mul hC]
   calc
     eLpNorm (f j) 1 (μ.restrict s) ≤ eLpNorm (f j) p.q (μ.restrict s) * (μ.restrict s) univ^r := by
       simpa only [ENNReal.toReal_one,one_div_one,p.q_toReal,r] using hcomp
     _ ≤ ENNReal.ofReal C*(ENNReal.ofReal δ)^r := mul_le_mul hrest (ENNReal.rpow_le_rpow hμs' hr.le) (by positivity) (by positivity)
-    _ = ENNReal.ofReal (C*(ε/(C+1))) := by rw [heq,hrpow]
-    _ ≤ ENNReal.ofReal ε := ENNReal.ofReal_le_ofReal (by
+    _ = ENNReal.ofReal (C*(ε.toReal/(C+1))) := by rw [heq,hrpow]
+    _ ≤ ENNReal.ofReal ε.toReal := ENNReal.ofReal_le_ofReal (by
       rw [← mul_div_assoc]
-      exact (div_le_iff₀ hCp).mpr (by nlinarith only [hε]))
+      apply (div_le_iff₀ hCp).mpr
+      rw [mul_add, mul_one, mul_comm C]
+      exact le_add_of_nonneg_right hεr.le)
+    _ = ε := ENNReal.ofReal_toReal he
 /-- The lower exponent Vitali upgrade used for gradients and for fluxes. -/
 private theorem tendsto_eLpNorm_one_of_bounded_eLpNorm_local {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] (μ : Measure α) [IsFiniteMeasure μ] (p : Exponent)
@@ -1369,12 +1376,13 @@ private theorem tendsto_eLpNorm_one_of_bounded_eLpNorm_local {α E : Type*} [Mea
     (hlim : TendstoInMeasure μ f atTop g) :
     MemLp g p.q μ ∧
       Tendsto (fun j => eLpNorm (fun z => f j z-g z) 1 μ) atTop (𝓝 0) := by
-  have hg : MemLp g p.q μ := ⟨hlim.aestronglyMeasurable (fun j => (hf j).1),
-    (eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim (fun j => (hf j).1)).trans_lt
-      ENNReal.ofReal_lt_top⟩
+  have hm (j : ℕ) := (hf j).aestronglyMeasurable
+  have hg : MemLp g p.q μ := (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    ((eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim hm).trans_lt
+      ENNReal.ofReal_lt_top)
   refine ⟨hg,?_⟩
   exact tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
-    (fun j => (hf j).1) (hg.mono_exponent p.q_one_lt.le)
+    hm (hg.mono_exponent p.q_one_lt.le)
     (unifIntegrable_one_of_bounded_eLpNorm μ p f hf C hC hbound) hlim
 
 /-- The lower exponent Vitali upgrade used for gradients and for fluxes. -/

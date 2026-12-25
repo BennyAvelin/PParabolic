@@ -37,7 +37,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.zeroTrace_weighted_global_
       PParabolic.FunctionSpaces.HasWeakGradientOn D (fun x => ∫ t, k t * u (x,t) ∂ν)
         (fun x i => (∫ t, k t • G (x,t) ∂ν) i) := by
   let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
-  have hwk : MemLp (fun t => k t • w t) 1 ν := hw.smul hk
+  have hwk : MemLp (fun t => k t • w t) 1 ν := hk.smul hw
   have hwki : Integrable (fun t => k t • w t) ν := memLp_one_iff_integrable.mp hwk
   have hweighted : ∀ᵐ t ∂ν,
       ((((k t • w t).val.fst : Lp ℝ p.q (volume.restrict D)) : PParabolic.Space n → ℝ) =ᵐ[volume.restrict D]

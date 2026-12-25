@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 public import PParabolic.Perron.Coefficient.Vocabulary
 public import PParabolic.Coefficient.Resolutivity.Geometry
@@ -766,7 +767,7 @@ theorem data_reaction_bounded_source {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (ν
 private theorem data_eLpNorm_two_pow {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f : α → ℝ} (hf : MemLp f 2 μ) :
     eLpNorm f 2 μ ^ (2 : ℝ) = ENNReal.ofReal (∫ z, (f z) ^ (2 : ℕ) ∂μ) := by
-  have h := eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := μ) (p := 2) (by norm_num)
+  have h := eLpNorm_nnreal_pow_eq_lintegral (f := f) (μ := μ) (p := 2) (by norm_num) hf.aestronglyMeasurable
   rw [ofReal_integral_eq_lintegral_ofReal hf.integrable_sq (ae_of_all _ fun z => sq_nonneg (f z))]
   have h' : eLpNorm f 2 μ ^ (2 : ℝ) = ∫⁻ z, ‖f z‖ₑ ^ (2 : ℝ) ∂μ := by
     simpa only [NNReal.coe_ofNat, ENNReal.coe_ofNat] using h
@@ -1410,7 +1411,7 @@ open Regularity.Internal.LocalEnergy.Nonlinear.Time
 open FunctionSpaces.Internal.LocalEnergy.Spatial
   (cutoffPair cutoffPair_value_ae cutoffPair_gradient_ae cutoffPair_mem_zeroTrace)
 open Dirichlet.Internal.Resolutivity.Dirichlet (combine_zeroTrace_and_L2_paths)
-open private hasDerivAt_boundedSections from PParabolic.Regularity.Upper.Energy.JointSections
+open Wiener.LocalEnergy.Upper.Energy (hasDerivAt_boundedSections)
 
 private theorem data_section_memLp_top {n : ℕ} {X : Type*} [NormedAddCommGroup X]
     (f : CompactlySupportedContinuousMap (Space n × ℝ) X) (b c : ℝ) :
@@ -1535,7 +1536,7 @@ private theorem data_cutoff_mixed_profile_with_gradient {n : ℕ} (p : Exponent)
     have hc : MemLp (fun t => (w t).val) p.q (timeMeasure b c) :=
       hpair.ae_eq (ae_of_all _ fun t => (hw t).symm)
     exact hc.congr_norm (Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp hc.1) (ae_of_all _ fun _ => rfl)
+      Topology.IsEmbedding.subtypeVal |>.mp hc.aestronglyMeasurable) (ae_of_all _ fun _ => rfl)
   obtain ⟨v,hv,hvrep⟩ := combine_zeroTrace_and_L2_paths p hD w H hwm hH
     (ae_of_all _ fun t => by
       refine (cutoffPair_value_ae (z t) _ (htDiff t) (htC t)).trans ?_
@@ -1591,7 +1592,7 @@ private theorem data_weighted_chain_with_slices {n : ℕ} {p : Exponent} {D : Se
     apply hasDerivAt_boundedSections Q (compactSection df) (continuous_compactSection df)
     intro t x
     have hh := (hχ.differentiable (by norm_num) (x,t)).hasFDerivAt.comp_hasDerivAt t
-      ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
+      (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))
     change HasDerivAt (fun s => χ (x,s)) (testTimeDerivative χ (x,t)) t
     simpa only [testTimeDerivative,Function.comp_def,zero_prod,one_smul] using hh
   have hQder : deriv Q = compactSection df := funext fun t => (hdQ t).deriv
@@ -1795,7 +1796,7 @@ private theorem data_reaction_signed_test_full {n : ℕ} (hn : 1 ≤ n) (p : Exp
   let P := fun t => sourceMixedPositivePart hn p hD (U t)
   have hP : MemLp P p.q (timeMeasure b c) := by
     have hc := (source_A5_positivePart_continuity hn p hD 1 one_pos).1
-    exact hU.of_le (hc.comp_aestronglyMeasurable hU.1)
+    exact hU.of_le (hc.comp_aestronglyMeasurable hU.aestronglyMeasurable)
       (ae_of_all _ fun t => (sourceMixedPositivePart_spec hn p hD (U t)).2.2.2)
   obtain ⟨w,hw,hwv,hwg⟩ := data_cutoff_mixed_profile_with_gradient p hD hDb P hP χ hχ hcχ
     (hsχ.trans (hCQ.trans fun _ hz => ⟨hz.1,mem_univ _⟩))
@@ -1932,7 +1933,7 @@ private theorem data_reaction_signed_test_full {n : ℕ} (hn : 1 ≤ n) (p : Exp
   have hshift : MemLp (fun z => s * W.value z - k) 2 μ :=
     (hWm.const_smul s).sub (memLp_const k)
   have htrunc : MemLp (fun z => positivePart (s * W.value z - k)) 2 μ :=
-    hshift.of_le ((continuous_id.max continuous_const).comp_aestronglyMeasurable hshift.1)
+    hshift.of_le ((continuous_id.max continuous_const).comp_aestronglyMeasurable hshift.aestronglyMeasurable)
       (ae_of_all _ fun z => by
         rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _), Real.norm_eq_abs]
         exact max_le (le_abs_self _) (abs_nonneg _))
@@ -2067,13 +2068,13 @@ private theorem data_reaction_cutoff_energy {n : ℕ} (hn : 1 ≤ n) (p : Expone
   have hu_mem {r : ℝ≥0∞} (hw : MemLp W.value r μ) : MemLp u r μ := by
     have hshift : MemLp (fun z => s * W.value z - k) r μ :=
       (hw.const_smul s).sub (memLp_const k)
-    exact hshift.of_le ((continuous_id.max continuous_const).comp_aestronglyMeasurable hshift.1)
+    exact hshift.of_le ((continuous_id.max continuous_const).comp_aestronglyMeasurable hshift.aestronglyMeasurable)
       (ae_of_all _ fun z => by
         rw [Real.norm_eq_abs, abs_of_nonneg (hu₀ z), Real.norm_eq_abs]
         exact max_le (le_abs_self _) (abs_nonneg _))
   have hJ : MemLp J p.q μ :=
     FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-      (W.energy.value_memLp.1.const_smul s) (W.energy.gradient_memLp.const_smul s) k
+      (W.energy.value_memLp.aestronglyMeasurable.const_smul s) (W.energy.gradient_memLp.const_smul s) k
   have hp_integrable {H : Type} [NormedAddCommGroup H] {f : Space n × ℝ → H}
       (hf : MemLp f p.q μ) : Integrable (fun z => ‖f z‖ ^ p.val) μ := by
     simpa only [p.q_toReal] using hf.integrable_norm_rpow p.q_ne_zero ENNReal.ofReal_ne_top
@@ -2703,7 +2704,7 @@ private theorem data_signed_level_has_energy_on {n : ℕ} (p : Exponent)
   have hg := W.energy.gradient_memLp.const_smul s
   have hpos : LipschitzWith 1 (fun r : ℝ => max r 0) := LipschitzWith.id.max_const 0
   refine ⟨hpos.comp_memLp (by norm_num) hu,
-    memLp_levelGradient (W.energy.value_memLp.const_smul s).1 hg k, ?_⟩
+    memLp_levelGradient (W.energy.value_memLp.const_smul s).aestronglyMeasurable hg k, ?_⟩
   filter_upwards [Analysis.Internal.ae_memLp_sections p W.energy.value_memLp,
     Analysis.Internal.ae_memLp_sections p hg, W.energy.weakGradient] with t hv ht hw
   have hv' := hv.const_mul s
@@ -2766,8 +2767,8 @@ private theorem data_interior_sobolev_product {n : ℕ} (p : Exponent)
     rw [fderiv_of_notMem_tsupport ℝ hn, zero_apply]
   have hqtop : MemLp q ⊤ μ := hq.continuous.memLp_top_of_hasCompactSupport hqc μ
   have hdtop : MemLp (testSpatialGradient q) ⊤ μ := hd.memLp_top_of_hasCompactSupport hdc μ
-  have hvq : MemLp (fun z => v z * q z) p.q μ := hqtop.mul' hE.value_memLp
-  have hJ : MemLp J p.q μ := (hE.gradient_memLp.smul hqtop).add (hdtop.smul hE.value_memLp)
+  have hvq : MemLp (fun z => v z * q z) p.q μ := hE.value_memLp.mul hqtop
+  have hJ : MemLp J p.q μ := (hqtop.smul hE.gradient_memLp).add (hE.value_memLp.smul hdtop)
   have hs : ∀ᵐ t ∂volume.restrict (Ioo b c),
       PParabolic.FunctionSpaces.HasWeakGradientOn D
         (fun x => v (x,t) * q (x,t)) (fun x i => J (x,t) i) ∧
@@ -2999,7 +3000,7 @@ theorem interior_sobolev_cutoff_powers {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (
           Measure.restrict_restrict (hC₀ i).1.measurableSet, inter_eq_left.mpr (hCQ i)]
   have hf : AEMeasurable f (volume.restrict (C₀ i)) := by
     have hμ : cylinderMeasure D b c = volume.restrict Q := data_cylinder_measure_eq D b c
-    have hmH := hμ ▸ hVH.gradient_memLp.1
+    have hmH := hμ ▸ hVH.gradient_memLp.aestronglyMeasurable
     exact ((hmH.mono_measure (Measure.restrict_mono (hCQ i) le_rfl)).enorm.pow_const _).mul
       (((hη i).1.continuous.aemeasurable.pow_const _).ennreal_ofReal)
   have hm' : (2 : ℝ≥0∞) ^ (p.val - 1) = ENNReal.ofReal m := by
@@ -3138,7 +3139,7 @@ private theorem data_interior_parabolic_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Ex
   have hwB : AEStronglyMeasurable wB (volume.restrict V) :=
     (aestronglyMeasurable_indicator_iff hU).mpr (hrestrict.symm ▸ hw)
   have hJB : MemLp JB p.q (volume.restrict V) :=
-    (memLp_indicator_iff_restrict hU).mpr (hrestrict.symm ▸ hJ)
+    (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr (hrestrict.symm ▸ hJ)
   have hsect {E : Type} [Zero E] (f : Space n × ℝ → E) {t : ℝ} (ht : t ∈ Ioo b c) :
       (fun x => U.indicator f (x,t)) = D.indicator (fun x => f (x,t)) := by
     funext x
@@ -3303,8 +3304,8 @@ theorem data_reaction_level_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (ν 
     (le_add_left le_rfl).trans hE
   have hfin : ENNReal.ofReal C₁ * X ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hX
   have hJlp : MemLp J p.q μ := by
-    refine ⟨hcoh.1, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero
-      ENNReal.ofReal_ne_top).mpr ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero ENNReal.ofReal_ne_top hcoh.1).mpr
     rw [p.q_toReal]
     exact hJ.trans_lt hfin.lt_top
   have hbound := hSob w J hw hJlp (ae_timeMeasure_iff.mp hslices) (ne_of_lt (hS.trans_lt hfin.lt_top))
@@ -3408,8 +3409,7 @@ private theorem data_reaction_initial_level_measure {n : ℕ} (p : Exponent)
     · exact (by simpa only [one_mul] using hdiff : δ ≤ f z).trans (le_abs_self _)
     · exact (by simpa only [neg_one_mul] using hdiff : δ ≤ -(f z)).trans (neg_le_abs _)
   have hcheb : ENNReal.ofReal (δ ^ (2 : ℕ)) * μ S ≤ eLpNorm f 2 μ ^ (2 : ℝ) := by
-    have hb := mul_meas_ge_le_pow_eLpNorm' (p := 2) μ (by norm_num) (by norm_num)
-      hf.aestronglyMeasurable (ENNReal.ofReal δ)
+    have hb := mul_meas_ge_le_pow_eLpNorm' (p := 2) (f := f) μ (by norm_num) (by norm_num) (ENNReal.ofReal δ)
     have hδsq : ENNReal.ofReal (δ ^ (2 : ℕ)) = ENNReal.ofReal δ ^ (2 : ℝ) := by
       rw [← Real.rpow_two, ENNReal.ofReal_rpow_of_nonneg hδ.le (by norm_num)]
     rw [hδsq]
@@ -3914,7 +3914,7 @@ theorem data_reaction_boundary_approximation {n : ℕ} (hn : 1 ≤ n) (p : Expon
   have hrep (parameter : Parameter) : ∃ F : Space n × ℝ → ℝ,
       ContinuousOn F U ∧ F =ᵐ[volume.restrict U] (W parameter).value := by
     have hmeas : AEStronglyMeasurable (W parameter).value (volume.restrict U) :=
-      hμ ▸ (W parameter).energy.value_memLp.1
+      hμ ▸ (W parameter).energy.value_memLp.aestronglyMeasurable
     have hosc := (data_reaction_local_essential_oscillation hn p ν Λ E D hD hDb s t hst G hG
       parameter.val parameter.property (W parameter) (hW parameter) (hweak parameter).1.source_memLp).1
     exact exists_data_reaction_continuous_representative D hD hDb s t hst

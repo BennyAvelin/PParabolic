@@ -52,7 +52,7 @@ private theorem mass_eq_univ_of_support {X : Type*} [TopologicalSpace X]
     {S : Set X} (hS : ρ.support ⊆ S) : ρ S = ρ univ := by
   apply measure_congr
   filter_upwards [ρ.support_mem_ae_of_regular] with z hz
-  exact propext (iff_of_true (hS hz) (mem_univ z))
+  exact iff_of_true (hS hz) (mem_univ z)
 
 /-- Shrinking the outer obstacles recovers the compact potential and its
 capacity through convergence of their Riesz masses. -/
@@ -499,7 +499,8 @@ theorem _root_.PParabolic.Coefficient.Internal.receptionFixedOuterMass {n : ℕ}
     have hfm : AEStronglyMeasurable (f k) (volume.restrict U) := by
       rw [show U = continuation d.domain d.bottom from rfl, ← Internal.penalty_slab_cover,
         aestronglyMeasurable_iUnion_iff]
-      exact fun j => (hu k _ (by linarith [Nat.cast_nonneg (α := ℝ) j])).1.1.source_memLp.1
+      exact fun j => (hu k (d.bottom + (j : ℝ) + 1)
+        (by linarith [Nat.cast_nonneg (α := ℝ) j])).1.1.source_memLp.aestronglyMeasurable
     exact (integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (h₀ k)) hfm).symm
   have hμ_univ := mass_eq_univ_of_support μ (hsupp.trans (preimage_mono hNQ))
   have hmass := ((ENNReal.tendsto_toReal hfinite.ne).comp htotal).comp
@@ -1530,7 +1531,7 @@ private theorem reception_local_caccioppoli {n : ℕ} (hn : 2 ≤ n) (p : Expone
     rw [hμ]
     exact (ae_restrict_mem hSopen.measurableSet).mono hSB
   have huTop : MemLp u ⊤ μ :=
-    memLp_top_of_bound hEnergy.value_memLp.1 M
+    memLp_top_of_bound hEnergy.value_memLp.aestronglyMeasurable M
       (hbnd.mono fun z hz => by simpa only [Real.norm_eq_abs, abs_of_nonneg hz.1] using hz.2)
   have hqTop : MemLp (fun z : Space n × ℝ => q z.1) ⊤ μ :=
     ((hq.continuous.memLp_of_hasCompactSupport hcq : MemLp q ⊤ (spatialMeasure D.carrier))).comp_fst _
@@ -1547,12 +1548,12 @@ private theorem reception_local_caccioppoli {n : ℕ} (hn : 2 ≤ n) (p : Expone
   have hu2 : MemLp (fun z => u z ^ 2) ⊤ μ := by
     exact (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) huTop huTop).ae_eq
       (ae_of_all _ fun z => (pow_two (u z)).symm)
-  have hqt := MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hdηTop
-    (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hu2 hqTop)
+  have hqt := MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤)
+    (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hqTop hu2) hdηTop
   have hiTime : Integrable (fun z => (q z.1 * u z ^ 2) * deriv η z.2) μ :=
     hqt.integrable (by simp)
   have hiT : Integrable Tf μ :=
-    (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hdηTop.abs hu2).integrable (by simp)
+    (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hu2 hdηTop.abs).integrable (by simp)
   have hiGp : Integrable (fun z => ‖G z‖ ^ p.val) μ := by
     simpa only [p.q_toReal] using hEnergy.gradient_memLp.integrable_norm_rpow
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
@@ -1561,7 +1562,7 @@ private theorem reception_local_caccioppoli {n : ℕ} (hn : 2 ≤ n) (p : Expone
     exact ae_of_all _ fun z => by dsimp only [Ef, Pi.mul_apply]; ring
   have hiX : Integrable Xf μ := by
     have hd : MemLp (fun z => u z • smoothSpatialGradient χ z.1) p.q μ :=
-      MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hχGrad huTop
+      MemLp.smul (p := ⊤) (q := p.q) (r := p.q) huTop hχGrad
     have hh := hd.integrable_norm_rpow (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
     simpa only [Xf, p.q_toReal, norm_smul, Real.norm_eq_abs,
       Real.mul_rpow (abs_nonneg _) (norm_nonneg _)] using hh
@@ -1574,8 +1575,8 @@ private theorem reception_local_caccioppoli {n : ℕ} (hn : 2 ≤ n) (p : Expone
   have hig : Integrable (fun z => g z * η z.2) μ := by
     have hi : Integrable g μ :=
       Analysis.Internal.integrable_dual_inner p (memLp_flux p (ν := ν) (Λ := Λ) A hμle hEnergy.gradient_memLp)
-        ((MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hEnergy.gradient_memLp hqTop).add
-          (MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hqGrad huTop))
+        ((MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hqTop hEnergy.gradient_memLp).add
+          (MemLp.smul (p := ⊤) (q := p.q) (r := p.q) huTop hqGrad))
     exact (hi.mul_of_top_right hηTop).congr (ae_of_all _ fun z => mul_comm (η z.2) (g z))
   have htimeId := reception_mixed_quadratic_identity hn p hp ν Λ ν₁ A D hab hQ hu
     hχ hcχ hsχD (fun z => hχ01 z) hη hcη hsηab g hg hig hiTime
@@ -2001,7 +2002,7 @@ private theorem reception_flux_pairing_bound {n : ℕ} (p : Exponent) {ν Λ : �
       _ = _ := mul_right_comm _ _ _
   have hInt : Integrable (fun z => inner ℝ (A z (G z)) (F z)) μ :=
     (hgi.const_mul (Λ * K)).mono'
-      ((aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.1).inner hF) hdom
+      ((aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.aestronglyMeasurable).inner hF) hdom
   refine ⟨hInt, abs_integral_le_integral_abs.trans ?_⟩
   have hpowers : (fun z => g z ^ p.conjugate) = fun z => ‖G z‖ ^ p.val := by
     funext z
@@ -2570,7 +2571,14 @@ theorem _root_.PParabolic.Coefficient.Internal.receptionDegenerateHarnackSlice {
           (t+θ/2) (t+θ), 2*q ≤ u z) ∧
         (∀ x ∈ euclideanBall (4*L*r), 2*q ≤ u (x,σ)) := by
   intro r q hr hq d hd u G f _ hb _ _ hc _ hdonor hHarnack hclock
-  obtain ⟨t, ht, hEstimate, hlarge⟩ := hdonor _ hHarnack
+  let good := {t : ℝ |
+    let h := sliceAverage (euclideanBall (L*r)) u t
+    0 < h →
+      let θ := min (-(receptionTime p r q) - t) (C₁ * (L*r)^p.val * h^(2-p.val))
+      (h : EReal) ≤ (((C₁ * (L*r)^p.val / (-(receptionTime p r q)-t)) ^ (1/(p.val-2))) : ℝ) +
+        (C₂ : EReal) * essInf (fun z => (u z : EReal)) (volume.restrict
+          (spaceTimeCylinder (quantitativePhysicalBall (0 : Space n) (4*L*r)) (t+θ/2) (t+θ)))}
+  obtain ⟨t, ht, hEstimate, hlarge⟩ := hdonor good hHarnack
   let s := receptionTime p r q
   let B := euclideanBall (n := n) (L * r)
   let V := (volume (euclideanBall (n := n) L)).toReal

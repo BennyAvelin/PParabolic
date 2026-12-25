@@ -135,7 +135,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
     (epsilon*U z^(epsilon-1)*W z^p.val) • G z +
       (p.val*U z^epsilon*W z^(p.val-1)) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient phi z
   have hH0c : MemLp H0c p.q μ :=
-    (hG.smul hCoeff0.1).add (hGrad.smul hCoeff0.2.2.1)
+    (hCoeff0.1.smul (r := p.q) hG).add (hCoeff0.2.2.1.smul hGrad)
   have hQmeas : MeasurableSet Q := (hE.prod isOpen_Ioo).measurableSet
   have hPhirange : ∀ᵐ z ∂μ, 0 ≤ phi z ∧ phi z ≤ 1 := by
     filter_upwards [ae_restrict_mem hQmeas] with z hz
@@ -166,7 +166,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
       (epsilon*(U z+delta)^(epsilon-1)*W z^p.val) • G z +
         (p.val*(U z+delta)^epsilon*W z^(p.val-1)) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient phi z)
       p.q μ
-    exact (hG.smul hc.2.1).add (hGrad.smul hc.2.2.2)
+    exact (hc.2.1.smul (r := p.q) hG).add (hc.2.2.2.smul hGrad)
   have hHdeq (delta : ℝ) (hdelta : 0 < delta) :
       Hdc delta =ᵐ[μ] (fun z =>
         (epsilon*(v z+delta)^(epsilon-1)*phi z^p.val) • G z +

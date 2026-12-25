@@ -34,7 +34,7 @@ private theorem memLp_global_of_restrict {n : ℕ} {D : Set (PParabolic.Space n)
   classical
   have hi : MemLp (D.indicator f) r volume :=
     (memLp_indicator_iff_restrict (μ := volume) (s := D) (p := r) (f := f)
-      hD.measurableSet).2 hf
+      hD.measurableSet.nullMeasurableSet).2 hf
   have heq : D.indicator f =ᵐ[volume] f := by
     filter_upwards with x
     by_cases hx : x ∈ D
@@ -78,7 +78,7 @@ private theorem homtrunc_A2_local_fields {n : ℕ} (p : PParabolic.Exponent)
     hχ.continuous.memLp_top_of_hasCompactSupport hχc volume
   have hχD : MemLp χ ∞ (volume.restrict D) := hχtop.restrict D
   have hχuD : MemLp (fun x => χ x * z.val.fst x) q.q (volume.restrict D) :=
-    huD.mul' hχD
+    hχD.fun_mul huD
   have hdχcont (i : Fin n) : Continuous (fun x => (fderiv ℝ χ x) (PParabolic.FunctionSpaces.Internal.basisVec i)) :=
     (hχ.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hdχtop : MemLp dχ ∞ volume := by
@@ -89,9 +89,9 @@ private theorem homtrunc_A2_local_fields {n : ℕ} (p : PParabolic.Exponent)
         (hχc.fderiv_apply (𝕜 := ℝ) (PParabolic.FunctionSpaces.Internal.basisVec i))
   have hdχD : MemLp dχ ∞ (volume.restrict D) := hdχtop.restrict D
   have hχGD : MemLp (fun x => χ x • z.val.snd x) q.q (volume.restrict D) :=
-    hGD.smul hχD
+    hχD.smul hGD
   have hudχD : MemLp (fun x => z.val.fst x • dχ x) q.q (volume.restrict D) :=
-    hdχD.smul huD
+    huD.smul hdχD
   exact ⟨hχuD, hχGD, hudχD⟩
 
 private theorem homtrunc_A2_fields {n : ℕ} (p : PParabolic.Exponent)

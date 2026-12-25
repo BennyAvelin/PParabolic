@@ -67,13 +67,13 @@ theorem _root_.PParabolic.Analysis.Internal.vector_superposition_memLp {α : Typ
     {z : α → PParabolic.HilbertVec n} (hz : MemLp z p.q μ) :
     MemLp (fun x => G x (z x)) p.dual.q μ := by
   have hr := sub_pos.mpr p.one_lt
-  have hp := hz.norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := hz.norm_rpow_div (q := ENNReal.ofReal (p.val - 1)) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hp
   have he : p.q / ENNReal.ofReal (p.val - 1) = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
   rw [he] at hp
   have hb := (hg.norm.add hp).const_mul |C|
-  apply hb.mono' (Wiener.vector_superposition_measurable G hm hc hz.1)
+  apply hb.mono' (Wiener.vector_superposition_measurable G hm hc hz.aestronglyMeasurable)
   filter_upwards [hG] with x hx
   have hn : 0 ≤ ‖g x‖ + ‖z x‖ ^ (p.val - 1) := by positivity
   have hs : ‖G x (z x)‖ ≤ |C| * (‖g x‖ + ‖z x‖ ^ (p.val - 1)) := by

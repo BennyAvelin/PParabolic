@@ -104,7 +104,7 @@ private noncomputable def addWitness {n : ℕ} {U : Set (PParabolic.Space n)}
         simp [ψ, f]
         ring
       rw [heq]
-      exact eLpNorm_add_le huerr hverr (exponent_one_le_q p)
+      exact eLpNorm_add_le (exponent_one_le_q p)
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa using u.tendsto_approx.add v.tendsto_approx)
       (fun _ => bot_le) hdom
@@ -156,7 +156,7 @@ private noncomputable def addWitness {n : ℕ} {U : Set (PParabolic.Space n)}
         simp [G]
         ring
       rw [heq]
-      exact eLpNorm_add_le huerr hverr (exponent_one_le_q p)
+      exact eLpNorm_add_le (exponent_one_le_q p)
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa using (u.tendsto_approx_grad i).add (v.tendsto_approx_grad i))
       (fun _ => bot_le) hdom

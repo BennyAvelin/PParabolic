@@ -170,6 +170,7 @@ private theorem capped_difference_distribution {p : Exponent} {D : Set (Space n)
       filter_upwards with y
       change ‖(gj j y - g y) i‖ ≤ 1 * ‖gj j y - g y‖
       simpa only [one_mul] using PiLp.norm_apply_le (gj j y - g y) i
+      exact fun j => (((hgjm j).sub hgm).eval_piLp i).aestronglyMeasurable
   have htransport (j : ℕ) :=
     cutoff_spatial_pairing_transport D a b η (Vj j) (Hj j) (Fj j) hsηb
   have hfluxi (j : ℕ) (i : Fin n) : Integrable (fun y => Fj j i y * gj j y i) μc :=
@@ -224,7 +225,7 @@ private theorem capped_difference_distribution {p : Exponent} {D : Set (Space n)
     simp only [nonlinearGradient, id_eq, deriv_id, mul_one, gj]
   have htest := Wiener.LocalEnergy.Weak.Testing.bounded_test_residual_nonpos p D hD a (b - s j) _ _ hQj (hFj j) hresj
     (tsupport η) hcη hsηj f (gj j) (nonlinearValue_support η id (Vj j))
-    hfE.1.1 M hf1 hf0
+    hfE.1.aestronglyMeasurable M hf1 hf0
     (hg_eq ▸ hfE.2) (hg_eq ▸ hfG)
   have hTi : Integrable (fun y => -(forwardDifferenceQuotient (s j)
       (sourceTimeExtension a b w) y * Vj j y * η y)) μ := (hti j).neg
@@ -614,7 +615,7 @@ private theorem exists_energy_endpoints_of_distribution {a c : ℝ} (hac : a < c
   have hZi : Integrable Z volume := (integrable_indicator_iff measurableSet_Ioo).mpr hWi
   have hgood := Regularity.Internal.LocalEnergy.Degenerate.ae_one_sided_averaged_norm_traces Z
     hZi.locallyIntegrable
-  refine ⟨_, ae_restrict_of_ae hgood, ?_⟩
+  refine ⟨{r | _}, ae_restrict_of_ae hgood, ?_⟩
   intro s t hs ht has hst htc
   have hR : Tendsto (fun h : ℝ => ENNReal.ofReal h⁻¹ *
       ∫⁻ v in Ioo 0 h, ENNReal.ofReal |W (s+v)-W s|) (𝓝[>] 0) (𝓝 0) := by
@@ -719,7 +720,7 @@ private theorem exists_good_deficit_square_energy {p : Exponent}
   have hwE : HasEnergyOn p D a c w H := deficit_has_energy ho hb hE hfloor hM
   have hfloor' : ∀ᵐ z ∂μ, k - M ≤ u z := hμ.symm ▸ hfloor
   have hw2 : MemLp w 2 μ := by
-    apply MemLp.of_bound hwE.value_memLp.1 M
+    apply MemLp.of_bound hwE.value_memLp.aestronglyMeasurable M
     filter_upwards [hfloor'] with z hz
     rw [show w z = max (k-u z) 0 from rfl, Real.norm_of_nonneg (le_max_right _ _)]
     exact max_le (by linarith only [hz]) hM
@@ -734,8 +735,7 @@ private theorem exists_good_deficit_square_energy {p : Exponent}
       : MemLp (smoothSpatialGradient q) ⊤ μx).comp_fst μt
   have hFi : Integrable F μ := Analysis.Internal.integrable_dual_inner p
     (memLp_flux p (ν := ν) (Λ := Λ) A hμvol hwE.gradient_memLp)
-    ((hwE.gradient_memLp.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q)
-      hdqtop hwE.value_memLp))
+    ((hqtop.smul hwE.gradient_memLp).add (hwE.value_memLp.smul hdqtop))
   have hres (φ : Analysis.smoothTestSubmodule (spaceTimeCylinder D a c))
       (hφ0 : ∀ z, 0 ≤ φ.val z) :
       (∫ z, u z * testTimeDerivative φ.val z + inner ℝ (-A z (G z)) (testSpatialGradient φ.val z)
@@ -886,7 +886,7 @@ private theorem exists_bounded_weighted_energy_absorption (p : Exponent) {ν Λ 
     (by rw [show μ = volume.restrict (spaceTimeCylinder D a t)
       from Measure.prod_restrict D (Ioo a t)]; exact Measure.restrict_le_self) hG
   have hBi : MemLp B p.q μ :=
-    (hG.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q) htop hu)
+    (hqtop.smul hG).add (hu.smul htop)
   have hpair := Analysis.Internal.integrable_dual_inner p hF hBi
   have hg0 : ∀ z, 0 ≤ g z := fun z => mul_nonneg (Real.rpow_nonneg (hη01 z.1).1 _) (by positivity)
   have he0 : ∀ z, 0 ≤ e z := fun _ => by dsimp [e]; positivity
@@ -1092,7 +1092,7 @@ private theorem exists_deficit_energy_after_local (n : ℕ) (p : Exponent)
   have hH₂ : H ≠ ⊤ := ENNReal.ofReal_ne_top
   have hμa : μa univ = H := by simp only [μa, Measure.restrict_apply_univ, Real.volume_Ioo, H]
   have hm : AEMeasurable m μa := by
-    have huM := hE.value_memLp.1.mono_measure
+    have huM := hE.value_memLp.aestronglyMeasurable.mono_measure
       (show μx.prod μa ≤ cylinderMeasure D s t from
         Measure.prod_mono le_rfl (Measure.restrict_mono (Ioo_subset_Ioo_right hct.le) le_rfl))
     have hw : AEStronglyMeasurable (deficit_local k u) (μx.prod μa) :=
@@ -1310,7 +1310,7 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
       subset_rfl (Ioo_subset_Ioo_left hsc.le)
   have hw₀ : AEStronglyMeasurable w μ₀ :=
     ((continuous_const.sub continuous_id).max continuous_const :
-      Continuous (fun x : ℝ => max (k-x) 0)).comp_aestronglyMeasurable hE.value_memLp.1
+      Continuous (fun x : ℝ => max (k-x) 0)).comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable
   have hwB : ∀ᵐ z ∂μ₀, 0 ≤ w z ∧ w z ≤ M := by
     rw [← hμ₀] at hfloor
     filter_upwards [hfloor] with z hz
@@ -1324,7 +1324,7 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
       (hb.prod (Metric.isBounded_Ioo s t)).measure_lt_top
     exact ne_top_of_le_ne_top hfin.ne (measure_mono (fun _ hz => hz.1))
   have hlowm : NullMeasurableSet low μ₀ :=
-    nullMeasurableSet_lt hE.value_memLp.1.aemeasurable aemeasurable_const
+    nullMeasurableSet_lt hE.value_memLp.aestronglyMeasurable.aemeasurable aemeasurable_const
   have hmoment (r : ℝ) (hr : 0 < r) :
       ∫⁻ z, ‖w z‖ₑ ^ r ∂μ₀ ≤ ENNReal.ofReal (M^r) * Y := by
     have hpoint : ∀ᵐ z ∂μ₀, ‖w z‖ₑ ^ r ≤ low.indicator (fun _ => ENNReal.ofReal (M^r)) z := by
@@ -1392,10 +1392,10 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
   let V := fun z : Space n × ℝ => η₀ z.1 * w z
   let F := fun z : Space n × ℝ => η₀ z.1 • H z + w z • smoothSpatialGradient η₀ z.1
   have hVm : AEStronglyMeasurable V μ :=
-    (hη₀.continuous.comp continuous_fst).aestronglyMeasurable.mul hwE.value_memLp.1
+    (hη₀.continuous.comp continuous_fst).aestronglyMeasurable.mul hwE.value_memLp.aestronglyMeasurable
   have hFm : AEStronglyMeasurable F μ :=
-    ((hη₀.continuous.comp continuous_fst).aestronglyMeasurable.smul hwE.gradient_memLp.1).add
-      (hwE.value_memLp.1.smul ((FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient
+    ((hη₀.continuous.comp continuous_fst).aestronglyMeasurable.smul hwE.gradient_memLp.aestronglyMeasurable).add
+      (hwE.value_memLp.aestronglyMeasurable.smul ((FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient
         hη₀).comp continuous_fst).aestronglyMeasurable)
   have hSm : (essSup (fun r => ∫⁻ x, ‖V (x,r)‖ₑ^(2 : ℝ) ∂μx) μt) ≤ U := by
     have he (r : ℝ) : (∫⁻ x, ‖V (x,r)‖ₑ^(2 : ℝ) ∂μx) ≤ weightedSliceMoment_local p D η w r := by
@@ -1414,8 +1414,8 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
     let g := fun z : Space n × ℝ => ‖η z.1‖ₑ ^ p.val * ‖H z‖ₑ ^ p.val
     let e := fun z : Space n × ℝ => ‖w z‖ₑ ^ p.val * ‖smoothSpatialGradient η z.1‖ₑ ^ p.val
     have hg : AEMeasurable g μ := (((hη.continuous.comp continuous_fst).aestronglyMeasurable.enorm
-      (μ := μ)).pow_const _).mul (hwE.gradient_memLp.1.enorm.pow_const _)
-    have he : AEMeasurable e μ := (hwE.value_memLp.1.enorm.pow_const _).mul
+      (μ := μ)).pow_const _).mul (hwE.gradient_memLp.aestronglyMeasurable.enorm.pow_const _)
+    have he : AEMeasurable e μ := (hwE.value_memLp.aestronglyMeasurable.enorm.pow_const _).mul
       (((FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient
         (hη.of_le (by simp))).comp continuous_fst).aestronglyMeasurable.enorm.pow_const _)
     have hKeq : ENNReal.ofReal K =
@@ -1445,8 +1445,8 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
   have hUf : U ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top
     (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hYf)
   have hFmem : MemLp F p.q μ := by
-    refine ⟨hFm, ?_⟩
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top,
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top hFm,
       p.q_toReal]
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity) (hGm.trans_lt hUf.lt_top).ne
   have hSlices := ae_cutoff_deficit_zero_trace hD hb hwE hη₀ hcη₀ (hsη₀.trans hsη)
@@ -1479,7 +1479,7 @@ private theorem exists_deficit_sublevel_step (n : ℕ) (hn : 1 ≤ n) (p : Expon
     have hID : I ⊆ spaceTimeCylinder D c t := fun z hz => ⟨hDD hz.1.1, hz.1.2⟩
     rw [hμ, Measure.restrict_apply' hmeas, inter_eq_left.mpr hID]
   have hIm : NullMeasurableSet I μ := (hD'.prod measurableSet_Ioo).nullMeasurableSet.inter
-    (nullMeasurableSet_lt (hE.value_memLp.1.mono_measure
+    (nullMeasurableSet_lt (hE.value_memLp.aestronglyMeasurable.mono_measure
       (Measure.prod_mono le_rfl (Measure.restrict_mono (Ioo_subset_Ioo_left hsc.le) le_rfl))).aemeasurable
       aemeasurable_const)
   have hq₀ : 0 ≤ q := div_nonneg (mul_nonneg p.pos.le (by positivity)) hnR.le

@@ -37,7 +37,7 @@ variable {α ι J : Type*} [MeasurableSpace α] {μ : Measure α}
 /-- The actual L¹ class of a measurable finite-mass cell indicator. -/
 def _root_.PParabolic.Analysis.Internal.FiniteCell.indicatorLp (A : Set α) (hA : MeasurableSet A) (hfinite : μ A < ∞) :
     Lp ℝ 1 μ :=
-  (memLp_indicator_const (μ := μ) 1 hA (1 : ℝ) (Or.inr hfinite.ne)).toLp
+  (memLp_indicator_const (μ := μ) 1 hA.nullMeasurableSet (1 : ℝ) (Or.inr hfinite.ne)).toLp
     (A.indicator fun _ => (1 : ℝ))
 
 private theorem indicatorLp_ae (A : Set α) (hA : MeasurableSet A) (hfinite : μ A < ∞) :

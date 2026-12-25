@@ -688,7 +688,7 @@ private theorem eulerNormLpEqIntegralRpow {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f : α → ℝ} {p : ℝ} (hp : 0 < p)
     (hf : AEStronglyMeasurable f μ) :
     (eLpNorm f (.ofReal p) μ).toReal = (∫ x, ‖f x‖ ^ p ∂μ) ^ (1 / p) := by
-  rw [toReal_eLpNorm hf, lpNorm_eq_integral_norm_rpow_toReal
+  rw [toReal_eLpNorm, lpNorm_eq_integral_norm_rpow_toReal
     (by simp [hp.not_ge]) ENNReal.ofReal_ne_top hf,
     ENNReal.toReal_ofReal hp.le, one_div]
 
@@ -700,8 +700,8 @@ private theorem eulerLpHolder {α : Type*} [MeasurableSpace α] (μ : Measure α
     simpa only [PParabolic.Exponent.dual_q] using Lp.memLp f
   have hg : MemLp (fun x => g x) (ENNReal.ofReal p.val) μ := Lp.memLp g
   have h := integral_mul_norm_le_Lp_mul_Lq hpq hf hg
-  rw [← eulerNormLpEqIntegralRpow hpq.pos hf.1,
-    ← eulerNormLpEqIntegralRpow hpq.symm.pos hg.1] at h
+  rw [← eulerNormLpEqIntegralRpow hpq.pos hf.aestronglyMeasurable,
+    ← eulerNormLpEqIntegralRpow hpq.symm.pos hg.aestronglyMeasurable] at h
   have hfn : (eLpNorm (fun x => f x) (ENNReal.ofReal p.conjugate) μ).toReal = ‖f‖ := by
     simpa only [PParabolic.Exponent.dual_q] using (Lp.norm_def f).symm
   have hgn : (eLpNorm (fun x => g x) (ENNReal.ofReal p.val) μ).toReal = ‖g‖ := by
@@ -830,11 +830,11 @@ private theorem eulerLoadSectionNormBound {n : ℕ} {p : PParabolic.Exponent} (d
   let K := (eLpNorm (fun _ : PParabolic.Space n => M) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal
   refine ⟨K, ENNReal.toReal_nonneg, ?_⟩
   have hsections := eulerAEProductSections d hbound
-  filter_upwards [hsections] with t ht
+  filter_upwards [hsections, eulerLoadSections_memLp d] with t ht hm
   have hmono : eLpNorm (fun x => |d.q (x,t)| + PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCoefficient d (x,t))
       p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) ≤
       eLpNorm (fun _ : PParabolic.Space n => M) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) := by
-    apply eLpNorm_mono_ae_real
+    apply eLpNorm_mono_ae_real hm.aestronglyMeasurable
     filter_upwards [ht] with x hx
     rw [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (abs_nonneg _) (le_max_right _ _))]
     exact hx
@@ -945,11 +945,11 @@ private theorem eulerUniformLoadCell {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Ex
   have hsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
       (eLpNorm (fun x => |d.q (x,t)| + PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCoefficient d (x,t))
         p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal ≤ M := by
-    filter_upwards [eulerAEProductSections d hprod] with t ht
+    filter_upwards [eulerAEProductSections d hprod, eulerLoadSections_memLp d] with t ht hm
     have hmono : eLpNorm (fun x => |d.q (x,t)| + PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCoefficient d (x,t))
         p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) ≤
         eLpNorm (fun _ : PParabolic.Space n => QH) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) := by
-      apply eLpNorm_mono_ae_real
+      apply eLpNorm_mono_ae_real hm.aestronglyMeasurable
       filter_upwards [ht] with x hx
       rw [Real.norm_eq_abs, abs_of_nonneg (add_nonneg (abs_nonneg _) (le_max_right _ _))]
       exact hx
@@ -2566,11 +2566,11 @@ private theorem eulerLoadNormSplit {α : Type*} [MeasurableSpace α] (μ : Measu
     (hg : MemLp g p.dual.q μ) :
     (eLpNorm (f + g) p.dual.q μ).toReal ≤
       (eLpNorm f p.dual.q μ).toReal + (eLpNorm g p.dual.q μ).toReal := by
-  have h := eLpNorm_add_le hf.1 hg.1 (show 1 ≤ p.dual.q from Fact.out)
+  have h := eLpNorm_add_le (show 1 ≤ p.dual.q from Fact.out) (f := f) (g := g) (μ := μ)
   have hfinite : eLpNorm f p.dual.q μ + eLpNorm g p.dual.q μ ≠ ∞ :=
-    ENNReal.add_ne_top.mpr ⟨hf.2.ne, hg.2.ne⟩
+    ENNReal.add_ne_top.mpr ⟨hf.eLpNorm_ne_top, hg.eLpNorm_ne_top⟩
   have hm := ENNReal.toReal_mono hfinite h
-  simpa only [ENNReal.toReal_add hf.2.ne hg.2.ne] using hm
+  simpa only [ENNReal.toReal_add hf.eLpNorm_ne_top hg.eLpNorm_ne_top] using hm
 
 private theorem eulerSourceLoadNormSplit {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) :
     ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
@@ -2595,7 +2595,7 @@ private theorem eulerSourceLoadNormSplit {n : ℕ} {p : PParabolic.Exponent} (d 
   change (eLpNorm (fun x => ‖d.q (x,t)‖ + PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCoefficient d (x,t))
     p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal ≤
     (eLpNorm (fun x => ‖d.q (x,t)‖) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal + _ at h
-  rw [eLpNorm_norm] at h
+  rw [eLpNorm_norm _ hqt.aestronglyMeasurable] at h
   simpa only [Real.norm_eq_abs] using h
 
 private theorem eulerSourceLoadAbsorptionSplit {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
@@ -2644,10 +2644,10 @@ private theorem eulerTimeLpNormBound {α E : Type*} [MeasurableSpace α]
     (hf : MemLp f p.q μ) (B : ℝ)
     (hB : (∫ x, ‖f x‖ ^ p.val ∂μ) ≤ B) :
     ‖hf.toLp f‖ ≤ B ^ (1 / p.val) := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.1]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
   change lpNorm f (.ofReal p.val) μ ≤ B ^ (1 / p.val)
   rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-    ENNReal.ofReal_ne_top hf.1, ENNReal.toReal_ofReal p.pos.le]
+    ENNReal.ofReal_ne_top hf.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le]
   simpa only [one_div] using Real.rpow_le_rpow
     (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _)
     hB (div_nonneg (show (0 : ℝ) ≤ 1 by norm_num) p.pos.le)
@@ -2699,10 +2699,10 @@ private theorem eulerSectionNormPowerIntegrable {α β : Type*} [MeasurableSpace
   filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p hf] with t ht
   have hnorm : (eLpNorm (fun x => f (x,t)) p.q μ).toReal =
       (∫ x, ‖f (x,t)‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm ht.1]
+    rw [toReal_eLpNorm]
     change lpNorm (fun x => f (x,t)) (.ofReal p.val) μ = _
     rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-      ENNReal.ofReal_ne_top ht.1, ENNReal.toReal_ofReal p.pos.le, one_div]
+      ENNReal.ofReal_ne_top ht.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le, one_div]
   rw [hnorm, one_div, Real.rpow_inv_rpow (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _)
     p.pos.ne']
 

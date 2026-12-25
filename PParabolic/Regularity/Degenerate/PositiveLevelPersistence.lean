@@ -185,7 +185,7 @@ private theorem nonneg_of_averaged_l2_trace {α : Type*} [MeasurableSpace α]
     have hmono : (∫⁻ t in Ioo 0 h, E) ≤ ∫⁻ t in Ioo 0 h, eLpNorm (fun x => f (x,t)-f0 x) 2 mu := by
       apply lintegral_mono_ae
       filter_upwards [hgood] with t hnon
-      apply eLpNorm_mono_ae
+      apply eLpNorm_mono_ae hvm
       filter_upwards [hnon] with x hx
       change ‖min (f0 x) 0‖ ≤ ‖f (x,t)-f0 x‖
       rw [Real.norm_eq_abs, Real.norm_eq_abs]
@@ -209,7 +209,7 @@ private theorem nonneg_of_averaged_l2_trace {α : Type*} [MeasurableSpace α]
     filter_upwards [self_mem_nhdsWithin, hdelta] with h hh hhd
     exact hbound h hh hhd.le)
   have hzero : eLpNorm v 2 mu = 0 := le_antisymm hE bot_le
-  have hv := (eLpNorm_eq_zero_iff hvm (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp hzero
+  have hv := (eLpNorm_eq_zero_iff (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp hzero
   filter_upwards [hv] with x hx
   change min (f0 x) 0 = 0 at hx
   exact le_of_not_gt (fun h => by rw [min_eq_left h.le] at hx; exact h.ne hx)
@@ -235,7 +235,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.nonneg_left
   have hgood : ∀ᵐ a ∂volume.restrict (Ioo 0 (tau-s)), ∀ᵐ x ∂volume.restrict D, 0 ≤ u (x,tau-a) :=
     hmp.ae hslices
   exact Wiener.LocalEnergy.Degenerate.nonneg_of_averaged_l2_trace (volume.restrict D) (fun x => u (x,tau))
-    (fun z => u (z.1,tau-z.2)) (tau-s) (sub_pos.mpr hst) hm.1 hgood ht
+    (fun z => u (z.1,tau-z.2)) (tau-s) (sub_pos.mpr hst) hm.aestronglyMeasurable hgood ht
 
 /-- The source's specified terminal Lebesgue time has genuine measurable,
 nonnegative slices on the receiving ball. No future energy estimate is used. -/
@@ -264,7 +264,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_le
     · exact ⟨hz.2.1,hz.2.2.trans htt⟩
   have hnlarge := hn.filter_mono (ae_mono (Measure.restrict_mono hlarge le_rfl))
   have hnon := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.nonneg_left_l2_slice (PParabolic.FunctionSpaces.quantitativePhysicalBall y (3*r/2)) s tau hst u hnlarge hm ht
-  exact ⟨hm.1.mono_measure (Measure.restrict_mono hsub le_rfl),
+  exact ⟨hm.aestronglyMeasurable.mono_measure (Measure.restrict_mono hsub le_rfl),
     hnon.filter_mono (ae_mono (Measure.restrict_mono hsub le_rfl))⟩
 end Wiener.LocalEnergy.Degenerate
 namespace Wiener.LocalEnergy.Degenerate
@@ -341,7 +341,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.nonneg_righ
   have hgood : ∀ᵐ a ∂volume.restrict (Ioo 0 (top-s)), ∀ᵐ x ∂volume.restrict D, 0 ≤ u (x,s+a) :=
     hmp.ae hslices
   exact Wiener.LocalEnergy.Degenerate.nonneg_of_averaged_l2_trace (volume.restrict D) (fun x => u (x,s))
-    (fun z => u (z.1,s+z.2)) (top-s) (sub_pos.mpr hst) hm.1 hgood ht
+    (fun z => u (z.1,s+z.2)) (top-s) (sub_pos.mpr hst) hm.aestronglyMeasurable hgood ht
 
 /-- In dimension at least two, a nonnegative value on the buffered region with a right L² initial
 slice and the prescribed superlevel fraction has an integrable squared deficit on the enlarged
@@ -399,7 +399,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_le
     exact ⟨hx.2,hAD hx.1⟩
   have hvA : volume A ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y r).measure_lt_top.ne
   obtain ⟨hwi,hi⟩ := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_level_donor_quadratic_bound mu (fun x => u (x,s)) (volume A) hvA hk hg.le
-    (hs.1.1.mono_measure (Measure.restrict_mono hDL le_rfl))
+    (hs.1.aestronglyMeasurable.mono_measure (Measure.restrict_mono hDL le_rfl))
     (hnL.filter_mono (ae_mono (Measure.restrict_mono hDL le_rfl))) hdon
   have hvol := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.volume_physical_ball_homothety y r (1+gamma/(5*(n : ℝ))) (by linarith only [he0])
   have hvr : (volume D).toReal = (1+gamma/(5*(n : ℝ)))^n*(volume A).toReal := by
@@ -602,7 +602,8 @@ private theorem capped_quadratic_integral_l2_bound {α : Type*} [MeasurableSpace
     _ ≤ ∫⁻ x, ‖c (f x)*w x-c (g x)*w x‖ₑ ∂mu := enorm_integral_le_lintegral_enorm _
     _ ≤ ∫⁻ x, ENNReal.ofReal (2*k)*‖f x-g x‖ₑ ∂mu := lintegral_mono_ae hd
     _ = ENNReal.ofReal (2*k)*eLpNorm (fun x => f x-g x) 1 mu := by
-      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,eLpNorm_one_eq_lintegral_enorm]
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+      exact congrArg (ENNReal.ofReal (2*k) * ·) (eLpNorm_one_eq_lintegral_eNorm (hf.sub hg)).symm
     _ ≤ ENNReal.ofReal (2*k)*(eLpNorm (fun x => f x-g x) 2 mu*(mu univ)^((1 : ℝ)/2)) :=
       by
         calc
@@ -671,7 +672,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.capped_ener
   have hmeas : ∀ᵐ a ∂volume.restrict (Ioo 0 (top-s)),
       AEStronglyMeasurable (fun x => u (x,s+a)) (volume.restrict D) := hmp.ae hfamily
   apply Wiener.LocalEnergy.Degenerate.capped_quadratic_averaged_trace (volume.restrict D) (fun z => u (z.1,s+z.2))
-    (fun x => u (x,s)) w hk (sub_pos.mpr hst) hs.1.1 hw hw01 hmeas
+    (fun x => u (x,s)) w hk (sub_pos.mpr hst) hs.1.aestronglyMeasurable hw hw01 hmeas
   simpa only [one_mul] using hs.2
 
 /-- The prescribed left source slice has the same genuine weighted quadratic
@@ -697,7 +698,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.capped_ener
   have hmeas : ∀ᵐ a ∂volume.restrict (Ioo 0 (tau-s)),
       AEStronglyMeasurable (fun x => u (x,tau-a)) (volume.restrict D) := hmp.ae hfamily
   apply Wiener.LocalEnergy.Degenerate.capped_quadratic_averaged_trace (volume.restrict D) (fun z => u (z.1,tau-z.2))
-    (fun x => u (x,tau)) w hk (sub_pos.mpr hst) ht.1.1 hw hw01 hmeas
+    (fun x => u (x,tau)) w hk (sub_pos.mpr hst) ht.1.aestronglyMeasurable hw hw01 hmeas
   simpa only [neg_one_mul,← sub_eq_add_neg] using ht.2
 
 /-- Translation preserves the actual physical gradient of a smooth scalar. -/
@@ -1361,8 +1362,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_posi
           (K/(R-r)) hB hgrad k hk hs hgood
       have hDf : volume D ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y (3*r/2)).measure_lt_top.ne
       let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hDf
-      have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.1
-      have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.1
+      have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.aestronglyMeasurable
+      have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.aestronglyMeasurable
       have hfzero : ∀ x ∉ PParabolic.FunctionSpaces.quantitativePhysicalBall y R, f x = 0 := by
         intro x hx
         exact image_eq_zero_of_notMem_tsupport (fun ht => hx (hsf ht))

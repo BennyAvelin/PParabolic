@@ -50,11 +50,12 @@ private theorem eLpNorm_flux_difference_le {α : Type*} [MeasurableSpace α]
   let _ := flux_holder_triple p hp
   let f := fun x => (‖b x‖+‖c x‖)^r
   let g := fun x => ‖b x-c x‖
-  have hsm : AEStronglyMeasurable (fun x => ‖b x‖+‖c x‖) μ := hb.1.norm.add hc.1.norm
+  have hsm : AEStronglyMeasurable (fun x => ‖b x‖+‖c x‖) μ := hb.aestronglyMeasurable.norm.add hc.aestronglyMeasurable.norm
   have hf : AEStronglyMeasurable f μ := (Real.continuous_rpow_const hr.le).comp_aestronglyMeasurable hsm
-  have hg : AEStronglyMeasurable g μ := (hb.1.sub hc.1).norm
-  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm
-    (p := q) (q := p.q) (r := p.dual.q) hf hg (fun a b : ℝ => a*b) 1
+  have hg : AEStronglyMeasurable g μ := (hb.aestronglyMeasurable.sub hc.aestronglyMeasurable).norm
+  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm
+    (p := q) (q := p.q) (r := p.dual.q) (fun a b : ℝ => a*b) 1
+    (continuous_fst.mul continuous_snd) hf hg
     (ae_of_all μ fun x => by simp only [NNReal.coe_one, one_mul, norm_mul]; exact le_rfl)
   have hq : q * ENNReal.ofReal r = p.q := by
     rw [← ENNReal.ofReal_mul (div_nonneg p.pos.le hr.le), div_mul_cancel₀ _ hr.ne']
@@ -63,16 +64,18 @@ private theorem eLpNorm_flux_difference_le {α : Type*} [MeasurableSpace α]
     have he : f = fun x => ‖‖b x‖+‖c x‖‖^r := by
       funext x
       rw [Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
-    rw [he, eLpNorm_norm_rpow _ hr, hq]
+    rw [he, eLpNorm_norm_rpow _ hsm hr, hq]
     apply ENNReal.rpow_le_rpow _ hr.le
     change eLpNorm ((fun x => ‖b x‖) + (fun x => ‖c x‖)) p.q μ ≤ _
     calc
       _ ≤ eLpNorm (fun x => ‖b x‖) p.q μ + eLpNorm (fun x => ‖c x‖) p.q μ :=
-        eLpNorm_add_le hb.1.norm hc.1.norm p.q_one_lt.le
-      _ = _ := by rw [eLpNorm_norm, eLpNorm_norm]
+        eLpNorm_add_le p.q_one_lt.le
+      _ = _ := by rw [eLpNorm_norm _ hb.aestronglyMeasurable, eLpNorm_norm _ hc.aestronglyMeasurable]
   calc
     _ ≤ eLpNorm (fun x => (p.val-1)*(f x*g x)) p.dual.q μ := by
       apply eLpNorm_mono_ae
+        (((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hb.aestronglyMeasurable).sub
+          ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hc.aestronglyMeasurable))
       exact ae_of_all μ fun x => by
         rw [Real.norm_of_nonneg (mul_nonneg (sub_pos.mpr p.one_lt).le
           (mul_nonneg (Real.rpow_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) _) (norm_nonneg _)))]
@@ -85,7 +88,7 @@ private theorem eLpNorm_flux_difference_le {α : Type*} [MeasurableSpace α]
       exact mul_le_mul_of_nonneg_left (by simpa only [ENNReal.coe_one, one_mul] using hh) (show (0 : ℝ≥0∞) ≤ _ from bot_le)
     _ ≤ _ := by
       rw [← mul_assoc]
-      have hgq : eLpNorm g p.q μ = eLpNorm (fun x => b x-c x) p.q μ := eLpNorm_norm _
+      have hgq : eLpNorm g p.q μ = eLpNorm (fun x => b x-c x) p.q μ := eLpNorm_norm _ (hb.aestronglyMeasurable.sub hc.aestronglyMeasurable)
       rw [hgq]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfq (show (0 : ℝ≥0∞) ≤ _ from bot_le)) (show (0 : ℝ≥0∞) ≤ _ from bot_le)
 
@@ -177,14 +180,14 @@ private theorem memLp_shifted_pFluxLp_source {α : Type*} [MeasurableSpace α] {
     (w : Lp (PParabolic.HilbertVec n) p.q (PParabolic.FunctionSpaces.spatialMeasure D)) :
     MemLp (fun t => PParabolic.Equation.Internal.pFluxLp p (a t+w)-PParabolic.Equation.Internal.pFluxLp p (a t)) p.dual.q μ := by
   have hs : 0 < p.val-1 := sub_pos.mpr p.one_lt
-  have hpow := ha.norm_rpow_div (ENNReal.ofReal (p.val-1))
+  have hpow := ha.norm_rpow_div (q := ENNReal.ofReal (p.val-1)) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hs.le] at hpow
   have he : p.q / ENNReal.ofReal (p.val-1) = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hs).symm
   rw [he] at hpow
   have hsm : AEStronglyMeasurable (fun t => PParabolic.Equation.Internal.pFluxLp p (a t+w)-PParabolic.Equation.Internal.pFluxLp p (a t)) μ :=
-    ((PParabolic.Existence.Internal.Replacement.continuous_pFluxLp_source p hp).comp_aestronglyMeasurable (ha.1.add aestronglyMeasurable_const)).sub
-      ((PParabolic.Existence.Internal.Replacement.continuous_pFluxLp_source p hp).comp_aestronglyMeasurable ha.1)
+    ((PParabolic.Existence.Internal.Replacement.continuous_pFluxLp_source p hp).comp_aestronglyMeasurable (ha.aestronglyMeasurable.add aestronglyMeasurable_const)).sub
+      ((PParabolic.Existence.Internal.Replacement.continuous_pFluxLp_source p hp).comp_aestronglyMeasurable ha.aestronglyMeasurable)
   have hm := (hpow.add (memLp_const (‖w‖^(p.val-1)))).const_smul ((2:ℝ)^(p.val-2)+1)
   apply hm.of_le hsm
   exact ae_of_all μ fun t => by
@@ -268,11 +271,11 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.source_shifted_dual_pro
       rw [← PParabolic.FunctionSpaces.DirichletSpace.norm_eq_gradient w] at hg
       exact hg.trans (mul_le_mul_of_nonneg_right hC2
         (add_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (Real.rpow_nonneg (norm_nonneg _) _)))
-    refine ⟨hF.1, hF, hKF, hgrowth, ?_⟩
+    refine ⟨hF.aestronglyMeasurable, hF, hKF, hgrowth, ?_⟩
     intro s t hst
     have hKi : Integrable (fun r => K (F r)) (PParabolic.FunctionSpaces.Evolution.timeSliceMeasure s t) :=
       (hKF.integrable p.dual.q_one_lt.le).mono_measure Measure.restrict_le_self
-    have hpow := ha.norm_rpow_div (ENNReal.ofReal (p.val-1))
+    have hpow := ha.norm_rpow_div (q := ENNReal.ofReal (p.val-1)) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hCp.le] at hpow
     have he : p.q / ENNReal.ofReal (p.val-1) = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hCp).symm

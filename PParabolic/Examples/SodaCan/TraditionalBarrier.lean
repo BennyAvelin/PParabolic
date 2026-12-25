@@ -644,8 +644,8 @@ theorem profile_residual {n : ℕ} (hn : 2 ≤ n) {p l : ℝ}
     have hBpow := Real.rpow_le_rpow hBpos.le hBupper (by linarith : 0 ≤ p - 2)
     have hrneg : 0 ≤ r ^ (-p) := Real.rpow_nonneg hr.le _
     have hQ : 0 ≤ Q * R := by
-      dsimp [Q, K, eta]
-      positivity
+      exact mul_nonneg
+        (add_nonneg (mul_nonneg hp1.le hK.le) (mul_nonneg hn1 ha0.le)) hR.le
     calc
       r ^ (-p) * B ^ (p - 2) * H ≤
           r ^ (-p) * B ^ (p - 2) * (Q * R) :=

@@ -28,6 +28,7 @@ private theorem spatial_interpolation
     {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     (p q d : ℝ) (hp : 0 < p) (hqp : p < q) (hd : 0 < d)
     (f : α → E) (g : α → F) (hf : AEStronglyMeasurable f μ)
+    (hg : AEStronglyMeasurable g μ)
     (B : ℝ≥0∞)
     (hSob : eLpNorm f (ENNReal.ofReal q) μ ≤ B * eLpNorm g (ENNReal.ofReal p) μ) :
     (∫⁻ x, ‖f x‖ₑ ^ (p + d * (1 - p / q)) ∂μ) ≤
@@ -47,12 +48,12 @@ private theorem spatial_interpolation
     rw [hcancel, ENNReal.rpow_add_of_nonneg p (d * (1 - p / q)) hp.le (mul_nonneg hd.le hθ)]
   have hnormq : (∫⁻ x, ‖f x‖ₑ ^ q ∂μ) ^ (p / q) =
       eLpNorm f (ENNReal.ofReal q) μ ^ p := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top hf,
       ENNReal.toReal_ofReal hq.le, ← ENNReal.rpow_mul]
     congr 1
     ring
   have hnormp : eLpNorm g (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ‖g x‖ₑ ^ p ∂μ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hp)) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hp)) ENNReal.ofReal_ne_top hg,
       ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul,
       one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   calc
@@ -115,12 +116,17 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.parabolic_sobolev
     obtain ⟨u, hfu, hgu⟩ := ht
     have hf : AEStronglyMeasurable (f t) (volume.restrict D) :=
       u.toW1pFunction.memLp.aestronglyMeasurable.congr hfu.symm
+    have hg : AEStronglyMeasurable (g t) (volume.restrict D) := by
+      have hm : MemLp (fun x => PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x))
+          p.q (volume.restrict D) :=
+        MemLp.of_eval_piLp (fun i => u.toW1pFunction.gradMemLp i)
+      exact hm.aestronglyMeasurable.congr hgu.symm
     have hSob : eLpNorm (f t) (ENNReal.ofReal (q : ℝ)) (volume.restrict D) ≤
         B * eLpNorm (g t) (ENNReal.ofReal p.val) (volume.restrict D) := by
       rw [← ENNReal.coe_nnreal_eq, eLpNorm_congr_ae hfu, eLpNorm_congr_ae hgu]
       exact (PParabolic.FunctionSpaces.W10pFunction.Internal.quantitative_sobolev_physical (u := u) hDbounded p r q hr hrp hrn hq)
     exact (Wiener.spatial_interpolation (volume.restrict D) p.val (q : ℝ) d p.pos hqp hd
-      (f t) (g t) hf B hSob).trans (by gcongr)
+      (f t) (g t) hf hg B hSob).trans (by gcongr)
   exact (lintegral_mono_ae hpoint).trans_eq (lintegral_const_mul' _ _ hcoef)
 
 end Wiener

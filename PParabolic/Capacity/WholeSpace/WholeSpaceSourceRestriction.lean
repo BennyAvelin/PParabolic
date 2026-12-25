@@ -851,17 +851,18 @@ theorem _root_.PParabolic.Capacity.Internal.LocalEnergy.Weak.SatisfiesRawForcedE
       ((hψtop.comp_fst _).mul (hφ'top.comp_snd _))
     apply ht.congr
     filter_upwards with y
-    change (deriv φ y.2 * ψ y.1) * U y = U y * (ψ y.1 * deriv φ y.2)
+    change (ψ y.1 * deriv φ y.2) * U y = U y * (ψ y.1 * deriv φ y.2)
     ring
   have hH : Integrable H (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
     PParabolic.Analysis.Internal.integrable_dual_inner p (PParabolic.Equation.Internal.memLp_pFlux p hE.gradient_memLp)
-      ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst _ |>.smul (hφtop.comp_snd _))
+      ((hφtop.comp_snd _).smul
+        ((PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hψ hcψ).comp_fst _))
   have hJ : Integrable J (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     have ht := (hf.integrable p.dual.q_one_lt.le).smul_of_top_right
       ((hψtop.comp_fst _).mul (hφtop.comp_snd _))
     apply ht.congr
     filter_upwards with y
-    change (φ y.2 * ψ y.1) * f y = f y * (ψ y.1 * φ y.2)
+    change (ψ y.1 * φ y.2) * f y = f y * (ψ y.1 * φ y.2)
     ring
   let Φ : PParabolic.Analysis.smoothTestSubmodule (PParabolic.spaceTimeCylinder D b T) :=
     ⟨PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.productTest ψ φ, PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.contDiff_productTest hψ hφ,
@@ -1300,8 +1301,9 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.source_restriction_on_orig
       MemLp (fun x => PParabolic.Capacity.Internal.Necessity.sourceRestrictionDensity K f (x,t.val)) p.dual.q
         (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)) := by
     filter_upwards [hFLp] with t ht
-    exact (ht.mono_measure (Measure.restrict_mono hUD le_rfl)).indicator
-      (hK.isClosed.measurableSet.preimage (measurable_id.prodMk measurable_const))
+    have hs : MeasurableSet {x : PParabolic.Space n | (x, t.val) ∈ K} :=
+      hK.isClosed.measurableSet.preimage (measurable_id.prodMk measurable_const)
+    exact (ht.mono_measure (Measure.restrict_mono hUD le_rfl)).indicator hs.nullMeasurableSet
   refine ⟨bK,hbbK,hbKc,hmargin,vS,hfamily,hcompat,hcommon,?_,?_⟩
   · intro S hS
     have hv : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall R) (PParabolic.Analysis.isBounded_euclideanBall R)

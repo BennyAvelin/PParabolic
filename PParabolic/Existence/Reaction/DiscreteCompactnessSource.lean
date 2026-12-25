@@ -38,7 +38,7 @@ private theorem source_energy_histories_totallyBounded {n : ℕ} (hn : 2 ≤ n) 
   have hbound (j : ℕ) : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖(U j).interior t‖ ≤ K := by
     filter_upwards [enorm_ae_le_eLpNormEssSup (U j).interior (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)] with t ht
     exact (ENNReal.ofReal_le_ofReal_iff hK).mp (by
-      simpa only [ofReal_norm] using ht.trans (hbudget j).2.1)
+      simpa only [ofReal_norm] using ht.trans (eLpNormEssSup_le_eLpNorm_top.trans (hbudget j).2.1))
   have hV (j : ℕ) : (∫ t, ‖v j t‖ ^ p.val ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≤ K ^ p.val := by
     have he := (hv j).eLpNorm_eq_integral_rpow_norm p.q_ne_zero p.q_lt_top.ne
     rw [PParabolic.Exponent.q_toReal] at he
@@ -65,7 +65,7 @@ private theorem source_energy_histories_totallyBounded {n : ℕ} (hn : 2 ≤ n) 
       have he' : eLpNorm (PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.translatePath (U j) hρ.le) 1
           (PParabolic.FunctionSpaces.Evolution.timeMeasure b (T-ρ)) ≤ ENNReal.ofReal η := by simpa using he.le
       have hi : (∫ t, ‖PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.translatePath (U j) hρ.le t‖ ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b (T-ρ)) ≤ η := by
-        rw [integral_norm_eq_lintegral_enorm hm, ← eLpNorm_one_eq_lintegral_enorm]
+        rw [integral_norm_eq_lintegral_enorm hm, ← eLpNorm_one_eq_lintegral_eNorm hm]
         simpa only [ENNReal.toReal_ofReal hη.le] using ENNReal.toReal_mono ENNReal.ofReal_ne_top he'
       exact hi)
   exact ⟨hf, htot⟩
@@ -131,9 +131,9 @@ private theorem source_discrete_compactness_strong {n : ℕ} (hn : 2 ≤ n) (p :
     constructor
     · rw [ht]
       exact (ENNReal.ofReal_le_ofReal_iff hK).mp (by
-        simpa only [ofReal_norm] using hh.trans (hbudget j).2.2.1)
+        simpa only [ofReal_norm] using hh.trans (eLpNormEssSup_le_eLpNorm_top.trans (hbudget j).2.2.1))
     · exact (ENNReal.ofReal_le_ofReal_iff hK).mp (by
-        simpa only [ofReal_norm] using hb'.trans (hbudget j).2.2.2.1)
+        simpa only [ofReal_norm] using hb'.trans (eLpNormEssSup_le_eLpNorm_top.trans (hbudget j).2.2.2.1))
   have htransfer := PParabolic.Existence.Internal.Evolution.tendsto_step_gap_of_dual_gap hn p ho hb hp b T hbt vhat vbar hhat hbar
     ⟨ENNReal.ofReal K, ENNReal.ofReal_lt_top, fun j => ⟨(hbudget j).1, (hbudget j).2.1⟩⟩
     ⟨K, hH⟩ hdual
@@ -153,15 +153,14 @@ private theorem source_bounded_timeLp_joint_subsequence {n : ℕ} (p : PParaboli
         (∀ j, ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, f j t =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => B j (x,t)) ∧
         (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, W t =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => w (x,t)) ∧
         TendstoInMeasure (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) (fun j => B (σ (τ j))) atTop w := by
-  obtain ⟨τ, hτ, hAE⟩ := (tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun j => (hf (σ j)).1) (Lp.memLp W).1 hlim).exists_seq_tendsto_ae
+  obtain ⟨τ, hτ, hAE⟩ := (tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hlim).exists_seq_tendsto_ae
   have hWbound : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖W t‖ ≤ K := by
     filter_upwards [hAE, ae_all_iff.mpr hbound] with t ht hb
     exact le_of_tendsto ht.norm (Eventually.of_forall fun j => hb (σ (τ j)))
   have hf2 (j : ℕ) : MemLp (f j) 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    MemLp.of_bound (hf j).1 K (hbound j)
+    MemLp.of_bound (hf j).aestronglyMeasurable K (hbound j)
   have hW2 : MemLp (fun t => W t) 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    MemLp.of_bound (Lp.memLp W).1 K hWbound
+    MemLp.of_bound (Lp.aestronglyMeasurable W) K hWbound
   have hd (j : ℕ) : Integrable (fun t => f (σ (τ j)) t - W t) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     ((hf2 (σ (τ j))).sub hW2).integrable (by norm_num)
   have hdb (j : ℕ) : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖f (σ (τ j)) t - W t‖ ≤ 2*K := by
@@ -245,7 +244,7 @@ private theorem source_discrete_compactness {n : ℕ} (hn : 2 ≤ n) (p : PParab
     filter_upwards [enorm_ae_le_eLpNormEssSup (fun t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vbar j t)) hp))
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)] with t ht
     exact (ENNReal.ofReal_le_ofReal_iff hK).mp (by
-      simpa only [ofReal_norm] using ht.trans (hbudget j).2.2.2.1)
+      simpa only [ofReal_norm] using ht.trans (eLpNormEssSup_le_eLpNorm_top.trans (hbudget j).2.2.2.1))
   obtain ⟨τ, hτ, B, w, hB, hw, hBsec, hwsec, hmeasure⟩ :=
     source_bounded_timeLp_joint_subsequence p D b T (fun j t => (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (vbar j t)) hp))
       hf K hbound W σ hW

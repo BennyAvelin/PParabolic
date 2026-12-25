@@ -4,6 +4,49 @@
 
 ## Theorems
 
+<a id="theorem-pparabolic-extinction-singular-098d7e9d"></a>
+### `PParabolic.extinction_singular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Regularity/API/SingularExtinction.lean`](../../PParabolic/Regularity/API/SingularExtinction.lean#L22)
+
+**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
+
+**Docstring**
+
+A singular zero-Dirichlet solution vanishes after the quantitative extinction time.
+
+Let $`n\ge2`$ and $`2n/(n+2)\lt p\lt 2`$. The constant $`C_{\mathrm{ext}}(n,p)`$ defined by the singular torsion formula below is positive, and every zero-Dirichlet solution on $`B_{6R}(0)\times(c,T)`$ with $`R\gt 0`$, $`0\le a`$, $`c\lt T`$, and initial value $`0\le u_0\le a`$ almost everywhere satisfies $`u(t)=0`$ in $`L^2(B_{6R}(0))`$, that is, $`u(\cdot,t)=0`$ almost everywhere whenever $`t\in[c,T]`$ and
+
+```math
+t\ge c+C_{\mathrm{ext}}(n,p)R^p a^{2-p}.
+```
+
+Here, with $`\rho=p/(p-1)`$ and $`k=n\rho^{p-1}`$,
+
+```math
+C_{\mathrm{ext}}(n,p)=
+\frac{7^\rho}{(7^\rho-6^\rho)^{2-p}(2-p)k}.
+```
+
+```lean
+theorem _root_.PParabolic.extinction_singular :
+  ∀ {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : p.val < 2)
+  (hp : PParabolic.IsEnergyExponent n p),
+  0 < PParabolic.Regularity.Internal.Legacy.LocalEnergy.Singular.singularExtinctionConstant n hn p hp2 ∧
+  ∀ (R a c T : ℝ) (_hR : 0 < R) (_ha : 0 ≤ a) (hcT : c < T),
+    let D := PParabolic.euclideanBall (n := n) (6 * R)
+    let ho := PParabolic.Analysis.isOpen_euclideanBall (n := n) (6 * R)
+    let hb := PParabolic.Analysis.isBounded_euclideanBall (n := n) (6 * R)
+    ∀ u0 : PParabolic.FunctionSpaces.ValueLp D, ∀ u : PParabolic.FunctionSpaces.Evolution.HPath D c T,
+      PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p ho hb hp hcT u0 (fun _ _ _ => 0) u →
+      (∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ u0 x ∧ u0 x ≤ a) →
+      ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime c T,
+        c + PParabolic.Regularity.Internal.Legacy.LocalEnergy.Singular.singularExtinctionConstant n hn p hp2 * R ^ p.val * a ^ (2 - p.val) ≤ t.val →
+        u t = 0
+```
+
 <a id="theorem-pparabolic-ispparabolic-singular-smoothing-of-initial-trace-adf588ac"></a>
 ### `PParabolic.IsPParabolic.singular_smoothing_of_initial_trace`
 
@@ -768,49 +811,6 @@ theorem PParabolic.exists_singular_lower_bound
             (∫ x in PParabolic.euclideanBall R, u0 x)^(2-p.val) →
           ∀ x ∈ PParabolic.euclideanBall R,
             c*(t.val/R^p.val)^(1/(2-p.val)) ≤ U (x,t.val)
-```
-
-<a id="theorem-pparabolic-extinction-singular-098d7e9d"></a>
-### `PParabolic.extinction_singular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Regularity/API/SingularExtinction.lean`](../../PParabolic/Regularity/API/SingularExtinction.lean#L22)
-
-**Reference:** Supporting result for [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Lemma 4.3 (quantitative extinction used in the companion proof). The paper derives the lower bound from [\[BIV, Theorems 2.2 and 2.4\]](../REFERENCES.md#ref-biv).
-
-**Docstring**
-
-A singular zero-Dirichlet solution vanishes after the quantitative extinction time.
-
-Let $`n\ge2`$ and $`2n/(n+2)\lt p\lt 2`$. The constant $`C_{\mathrm{ext}}(n,p)`$ defined by the singular torsion formula below is positive, and every zero-Dirichlet solution on $`B_{6R}(0)\times(c,T)`$ with $`R\gt 0`$, $`0\le a`$, $`c\lt T`$, and initial value $`0\le u_0\le a`$ almost everywhere satisfies $`u(t)=0`$ in $`L^2(B_{6R}(0))`$, that is, $`u(\cdot,t)=0`$ almost everywhere whenever $`t\in[c,T]`$ and
-
-```math
-t\ge c+C_{\mathrm{ext}}(n,p)R^p a^{2-p}.
-```
-
-Here, with $`\rho=p/(p-1)`$ and $`k=n\rho^{p-1}`$,
-
-```math
-C_{\mathrm{ext}}(n,p)=
-\frac{7^\rho}{(7^\rho-6^\rho)^{2-p}(2-p)k}.
-```
-
-```lean
-theorem _root_.PParabolic.extinction_singular :
-  ∀ {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hp2 : p.val < 2)
-  (hp : PParabolic.IsEnergyExponent n p),
-  0 < PParabolic.Regularity.Internal.Legacy.LocalEnergy.Singular.singularExtinctionConstant n hn p hp2 ∧
-  ∀ (R a c T : ℝ) (_hR : 0 < R) (_ha : 0 ≤ a) (hcT : c < T),
-    let D := PParabolic.euclideanBall (n := n) (6 * R)
-    let ho := PParabolic.Analysis.isOpen_euclideanBall (n := n) (6 * R)
-    let hb := PParabolic.Analysis.isBounded_euclideanBall (n := n) (6 * R)
-    ∀ u0 : PParabolic.FunctionSpaces.ValueLp D, ∀ u : PParabolic.FunctionSpaces.Evolution.HPath D c T,
-      PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p ho hb hp hcT u0 (fun _ _ _ => 0) u →
-      (∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ u0 x ∧ u0 x ≤ a) →
-      ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime c T,
-        c + PParabolic.Regularity.Internal.Legacy.LocalEnergy.Singular.singularExtinctionConstant n hn p hp2 * R ^ p.val * a ^ (2 - p.val) ≤ t.val →
-        u t = 0
 ```
 
 <a id="theorem-pparabolic-has-initial-trace-at-least-of-continuouson-66a67bea"></a>

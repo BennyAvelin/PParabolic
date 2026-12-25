@@ -260,7 +260,7 @@ private theorem dr8_qmp_preserves_time_property {n : ℕ}
   have hprodSource : ∀ᵐ z ∂(μD.prod νJ), P z.2 :=
     (Measure.ae_prod_iff_ae_ae hpred).2 hspaceouter
   have hprodTarget : ∀ᵐ z ∂(μΩ.prod νI), P (t z.2) := by
-    filter_upwards [hF.ae hprodSource, hFtime] with z hz htime
+    filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae hF hprodSource, hFtime] with z hz htime
     rw [← htime]
     exact hz
   have hswapped : ∀ᵐ z ∂(νI.prod μΩ), P (t z.1) :=
@@ -365,13 +365,14 @@ private theorem dr8_qmp_transfers_time_ae {n : ℕ}
     exact hprodnull
   have hprenull : (volume.restrict (Ω ×ˢ I))
       (F ⁻¹' (D ×ˢ N')) = 0 := by
-    have hmap := hQMP.absolutelyContinuous htargetnull
-    rw [Measure.map_apply hQMP.measurable (hD.prod hNmeas)] at hmap
+    have hmap := MeasureTheory.QuasiMeasurePreserving.absolutelyContinuous hQMP htargetnull
+    rw [Measure.map_apply₀ (MeasureTheory.QuasiMeasurePreserving.aemeasurable hQMP)
+      (hD.prod hNmeas).nullMeasurableSet] at hmap
     exact hmap
   have htargetmem : ∀ᵐ z ∂volume.restrict (D ×ˢ J), z ∈ D ×ˢ J :=
     ae_restrict_mem (hD.prod hJ)
   have hmapmem : ∀ᵐ z ∂volume.restrict (Ω ×ˢ I), F z ∈ D ×ˢ J :=
-    hQMP.ae htargetmem
+    MeasureTheory.QuasiMeasurePreserving.ae hQMP htargetmem
   have hset : F ⁻¹' (D ×ˢ N') = {z | F z ∈ D ×ˢ N'} := by
     ext z
     rfl

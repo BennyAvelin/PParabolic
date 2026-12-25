@@ -138,7 +138,7 @@ private theorem zeroTrace_global_kernel_profile_contDiff
     (κ : ℝ → ℝ) (hκ : ContDiff ℝ (⊤ : ℕ∞) κ) (hcκ : HasCompactSupport κ) :
     ContDiff ℝ (⊤ : ℕ∞) (fun t => ∫ u in Ioi b, κ (t-u) • w u) := by
   let w0 : ℝ → PParabolic.FunctionSpaces.ZeroTraceClass p hD := (Ioi b).indicator w
-  have hw0 : MemLp w0 p.q volume := (memLp_indicator_iff_restrict measurableSet_Ioi).2 hw
+  have hw0 : MemLp w0 p.q volume := (memLp_indicator_iff_restrict measurableSet_Ioi.nullMeasurableSet).2 hw
   have hloc : LocallyIntegrable w0 volume := hw0.locallyIntegrable Fact.out
   let L : PParabolic.FunctionSpaces.ZeroTraceClass p hD →L[ℝ] ℝ →L[ℝ] PParabolic.FunctionSpaces.ZeroTraceClass p hD := (lsmul ℝ ℝ).flip
   have hc := hcκ.contDiff_convolution_right L hloc hκ
@@ -316,7 +316,9 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_zeroExten
     exact (PParabolic.Capacity.Internal.Necessity.compactPotentialSource_weakRiesz hn p (Or.inr hp) d).2.1.1.1
   have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hPm
     (fun t => (w t).val.fst) hval
-  have hP : MemLp P p.q (μ.prod ν) := ⟨hPm, heq ▸ hwv.2⟩
+  have hP : MemLp P p.q (μ.prod ν) := by
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, heq]
+    exact hwv.eLpNorm_lt_top
   have hH : MemLp H p.q (μ.prod ν) := by
     rw [hμ]
     apply (integrable_norm_rpow_iff hRaw.1.2.1 p.q_ne_zero p.q_lt_top.ne).mp
@@ -326,11 +328,12 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_zeroExten
     rw [← Measure.prod_restrict (μ := μ) (ν := volume) (s := univ) (t := Ioi d.bottom)]
     simp only [Measure.restrict_univ]
     rfl
+  have hS : MeasurableSet S := MeasurableSet.univ.prod measurableSet_Ioi
   have hPmext : MemLp (S.indicator P) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+    rw [memLp_indicator_iff_restrict hS.nullMeasurableSet, hmeasure]
     exact hP
   have hHmext : MemLp (S.indicator H) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+    rw [memLp_indicator_iff_restrict hS.nullMeasurableSet, hmeasure]
     exact hH
   refine ⟨H,hRaw,w,hw,hval,hgrad,?_,?_⟩
   · change MemLp (fun z => if d.bottom < z.2 then P z else 0) p.q (μ.prod volume)
@@ -463,7 +466,9 @@ private theorem compactPotential_profile_zeroExtended_globalLp
     exact (PParabolic.Capacity.Internal.Necessity.compactPotentialSource_weakRiesz hn p (Or.inr hp) d).2.1.1.1
   have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hPm
     (fun t => (w t).val.fst) hval
-  have hP : MemLp P p.q (μ.prod ν) := ⟨hPm, heq ▸ hwv.2⟩
+  have hP : MemLp P p.q (μ.prod ν) := by
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, heq]
+    exact hwv.eLpNorm_lt_top
   have hH : MemLp H p.q (μ.prod ν) := by
     rw [hμ]
     apply (integrable_norm_rpow_iff hRaw.1.2.1 p.q_ne_zero p.q_lt_top.ne).mp
@@ -473,11 +478,12 @@ private theorem compactPotential_profile_zeroExtended_globalLp
     rw [← Measure.prod_restrict (μ := μ) (ν := volume) (s := univ) (t := Ioi d.bottom)]
     simp only [Measure.restrict_univ]
     rfl
+  have hS : MeasurableSet S := MeasurableSet.univ.prod measurableSet_Ioi
   have hPmext : MemLp (S.indicator P) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+    rw [memLp_indicator_iff_restrict hS.nullMeasurableSet, hmeasure]
     exact hP
   have hHmext : MemLp (S.indicator H) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),hmeasure]
+    rw [memLp_indicator_iff_restrict hS.nullMeasurableSet, hmeasure]
     exact hH
   refine ⟨?_,?_⟩
   · change MemLp (fun z => if d.bottom < z.2 then P z else 0) p.q (μ.prod volume)
@@ -1638,10 +1644,10 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.compactPotential_symmetric
       (Eventually.of_forall fun z => hθbound z.2)
   have hvp : MemLp v p.q (volume.restrict Q) := by
     have h : MemLp ((fun z : PParabolic.Space n × ℝ => θ z.2) • V) p.q (volume.restrict Q) :=
-      hVq.smul hθtop
+      hθtop.smul hVq
     change MemLp (fun z => θ z.2 * V z) p.q (volume.restrict Q) at h
     exact h
-  have hGp : MemLp G p.q (volume.restrict Q) := hGq.smul hθtop
+  have hGp : MemLp G p.q (volume.restrict Q) := hθtop.smul hGq
   have hb := PParabolic.Capacity.Internal.Necessity.compactPotential_double_kernel_pointwise_bounds hn p hp d κ hκ hcκ hκnonneg hκmass
   let L : ℝ := ∫ u : ℝ, |deriv κ u|
   have hL0 : 0 ≤ L := integral_nonneg fun _ => abs_nonneg _

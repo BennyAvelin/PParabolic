@@ -123,7 +123,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c29_common_phy
     exact hk.trans (hidx_ge k)
   refine ⟨idx, hidx_strict, hδ.comp hidx_tendsto, ?_⟩
   intro k
-  simpa only [Wiener.Resolutivity.Obstacle.c29PhysicalDiagonalGood] using hm k (idx k) (hm_idx k)
+  exact hm k (idx k) (hm_idx k)
 
 end Wiener.Resolutivity.Obstacle
 end

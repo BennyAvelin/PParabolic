@@ -108,12 +108,15 @@ private theorem dualFunctionalSetValue_abs_summable {α : Type*}
       simp [part, Real.norm_eq_abs, PParabolic.Analysis.Internal.LpDuality.abs_dualSignedPartial (f := f) hd c hc,
         PParabolic.Analysis.Internal.LpDuality.dualPartialSet, Set.indicator]
       split_ifs <;> norm_num
-    rw [eLpNorm_congr_norm_ae hnormae]
+    have hs : MeasurableSet (PParabolic.Analysis.Internal.LpDuality.dualPartialSet f n) :=
+      MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun _ => hfm i
+    rw [eLpNorm_congr_norm_ae ((Lp.aestronglyMeasurable (u n)).congr (hu_ae n))
+      (aestronglyMeasurable_const.indicator hs) hnormae]
     rw [eLpNorm_indicator_const (μ := μ) (p := p)
       (s := PParabolic.Analysis.Internal.LpDuality.dualPartialSet f n) (c := (1 : ℝ))]
     · simp only [Real.enorm_eq_ofReal_abs, abs_one, ENNReal.ofReal_one, one_mul]
       exact ENNReal.rpow_le_rpow (measure_mono (subset_univ _)) (by positivity)
-    · exact MeasurableSet.iUnion fun i => MeasurableSet.iUnion fun _ => hfm i
+    · exact hs.nullMeasurableSet
     · exact hp0
     · exact hpTop
   have hexp : 0 ≤ (1 / p.toReal : ℝ) := by

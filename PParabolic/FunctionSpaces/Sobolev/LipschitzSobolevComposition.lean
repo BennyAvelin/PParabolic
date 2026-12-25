@@ -110,8 +110,8 @@ namespace Wiener
   let g : PParabolic.Space n → PParabolic.Space n := fun x i => if u x ∈ K then u.grad x i else 0
   have hgm (i : Fin n) : MemLp (fun x => g x i) p.q (volume.restrict D) := by
     apply MemLp.of_le (u.gradMemLp i)
-    · exact (u.gradMemLp i).1.indicator₀
-        (u.memLp.1.aemeasurable.nullMeasurableSet_preimage hK.measurableSet)
+    · exact (u.gradMemLp i).aestronglyMeasurable.indicator₀
+        (u.memLp.aestronglyMeasurable.aemeasurable.nullMeasurableSet_preimage hK.measurableSet)
     · filter_upwards with x
       dsimp only [g]
       split
@@ -122,12 +122,12 @@ namespace Wiener
       (fun t => by rw [abs_of_nonneg (hHbound k t).1]; exact (hHbound k t).2)
   have hgnm (k : ℕ) (i : Fin n) :
       MemLp (fun x => deriv (H k) (u x) * u.grad x i) p.q (volume.restrict D) :=
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) (hH k)
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) (hH k)
       (fun t => by rw [abs_of_nonneg (hHbound k t).1]; exact (hHbound k t).2)
   have hvlim : Tendsto (fun k => eLpNorm (fun x => H k (u x) - 0)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hfm k).1) MemLp.zero
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hfm k).aestronglyMeasurable) MemLp.zero
       (memLp_const (1 : ℝ))
     · intro k
       filter_upwards with x
@@ -137,7 +137,7 @@ namespace Wiener
       (fun x => deriv (H k) (u x) * u.grad x i - g x i)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hgnm k i).1) (hgm i) (u.gradMemLp i)
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hgnm k i).aestronglyMeasurable) (hgm i) (u.gradMemLp i)
     · intro k
       filter_upwards with x
       rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hHbound k (u x)).1]
@@ -167,7 +167,7 @@ namespace Wiener
   let ν : Measure ℝ := (μ.restrict E).map u.toFun
   let : IsFiniteMeasure ν := Measure.isFiniteMeasure_map (μ.restrict E) u.toFun
   have hm : AEMeasurable u.toFun (μ.restrict E) :=
-    (u.memLp.1.mono_measure Measure.restrict_le_self).aemeasurable
+    (u.memLp.aestronglyMeasurable.mono_measure Measure.restrict_le_self).aemeasurable
   let T := toMeasurable volume S
   have hT : MeasurableSet T := measurableSet_toMeasurable volume S
   have hTnull : volume T = 0 := by rw [measure_toMeasurable, hnull]
@@ -210,7 +210,7 @@ namespace Wiener
   let : IsFiniteMeasure (volume.restrict D) :=
     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   apply ((u.memLp.norm.const_mul (L : ℝ)).add (memLp_const ‖F 0‖)).mono'
-    (hF.continuous.comp_aestronglyMeasurable u.memLp.1)
+    (hF.continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable)
   filter_upwards with x
   calc
     ‖F (u x)‖ = ‖F (u x) - F 0 + F 0‖ := by rw [sub_add_cancel]
@@ -223,8 +223,8 @@ namespace Wiener
     (F : ℝ → ℝ) (L : ℝ≥0) (hF : LipschitzWith L F) (i : Fin n) :
     MemLp (fun x => deriv F (u x) * u.grad x i) p.q (volume.restrict D) := by
   have hm := ((measurable_deriv F).comp_aemeasurable
-    u.memLp.1.aemeasurable).aestronglyMeasurable
-  apply ((u.gradMemLp i).norm.const_mul (L : ℝ)).mono' (hm.mul (u.gradMemLp i).1)
+    u.memLp.aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+  apply ((u.gradMemLp i).norm.const_mul (L : ℝ)).mono' (hm.mul (u.gradMemLp i).aestronglyMeasurable)
   filter_upwards with x
   change ‖deriv F (u x) * u.grad x i‖ ≤ (L : ℝ) * ‖u.grad x i‖
   rw [norm_mul]
@@ -295,11 +295,11 @@ namespace Wiener
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp u.memLp (hH k) (hbound k)
   have hgm (k : ℕ) (i : Fin n) : MemLp
       (fun x => deriv (H k) (u x) * u.grad x i) p.q (volume.restrict D) :=
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) (hH k) (hbound k)
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) (hH k) (hbound k)
   have hvalue : Tendsto (fun k => eLpNorm (fun x => H k (u x) - F (u x))
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hm k).1)
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hm k).aestronglyMeasurable)
       (PParabolic.FunctionSpaces.Internal.memLp_lipschitz_sobolev_value D hb p u F L hF)
       ((u.memLp.norm.const_mul (L : ℝ)).add (memLp_const ‖F 0‖))
     · intro k
@@ -318,7 +318,7 @@ namespace Wiener
       (fun x => deriv (H k) (u x) * u.grad x i - deriv F (u x) * u.grad x i)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hgm k i).1)
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (fun k => (hgm k i).aestronglyMeasurable)
       (PParabolic.FunctionSpaces.Internal.memLp_lipschitz_sobolev_candidate_gradient p u F L hF i)
       ((u.gradMemLp i).const_mul (L : ℝ))
     · intro k
@@ -360,7 +360,7 @@ namespace Wiener
     { toFun := fun x => G (a k x)
       grad := fun x i => deriv G (a k x) * (a k).grad x i
       memLp := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp (a k).memLp hG hA
-      gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (a k).memLp.1
+      gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (a k).memLp.aestronglyMeasurable
         ((a k).gradMemLp i) hG hA
       hasWeakGradient := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.local_weakGradient_comp p hD hb (a k) hG hA }
   have hex (k : ℕ) : ∃ w : PParabolic.FunctionSpaces.W10pFunction D p.q,
@@ -380,19 +380,21 @@ namespace Wiener
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
     apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hG.continuous.comp_aestronglyMeasurable (a k).memLp.aestronglyMeasurable).sub
+        (hG.continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable))
     filter_upwards with x
-    simpa only [Real.dist_eq, Real.norm_eq_abs,
+    simpa only [Pi.sub_apply, Real.dist_eq, Real.norm_eq_abs,
       Real.coe_toNNReal _ (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)] using
       (PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG hA).dist_le_mul (a k x) (u x)
   have hgradient (i : Fin n) : Tendsto (fun k => eLpNorm
       (fun x => deriv G (a k x) * (a k).grad x i - deriv G (u x) * u.grad x i)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     exact PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-      (fun k => (a k).memLp.1) u.memLp.1 (fun k => (a k).gradMemLp i) (u.gradMemLp i)
+      (fun k => (a k).memLp.aestronglyMeasurable) u.memLp.aestronglyMeasurable (fun k => (a k).gradMemLp i) (u.gradMemLp i)
       u.tendsto_approx (u.tendsto_approx_grad i) hG hA
   apply PParabolic.FunctionSpaces.Internal.exists_w10p_of_eLpNorm_tendsto p
     (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp u.memLp hG hA)
-    (fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) hG hA) w
+    (fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) hG hA) w
   · apply hvalue.congr
     intro k
     exact eLpNorm_congr_ae ((hwv k).symm.sub EventuallyEq.rfl)
@@ -416,7 +418,7 @@ namespace Wiener
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (w k).memLp.1) (hF.comp_memLp hF0 u.memLp)
+      (fun k => (w k).memLp.aestronglyMeasurable) (hF.comp_memLp hF0 u.memLp)
       (u.memLp.norm.const_mul (L : ℝ))
     · intro k
       filter_upwards with x
@@ -430,7 +432,7 @@ namespace Wiener
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => ((w k).gradMemLp i).1)
+      (fun k => ((w k).gradMemLp i).aestronglyMeasurable)
       (PParabolic.FunctionSpaces.Internal.memLp_lipschitz_sobolev_candidate_gradient p u.toW1pFunction F L hF i)
       ((u.gradMemLp i).const_mul (L : ℝ))
     · intro k
@@ -497,14 +499,18 @@ namespace Wiener
   have hglim : Tendsto (fun k => eLpNorm (fun x => gs k x - g x)
       p.q (volume.restrict D)) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-      (fun k => (hgsm k).1.sub hgm.1) hg
+      (fun k => (hgsm k).aestronglyMeasurable.sub hgm.aestronglyMeasurable) hg
   have ht := PParabolic.FunctionSpaces.Internal.Replacement.Order.local_positivePart_tendsto p hD u.memLp hgm
-    u.hasWeakGradient (fun k => (w k).memLp.1) (fun k => (hgsm k).1) hv hglim
+    u.hasWeakGradient (fun k => (w k).memLp.aestronglyMeasurable) (fun k => (hgsm k).aestronglyMeasurable) hv hglim
   refine ⟨⟨PParabolic.FunctionSpaces.Internal.Replacement.Order.positivePartW1p p hD u, rfl, ?_⟩, ht.1, ?_⟩
   · filter_upwards with x i
     rfl
   · intro i
     have hle (k : ℕ) := eLpNorm_mono
+      (((PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
+          (w k).memLp.aestronglyMeasurable (hgsm k) 0).sub
+        (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
+          u.memLp.aestronglyMeasurable hgm 0)).eval_piLp i).aestronglyMeasurable
       (fun x => PiLp.norm_apply_le (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 (w k).toFun (gs k) x -
         PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0 u.toFun g x) i)
       (p := p.q) (μ := volume.restrict D)
@@ -518,5 +524,9 @@ namespace Wiener
       funext x
       dsimp [PParabolic.FunctionSpaces.SobolevTruncation.levelGradient, Set.indicator]
       split <;> split <;> rfl
-    simpa only [he] using hle k
+    have hh := hle k
+    change eLpNorm (fun x => (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0
+      (w k).toFun (gs k) x - PParabolic.FunctionSpaces.SobolevTruncation.levelGradient 0
+        u.toFun g x) i) p.q (volume.restrict D) ≤ _ at hh
+    simpa only [he] using hh
 end Wiener

@@ -79,7 +79,7 @@ theorem _root_.PParabolic.Analysis.Internal.PotentialTheory.common_compact_suppo
     have hfull : ν S = ν univ := by
       apply measure_congr
       filter_upwards [ha] with z hz
-      exact propext (iff_of_true hz (mem_univ z))
+      exact iff_of_true hz (mem_univ z)
     rw [← hfull]
     exact hS.measure_lt_top
   obtain ⟨χ, _, hχone⟩ := PParabolic.Analysis.Internal.PotentialTheory.exists_smoothTest_cutoff hU

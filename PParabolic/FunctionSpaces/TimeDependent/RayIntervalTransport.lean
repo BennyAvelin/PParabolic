@@ -200,7 +200,7 @@ private theorem zeroExtension_memLp
     (r : PParabolic.Exponent) (b T : ℝ)
     (u : Lp E r.q (PParabolic.FunctionSpaces.Internal.Evolution.intervalMeasure b T)) :
     MemLp ((Ioo b T).indicator (u : ℝ → E)) r.q (PParabolic.FunctionSpaces.Internal.Evolution.rayMeasure b) := by
-  rw [memLp_indicator_iff_restrict measurableSet_Ioo]
+  rw [memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet]
   have hrestrict : (PParabolic.FunctionSpaces.Internal.Evolution.rayMeasure b).restrict (Ioo b T) = PParabolic.FunctionSpaces.Internal.Evolution.intervalMeasure b T := by
     dsimp [PParabolic.FunctionSpaces.Internal.Evolution.rayMeasure, PParabolic.FunctionSpaces.Internal.Evolution.intervalMeasure]
     exact Measure.restrict_restrict_of_subset (fun _ hx => hx.1)
@@ -271,7 +271,7 @@ private def zeroExtension
       ((Ioo b T).indicator (u : ℝ → E))‖ = ‖u‖
     simp only [Lp.norm_def]
     rw [eLpNorm_congr_ae (MemLp.coeFn_toLp (PParabolic.FunctionSpaces.Internal.Evolution.zeroExtension_memLp r b T u))]
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo]
+    rw [eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet]
     have hmeasure : (PParabolic.FunctionSpaces.Internal.Evolution.rayMeasure b).restrict (Ioo b T) = PParabolic.FunctionSpaces.Internal.Evolution.intervalMeasure b T := by
       dsimp [PParabolic.FunctionSpaces.Internal.Evolution.rayMeasure, PParabolic.FunctionSpaces.Internal.Evolution.intervalMeasure]
       exact Measure.restrict_restrict_of_subset (fun x (hx : x ∈ Ioo b T) => hx.1)

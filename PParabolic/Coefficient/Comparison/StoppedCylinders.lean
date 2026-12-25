@@ -138,7 +138,7 @@ private theorem integral_norm_le_lp_budget {T X : Type*} [MeasurableSpace T]
     (q : Exponent) {f : T → X} (hf : AEStronglyMeasurable f μ)
     {M : ℝ≥0∞} (hM : M < ∞) (hb : eLpNorm f q.q μ ≤ M) :
     (∫ t, ‖f t‖ ∂μ) ≤ M.toReal * (μ.real univ) ^ (1 - 1 / q.val) := by
-  rw [integral_norm_eq_lintegral_enorm hf, ← eLpNorm_one_eq_lintegral_enorm]
+  rw [integral_norm_eq_lintegral_enorm hf, ← eLpNorm_one_eq_lintegral_eNorm hf]
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ q.q_one_lt.le hf
   have hexp : 0 ≤ 1 - 1 / q.val := by
     rw [sub_nonneg, div_le_iff₀ q.pos, one_mul]
@@ -150,6 +150,14 @@ private theorem integral_norm_le_lp_budget {T X : Type*} [MeasurableSpace T]
   have hle : eLpNorm f 1 μ ≤ M * μ univ ^ (1 - 1 / q.val) := h.trans (by gcongr)
   have hh := ENNReal.toReal_mono hfin hle
   simpa only [ENNReal.toReal_mul, ENNReal.toReal_rpow, Measure.real] using hh
+
+private theorem ae_eNorm_le_of_eLpNorm_top_bound {T X : Type*} [MeasurableSpace T]
+    [NormedAddCommGroup X] {μ : Measure T} {f : T → X} {M : ℝ≥0∞}
+    (hM : M < ∞) (hb : eLpNorm f ∞ μ ≤ M) :
+    ∀ᵐ t ∂μ, ‖f t‖ₑ ≤ M := by
+  have hm := aestronglyMeasurable_of_eLpNorm_ne_top (hb.trans_lt hM).ne
+  rw [eLpNorm_exponent_top hm] at hb
+  exact ae_le_eLpNormEssSup.mono fun _ ht => ht.trans hb
 
 open PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition
 
@@ -324,19 +332,14 @@ private theorem grid_step_subseq_in_L2
   let A (j : ℕ) (t : Time a b) := affine (τ j) (c j) (Time.toClosed t)
   let K := M.toReal
   have hSm j : MemLp (S j) p.q μ :=
-    ⟨aestronglyMeasurable_grid_step (τ j) (c j), (hstep j).trans_lt hM⟩
+    (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 ((hstep j).trans_lt hM)
   have hSh j : MemLp (ι ∘ S j) ∞ μ :=
-    ⟨ι.continuous.comp_aestronglyMeasurable (hSm j).aestronglyMeasurable,
-      (hstepTop j).trans_lt hM⟩
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 ((hstepTop j).trans_lt hM)
   have hAh j : MemLp (ι ∘ A j) ∞ μ :=
-    ⟨Continuous.aestronglyMeasurable (ι.continuous.comp
-      ((Wiener.Evolution.IntervalPartition.affine_source_characterization
-        (τ j) (c j)).1.comp (FunctionSpaces.Internal.Evolution.continuous_timeToClosed a b))),
-      (haffine j).trans_lt hM⟩
+    (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 ((haffine j).trans_lt hM)
   have hSbd j : ∀ᵐ t ∂μ, ‖ι (S j t)‖ ≤ K := by
-    filter_upwards [enorm_ae_le_eLpNormEssSup (ι ∘ S j) μ] with t ht
-    have hh : ‖ι (S j t)‖ₑ ≤ M := ht.trans (hstepTop j)
-    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne hh
+    filter_upwards [ae_eNorm_le_of_eLpNorm_top_bound hM (hstepTop j)] with t ht
+    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne ht
   let g (j : ℕ) (t : Time a b) := J (ι (S j t) - ι (A j t))
   have hg (j : ℕ) : MemLp (g j) p.dual.q μ := J.comp_memLp'
     (((hSh j).sub (hAh j)).mono_exponent le_top)
@@ -496,8 +499,8 @@ theorem _root_.PParabolic.Coefficient.Internal.stopped_dirichlet_discrete_compac
   have hU : ∀ᵐ t ∂μ, (fun x => U (x, t)) =ᵐ[spatialMeasure D] (u t : Space n → ℝ) :=
     (he u).mono fun _ ht => ht.symm
   have hvbd j : ∀ᵐ t ∂μ, ‖v j t‖ ≤ M.toReal := by
-    filter_upwards [enorm_ae_le_eLpNormEssSup (v j) μ] with t ht
-    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne (ht.trans (hbudgets j).2.2.1)
+    filter_upwards [ae_eNorm_le_of_eLpNorm_top_bound hM (hbudgets j).2.2.1] with t ht
+    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne ht
   have hsbd j : ∀ᵐ t ∂μ, ‖s j t‖ ≤ M.toReal := by
     filter_upwards [hs j, hvbd j] with t ht hb
     exact ht ▸ hb
@@ -579,7 +582,7 @@ private theorem integrable_flux_pair {n : ℕ} {p : Exponent} {ν Λ : ℝ}
     Integrable (fun z => inner ℝ (A z (G z)) (B z)) (cylinderMeasure D a b) := by
   let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
   have hF := max_memLp_flux (ν := ν) (Λ := Λ) A hG
-  exact (hF.norm.integrable_mul hB.norm).mono' (hF.1.inner hB.1)
+  exact (hF.norm.integrable_mul hB.norm).mono' (hF.aestronglyMeasurable.inner hB.aestronglyMeasurable)
     (ae_of_all _ fun z => norm_inner_le_norm _ _)
 
 /-- Extend the averaged residual from smooth tests to bounded spatial energy tests. -/
@@ -714,10 +717,10 @@ private theorem paired_forward_max_tests {n : ℕ} {p : Exponent}
       (sub_le_self 1 (hθ01 z).1)
   have hres₁ := forward_bounded_test (ν := ν) (Λ := Λ) A Hu hD hb hu hh
     (tsupport η) hcη hsη _ _ (Renormalized.nonlinearValue_support η id θ)
-    hdata₁.1.1 1 hf₁B hf₁0 hdata₁.2 hw₁
+    hdata₁.1.aestronglyMeasurable 1 hf₁B hf₁0 hdata₁.2 hw₁
   have hres₂ := forward_bounded_test (ν := ν) (Λ := Λ) A Hv hD hb hv hh
     (tsupport η) hcη hsη _ _ (Renormalized.nonlinearValue_support η id (fun z => 1-θ z))
-    hdata₂.1.1 1 hf₂B hf₂0 hdata₂.2 hw₂
+    hdata₂.1.aestronglyMeasurable 1 hf₂B hf₂0 hdata₂.2 hw₂
   simpa only [Renormalized.nonlinearValue,Renormalized.nonlinearGradient,
     id_eq,deriv_id,mul_one,θ,Gθ,d,H] using And.intro hres₁ hres₂
 
@@ -777,6 +780,7 @@ private theorem cross_capped_spatial_flux_limit {n : ℕ} {p : Exponent}
     filter_upwards with y
     change ‖(gs j y-g y) i‖ ≤ 1*‖gs j y-g y‖
     simpa only [one_mul] using PiLp.norm_apply_le (gs j y-g y) i
+    exact fun j => (((hgsm j).sub hgm).eval_piLp i).aestronglyMeasurable
   have hinner (y : Space n × ℝ) : (∑ i, A y (Gu y) i*g y i) =
       inner ℝ (A y (Gu y)) (g y) := by
     rw [PiLp.inner_apply]
@@ -1037,12 +1041,12 @@ private theorem paired_max_fixed_epsilon_distribution {n : ℕ} {p : Exponent}
   have hθ : MemLp θ ∞ μ := by
     apply memLp_top_of_bound
       (((cappedPositivePart_lipschitz ε).continuous.comp_aestronglyMeasurable
-        (hu.value_memLp.1.sub hv.value_memLp.1)).const_mul ε⁻¹) 1
+        (hu.value_memLp.aestronglyMeasurable.sub hv.value_memLp.aestronglyMeasurable)).const_mul ε⁻¹) 1
     filter_upwards with y
     rw [Real.norm_eq_abs,abs_of_nonneg (normalized_cap_bounds hε _).1]
     exact (normalized_cap_bounds hε _).2
   have hcom : MemLp (fun y => 1-θ y) ∞ μ := by
-    apply memLp_top_of_bound (aestronglyMeasurable_const.sub hθ.1) 1
+    apply memLp_top_of_bound (aestronglyMeasurable_const.sub hθ.aestronglyMeasurable) 1
     filter_upwards with y
     change ‖1-ε⁻¹*cappedPositivePart ε (u y-v y)‖ ≤ 1
     rw [Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr (normalized_cap_bounds hε _).2)]
@@ -1997,15 +2001,17 @@ private theorem dirichlet_full_energy {n : ℕ} (p : Exponent)
   have hG₀ : AEStronglyMeasurable G (cylinderMeasure D a c) :=
     (cylinder_measure_eq_restrict D a c).symm ▸ hu.2.1
   have hvLp : MemLp (u - F) p.q (cylinderMeasure D a c) := by
-    have hm := hu₀.sub hFmem.1
+    have hm := hu₀.sub hFmem.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lv (z t)) (hzrep.mono fun _ ht => ht.1)
-    exact ⟨hm, heq ▸ (Lv.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lv.comp_memLp' hz).eLpNorm_lt_top)
   have hgvLp : MemLp (G - testSpatialGradient F) p.q (cylinderMeasure D a c) := by
-    have hm := hG₀.sub hFG.1
+    have hm := hG₀.sub hFG.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lg (z t)) (hzrep.mono fun _ ht => ht.2)
-    exact ⟨hm, heq ▸ (Lg.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lg.comp_memLp' hz).eLpNorm_lt_top)
   exact full_energy_of_local_and_memLp hD hac hu
     (by simpa only [sub_add_cancel] using hvLp.add hFmem)
     (by simpa only [sub_add_cancel] using hgvLp.add hFG)
@@ -2191,7 +2197,7 @@ private theorem dirichlet_nonpos_of_ordered_balance {n : ℕ} (hn : 2 ≤ n) (p 
   have hs : ∀ᵐ t ∂volume.restrict (Ioo a c), ∀ᵐ x ∂spatialMeasure D, u (x,t) ≤ 0 :=
     (ae_restrict_iff' measurableSet_Ioo).mpr (Eventually.of_forall fun t ht =>
       hWle ⟨t, Ioo_subset_Icc_self ht⟩)
-  have hum : AEStronglyMeasurable u (cylinderMeasure D a c) := hE.value_memLp.1
+  have hum : AEStronglyMeasurable u (cylinderMeasure D a c) := hE.value_memLp.aestronglyMeasurable
   let V := hum.mk u
   have hV : u =ᵐ[cylinderMeasure D a c] V := hum.ae_eq_mk
   have hsec := FunctionSpaces.Internal.LocalEnergy.Caccioppoli.ae_spatial_sections hV
@@ -2898,7 +2904,7 @@ private theorem norm_coefficient_flux_lp_le {n : ℕ} (p : Exponent) {ν Λ : �
       ENNReal.ofReal Λ * eLpNorm J p.q μ ^ (p.val - 1) := by
     calc
       _ ≤ eLpNorm (Λ • fun z => Equation.pFlux p (J z)) p.dual.q μ := by
-        apply eLpNorm_mono_ae
+        apply eLpNorm_mono_ae (Lp.aestronglyMeasurable Q)
         filter_upwards [hQ, ae_mono hμ (IsPStructure.growth (p := p) (ν := ν) (Λ := Λ) (𝒜 := A))]
           with z hq hz
         rw [hq, Pi.smul_apply, norm_smul, Real.norm_of_nonneg hΛ.le, Equation.Internal.norm_pFlux]
@@ -3833,12 +3839,16 @@ private theorem stopped_euler_compactness_budgets {V H : Type*}
   have hM₀ : 0 ≤ M₀ := Real.sqrt_nonneg _
   have hK' (m : ℕ) (k : Fin (m + 2)) : ‖j (u m k)‖ ≤ M₀ :=
     Real.le_sqrt_of_sq_le (by linarith only [hK m k])
-  have hsTop m : eLpNorm (fun t => j (s m t)) ∞ μ ≤ ENNReal.ofReal M₀ :=
-    eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun t => by
+  have hsTop m : eLpNorm (fun t => j (s m t)) ∞ μ ≤ ENNReal.ofReal M₀ := by
+    have hm : MemLp (s m) p.q μ := memLp_uniformStepProfile hab (Nat.succ_pos m) _ _
+    rw [eLpNorm_exponent_top (j.continuous.comp_aestronglyMeasurable hm.aestronglyMeasurable)]
+    exact eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun t => by
       rw [← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hK' m (uniformCellIndex hab (Nat.succ_pos m) t).succ))
-  have hPTop m : eLpNorm (fun t => j (P m t)) ∞ μ ≤ ENNReal.ofReal M₀ :=
-    eLpNormEssSup_le_of_ae_enorm_bound (Eventually.of_forall fun t => by
+  have hPTop m : eLpNorm (fun t => j (P m t)) ∞ μ ≤ ENNReal.ofReal M₀ := by
+    have hm : MemLp (P m) p.q μ := Existence.Internal.Evolution.memLp_affineProfile hab (Nat.succ_pos m) _ _
+    rw [eLpNorm_exponent_top (j.continuous.comp_aestronglyMeasurable hm.aestronglyMeasurable)]
+    exact eLpNormEssSup_le_of_ae_eNorm_bound (Eventually.of_forall fun t => by
       rw [← ofReal_norm]
       apply ENNReal.ofReal_le_ofReal
       change ‖j (affineProfile hab (Nat.succ_pos m) (u m) (Time.toClosed t))‖ ≤ M₀
@@ -4138,11 +4148,11 @@ private theorem exists_stopped_euler_linear_limits {n : ℕ} (hn : 2 ≤ n) (p :
   have hvTop (m : ℕ) : ∀ᵐ t ∂μ, ‖j (v m t)‖ ≤ B := by
     have hb : eLpNorm (fun t => j (v m t)) ∞ μ ≤ M := by
       simpa only [stopped_uniform_grid_step] using (hbudget m).2.2.1
-    filter_upwards [enorm_ae_le_eLpNormEssSup (fun t => j (v m t)) μ] with t ht
-    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne (ht.trans hb)
+    filter_upwards [ae_eNorm_le_of_eLpNorm_top_bound hM hb] with t ht
+    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne ht
   have hzTop : MemLp (fun t => j (z t)) ∞ μ := by
     obtain ⟨φ, _, hφ⟩ := (tendstoInMeasure_of_tendsto_Lp hstrongH).exists_seq_tendsto_ae
-    apply memLp_top_of_bound (j.comp_memLp' (Lp.memLp z)).1 B
+    apply memLp_top_of_bound (j.comp_memLp' (Lp.memLp z)).aestronglyMeasurable B
     have hs (m : ℕ) : (jL (Vbar m) : Time a b → ValueLp D) =ᵐ[μ] fun t => j (v m t) :=
       (j.coeFn_compLpL (Vbar m)).trans ((hvCoe m).fun_comp j)
     filter_upwards [hφ, ae_all_iff.mpr (fun k => hs (σ (φ k))), ae_all_iff.mpr (fun k => hvTop (σ (φ k))),
@@ -4165,14 +4175,14 @@ private theorem exists_stopped_euler_linear_limits {n : ℕ} (hn : 2 ≤ n) (p :
   have hWTop m : ∀ᵐ t ∂μ, ‖j (W m t)‖ ≤ B := by
     have hb : eLpNorm (fun t => j (W m t)) ∞ μ ≤ M := by
       simpa only [stopped_uniform_grid_affine] using (hbudget m).2.2.2.1
-    filter_upwards [enorm_ae_le_eLpNormEssSup (fun t => j (W m t)) μ] with t ht
-    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne (ht.trans hb)
+    filter_upwards [ae_eNorm_le_of_eLpNorm_top_bound hM hb] with t ht
+    simpa only [toReal_enorm] using ENNReal.toReal_mono hM.ne ht
   let Z (m : ℕ) := v m - W m
   have hZ m : MemLp (Z m) p.q μ := (hvLp m).sub (hWL m)
   have hZB m : (∫ t, ‖Z m t‖ ∂μ) ≤ B * μ.real univ ^ (1 - 1 / p.val) * 2 := by
-    have hsB := integral_norm_le_lp_budget p (hvLp m).1 hM
+    have hsB := integral_norm_le_lp_budget p (hvLp m).aestronglyMeasurable hM
       (by rw [← hvs]; exact (hbudget m).1)
-    have hWB := integral_norm_le_lp_budget p (hWL m).1 hM
+    have hWB := integral_norm_le_lp_budget p (hWL m).aestronglyMeasurable hM
       (by change eLpNorm (fun t => affineProfile hab (Nat.succ_pos m) (u m) (Time.toClosed t)) p.q μ ≤ M;
           rw [← hwa]; exact (hbudget m).2.1)
     calc
@@ -4214,8 +4224,8 @@ private theorem exists_stopped_euler_linear_limits {n : ℕ} (hn : 2 ≤ n) (p :
     change eLpNorm (fun t => j (W (θ m) t) - j (z t)) p.q μ ≤
       eLpNorm (fun t => j (Z (θ m) t)) p.q μ + eLpNorm (fun t => j (v (θ m) t) - j (z t)) p.q μ
     rw [heq]
-    have hb := eLpNorm_add_le ((j.comp_memLp' (hZ (θ m))).neg).1
-      ((j.comp_memLp' (hvLp (θ m))).sub (j.comp_memLp' (Lp.memLp z))).1 p.q_one_lt.le
+    have hb := eLpNorm_add_le (μ := μ) (f := -(fun t => j (Z (θ m) t)))
+      (g := fun t => j (v (θ m) t) - j (z t)) p.q_one_lt.le
     rwa [eLpNorm_neg] at hb
   let hA_mem m := j.comp_memLp' (hWL (θ m))
   let Aclass (m : ℕ) := (hA_mem m).toLp (fun t => j (W (θ m) t))
@@ -5000,8 +5010,9 @@ private theorem stopped_shorten_physical_energy {n : ℕ} (p : Exponent)
     filter_upwards [ae_restrict_of_ae hrep] with r hr
     rw [hr]
     exact integral_congr_ae (Eventually.of_forall fun x => inner_sub_right _ _ _)
+  have hPS : P ⊆ S := fun _ hy => hy.le.trans htc
   have hWmono : (∫ y in Prod.snd ⁻¹' P, W y ∂μ) ≤ ∫ y in Prod.snd ⁻¹' S, W y ∂μ :=
-    integral_mono_measure (Measure.restrict_mono (fun _ hy => hy.le.trans htc) le_rfl)
+    integral_mono_measure (Measure.restrict_mono (Set.preimage_mono hPS) le_rfl)
       (ae_restrict_of_ae hdiag) hW.integrableOn
   have hCs : (∫ y in Prod.snd ⁻¹' S, C y ∂μ) = (∫ y in Prod.snd ⁻¹' P, C y ∂μ) +
       ∫ y in Prod.snd ⁻¹' T, C y ∂μ := by
@@ -5087,8 +5098,7 @@ theorem _root_.PParabolic.Coefficient.Internal.stopped_dirichlet_discrete_limit 
   let v (m : ℕ) := uniformStepProfile hab (Nat.succ_pos m) (fun k => u m k.succ)
   let hv (m : ℕ) : MemLp (v m) p.q μ := memLp_uniformStepProfile hab (Nat.succ_pos m) _ _
   let Z (m : ℕ) := (hv m).toLp (v m)
-  have hgood := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun m => (j.comp_memLp' (hv (θ m))).1) (j.comp_memLp' (Lp.memLp z)).1 hvstrong
+  have hgood := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hvstrong
   obtain ⟨ρ, hρ, hpoint⟩ := hgood.exists_seq_tendsto_ae
   let θ₁ := θ ∘ ρ
   have hθ₁ : StrictMono θ₁ := hθ.comp hρ
@@ -5357,7 +5367,7 @@ private theorem ae_memLp_lift_flux {n : ℕ} (hn : 2 ≤ n) (p : Exponent) {ν �
   have hs : MemLp s p.q (timeMeasure a b) := S.comp_memLp' hz
   obtain ⟨_, G, _, _, hrep, hmom⟩ :=
     FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives
-      p hD a b s hs.1
+      p hD a b s hs.aestronglyMeasurable
   have hG := ((hmom p.q p.q_lt_top.ne hs).2.2 rfl).2.1
   let Gr : Space n × ℝ → HilbertVec n := fun y =>
     if h : y.2 ∈ Ioo a b then G (y.1, ⟨y.2, h⟩) else 0
@@ -5648,7 +5658,7 @@ private theorem stopped_lift_weak_solution {n : ℕ} (hn : 2 ≤ n) (p : Exponen
     (FunctionSpaces.Internal.Evolution.memLp_time_restriction hlc p.q).add (S.comp_memLp' hz)
   obtain ⟨Uj, Gj, _, _, hrep, hmom⟩ :=
     FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives
-      p hD a b s hsm.1
+      p hD a b s hsm.aestronglyMeasurable
   have hmem := (hmom p.q p.q_lt_top.ne hsm).2.2 rfl
   let u₁ : Space n × ℝ → ℝ := fun y => if h : y.2 ∈ Ioo a b then Uj (y.1, ⟨y.2, h⟩) else 0
   let G₁ : Space n × ℝ → HilbertVec n := fun y =>
@@ -5791,11 +5801,7 @@ private theorem stopped_lift_weak_solution {n : ℕ} (hn : 2 ≤ n) (p : Exponen
       rw [h3, Pi.add_apply, h2]
       rfl
     have hgd : MemLp (fun t => g t + d t) p.dual.q (timeMeasure a b) := by
-      refine ⟨hg.1.add hd.1, ?_⟩
-      have hsum := (hg.sub hd.neg).2
-      refine lt_of_le_of_lt (eLpNorm_mono_enorm fun t => ?_) hsum
-      simp only [Pi.sub_apply, Pi.neg_apply, sub_neg_eq_add]
-      exact le_rfl
+      exact hg.add hd
     let φ' : Analysis.smoothTestSubmodule (D ×ˢ Ioo a b) := φ
     have htime : (∫ t, (g t + d t) (ψ t) ∂timeMeasure a b) =
         -(∫ y, u₁ y * testTimeDerivative φ.val y ∂cylinderMeasure D a b) :=
@@ -6121,7 +6127,7 @@ private theorem stopped_slab_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
   have hvK : AEStronglyMeasurable vK (cylinderMeasure K a s) :=
     (aestronglyMeasurable_indicator_iff hU).mpr (hrestrict.symm ▸ hv)
   have hJK : MemLp JK p.q (cylinderMeasure K a s) :=
-    (memLp_indicator_iff_restrict hU).mpr (hrestrict.symm ▸ hJ)
+    (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr (hrestrict.symm ▸ hJ)
   have ht : ∀ᵐ t ∂μt, t ∈ Ioo a s := ae_restrict_mem measurableSet_Ioo
   have hsV : ∀ᵐ t ∂μt, (∫⁻ x, ‖vK (x,t)‖ₑ ^ (2 : ℝ) ∂spatialMeasure K) ≤ S := by
     filter_upwards [ht, hsq] with t ht hs
@@ -6141,7 +6147,7 @@ private theorem stopped_slab_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     filter_upwards [ht, hrep, hvK.prodMk_right, hsV] with t ht hw hvm hs
     obtain ⟨w, hwv, hwJ⟩ := hw
     let wK := DirichletSpace.zeroExtensionWitness (hoU := hD) hDK w
-    refine ⟨wK, ?_, ?_, ⟨hvm, ?_⟩⟩
+    refine ⟨wK, ?_, ?_, (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ?_⟩
     · filter_upwards [DirichletSpace.zeroExtension_indicator_ae (D := K) (hoU := hD) hwv]
         with x hx
       by_cases hxD : x ∈ D
@@ -6157,8 +6163,8 @@ private theorem stopped_slab_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
       · simp only [JK, wK, DirichletSpace.zeroExtensionWitness, indicator_of_notMem hxD,
           indicator_of_notMem (show (x,t) ∉ U from fun hz => hxD hz.1)]
         exact (map_zero (HilbertVec.ofVecL n)).symm
-    · apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).mpr
+    · apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hvm).mpr
       simpa only [ENNReal.toReal_ofNat] using hs.trans_lt hS.lt_top
   have H := hSob 0 R hR a s has vK JK hvK hJK hrepK (ne_top_of_le_ne_top hS hsSup)
   have H' := H.trans (mul_le_mul' (mul_le_mul' le_rfl (ENNReal.rpow_le_rpow hsSup
@@ -6384,7 +6390,7 @@ private theorem stopped_dirichlet_initial_upper {n : ℕ} (hn : 2 ≤ n) (p : Ex
   have hG₀ : MemLp (testSpatialGradient F.toFun) p.q μ :=
     (Equation.Internal.LocalEnergy.Weak.memLp_testSpatialGradient hF₀ hcF₀ _ _).ae_eq
       (heq.mono fun _ he => he.2.1)
-  have hdiff : AEStronglyMeasurable (u - F.toFun) μ := hE.value_memLp.1.sub
+  have hdiff : AEStronglyMeasurable (u - F.toFun) μ := hE.value_memLp.aestronglyMeasurable.sub
     (hF₀.continuous.aestronglyMeasurable.congr (heq.mono fun _ he => he.1))
   let f := hdiff.mk (u - F.toFun)
   have hf : Measurable f := hdiff.stronglyMeasurable_mk.measurable
@@ -6438,7 +6444,7 @@ private theorem stopped_dirichlet_initial_upper {n : ℕ} (hn : 2 ≤ n) (p : Ex
     let Y := μs Aₖ
     let J := Aₖ.indicator (G - testSpatialGradient F.toFun)
     have hJ : MemLp J p.q μ := (hE.gradient_memLp.sub hG₀).indicator
-      (measurableSet_lt measurable_const hf)
+      (measurableSet_lt measurable_const hf).nullMeasurableSet
     obtain ⟨κ, w, d, hκ, _, hw, hd, hi, hiden⟩ := hlevel k hk
     have hrep : ∀ᵐ t ∂timeMeasure a c, ∀ᵐ x ∂μx,
         (w t).scalarLp x = max (f (x,t.val) - k) 0 ∧ (w t).gradientLp x = J (x,t.val) := by
@@ -6454,7 +6460,7 @@ private theorem stopped_dirichlet_initial_upper {n : ℕ} (hn : 2 ≤ n) (p : Ex
           (fun x => ‖J (x,t.val)‖ ^ p.val) := hr.mono fun _ hx => congrArg (fun v => ‖v‖ ^ p.val) hx.2
       have hset : {x | 0 < (w t).scalarLp x} =ᵐ[μx] {x | k < f (x,t.val)} := by
         filter_upwards [hr] with x hx
-        change (0 < (w t).scalarLp x) = (k < f (x,t.val))
+        change 0 < (w t).scalarLp x ↔ k < f (x,t.val)
         simp [hx.1]
       rw [integral_congr_ae hgradEq, measure_congr hset] at hd'
       exact hd'.trans (mul_le_mul_of_nonneg_right (by dsimp [B]; linarith) ENNReal.toReal_nonneg)
@@ -7825,12 +7831,14 @@ private theorem stopped_relative_positive_paste {n : ℕ} {p : Exponent} {ν Λ 
   have hqplus : MemLp (fun z => max (q z) 0) p.q (cylinderMeasure E a b) :=
     (LipschitzWith.id.max_const (0 : ℝ)).comp_memLp (max_self 0) hEq.value_memLp
   have hgplus := FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
-    hEq.value_memLp.1 hEq.gradient_memLp 0
-  have hmP := (Wiener.LocalEnergy.Weak.memLp_spatial_zeroExtension hE.measurableSet hED hqplus).1
-  have hmH := (Wiener.LocalEnergy.Weak.memLp_spatial_zeroExtension hE.measurableSet hED hgplus).1
+    hEq.value_memLp.aestronglyMeasurable hEq.gradient_memLp 0
+  have hmP := Wiener.LocalEnergy.Weak.memLp_spatial_zeroExtension hE.measurableSet hED hqplus
+  have hmH := Wiener.LocalEnergy.Weak.memLp_spatial_zeroExtension hE.measurableSet hED hgplus
   rw [cylinder_measure_eq_restrict] at hmP hmH
   have hraw : HasEnergyOnOpen p K P H := by
-    refine ⟨hmP.congr ((ae_restrict_mem hK.measurableSet).mono fun z hz => (hPK z hz).symm), hmH, ?_⟩
+    refine ⟨hmP.aestronglyMeasurable.congr
+      ((ae_restrict_mem hK.measurableSet).mono fun z hz => (hPK z hz).symm),
+      hmH.aestronglyMeasurable, ?_⟩
     intro V hV hcV α β hαβ hfit
     rcases (closure V).eq_empty_or_nonempty with hVempty | ⟨x, hx⟩
     · have he : V = ∅ := (closure_empty_iff V).mp hVempty

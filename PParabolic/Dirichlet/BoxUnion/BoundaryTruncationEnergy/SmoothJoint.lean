@@ -41,7 +41,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_graph
   obtain ⟨v, G, hv, hG, hvs, hGs⟩ := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.source_graph_joint_value_gradient p hD hDb a b q hq
   exact ⟨v, G, hv, hG, hvs, hGs,
     PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound hv hc hzero hbound,
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.1 hG hc hbound⟩
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.aestronglyMeasurable hG hc hbound⟩
 
 end Wiener.Resolutivity.Dirichlet
 end

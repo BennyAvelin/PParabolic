@@ -37,7 +37,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.memLp_cuto
     MemLp (fun x => q x • z.val.snd x) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
   obtain ⟨C, hC⟩ := hq.continuous.norm.bddAbove_range_of_hasCompactSupport hcq.norm
   apply (Lp.memLp z.val.snd).of_le_mul (c := C)
-    (hq.continuous.aestronglyMeasurable.smul (Lp.memLp z.val.snd).1)
+    (hq.continuous.aestronglyMeasurable.smul (Lp.memLp z.val.snd).aestronglyMeasurable)
   filter_upwards with x
   change ‖q x • z.val.snd x‖ ≤ C * ‖z.val.snd x‖
   rw [norm_smul]
@@ -49,7 +49,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.memLp_cuto
   obtain ⟨C, hC⟩ := (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient hq).norm.bddAbove_range_of_hasCompactSupport
     (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.hasCompactSupport_spatialGradient hcq).norm
   apply (Lp.memLp z.val.fst).of_le_mul (c := C)
-    ((Lp.memLp z.val.fst).1.smul (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient hq).aestronglyMeasurable)
+    ((Lp.memLp z.val.fst).aestronglyMeasurable.smul (PParabolic.FunctionSpaces.Internal.LocalEnergy.Spatial.continuous_spatialGradient hq).aestronglyMeasurable)
   filter_upwards with x
   change ‖z.val.fst x • PParabolic.FunctionSpaces.smoothSpatialGradient q x‖ ≤ C * ‖z.val.fst x‖
   rw [norm_smul, mul_comm]

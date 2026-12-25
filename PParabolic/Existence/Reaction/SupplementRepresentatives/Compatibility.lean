@@ -85,7 +85,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementRepresentatives
     filter_upwards [hsections, hshared] with t ht hshare
     refine ⟨ht.1.trans ?_, ht.2⟩
     exact (PParabolic.FunctionSpaces.DirichletSpace.toValueLp_ae hp (z t)).symm.trans (by rw [hshare])
-  refine ⟨⟨hU.1, hG.1, hsec⟩, hderiv, ?_⟩
+  refine ⟨⟨hU.aestronglyMeasurable, hG.aestronglyMeasurable, hsec⟩, hderiv, ?_⟩
   have hh : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (∃ hUt : MemLp (fun x => U (x,t)) 2 (PParabolic.FunctionSpaces.spatialMeasure D),
         hUt.toLp (fun x => U (x,t)) = u.interior t) ∧
@@ -234,7 +234,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.SupplementRepresentatives
   have hgrad : Integrable (fun y => ‖G y‖ ^ p.val) (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := by
     simpa only [PParabolic.Exponent.q_toReal] using hG.integrable_norm_rpow p.q_ne_zero ENNReal.ofReal_ne_top
   have hreact : Integrable (fun y => g y.1 y.2 (U y) * U y) (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) :=
-    ((PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hDbounded hU.1 p.dual.q)).integrable_mul hU
+    ((PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hDbounded hU.aestronglyMeasurable p.dual.q)).integrable_mul hU
   refine ⟨hU.integrable (Fact.out : 1 ≤ p.q), hgrad, hreact, ?_⟩
   intro s t
   exact ⟨hgrad.integral_prod_right.mono_measure Measure.restrict_le_self,

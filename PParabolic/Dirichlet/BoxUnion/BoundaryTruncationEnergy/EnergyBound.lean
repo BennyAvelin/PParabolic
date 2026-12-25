@@ -1307,7 +1307,8 @@ private theorem sourceGraph_memLp_scaled_sub {α : Type*} [MeasurableSpace α] (
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)
     simpa only [Real.norm_eq_abs] using ht.trans (le_abs_self _)
-  exact ⟨hPsm, (eLpNorm_mono_ae hbound).trans_lt hcmp.eLpNorm_lt_top⟩
+  exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    ((eLpNorm_mono_ae hPsm hbound).trans_lt hcmp.eLpNorm_lt_top)
 
 end Wiener.Resolutivity.Dirichlet
 end
@@ -1642,13 +1643,13 @@ private theorem positive_graph_cutoff_zero_extension_L2_bound
   let : ENNReal.HolderTriple ∞ 2 2 := (ENNReal.holderTriple_iff ∞ 2 2).2 (by simp)
   have hcf : MemLp (fun x => c x * f x) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := by
     change MemLp (c * f) 2 (PParabolic.FunctionSpaces.spatialMeasure D)
-    exact hf.mul hc
+    exact hc.mul hf
   have hglobal : MemLp (D.indicator (fun x => c x * f x)) 2 volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 hcf
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 hcf
   refine ⟨hglobal, ?_⟩
   have hmono : eLpNorm (fun x => c x * f x) 2 (PParabolic.FunctionSpaces.spatialMeasure D) ≤
       eLpNorm (fun x => K * ‖f x‖) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    apply eLpNorm_mono_ae_real
+    apply eLpNorm_mono_ae_real hcf.aestronglyMeasurable
     exact Eventually.of_forall fun x => by
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (hbound x t.val) (norm_nonneg _)
@@ -1658,12 +1659,12 @@ private theorem positive_graph_cutoff_zero_extension_L2_bound
   calc
     (eLpNorm (D.indicator (fun x => c x * f x)) 2 volume).toReal =
       (eLpNorm (fun x => c x * f x) 2 (PParabolic.FunctionSpaces.spatialMeasure D)).toReal := by
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet]
+        rw [eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet.nullMeasurableSet]
     _ ≤ (eLpNorm (fun x => K * ‖f x‖) 2 (PParabolic.FunctionSpaces.spatialMeasure D)).toReal :=
       ENNReal.toReal_mono hbig.eLpNorm_ne_top hmono
     _ = K * ‖(q t).val.snd‖ := by
       rw [show (fun x => K * ‖f x‖) = K • (fun x => ‖f x‖) by funext x; simp only [Pi.smul_apply, smul_eq_mul],
-        eLpNorm_const_smul, ENNReal.toReal_mul, eLpNorm_norm, ← Lp.norm_def]
+        eLpNorm_const_smul, ENNReal.toReal_mul, eLpNorm_norm f hf.aestronglyMeasurable, ← Lp.norm_def]
       simp [Real.norm_eq_abs, abs_of_nonneg hK]
     _ ≤ K * M := mul_le_mul_of_nonneg_left ht hK
 
@@ -1857,7 +1858,7 @@ private theorem source_graph_joint_cutoff_fields {n : ℕ} (p : PParabolic.Expon
   let : ENNReal.HolderTriple ∞ p.q p.q := (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hcv : MemLp (fun z => c z * v z) p.q μ := by
     change MemLp (c * v) p.q μ
-    exact hv.mul hc
+    exact hc.mul hv
   refine ⟨v, G, hv, hG, hvsect, hGsect, hcv, ?_⟩
   intro i
   let d : PParabolic.Space n × ℝ → ℝ := fun z => fderiv ℝ χ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)
@@ -1871,9 +1872,9 @@ private theorem source_graph_joint_cutoff_fields {n : ℕ} (p : PParabolic.Expon
   have hGi : MemLp (fun z => G z i) p.q μ := hG.eval_piLp i
   have hfirst : MemLp (fun z => c z * G z i) p.q μ := by
     change MemLp (c * (fun z => G z i)) p.q μ
-    exact hGi.mul hc
+    exact hc.mul hGi
   have hsecond : MemLp (fun z => v z * d (lift z)) p.q μ := by
-    have h : MemLp ((fun z => d (lift z)) * v) p.q μ := hv.mul hdm
+    have h : MemLp ((fun z => d (lift z)) * v) p.q μ := hdm.mul hv
     convert h using 1
     funext z
     change v z * d (lift z) = d (lift z) * v z
@@ -2097,7 +2098,7 @@ private theorem source_graph_cutoff_zeroTrace_path {n : ℕ} (p : PParabolic.Exp
   have hzval : (fun t => (z t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure a b] P := hz
   have hzm : AEStronglyMeasurable z (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hzval.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hzval.symm)
   have hmem : MemLp z p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     hP.congr_norm hzm (hzval.symm.fun_comp norm)
   refine ⟨z,hmem,?_,?_⟩
@@ -2458,7 +2459,7 @@ private theorem entropy_graph_value_time_bound {n : ℕ} (p : PParabolic.Exponen
     rw [Lp.norm_def]
     apply ENNReal.toReal_mono hC0
     have hb : eLpNorm (fun x => (P t).val.snd x) 2 μ ≤ μ univ ^ (2 : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal 1 := by
-      apply eLpNorm_le_of_ae_bound
+      apply eLpNorm_le_of_ae_bound (Lp.aestronglyMeasurable (P t).val.snd)
       filter_upwards [hval t] with x hx
       rw [hx, Real.norm_eq_abs]
       exact (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope_bounds hε (v t x)).2.2
@@ -2466,7 +2467,7 @@ private theorem entropy_graph_value_time_bound {n : ℕ} (p : PParabolic.Exponen
     simpa only [ENNReal.ofReal_one, mul_one] using hb
   refine ⟨C0.toReal, ENNReal.toReal_nonneg, hbound, ?_⟩
   intro r
-  exact MemLp.of_bound ((PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD).continuous.comp_aestronglyMeasurable hP.1)
+  exact MemLp.of_bound ((PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD).continuous.comp_aestronglyMeasurable hP.aestronglyMeasurable)
     C0.toReal (Eventually.of_forall hbound)
 
 end Wiener.Resolutivity.Dirichlet
@@ -2494,7 +2495,7 @@ private theorem bounded_graph_cutoff_H_profile {n : ℕ} (p : PParabolic.Exponen
         (H t : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => χ (x,t.val) * (q t).val.snd x := by
   let Q : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.FunctionSpaces.ValueLp D := fun t => PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD (q t)
   have hQ : MemLp Q 2 (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    MemLp.of_bound ((PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD).continuous.comp_aestronglyMeasurable hq.1)
+    MemLp.of_bound ((PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD).continuous.comp_aestronglyMeasurable hq.aestronglyMeasurable)
       B (Eventually.of_forall hqbound)
   obtain ⟨ev, hev, heinv⟩ := PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_spaceTimeLp_isometry
     D a b (E := ℝ) (2 : ℝ≥0∞) (by norm_num)
@@ -2520,7 +2521,7 @@ private theorem bounded_graph_cutoff_H_profile {n : ℕ} (p : PParabolic.Exponen
   let f : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time a b → ℝ := fun z => c z * V z
   have hf : MemLp f 2 (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b) := by
     change MemLp (c * (fun z => V z)) 2 (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b)
-    exact hV.mul hc
+    exact hc.mul hV
   let H0 := ev (hf.toLp f)
   have hfsect : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b,
       (fun x => (hf.toLp f) (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => f (x,t) := by
@@ -2544,8 +2545,12 @@ private theorem bounded_graph_cutoff_H_profile {n : ℕ} (p : PParabolic.Exponen
     rw [Lp.norm_def, eLpNorm_congr_ae ht]
     have hmono : eLpNorm (fun x => χ (x,t.val) * f0 x) 2 (PParabolic.FunctionSpaces.spatialMeasure D) ≤
         eLpNorm (fun x => K * ‖f0 x‖) 2 (PParabolic.FunctionSpaces.spatialMeasure D) := by
-      apply eLpNorm_mono_ae_real
+      have hm : AEStronglyMeasurable (fun x : PParabolic.Space n => χ (x,t.val))
+          (PParabolic.FunctionSpaces.spatialMeasure D) :=
+        (hχ.continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable
+      apply eLpNorm_mono_ae_real (hm.mul hf0.aestronglyMeasurable)
       exact Eventually.of_forall fun x => by
+        change ‖χ (x,t.val) * f0 x‖ ≤ K * ‖f0 x‖
         rw [norm_mul]
         exact mul_le_mul_of_nonneg_right (hχbound x t.val) (norm_nonneg _)
     calc
@@ -2554,11 +2559,11 @@ private theorem bounded_graph_cutoff_H_profile {n : ℕ} (p : PParabolic.Exponen
             ENNReal.toReal_mono hbig.eLpNorm_ne_top hmono
       _ = K * ‖(q t).val.snd‖ := by
         rw [show (fun x => K * ‖f0 x‖) = K • (fun x => ‖f0 x‖) by funext x; simp only [Pi.smul_apply, smul_eq_mul],
-          eLpNorm_const_smul, ENNReal.toReal_mul, eLpNorm_norm, ← Lp.norm_def]
+          eLpNorm_const_smul, ENNReal.toReal_mul, eLpNorm_norm f0 hf0.aestronglyMeasurable, ← Lp.norm_def]
         simp [Real.norm_eq_abs, abs_of_nonneg hK]
       _ ≤ K * B := mul_le_mul_of_nonneg_left (hqbound t) hK
   refine ⟨(fun t => H0 t), ?_, hsect⟩
-  exact MemLp.of_bound (Lp.memLp H0).1 (K*B) hHbound
+  exact MemLp.of_bound (Lp.memLp H0).aestronglyMeasurable (K*B) hHbound
 
 end Wiener.Resolutivity.Dirichlet
 end
@@ -2593,7 +2598,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.combine_zero
   have hwval : (fun t => (w t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure a b] P := hw
   have hwm : AEStronglyMeasurable w (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hwval.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hwval.symm)
   have hmem : MemLp w p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     hP.congr_norm hwm (hwval.symm.fun_comp norm)
   refine ⟨w,hmem,?_⟩

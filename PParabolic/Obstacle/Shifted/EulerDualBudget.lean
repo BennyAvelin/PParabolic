@@ -198,7 +198,7 @@ private theorem eulerBAtBar_memLp {n : ℕ} {p : PParabolic.Exponent} (d : PPara
   intro k _
   exact (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerB_memLp d epsilon he (u k.succ)).indicator (by
     unfold PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCell
-    exact measurableSet_Ioc)
+    exact measurableSet_Ioc.nullMeasurableSet)
 
 
 
@@ -806,12 +806,16 @@ private theorem eulerQAverageIntegral_le {n : ℕ} {p : PParabolic.Exponent} (d 
       ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) ≤
     ∫ t : PParabolic.FunctionSpaces.Evolution.Time 0 d.T, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerQNorm d t.val ^ p.conjugate
       ∂PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T := by
-  have hmem := Lp.memLp (PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceA6TimeDualUnderlying p (D := d.D)
-    (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius) d.T (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerQSection d))
-  have h := eulerPPath_power_contraction d N hN p.dual
-    (PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceA6TimeDualUnderlying p (D := d.D)
-      (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius) d.T (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerQSection d)) hmem
-  simpa only [PParabolic.Exponent.dual_val, eulerQAverageNorm, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerQNorm, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerQSourcePath] using h
+  letI : NormedAddCommGroup (StrongDual ℝ d.V) :=
+    PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerSchemeGraphDualNormedAddCommGroup d
+  let F := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerQSourcePath d
+  have hmem : MemLp F p.dual.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
+    Lp.memLp (PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceA6TimeDualUnderlying p
+      (D := d.D) (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius)
+      d.T (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerQSection d))
+  have h := eulerPPath_power_contraction d N hN p.dual F hmem
+  rw [PParabolic.Exponent.dual_val] at h
+  exact h
 
 
 private theorem eulerFiniteIndicatorMemLp {E : Type*} [NormedAddCommGroup E]
@@ -824,7 +828,7 @@ private theorem eulerFiniteIndicatorMemLp {E : Type*} [NormedAddCommGroup E]
     isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   apply memLp_finsetSum
   intro k _
-  exact (memLp_const (v k)).indicator (by unfold PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCell; exact measurableSet_Ioc)
+  exact (memLp_const (v k)).indicator (by unfold PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerCell; exact measurableSet_Ioc.nullMeasurableSet)
 
 theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerDStep_memLp {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
     (N : ℕ) (hN : 1 ≤ N) (u : Fin (N+1) → d.V) :
@@ -1019,7 +1023,7 @@ private theorem eulerUniformAverageLinf {E : Type*} [NormedAddCommGroup E]
   have hnorm : ∀ᵐ t ∂μ, ‖f t‖ ≤ K := by
     have heq : eLpNormEssSup f μ = ENNReal.ofReal K := by
       calc
-        eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top).symm
+        eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top hf.aestronglyMeasurable).symm
         _ = ENNReal.ofReal K := (ENNReal.ofReal_toReal htop).symm
     filter_upwards [enorm_ae_le_eLpNormEssSup (f := f) μ] with t ht
     have ht' : ENNReal.ofReal ‖f t‖ ≤ ENNReal.ofReal K := by
@@ -1048,7 +1052,11 @@ private theorem eulerUniformAverageLinf {E : Type*} [NormedAddCommGroup E]
   have hprofile : ∀ t, ‖PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f t‖ ≤ K := by
     intro t
     exact hcell (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hT hN t)
-  rw [eLpNorm_exponent_top]
+  have hm : AEStronglyMeasurable
+      (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f) μ :=
+    (PParabolic.FunctionSpaces.Internal.Evolution.integrable_uniformStepProfile hT hN
+      (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverage hT hN f)).aestronglyMeasurable
+  rw [eLpNorm_exponent_top hm]
   have hs : eLpNormEssSup (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f) μ ≤
       ENNReal.ofReal K := eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hprofile)
   exact hs.trans_eq (ENNReal.ofReal_toReal htop)

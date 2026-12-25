@@ -8,6 +8,7 @@ module
 public import PParabolic.FunctionSpaces.TimeDependent.LocalEnergy.WeightedIdentity
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import PParabolic.FunctionSpaces.TimeDependent.TimeBoundaryIdentity
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 namespace Wiener
 end Wiener
 namespace Wiener.LocalEnergy
@@ -49,12 +50,11 @@ private theorem integral_slice (s t : PParabolic.FunctionSpaces.Evolution.Closed
     intervalIntegral.integral_of_le hst]
   apply setIntegral_congr_set
   filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
-  apply propext
   change (x ∈ Ioo b T ∩ Ioc s.val t.val) ↔ x ∈ Ioc s.val t.val
   constructor
   · exact And.right
   · intro h
-    have h' := (Iff.of_eq hx).mpr h
+    have h' := hx.mpr h
     exact ⟨⟨lt_of_le_of_lt s.property.1 h'.1,
       lt_of_lt_of_le h'.2 t.property.2⟩, h⟩
 
@@ -106,7 +106,7 @@ private theorem scalar_C1_boundary_slice (hbt : b < T)
   have hFd : (∫ x in s.val..t.val, deriv F x * ρ x) =
       ∫ x in s.val..t.val, f x * ρ x := by
     apply intervalIntegral.integral_congr_ae
-    filter_upwards [hf.ae_hasDerivAt_integral] with x hx hxmem
+    filter_upwards [(IntervalIntegrable.ae_hasDerivAt_integral hf)] with x hx hxmem
     have hx' := (hx (hsub (uIoc_subset_uIcc hxmem)) b left_mem_uIcc).const_add
       (u (PParabolic.FunctionSpaces.Evolution.initialTime hbt))
     rw [hx'.deriv]

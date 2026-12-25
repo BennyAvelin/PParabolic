@@ -45,14 +45,8 @@ private theorem isClosed_zeroTraceL2Graph {n : ℕ} (p : PParabolic.Exponent) {D
       (continuous_subtype_val.comp continuous_fst)).tendsto z |>.comp hz
   have h2 : Tendsto (fun k => (zs k).2) atTop (𝓝 z.2) :=
     continuous_snd.tendsto z |>.comp hz
-  have hvm := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun k => Lp.aestronglyMeasurable ((zs k).1.val.fst))
-    (Lp.aestronglyMeasurable z.1.val.fst)
-    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).mp hv)
-  have h2m := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-    (fun k => Lp.aestronglyMeasurable ((zs k).2))
-    (Lp.aestronglyMeasurable z.2)
-    ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).mp h2)
+  have hvm := tendstoInMeasure_of_tendsto_Lp hv
+  have h2m := tendstoInMeasure_of_tendsto_Lp h2
   exact tendstoInMeasure_ae_unique hvm
     (h2m.congr (fun k => by
       have hk : ((zs k).1.val.fst : PParabolic.Space n → ℝ) =ᵐ[volume.restrict D] (zs k).2 := hzs k

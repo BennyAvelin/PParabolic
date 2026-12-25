@@ -178,7 +178,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.integral_timeSlice_r
     map_comap_subtype_coe measurableSet_Ioo, Measure.restrict_restrict measurableSet_Ioc]
   calc
     _ = ∫ x in Ioo s.val t.val ∩ Ioo b T, g x :=
-      setIntegral_congr_set (Ioo_ae_eq_Ioc.symm.inter EventuallyEq.rfl)
+      setIntegral_congr_set (by
+        filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ)) (a := s.val) (b := t.val)] with x hx
+        exact and_congr hx.symm Iff.rfl)
     _ = ∫ x in Ioo s.val t.val, g x := by
       rw [inter_eq_left.mpr (Ioo_subset_Ioo s.property.1 t.property.2)]
     _ = _ := integral_Ioc_eq_integral_Ioo.symm

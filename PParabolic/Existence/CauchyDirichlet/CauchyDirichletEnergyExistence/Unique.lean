@@ -267,9 +267,9 @@ private theorem dd12_difference_energy_identity
     hd₁ hd₂ hderiv₁ hderiv₂
   have hweak := dd12_weak_from_graphDerivative p hD w d W hpathRep hderiv
   have hWinit : W (PParabolic.FunctionSpaces.Evolution.initialTime hab) = 0 := by
-    dsimp [W]
-    rw [hinit₁, hinit₂]
-    simp
+    change U₁ (PParabolic.FunctionSpaces.Evolution.initialTime hab) -
+      U₂ (PParabolic.FunctionSpaces.Evolution.initialTime hab) = 0
+    rw [hinit₁, hinit₂, sub_self]
   simpa [W, d, w] using
     (dd12_A3_energy_for_difference hn p hD hDb hab w d W hw hd hpathRep hweak hWinit)
 

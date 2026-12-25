@@ -737,7 +737,6 @@ private theorem dr87_restricted_measure_inter {α : Type*} [MeasurableSpace α]
     (μ.restrict U).real (Set.inter U B) = (μ.restrict U).real B := by
   have hAE : Set.inter U B =ᵐ[μ.restrict U] B := by
     filter_upwards [ae_restrict_mem hU] with x hx
-    apply propext
     change (x ∈ U ∧ x ∈ B) ↔ x ∈ B
     exact ⟨fun h => h.2, fun h => ⟨hx, h⟩⟩
   unfold Measure.real
@@ -849,7 +848,6 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr87_step1
   have hAbarAE : ∀ j ≤ J, Abar j =ᵐ[μ] A j := by
     intro j _
     filter_upwards [hvAE] with z hz
-    apply propext
     change (vM z < k j) ↔ (v z < k j)
     rw [← hz]
   have hAmeasure : ∀ j ≤ J, μ.real (Abar j) = μ.real (A j) := by
@@ -899,8 +897,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Regularity.dr87_step1
       (Abar j \ Abar (j+1)) =ᵐ[μ] (A j \ A (j+1)) := by
     intro j hj
     filter_upwards [hAbarAE j (by omega), hAbarAE (j+1) (by omega)] with z hz₀ hz₁
-    apply propext
-    change (Abar j z ∧ ¬ Abar (j+1) z) ↔ (A j z ∧ ¬ A (j+1) z)
+    change (z ∈ Abar j ∧ z ∉ Abar (j+1)) ↔ (z ∈ A j ∧ z ∉ A (j+1))
     rw [hz₀, hz₁]
   have hDiffMeasure : ∀ j < J,
       μ.real (Abar j \ Abar (j+1)) = μ.real (A j \ A (j+1)) := by

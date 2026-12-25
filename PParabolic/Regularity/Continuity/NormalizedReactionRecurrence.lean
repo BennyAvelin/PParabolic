@@ -758,7 +758,7 @@ private theorem dr810_essSup_extend_bottom (a b : ℝ) (hab : a ≤ b) (f : ℝ 
     · rw [Set.indicator_of_mem (show t ∈ Ioo b 0 from ⟨htb,ht.2⟩)]
     · rw [Set.indicator_of_notMem (show t ∉ Ioo b 0 from fun hx => htb hx.1)]
       exact hzero t ht.2 (le_of_not_gt htb)
-  rw [essSup_congr_ae heq, ENNReal.essSup_indicator_eq_essSup_restrict measurableSet_Ioo,
+  rw [essSup_congr_ae heq, ENNReal.essSup_indicator_eq_essSup_restrict measurableSet_Ioo.nullMeasurableSet,
     Measure.restrict_restrict measurableSet_Ioo]
   have hsub : Ioo b 0 ⊆ Ioo a 0 := fun _ ht => ⟨lt_of_le_of_lt hab ht.1,ht.2⟩
   rw [Set.inter_eq_left.mpr hsub]

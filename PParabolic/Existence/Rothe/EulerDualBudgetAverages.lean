@@ -104,7 +104,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBAtBar_memLp {
   intro k _
   exact (PParabolic.Existence.Internal.Existence.Rothe.eulerB_memLp d epsilon he (u k.succ)).indicator (by
     unfold PParabolic.Existence.Internal.Existence.Rothe.eulerCell
-    exact measurableSet_Ioc)
+    exact (measurableSet_Ioc : MeasurableSet (Set.Ioc (_ : ℝ) _)).nullMeasurableSet)
 
 /-- The conjugate power of the piecewise constant Euler operator is integrable. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerBAtBarNormPower_integrable {n : ℕ} {p : PParabolic.Exponent}

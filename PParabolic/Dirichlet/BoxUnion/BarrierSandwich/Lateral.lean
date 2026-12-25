@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 public import PParabolic.Comparison.Energy.BoxUnion.GraphEnergyComparison.BarrierLiftComparison
 public import PParabolic.Existence.CauchyDirichlet.EnergyPrerequisites.Resolutivity.Dirichlet.OrderedLiftEstimates.Lift
@@ -118,7 +119,7 @@ private theorem rn136b_smooth_lift_time_identity
         (F.isOpen.mem_nhds hpt)
     have hcurve : HasDerivAt (fun s : ℝ => (x,s))
         ((0 : PParabolic.Space n),(1 : ℝ)) t.val := by
-      simpa using (hasDerivAt_const t.val x).prodMk (hasDerivAt_id t.val)
+      exact (hasDerivAt_const t.val x).prodMk (hasDerivAt_id' t.val)
     have hcomp := hwhole.hasFDerivAt.comp_hasDerivAt_of_eq t.val hcurve rfl
     have hderivF : PParabolic.Existence.Internal.Replacement.liftingTimeDerivative F
         ⟨x,hxD⟩ (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) =

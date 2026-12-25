@@ -4,6 +4,7 @@ module
 
 public import PParabolic.Analysis.Monotone.Nemytskii.Caratheodory
 public import Mathlib.MeasureTheory.Function.UnifTight
+import Mathlib.MeasureTheory.Function.LpSpace.InfiniteSum
 public import Mathlib.Tactic.Common
 public import Mathlib.Tactic.Cases
 namespace Filter
@@ -59,7 +60,7 @@ lemma _root_.PParabolic.Analysis.Internal.memLp_nemytskii_of_growth_of_aestrongl
             ENNReal.toReal_div,
             div_mul_cancel₀ _ (ne_of_gt (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1q) hq))]
     apply ((integrab.left.add integrab.right).const_mul (2 ^ q.toReal)).mono'
-    · exact ((haq.left.norm.add ((hup.left.norm.aemeasurable.pow_const _).aestronglyMeasurable.const_mul C)).aemeasurable.pow_const _).aestronglyMeasurable
+    · exact ((haq.aestronglyMeasurable.norm.add ((hup.aestronglyMeasurable.norm.aemeasurable.pow_const _).aestronglyMeasurable.const_mul C)).aemeasurable.pow_const _).aestronglyMeasurable
     · filter_upwards with ω
       rw [Real.norm_of_nonneg (by positivity)]
       have ineq : ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → (x + y) ^ q.toReal ≤ 2 ^ q.toReal * (x ^ q.toReal + y ^ q.toReal) := by
@@ -79,13 +80,7 @@ lemma _root_.PParabolic.Analysis.Internal.memLp_nemytskii_of_growth_of_aestrongl
     · filter_upwards [hfuaCpq] with ω hω
       rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg (f ω (u ω))) q.toReal)]
       exact Real.rpow_le_rpow (norm_nonneg (f ω (u ω))) hω ENNReal.toReal_nonneg
-  refine' ⟨hfu, _⟩
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal _ hq]
-  · apply ENNReal.rpow_lt_top_of_nonneg
-    · positivity
-    · convert integrble.right.ne using 1
-      simp [Real.enorm_rpow_of_nonneg (norm_nonneg _) ENNReal.toReal_nonneg]
-  · positivity
+  exact (integrable_norm_rpow_iff hfu (zero_lt_one.trans_le h1q).ne' hq).1 integrble
 
 theorem _root_.PParabolic.Analysis.Internal.Function.IsCaratheodory.memLp_nemytskii_of_growth
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -100,7 +95,7 @@ theorem _root_.PParabolic.Analysis.Internal.Function.IsCaratheodory.memLp_nemyts
     {u : Ω → D} (hup : MemLp u p μ) :
     MemLp (fun ω : Ω => f ω (u ω)) q μ := by
   apply PParabolic.Analysis.Internal.memLp_nemytskii_of_growth_of_aestronglyMeasurable (zero_lt_one.trans_le h1p) hp h1q hq haq hC hfaCpq hup
-  exact hf.aestronglyMeas_nemytskii_of_aestronglyMeas hup.left
+  exact hf.aestronglyMeas_nemytskii_of_aestronglyMeas hup.aestronglyMeasurable
 
 private theorem Function.IsCaratheodory.memLp_nemytskii_of_growth_real
     {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -148,26 +143,21 @@ lemma _root_.PParabolic.Analysis.Internal.convergesTo_of_tendsTo_of_growth_of_ae
     (hfl : ∀ n : ℕ, ∀ᵐ ω : Ω ∂μ, ‖f n ω‖ ≤ l ω)
     (hfg : ∀ᵐ ω : Ω ∂μ, Tendsto (fun n : ℕ => f n ω) atTop (𝓝 (g ω))) :
     (PParabolic.Analysis.Internal.Function.ConvergesTo (f := f) g p μ) := by
-  apply tendsto_Lp_of_tendsto_ae
-  all_goals try assumption
-  · intro ε εpos
-    obtain ⟨δ, δpos, hδ⟩ : ∃ δ > 0, ∀ s : Set Ω, MeasurableSet s → μ s ≤ ↱δ → eLpNorm (s.indicator l) p μ ≤ ↱ε := by
-      have := hlp.eLpNorm_indicator_le h1p hp εpos
-      tauto
-    refine' ⟨δ, δpos, fun n : ℕ => fun s : Set Ω => fun hs : MeasurableSet s => fun hs' : μ s ≤ _ => le_trans _ (hδ s hs hs')⟩
-    apply eLpNorm_mono_ae
-    filter_upwards [hfl n] with ω hω
-    by_cases hωs : ω ∈ s <;> simp [hωs]
-    exact hω.trans (le_abs_self _)
+  apply tendsto_Lp_of_tendsto_ae h1p hp f_meas hgp _ _ hfg
+  · have hl := unifIntegrable_const (ι := ℕ) h1p hp hlp
+    apply unifIntegrable_iff'.2
+    intro ε hε
+    obtain ⟨δ, hδ, hsmall⟩ := unifIntegrable_iff'.1 hl ε hε
+    refine ⟨δ, hδ, fun n s hs hμs => le_trans ?_ (hsmall n s hs hμs)⟩
+    exact eLpNorm_mono_ae (f_meas n).restrict
+      (ae_restrict_of_ae ((hfl n).mono fun _ hx => hx.trans (le_abs_self _)))
   · intro ε hε
-    obtain ⟨s, _, hs⟩ : ∃ s : Set Ω, MeasurableSet s ∧ μ s < ⊤ ∧ eLpNorm (sᶜ.indicator l) p μ < ε :=
-      have hε' : (ε : ℝ≥0∞) ≠ (0 : ℝ≥0∞) := by aesop
-      hlp.exists_eLpNorm_indicator_compl_lt hp hε'
-    use s
-    simp_all [eLpNorm_indicator_eq_eLpNorm_restrict]
-    refine ⟨ne_of_lt hs.left, fun n : ℕ => le_trans ?_ hs.right.le⟩
-    apply eLpNorm_mono_ae
-    filter_upwards [ae_restrict_of_ae (hfl n)] with ω hω using le_trans hω (le_abs_self _)
+    obtain ⟨s, hs, hfinite, hsmall⟩ := hlp.exists_eLpNorm_indicator_compl_lt hp hε.ne'
+    refine ⟨s, hfinite.ne, fun n => le_trans ?_ hsmall.le⟩
+    apply eLpNorm_mono_ae ((f_meas n).indicator hs.compl)
+    filter_upwards [hfl n] with x hx
+    by_cases hxs : x ∈ s <;> simp [hxs]
+    exact hx.trans (le_abs_self _)
 
 lemma _root_.PParabolic.Analysis.Internal.Filter.Tendsto.exists_fast_subseq
     {f : ℕ → ℝ≥0∞} (hf : Tendsto f atTop (𝓝 0)) :
@@ -185,71 +175,7 @@ lemma _root_.PParabolic.Analysis.Internal.ae_summable_norm_of_tsum_eLpNorm_ne_to
     {p : ℝ≥0∞} (h1p : 1 ≤ p) (hp : p ≠ ⊤)
     {g : ℕ → Ω → D} (hg : ∀ n : ℕ, AEStronglyMeasurable (g n) μ) (hgp : ∑' n : ℕ, eLpNorm (g n) p μ ≠ ⊤) :
     ∀ᵐ ω : Ω ∂μ, Summable (‖g · ω‖) := by
-  have minkowski : ∀ N : ℕ, eLpNorm (∑ n ∈ Finset.range N, ‖g n ·‖) p μ ≤ ∑ n ∈ Finset.range N, eLpNorm (g n) p μ := by
-    have summ : ∀ N : ℕ, eLpNorm (∑ n ∈ Finset.range N, ‖g n ·‖) p μ ≤ ∑ n ∈ Finset.range N, eLpNorm (‖g n ·‖) p μ := by
-      intro N
-      convert eLpNorm_sum_le _ h1p
-      aesop
-      · infer_instance
-      · exact fun n : ℕ => ↓(hg n).norm
-    intro N
-    simp_all [eLpNorm]
-  have finite_integral : ∫⁻ ω : Ω, (∑' n : ℕ, ‖g n ω‖ₑ) ^ p.toReal ∂μ ≤ (∑' n : ℕ, eLpNorm (g n) p μ) ^ p.toReal := by
-    have integral_le :
-      ∀ N : ℕ,
-        ∫⁻ ω : Ω, (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal ∂μ ≤ (∑ n ∈ Finset.range N, eLpNorm (g n) p μ) ^ p.toReal := by
-      intro N
-      have integral_le_step : eLpNorm (∑ n ∈ Finset.range N, ‖g n ·‖) p μ ≤ ∑ n ∈ Finset.range N, eLpNorm (g n) p μ :=
-        minkowski N
-      have integral_le_step' :
-          (∫⁻ ω : Ω, (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal ∂μ) ^ (1 / p.toReal) ≤
-          ∑ n ∈ Finset.range N, eLpNorm (g n) p μ := by
-        convert integral_le_step using 1
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal]
-        · simp [Real.enorm_eq_ofReal (Finset.sum_nonneg ↓↓(norm_nonneg _))]
-          simp [ENNReal.ofReal_sum_of_nonneg ↓↓(norm_nonneg _)]
-        · exact ne_of_gt (lt_of_lt_of_le zero_lt_one h1p)
-        · exact hp
-      have integral_le_step'' :
-          ∫⁻ ω : Ω, (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal ∂μ ≤
-          (∑ n ∈ Finset.range N, eLpNorm (g n) p μ) ^ p.toReal := by
-        convert ENNReal.rpow_le_rpow integral_le_step' _ using 1
-        · rw [←ENNReal.rpow_mul, one_div_mul_cancel (ne_of_gt (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp)), ENNReal.rpow_one]
-        · positivity
-      exact integral_le_step''
-    have integral_le' : ∫⁻ ω : Ω, (∑' n : ℕ, ‖g n ω‖ₑ) ^ p.toReal ∂μ ≤ ∫⁻ ω : Ω, (⨆ N : ℕ, (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal) ∂μ := by
-      refine' lintegral_mono fun ω : Ω => _
-      by_cases summmable : Summable (‖g · ω‖ₑ)
-      · have integral_le : Tendsto (fun N : ℕ => (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal) atTop (𝓝 ((∑' n : ℕ, ‖g n ω‖ₑ) ^ p.toReal)) :=
-          ENNReal.continuous_rpow_const.continuousAt.tendsto.comp summmable.hasSum.tendsto_sum_nat
-        exact le_of_tendsto integral_le (eventually_atTop.← ⟨0, fun N : ℕ => ↓(le_iSup_of_le N le_rfl)⟩)
-      · rw [tsum_eq_zero_of_not_summable summmable]
-        apply le_trans
-        rw [ENNReal.zero_rpow_of_pos (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp)]
-        apply zero_le
-    nontriviality
-    refine' le_trans integral_le' (le_of_tendsto_of_tendsto' (lintegral_tendsto_of_tendsto_of_monotone _ _ _) _ _)
-    use fun N : ℕ => (∑ n ∈ Finset.range N, eLpNorm (g n) p μ) ^ p.toReal
-    use fun N : ℕ => fun ω : Ω => (∑ n ∈ Finset.range N, ‖g n ω‖ₑ) ^ p.toReal
-    · fun_prop
-    · exact Eventually.of_forall ↓(fun hle : · ≤ · =>
-          ENNReal.rpow_le_rpow (Finset.sum_le_sum_of_subset (Finset.range_mono hle)) ENNReal.toReal_nonneg)
-    · exact Eventually.of_forall ↓(tendsto_atTop_iSup (fun hle : · ≤ · =>
-          ENNReal.rpow_le_rpow (Finset.sum_le_sum_of_subset (Finset.range_mono hle)) ENNReal.toReal_nonneg))
-    · apply ENNReal.continuous_rpow_const.continuousAt.tendsto.comp
-      exact ENNReal.summable.hasSum.tendsto_sum_nat
-    · exact integral_le
-  have finite_ae : ∀ᵐ ω : Ω ∂μ, (∑' n : ℕ, ‖g n ω‖ₑ) ^ p.toReal < ⊤ :=
-    have finite_integr : ∫⁻ ω : Ω, (∑' n : ℕ, ‖g n ω‖ₑ) ^ p.toReal ∂μ < ⊤ :=
-      lt_of_le_of_lt finite_integral (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg hgp)
-    ae_lt_top' (by measurability) finite_integr.ne
-  filter_upwards [finite_ae] with ω hω
-  convert! ENNReal.tsum_coe_ne_top_iff_summable.→ (show (∑' n : ℕ, ‖g n ω‖ₑ) ≠ ⊤ from ?_) using 1
-  · ext
-    simp [←NNReal.summable_coe]
-  · contrapose! hω
-    simp_all [ENNReal.rpow_eq_top_iff]
-    exact ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp
+  exact MeasureTheory.summable_norm_of_tsum_eLpNorm_ne_top h1p hgp
 
 private lemma ae_norm_le_add_tsum_dist_of_ae_summable
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -274,79 +200,25 @@ private lemma memLp_norm_add_tsum_dist_of_eastronglyMeas_of_memLp
     (hup : MemLp u p μ)
     (hgp : ∑' n : ℕ, eLpNorm (g n - u) p μ ≠ ⊤) :
     MemLp (fun ω : Ω => ‖u ω‖ + ∑' n : ℕ, ‖g n ω - u ω‖) p μ := by
-  have eLpNorm_sum : eLpNorm (fun ω : Ω => ∑' n : ℕ, ‖g n ω - u ω‖) p μ ≤ ∑' n : ℕ, eLpNorm (fun ω : Ω => ‖g n ω - u ω‖) p μ := by
-    have eLpNorm_summ :
-      ∀ N : ℕ,
-        eLpNorm (fun ω : Ω => ∑ n ∈ Finset.range N, ‖g n ω - u ω‖) p μ ≤
-        ∑ n ∈ Finset.range N, eLpNorm (fun ω : Ω => ‖g n ω - u ω‖) p μ := by
-      intro N
-      have eLpNorm_summm :
-        ∀ f : ℕ → Ω → ℝ, (∀ n : ℕ, AEStronglyMeasurable (f n) μ) →
-          eLpNorm (fun ω : Ω => ∑ n ∈ Finset.range N, f n ω) p μ ≤
-          ∑ n ∈ Finset.range N, eLpNorm (f n) p μ := by
-        intro f hf
-        convert eLpNorm_sum_le _ h1p
-        · rw [Finset.sum_apply]
-        · infer_instance
-        · grind
-      exact eLpNorm_summm _ (hg · |>.sub hup.left |>.norm)
-    have eLpNorm_suum : Tendsto (fun N : ℕ => eLpNorm (fun ω : Ω => ∑ n ∈ Finset.range N, ‖g n ω - u ω‖) p μ) atTop (𝓝 (eLpNorm (fun ω : Ω => ∑' n : ℕ, ‖g n ω - u ω‖) p μ)) := by
-      have eLpNorm_suumm : ∀ᵐ ω : Ω ∂μ, Summable (‖g · ω - u ω‖) := by
-        apply_rules [PParabolic.Analysis.Internal.ae_summable_norm_of_tsum_eLpNorm_ne_top_of_aestronglyMeas]
-        exact (hg · |>.sub hup.aestronglyMeasurable)
-      have eLpNorm_suummm : Tendsto (fun N : ℕ => ∫⁻ ω : Ω, ↱(‖∑ n ∈ Finset.range N, ‖g n ω - u ω‖‖ ^ p.toReal) ∂μ) atTop (𝓝 (∫⁻ ω : Ω, ↱(‖∑' n : ℕ, ‖g n ω - u ω‖‖ ^ p.toReal) ∂μ)) := by
-        refine' lintegral_tendsto_of_tendsto_of_monotone _ _ _
-        · intro n
-          have eLpNorm_sum : ∀ n : ℕ, AEMeasurable (fun ω : Ω => ‖g n ω - u ω‖) μ :=
-            (hg · |>.sub hup.left |>.norm.aemeasurable)
-          apply ENNReal.continuous_ofReal.measurable.comp_aemeasurable
-          measurability
-        · filter_upwards [eLpNorm_suumm] with ω hω
-          refine' fun n : ℕ => fun m : ℕ => fun hnm : n ≤ m => ENNReal.ofReal_le_ofReal _;
-          exact Real.rpow_le_rpow (norm_nonneg _) (by
-              rw [Real.norm_of_nonneg (Finset.sum_nonneg ↓↓(norm_nonneg _)),
-                  Real.norm_of_nonneg (Finset.sum_nonneg ↓↓(norm_nonneg _))]
-              exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnm) ↓↓↓(norm_nonneg _))
-            ENNReal.toReal_nonneg
-        · filter_upwards [eLpNorm_suumm] with ω hω
-          refine' ENNReal.tendsto_ofReal (hω.hasSum.tendsto_sum_nat.norm.rpow tendsto_const_nhds _)
-          right
-          exact (ENNReal.toReal_pos (PParabolic.Analysis.Internal.ne_zero_of_ge_one h1p) hp)
-      convert ENNReal.continuous_rpow_const.continuousAt.tendsto.comp eLpNorm_suummm using 2
-      norm_num [eLpNorm]
-      any_goals exact p.toReal⁻¹
-      · split_ifs <;> simp_all [eLpNorm']
-        simp [←ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) ENNReal.toReal_nonneg, Real.enorm_eq_ofReal_abs]
-      · rw [eLpNorm_eq_lintegral_rpow_enorm_toReal]
-        · simp [Real.enorm_eq_ofReal_abs, abs_of_nonneg (tsum_nonneg ↓(norm_nonneg _))]
-          congr! 2
-          ext ω
-          rw [ENNReal.ofReal_rpow_of_nonneg (tsum_nonneg ↓(norm_nonneg _)) ENNReal.toReal_nonneg]
-        · exact ne_of_gt (lt_of_lt_of_le zero_lt_one h1p)
-        · exact hp
-    exact
-      le_of_tendsto
-        eLpNorm_suum
-        (eventually_atTop.← ⟨0, ↓↓(le_trans (by solve_by_elim) (Summable.sum_le_tsum _ ↓↓(by positivity) ENNReal.summable))⟩)
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le h1p).ne'
+  letI : Fact (1 ≤ p) := ⟨h1p⟩
+  let d (n : ℕ) : Ω → ℝ := fun x => ‖g n x - u x‖
+  have hdNorm (n : ℕ) : eLpNorm (d n) p μ = eLpNorm (g n - u) p μ :=
+    eLpNorm_norm _ ((hg n).sub hup.aestronglyMeasurable)
+  have hdMem (n : ℕ) : MemLp (d n) p μ := by
+    refine (memLp_iff_eLpNorm_of_ne_zero hp0).2 ?_
+    rw [hdNorm]
+    exact (ENNReal.le_tsum (f := fun n => eLpNorm (g n - u) p μ) n).trans_lt hgp.lt_top
+  let v (n : ℕ) : Lp ℝ p μ := (hdMem n).toLp (d n)
+  have hvNorm (n : ℕ) : ‖v n‖ₑ = eLpNorm (g n - u) p μ := by
+    rw [Lp.eNorm_def, eLpNorm_congr_ae (hdMem n).coeFn_toLp, hdNorm]
+  have hvSum : ∑' n, ‖v n‖ₑ ≠ ∞ := by simpa only [hvNorm] using hgp
+  have hvs : ∀ᵐ x ∂μ, ∀ n, (v n : Ω → ℝ) x = d n x :=
+    ae_all_iff.2 fun n => (hdMem n).coeFn_toLp
   apply hup.norm.add
-  refine' ⟨_, eLpNorm_sum.trans_lt _⟩
-  · have ae_summable : ∀ᵐ ω : Ω ∂μ, Summable (‖g · ω - u ω‖) := by
-      have := PParabolic.Analysis.Internal.ae_summable_norm_of_tsum_eLpNorm_ne_top_of_aestronglyMeas h1p hp (fun n : ℕ => (hg n).sub hup.left) ?_ <;> aesop
-    have ae_tendsto : ∀ᵐ ω : Ω ∂μ, Tendsto (∑ i ∈ Finset.range ·, ‖g i ω - u ω‖) atTop (𝓝 (∑' n : ℕ, ‖g n ω - u ω‖)) :=
-      ae_summable.mono ↓(·.hasSum.tendsto_sum_nat)
-    have aestrongMeas : ∀ n : ℕ, AEStronglyMeasurable (fun ω : Ω => ∑ i ∈ Finset.range n, ‖g i ω - u ω‖) μ := by
-      intro n
-      have lt_aestrongMeas : ∀ i < n, AEStronglyMeasurable (fun ω : Ω => ‖g i ω - u ω‖) μ :=
-        fun i : ℕ => fun hi : i < n => ((hg i).sub hup.left).norm
-      induction' n with n ih
-      · exact aestronglyMeasurable_const
-      · convert
-          (ih (fun i : ℕ => fun hi : i < n => lt_aestrongMeas i (Nat.lt_succ_of_lt hi))).add
-          (lt_aestrongMeas n n.lt_succ_self)
-        simp [Finset.sum_range_succ]
-    exact aestronglyMeasurable_of_tendsto_ae _ aestrongMeas ae_tendsto
-  · convert lt_top_iff_ne_top.← hgp using 1
-    simp [eLpNorm, eLpNorm', hp]
+  apply (Lp.memLp (∑' n, v n)).ae_eq
+  filter_upwards [Lp.coeFn_tsum hvSum, hvs] with x hx hxe
+  exact hx.trans (tsum_congr hxe)
 
 theorem _root_.PParabolic.Analysis.Internal.Function.IsCaratheodory.nemytskii_seqContinuous_of_aestronglyMeas_of_growth
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -371,7 +243,7 @@ theorem _root_.PParabolic.Analysis.Internal.Function.IsCaratheodory.nemytskii_se
     simp
   have ae_summable : ∀ᵐ ω : Ω ∂μ, Summable (fun n : ℕ => ‖uₙ (s (s' n)) ω - u ω‖) :=
     PParabolic.Analysis.Internal.ae_summable_norm_of_tsum_eLpNorm_ne_top_of_aestronglyMeas h1p hp
-      (fun n : ℕ => (huₙ (s (s' n))).sub hup.left) tsum_ne_top
+      (fun n : ℕ => (huₙ (s (s' n))).sub hup.aestronglyMeasurable) tsum_ne_top
   have ae_conv_u : ∀ᵐ ω : Ω ∂μ, Tendsto (fun k : ℕ => uₙ (s (s' k)) ω) atTop (𝓝 (u ω)) := by
     filter_upwards [ae_summable] with ω hω using tendsto_iff_norm_sub_tendsto_zero.← hω.tendsto_atTop_zero
   have ae_conv_comp : ∀ᵐ ω : Ω ∂μ,
@@ -392,14 +264,16 @@ theorem _root_.PParabolic.Analysis.Internal.Function.IsCaratheodory.nemytskii_se
       _ ≤ |a ω| + C * (‖u ω‖ + ∑' n : ℕ, ‖uₙ (s (s' n)) ω - u ω‖) ^ (p / q).toReal := by gcongr
   have dom_memLp : MemLp (fun ω : Ω => |a ω| + C * (‖u ω‖ + ∑' n : ℕ, ‖uₙ (s (s' n)) ω - u ω‖) ^ (p / q).toReal) q μ :=
     have ae_memLp_comp : MemLp (fun ω : Ω => (‖u ω‖ + ∑' n : ℕ, ‖uₙ (s (s' n)) ω - u ω‖) ^ (p / q).toReal) q μ := by
-      convert huss'.norm_rpow_div (p / q) using 1
+      have hp0 := (zero_lt_one.trans_le h1p).ne'
+      have hq0 := (zero_lt_one.trans_le h1q).ne'
+      convert huss'.norm_rpow_div (q := p / q) (Or.inl hp0) (ENNReal.div_ne_top hp hq0) using 1
       · ext x
         rw [Real.norm_of_nonneg (add_nonneg (norm_nonneg _) (tsum_nonneg ↓(norm_nonneg _)))]
-      · rw [ENNReal.div_div_cancel] <;> aesop
+      · exact (ENNReal.div_div_cancel hp0 hp).symm
     MemLp.add haq.abs (ae_memLp_comp.const_mul C)
   have hfuq : MemLp (fun ω : Ω => f ω (u ω)) q μ :=
     PParabolic.Analysis.Internal.memLp_nemytskii_of_growth_of_aestronglyMeasurable (zero_lt_one.trans_le h1p) hp h1q hq haq hC hfaCpq hup
-      (hf.aestronglyMeas_nemytskii_of_aestronglyMeas hup.left)
+      (hf.aestronglyMeas_nemytskii_of_aestronglyMeas hup.aestronglyMeasurable)
   have comp_meas : ∀ k : ℕ, AEStronglyMeasurable (fun ω : Ω => f ω (uₙ (s (s' k)) ω)) μ := by
     intro k
     obtain ⟨vₙ, hvₙ⟩ :
@@ -448,4 +322,4 @@ private theorem Function.IsCaratheodory.nemytskii_seqContinuous_of_memLp_of_grow
     {u : Ω → ℝ^m} (hup : MemLp u p μ)
     (huuₙ : (PParabolic.Analysis.Internal.Function.ConvergesTo (f := uₙ) u p μ)) :
     (PParabolic.Analysis.Internal.Function.ConvergesTo (f := (fun n : ℕ => fun ω : Ω => f ω (uₙ n ω))) (fun ω : Ω => f ω (u ω)) q μ) :=
-  hf.nemytskii_seqContinuous_of_aestronglyMeas_of_growth h1p hp.ne_top h1q hq.ne_top haq hC hfaCpq (huₙ ·|>.left) hup huuₙ
+  hf.nemytskii_seqContinuous_of_aestronglyMeas_of_growth h1p hp.ne_top h1q hq.ne_top haq hC hfaCpq (huₙ ·|>.aestronglyMeasurable) hup huuₙ

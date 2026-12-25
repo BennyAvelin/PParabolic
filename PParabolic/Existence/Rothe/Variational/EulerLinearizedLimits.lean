@@ -320,7 +320,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.exists_euler_common_linea
     exact (PParabolic.FunctionSpaces.Internal.Evolution.closedPathTimeLp_coeFn p W).trans hWU
   have hWjoint : PParabolic.FunctionSpaces.Evolution.AreJointRepresentatives hn p ho hb W (fun t => z t)
       (fun y => Ujoint y) (fun y => G z y) := by
-    refine ⟨(Lp.memLp Ujoint).1, (Lp.memLp (G z)).1, ?_⟩
+    refine ⟨Lp.aestronglyMeasurable Ujoint, Lp.aestronglyMeasurable (G z), ?_⟩
     filter_upwards [hUjoint, hGsec z, hWU] with t hU hG hWUt
     rw [hWUt]
     exact ⟨hU, hG⟩
@@ -346,7 +346,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.exists_euler_common_linea
   have hUsqrt : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖U t‖ ≤ Real.sqrt E :=
     PParabolic.FunctionSpaces.Internal.Evolution.ae_norm_le_of_tendsto_timeLp p
       (fun j t => PParabolic.FunctionSpaces.Internal.Evolution.affineProfile hbt (Nat.succ_pos (σ j)) (u (σ j)) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
-      (fun j => (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hbt (Nat.succ_pos (σ j)) (u (σ j)) p.q).1)
+      (fun j => (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hbt (Nat.succ_pos (σ j)) (u (σ j)) p.q).aestronglyMeasurable)
       (fun j t => Real.le_sqrt_of_sq_le (hclosedBound (σ j) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))) U hhat
   have hWsq : ∀ t : PParabolic.FunctionSpaces.Evolution.ClosedTime b T, ‖W t‖ ^ 2 ≤ E := by
     have hWsqrt := PParabolic.FunctionSpaces.Internal.Evolution.norm_closedPath_le_of_ae hbt W (Real.sqrt E)

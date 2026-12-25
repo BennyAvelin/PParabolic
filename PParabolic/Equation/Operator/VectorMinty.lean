@@ -35,7 +35,8 @@ private theorem vector_superposition_directional (p : PParabolic.Exponent)
       atTop (𝓝 (∫ x, inner ℝ (G x (u x)) (w x) ∂μ)) := by
   let B : α → ℝ := fun x => |C| * (‖g x‖ + (‖u x‖ + ‖v x‖) ^ (p.val - 1)) * ‖w x‖
   have hr := sub_pos.mpr p.one_lt
-  have hp := (hu.norm.add hv.norm).norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := (hu.norm.add hv.norm).norm_rpow_div (q := ENNReal.ofReal (p.val - 1))
+    (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hp
   have he : p.q / ENNReal.ofReal (p.val - 1) = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
@@ -355,7 +356,7 @@ theorem _root_.PParabolic.Equation.Internal.vectorNemytskii_continuous {α : Typ
       (f := G) hm hc (show 1 ≤ p.q from Fact.out) p.q_lt_top.ne
       (show 1 ≤ p.dual.q from Fact.out) p.dual.q_lt_top.ne hg' (abs_nonneg C) hbound
       (uₙ := fun j : ℕ => (zs j : α → PParabolic.HilbertVec n))
-      (fun j => (Lp.memLp (zs j)).1) (Lp.memLp z) huuₙ
+      (fun j => Lp.aestronglyMeasurable (zs j)) (Lp.memLp z) huuₙ
   apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun j => N (zs j)) (N z)).mpr
   unfold PParabolic.Analysis.Internal.Function.ConvergesTo at hdonor
   convert hdonor using 1

@@ -541,7 +541,7 @@ private theorem rayIntervalApprox_norm_bound {X : Type*} [NormedAddCommGroup X]
       exact eLpNorm_indicator_eq_eLpNorm_restrict
         (α := ℝ) (ε := StrongDual ℝ X) (f := rayLocalRepresentative p b d n)
         (s := Ioo b (rayExhaustionTop b n)) (p := p.dual.q)
-        (μ := PParabolic.FunctionSpaces.Evolution.rayVolume b) measurableSet_Ioo
+        (μ := PParabolic.FunctionSpaces.Evolution.rayVolume b) measurableSet_Ioo.nullMeasurableSet
     _ = eLpNorm (rayLocalRepresentative p b d n) p.dual.q
           (rayExhaustionMeasure b n) := by rw [ray_restrict_interval_eq_local]
     _ = eLpNorm (d n) p.dual.q (rayExhaustionMeasure b n) :=
@@ -550,8 +550,7 @@ private theorem rayIntervalApprox_norm_bound {X : Type*} [NormedAddCommGroup X]
     _ ≤ ENNReal.ofReal C := by
       calc
         ‖d n‖ₑ = ENNReal.ofReal ‖d n‖ := by
-          rw [enorm, ENNReal.ofReal_eq_coe_nnreal (norm_nonneg _)]
-          rfl
+          exact (ofReal_norm _).symm
         _ ≤ ENNReal.ofReal C := ENNReal.ofReal_le_ofReal (hbound n)
 
 private theorem rayIntervalApprox_tendsto_ae {X : Type*}
@@ -724,10 +723,10 @@ theorem exists_memLp_glued_ray_density :
     exact Lp.eLpNorm_le_of_ae_tendsto
       (Eventually.of_forall fun n => rayIntervalApprox_norm_bound p b C d hbound n)
       (fun n => (rayIntervalApprox_stronglyMeasurable p b d n).aestronglyMeasurable)
-      (rayIntervalApprox_tendsto_ae p b d hcoh)
+      hgmeas.aestronglyMeasurable (rayIntervalApprox_tendsto_ae p b d hcoh)
   have hmem : MemLp g p.dual.q (PParabolic.FunctionSpaces.Evolution.rayVolume b) := by
-    refine ⟨hgmeas.aestronglyMeasurable, ?_⟩
-    exact lt_of_le_of_lt hnorm ENNReal.ofReal_lt_top
+    exact (memLp_iff_eLpNorm_of_ne_zero p.dual.q_ne_zero).2
+      (hnorm.trans_lt ENNReal.ofReal_lt_top)
   refine ⟨g, hgmeas, ?_, hmem, hnorm⟩
   intro k
   exact rayGlue_ae_eq_local p b d hcoh k

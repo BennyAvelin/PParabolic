@@ -67,7 +67,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.ae_memLp_time_fiber
   have hpower : Integrable (fun y => ‖f y‖^p.val) (μ.prod volume) := by
     have hp := hf.norm_rpow p.q_ne_zero ENNReal.ofReal_ne_top
     exact memLp_one_iff_integrable.mp (by simpa only [p.q_toReal] using hp)
-  filter_upwards [hf.1.prodMk_left,hpower.prod_right_ae] with x hm hi
+  filter_upwards [hf.aestronglyMeasurable.prodMk_left,hpower.prod_right_ae] with x hm hi
   have hp : MemLp (fun t => ‖f (x,t)‖^p.q.toReal) (p.q/p.q) volume := by
     simpa only [p.q_toReal,ENNReal.div_self p.q_ne_zero ENNReal.ofReal_ne_top] using
       memLp_one_iff_integrable.mpr hi
@@ -109,7 +109,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_eLpNorm_joi
     Tendsto (fun j => eLpNorm (fun y =>
       PParabolic.Analysis.Internal.movingTimeAverage (s j) (fun t => f (y.1,t)) y.2-f y) p.q (μ.prod volume)) atTop (𝓝 0) := by
   apply PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-    (fun j => ((PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_joint_vector_average μ p hf (hs j)).sub hf).1)
+    (fun j => ((PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_joint_vector_average μ p hf (hs j)).sub hf).aestronglyMeasurable)
   intro i
   have ht := PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_eLpNorm_joint_average_sub μ p (hf.eval_piLp i) hs hst
   apply ht.congr'
@@ -163,7 +163,7 @@ private theorem exists_compact_average_extension {n : ℕ} {X : Type*}
   let J := Metric.cthickening δ K
   let v := J.indicator f
   have hJ : IsCompact J := hK.cthickening
-  have hv : MemLp v p.q volume := (memLp_indicator_iff_restrict hJ.measurableSet).mpr (hf J hJ hJU)
+  have hv : MemLp v p.q volume := (memLp_indicator_iff_restrict hJ.measurableSet.nullMeasurableSet).mpr (hf J hJ hJU)
   refine ⟨δ,v,hδ,hv,?_,?_⟩
   · intro y hy
     exact indicator_of_mem (Metric.self_subset_cthickening K hy) f
@@ -351,7 +351,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.ae_raw_vector_avera
           PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension a b (fun z => F z i) (y.1,t)) y.2) := by
   let V := (univ ×ˢ Ioo a b).indicator F
   have hV : MemLp V p.q ((volume.restrict D).prod volume) := by
-    apply (memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo)).mpr
+    apply (memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet).mpr
     rw [← Measure.prod_restrict,Measure.restrict_univ]
     exact hF
   filter_upwards [PParabolic.Equation.Internal.LocalEnergy.Weak.movingTimeAverage_hilbertVec_coord_ae (volume.restrict D) p hV h] with y hy
@@ -455,7 +455,7 @@ private theorem Raw.IsWeakSupersolutionOn.integrable_min_h_limit {n : ℕ} {p : 
     (lowerTruncationPrimitive_lipschitz k hd).comp_memLp hH0 hup
   have hT : MemLp (fun y => PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.lowerTruncationTest k d (u y)) ∞ μ := by
     apply memLp_top_of_bound
-      ((PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_continuous k d).comp_aestronglyMeasurable hup.1) 1
+      ((PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_continuous k d).comp_aestronglyMeasurable hup.aestronglyMeasurable) 1
     filter_upwards with y
     rw [Real.norm_eq_abs,abs_of_nonneg (PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_bounds hd).1]
     exact (PParabolic.Equation.Internal.LocalEnergy.Weak.lowerTruncationTest_bounds hd).2

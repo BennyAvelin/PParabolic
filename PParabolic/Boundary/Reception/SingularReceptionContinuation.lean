@@ -128,7 +128,8 @@ private theorem reception_homogeneous_plateau_data
       filter_upwards [hs0] with t ht
       refine ⟨hshare (PParabolic.FunctionSpaces.Evolution.Time.toClosed t), ?_⟩
       simpa only [zs,PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap_snd] using ht.2
-    have hh := (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hc1.le).ae hall
+    have hh := MeasureTheory.QuasiMeasurePreserving.ae
+      (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hc1.le) hall
     have hprofile : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure s c,
         (zz t).val.fst =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall r)]
           (Q.interior t : PParabolic.Space n → ℝ) ∧

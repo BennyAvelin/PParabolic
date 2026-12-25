@@ -238,7 +238,7 @@ private theorem dr8_step4_claim2 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Expone
       ({x : PParabolic.Space n | ∀ i, |x i| < 16} ×ˢ Ioi (0:ℝ)),
       z ∉ Strans ∨ kJ/2 ≤ v z := by
     simpa [Ntrans, Ω16, PParabolic.Regularity.Internal.Resolutivity.Regularity.dr86Cube] using hposFull
-  have hpreRaw := hqmpInv.ae hposFull'
+  have hpreRaw := MeasureTheory.QuasiMeasurePreserving.ae hqmpInv hposFull'
   have hpre : ∀ᵐ z ∂volume.restrict (D16 ×ˢ Jsrc),
       FInvExt z ∉ Strans ∨ kJ/2 ≤ v (FInvExt z) := by
     simpa [FInvExt, invClock, D16, Jsrc, PParabolic.Regularity.Internal.Resolutivity.Regularity.dr86Cube, hT] using hpreRaw

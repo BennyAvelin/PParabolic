@@ -90,7 +90,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerFiniteIndicato
     isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   apply memLp_finsetSum
   intro k _
-  exact (memLp_const (v k)).indicator (by unfold PParabolic.Existence.Internal.Existence.Rothe.eulerCell; exact measurableSet_Ioc)
+  exact (memLp_const (v k)).indicator (by unfold PParabolic.Existence.Internal.Existence.Rothe.eulerCell; exact measurableSet_Ioc.nullMeasurableSet)
 
 /-- The discrete derivative path belongs to the conjugate time space. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerDStep_memLp {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
@@ -192,6 +192,12 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerDStepIntegralG
   obtain ⟨C, hC, hg⟩ := PParabolic.Existence.Internal.Existence.Rothe.eulerPAtBarIntegralGrowth d
   refine ⟨C, hC, ?_⟩
   intro epsilon he N hN u hs
+  letI : NormedAddCommGroup (StrongDual ℝ d.V) :=
+    PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualNormedAddCommGroup d
+  letI dualSeminorm : SeminormedAddGroup (StrongDual ℝ d.V) :=
+    @SeminormedAddCommGroup.toSeminormedAddGroup _
+      (@NormedAddCommGroup.toSeminormedAddCommGroup _
+        (PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualNormedAddCommGroup d))
   have hD := Wiener.Existence.Rothe.eulerDStepPower_integrable d N hN u
   have hQ := Wiener.Existence.Rothe.eulerQAveragePower_integrable d N hN
   have hB := Wiener.Existence.Rothe.eulerPAtBarPower_integrable d epsilon he N hN u
@@ -206,7 +212,8 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerDStepIntegralG
     intro t
     have hD0 : 0 ≤ PParabolic.Existence.Internal.Existence.Rothe.eulerDStepNorm d N hN u t.val := by
       unfold PParabolic.Existence.Internal.Existence.Rothe.eulerDStepNorm
-      exact norm_nonneg _
+      exact @norm_nonneg _ dualSeminorm
+        (PParabolic.Existence.Internal.Existence.Rothe.eulerDStepPath d N hN u t.val)
     have hQ0 : 0 ≤ PParabolic.Existence.Internal.Existence.Rothe.eulerQAverageNorm d N hN t.val := by
       unfold PParabolic.Existence.Internal.Existence.Rothe.eulerQAverageNorm
       exact norm_nonneg _
@@ -319,7 +326,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformAverage
   have hnorm : ∀ᵐ t ∂μ, ‖f t‖ ≤ K := by
     have heq : eLpNormEssSup f μ = ENNReal.ofReal K := by
       calc
-        eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top).symm
+        eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top hf.aestronglyMeasurable).symm
         _ = ENNReal.ofReal K := (ENNReal.ofReal_toReal htop).symm
     filter_upwards [enorm_ae_le_eLpNormEssSup (f := f) μ] with t ht
     have ht' : ENNReal.ofReal ‖f t‖ ≤ ENNReal.ofReal K := by
@@ -356,7 +363,11 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformAverage
       ‖PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f t‖ ≤ K := by
     intro t
     exact hcell (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hT hN t)
-  rw [eLpNorm_exponent_top]
+  have hm : AEStronglyMeasurable
+      (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f) μ :=
+    (PParabolic.FunctionSpaces.Internal.Evolution.integrable_uniformStepProfile hT hN
+      (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverage hT hN f)).aestronglyMeasurable
+  rw [eLpNorm_exponent_top hm]
   have hs : eLpNormEssSup
       (PParabolic.FunctionSpaces.Internal.Evolution.uniformTimeAverageProfile hT hN f) μ ≤ ENNReal.ofReal K :=
     eLpNormEssSup_le_of_ae_bound (Filter.Eventually.of_forall hprofile)

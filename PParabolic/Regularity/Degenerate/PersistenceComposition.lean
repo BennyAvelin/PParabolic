@@ -76,6 +76,15 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence
       exact hx.mono_left (nhdsWithin_mono _ (fun t ht => ⟨ht.1.1, ht.2⟩))
     · exact horder
   · apply PParabolic.Regularity.Internal.LocalEnergy.Degenerate.persistence_l2_right_limit_deficit R b s S v v0 hlimit
-    intro r _hr hrR
-    exact ae_mono (Measure.restrict_mono (fun _ hx => lt_trans hx hrR) le_rfl) horder
+    · intro r _hr hrR
+      have hm : AEStronglyMeasurable v
+          ((volume.restrict (PParabolic.euclideanBall R)).prod (volume.restrict (Ioo s S))) := by
+        simpa only [Measure.prod_restrict, Measure.volume_eq_prod] using hv.1.1
+      have ht := (ae_restrict_iff' measurableSet_Ioo).mp hm.prodMk_right
+      filter_upwards [PParabolic.Equation.Internal.LocalEnergy.Weak.initialTraceFilter_le_ae s S ht,
+        PParabolic.Equation.Internal.LocalEnergy.Weak.initialTraceFilter_le_nhdsWithin s S self_mem_nhdsWithin]
+        with t ht hts
+      exact (ht hts).mono_measure (Measure.restrict_mono (fun _ hx => lt_trans hx hrR) le_rfl)
+    · intro r _hr hrR
+      exact ae_mono (Measure.restrict_mono (fun _ hx => lt_trans hx hrR) le_rfl) horder
 end Wiener.LocalEnergy.Degenerate

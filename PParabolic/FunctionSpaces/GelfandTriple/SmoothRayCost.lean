@@ -40,6 +40,7 @@ namespace PParabolic.FunctionSpaces.Evolution
 
 private theorem norm_window {E : Type*} [NormedAddCommGroup E]
     (b T : ℝ) (r : ℝ≥0∞) (f : ℝ → E)
+    (hf : AEStronglyMeasurable f (volume.restrict (Set.Ioi b)))
     (hs : Function.support f ⊆ Set.Iio T) :
     eLpNorm f r ((volume.restrict (Set.Ioi b))) =
       eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f t.val)
@@ -47,7 +48,7 @@ private theorem norm_window {E : Type*} [NormedAddCommGroup E]
   calc
     eLpNorm f r ((volume.restrict (Set.Ioi b))) =
         eLpNorm f r (((volume.restrict (Set.Ioi b))).restrict
-          (Set.Iio T)) := (eLpNorm_restrict_eq_of_support_subset hs).symm
+          (Set.Iio T)) := (eLpNorm_restrict_eq_of_support_subset hf hs).symm
     _ = eLpNorm f r (volume.restrict (Set.Ioo b T)) := by
       rw [Measure.restrict_restrict measurableSet_Iio, inter_comm, Ioi_inter_Iio]
     _ = eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f t.val)
@@ -60,27 +61,11 @@ private theorem eLpNorm_interval_le_ray {E : Type*} [NormedAddCommGroup E]
     eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f t.val)
         r (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≤
       eLpNorm f r ((volume.restrict (Set.Ioi b))) := by
-  let fT : ℝ → E := fun t => if t < T then f t else 0
-  have hfTsupport : Function.support fT ⊆ Set.Iio T := by
-    intro t ht
-    by_contra htT
-    have htge : T ≤ t := le_of_not_gt htT
-    have hzero : fT t = 0 := by simp [fT, not_lt.mpr htge]
-    exact (Function.mem_support.mp ht) hzero
   calc
-    eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f t.val)
-        r (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) =
-      eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => fT t.val)
-        r (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-          exact eLpNorm_congr_ae (Filter.Eventually.of_forall fun t => by
-            simp [fT, t.property.2])
-    _ = eLpNorm fT r (volume.restrict (Set.Ioi b)) :=
-      (norm_window b T r fT hfTsupport).symm
-    _ ≤ eLpNorm f r ((volume.restrict (Set.Ioi b))) := by
-      apply eLpNorm_mono
-      intro t
-      dsimp [fT]
-      by_cases ht : t < T <;> simp [ht]
+    _ = eLpNorm f r (volume.restrict (Ioo b T)) := by
+      rw [← PParabolic.Equation.Internal.LocalEnergy.Weak.map_timeMeasure b T]
+      exact (MeasurableEmbedding.subtypeVal measurableSet_Ioo).eLpNorm_map_measure.symm
+    _ ≤ _ := eLpNorm_mono_measure _ (Measure.restrict_mono Ioo_subset_Ioi_self le_rfl)
 
 private theorem spaceTime_lintegral {n : ℕ}
     (D : PParabolic.GeneralReference.ReferenceDomain n) (b T : ℝ)
@@ -284,7 +269,7 @@ theorem continuation_dual_cost_le_of_smooth_slices
     exact (Function.mem_support.mp ht) hzero
   have hZnorm : ‖hZ.toLp Z‖ = ‖uI‖ := by
     rw [Lp.norm_toLp, Lp.norm_toLp]
-    exact congrArg ENNReal.toReal (norm_window b T p.q Z hZsupport)
+    exact congrArg ENNReal.toReal (norm_window b T p.q Z hZ.aestronglyMeasurable hZsupport)
   have hM5 := PParabolic.FunctionSpaces.DirichletSpace.finite_smooth_source_action_eq_pairing_and_gradient_energy
     hn p hp2 D b T hT₀ w hw hcw hsw Z hZcont hZrep H hHcont hHrep
   obtain ⟨_hZmemT, _hHmemT, _hgradIntT, _hpairIntT, hEnergyT, _hActionT,

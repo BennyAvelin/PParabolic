@@ -44,7 +44,7 @@ theorem radialSliceGradient_eq {n : ℕ} (f : ℝ → ℝ) (x : PParabolic.Space
       (PParabolic.FunctionSpaces.Internal.basisVec i) =
     (deriv f (PParabolic.spatialLength x) / PParabolic.spatialLength x) * x i
   rw [hcomp.fderiv]
-  simp only [ContinuousLinearMap.smul_apply, smul_eq_mul,
+  simp only [smul_apply, smul_eq_mul,
     ContinuousLinearMap.comp_apply, innerSL_apply_apply,
     PParabolic.HilbertVec.ofVecL_apply]
   rw [← PParabolic.Analysis.Internal.spatialPairing_eq_inner]

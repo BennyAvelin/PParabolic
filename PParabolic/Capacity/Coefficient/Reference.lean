@@ -330,9 +330,9 @@ private theorem exists_lipschitz_epigraph_of_transverse {E : Type*}
   have hε : 0 < ε := by exact_mod_cast (show 0 < -c / 2 by linarith)
   have hR : HasStrictFDerivAt (fun z => F z - L z) (0 : E × ℝ →L[ℝ] ℝ) (0, 0) := by
     have h : HasStrictFDerivAt (fun z => F z - L z) (L - L) (0, 0) :=
-      (hF.hasStrictFDerivAt one_ne_zero).sub L.hasStrictFDerivAt
+      (hF.hasStrictFDerivAt_fderiv one_ne_zero).sub L.hasStrictFDerivAt
     rwa [sub_self] at h
-  obtain ⟨S, hS, hRlip⟩ := hR.exists_lipschitzOnWith_of_nnnorm_lt ε (by simpa using hε)
+  obtain ⟨S, hS, hRlip⟩ := hR.exists_lipschitzOnWith_of_nnNorm_lt ε (by simpa using hε)
   have hanti (x : E) {a b : ℝ} (ha : (x, a) ∈ S) (hb : (x, b) ∈ S) (hab : a < b) :
       F (x, b) < F (x, a) := by
     have hdist : ‖((x, b) : E × ℝ) - (x, a)‖ = b - a := by

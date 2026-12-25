@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Analysis.Euclidean
 public import PParabolic.Analysis.Exponent
 public import Mathlib.Analysis.InnerProductSpace.NormPow
@@ -117,7 +118,7 @@ private theorem flatTrace_inequality {m : ℕ} (p : PParabolic.Exponent)
     have he (t : ℝ) : deriv (fun s : ℝ => phi (x, s)) t =
         fderiv ℝ phi (x, t) (0, 1) :=
       (((hphi.differentiable (by simp)) (x, t)).hasFDerivAt.comp_hasDerivAt t
-        ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))).deriv
+        (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))).deriv
     have hr := PParabolic.FunctionSpaces.Internal.flatTrace_ray p (fun t : ℝ => phi (x, t)) hs hcs
     simpa only [he] using hr
   calc

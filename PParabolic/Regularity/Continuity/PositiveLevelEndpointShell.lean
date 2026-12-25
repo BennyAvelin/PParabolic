@@ -114,7 +114,7 @@ private theorem positive_level_initial_shell_energy_all_dimensions {n : ℕ} (hn
     exact ⟨hx.2,hAD hx.1⟩
   have hvA : volume A ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y r).measure_lt_top.ne
   obtain ⟨hwi,hi⟩ := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.positive_level_donor_quadratic_bound mu (fun x => u (x,s)) (volume A) hvA hk hg.le
-    (hs.1.1.mono_measure (Measure.restrict_mono hDL le_rfl))
+    (hs.1.aestronglyMeasurable.mono_measure (Measure.restrict_mono hDL le_rfl))
     (hnL.filter_mono (ae_mono (Measure.restrict_mono hDL le_rfl))) hdon
   have hvol := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.volume_physical_ball_homothety y r (1+gamma/(5*(n : ℝ))) (by linarith only [he0])
   have hvr : (volume D).toReal = (1+gamma/(5*(n : ℝ)))^n*(volume A).toReal := by
@@ -193,8 +193,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_posi
       (K/(R-r)) hB hgrad k hk hs hgood
   have hDf : volume D ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y (3*r/2)).measure_lt_top.ne
   let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hDf
-  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.1
-  have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.1
+  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.aestronglyMeasurable
+  have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.aestronglyMeasurable
   have hfzero : ∀ x ∉ PParabolic.FunctionSpaces.quantitativePhysicalBall y R, f x = 0 := by
     intro x hx
     exact image_eq_zero_of_notMem_tsupport (fun ht => hx (hsf ht))
@@ -436,7 +436,7 @@ private theorem exists_positive_level_weighted_initial :
     exact hx.trans (by dsimp only [R]; nlinarith only [he1,hr])
   have hDf : volume D ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y (3*r/2)).measure_lt_top.ne
   let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hDf
-  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.1
+  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.aestronglyMeasurable
   have hfzero : ∀ x ∉ PParabolic.FunctionSpaces.quantitativePhysicalBall y R, f x = 0 := by
     intro x hx
     exact image_eq_zero_of_notMem_tsupport (fun hh => hx (hsf hh))
@@ -493,7 +493,7 @@ private theorem exists_positive_level_weighted_initial :
   have hBsub : PParabolic.FunctionSpaces.quantitativePhysicalBall y r ⊆ D := by
     intro x hx
     exact (show PParabolic.spatialLength (x-y) < r from hx).trans (by linarith only [hr])
-  have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.1
+  have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.aestronglyMeasurable
   have hsandT := (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cutoff_energy_sandwich (volume.restrict D)
     (PParabolic.FunctionSpaces.quantitativePhysicalBall y r) (PParabolic.FunctionSpaces.quantitativePhysicalBall y R)
     (PParabolic.FunctionSpaces.Internal.isOpen_quantitativePhysicalBall y r).measurableSet
@@ -615,7 +615,7 @@ private theorem positive_level_initial_four_piece_split {n : ℕ} (hn : 0 < n) :
   have hDf : volume D ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y (3*r/2)).measure_lt_top.ne
   let μD := volume.restrict D
   let : IsFiniteMeasure μD := isFiniteMeasure_restrict.mpr hDf
-  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic μD hk.le (fun x => u (x,s)) hs.1.1
+  have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic μD hk.le (fun x => u (x,s)) hs.1.aestronglyMeasurable
   have hfzero : ∀ x ∉ R, f x = 0 := by
     intro x hx
     exact image_eq_zero_of_notMem_tsupport (fun hh => hx (hsf hh))
@@ -749,7 +749,7 @@ private theorem positive_level_initial_four_piece_split {n : ℕ} (hn : 0 < n) :
     (PParabolic.FunctionSpaces.Internal.isOpen_quantitativePhysicalBall y ((1+gamma/(5*(n:ℝ)))*r)).nullMeasurableSet
   have hDnm : NullMeasurableSet D μD :=
     (PParabolic.FunctionSpaces.Internal.isOpen_quantitativePhysicalBall y (3*r/2)).nullMeasurableSet
-  have hsliceD : AEStronglyMeasurable (fun x => u (x,s)) μD := hs.1.1
+  have hsliceD : AEStronglyMeasurable (fun x => u (x,s)) μD := hs.1.aestronglyMeasurable
   have hE₁nm : NullMeasurableSet E₁ μD := by
     change NullMeasurableSet (B ∩ {x | k < u (x,s)}) μD
     exact hBnm.inter (nullMeasurableSet_lt

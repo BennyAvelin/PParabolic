@@ -520,8 +520,8 @@ private theorem order_ae_of_path_sections {n : ℕ}
   let μ := PParabolic.FunctionSpaces.spatialMeasure D.carrier
   let ν := PParabolic.FunctionSpaces.Evolution.timeMeasure b T
   let μst := PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D.carrier b T
-  let huMeas := hEu.value_memLp.1
-  let hvMeas := hEv.value_memLp.1
+  let huMeas := hEu.value_memLp.aestronglyMeasurable
+  let hvMeas := hEv.value_memLp.aestronglyMeasurable
   have hUraw : ∀ᵐ z ∂μst, u (z.1, z.2.val) = huMeas.mk u (z.1, z.2.val) := by
     exact (PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spaceTimeMeasure_iff
       (D := D.carrier) (b := b) (T := T)).2 huMeas.ae_eq_mk

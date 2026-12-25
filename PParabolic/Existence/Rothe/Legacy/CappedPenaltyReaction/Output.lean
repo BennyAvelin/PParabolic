@@ -35,7 +35,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenalty
     (PParabolic.Existence.Internal.Resolutivity.Obstacle.continuous_cappedPenaltyScalar epsilon he).comp_aestronglyMeasurable hu
   have hm : AEStronglyMeasurable (PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyRaw p epsilon h psi u) μ := by
     change AEStronglyMeasurable (fun x => h x * PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyScalar epsilon (u x - psi x)) μ
-    exact hh.1.mul hs
+    exact hh.aestronglyMeasurable.mul hs
   apply hh.norm.mono' hm
   filter_upwards with x
   have hb := PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyScalar_bounds (epsilon := epsilon) (s := u x - psi x) he
@@ -91,8 +91,8 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenalty
   have hraw : PParabolic.Analysis.Internal.Function.ConvergesTo
       (fun j => PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyRaw p epsilon h psi (us j))
       (PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyRaw p epsilon h psi u) p.dual.q μ := by
-    exact PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenalty_nemytskii_seqContinuous p epsilon he h hh.1 psi hpsi hhp
-      (fun j => (us j : α → ℝ)) (fun j => (Lp.memLp (us j)).1)
+    exact PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenalty_nemytskii_seqContinuous p epsilon he h hh.aestronglyMeasurable psi hpsi hhp
+      (fun j => (us j : α → ℝ)) (fun j => Lp.aestronglyMeasurable (us j))
       (u : α → ℝ) (Lp.memLp u) hinput
   have hm (j : ℕ) : MemLp (PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyRaw p epsilon h psi (us j)) p.dual.q μ :=
     (PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyRaw_memLp_top p epsilon he h psi hh hpsi (us j)).mono_exponent le_top

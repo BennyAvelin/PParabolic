@@ -353,9 +353,9 @@ theorem isWeakSupersolution_zero_before_trace {n : ℕ} (hn : 2 ≤ n)
   have hfull :
       PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn p D.carrier b c J H := by
     refine ⟨?_, ?_, ?_⟩
-    · rw [memLp_indicator_iff_restrict hA, hre]
+    · rw [memLp_indicator_iff_restrict hA.nullMeasurableSet, hre]
       exact henergy.value_memLp
-    · rw [memLp_indicator_iff_restrict hA, hre]
+    · rw [memLp_indicator_iff_restrict hA.nullMeasurableSet, hre]
       exact henergy.gradient_memLp
     · filter_upwards [hWG] with t ht
       by_cases hst : s < t

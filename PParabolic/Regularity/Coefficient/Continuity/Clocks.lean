@@ -125,7 +125,8 @@ variable-gradient chart. -/
 private theorem isPStructure_chartField {n : ℕ} {p : Exponent} {ν Λ : ℝ}
     (A : StructureOperator n) [hA : IsPStructure p ν Λ A]
     (hCont : ∀ z, Continuous (A z))
-    {Φ : Space n × ℝ → Space n × ℝ} (hΦ : Measure.QuasiMeasurePreserving Φ volume volume)
+    {Φ : Space n × ℝ → Space n × ℝ} (hΦ : QuasiMeasurePreserving Φ volume volume)
+    (hΦm : Measurable Φ)
     {k : Space n × ℝ → ℝ} (hk : ∀ z, 0 < k z) (hm : Measurable k) :
     IsPStructure p ν Λ (chartField p A Φ k hk) := by
   have hcancel (z : Space n × ℝ) : (k z)^(p.val-1) * ((k z)⁻¹)^(p.val-1) = 1 := by
@@ -144,7 +145,7 @@ private theorem isPStructure_chartField {n : ℕ} {p : Exponent} {ν Λ : ℝ}
     strictMono := ?_
     odd := ?_ }
   · have hComp : Measurable (fun z => A (Φ z) ((k z)⁻¹ • ξ)) :=
-      measurable_flux_comp hA.measurable hΦ.measurable (fun z => hCont (Φ z))
+      measurable_flux_comp hA.measurable hΦm (fun z => hCont (Φ z))
         (hm.inv.smul measurable_const)
     exact (hm.pow_const _).smul hComp
   · filter_upwards [hΦ.ae hA.continuous] with z hz
@@ -197,17 +198,21 @@ private theorem isPStructure_chartField {n : ℕ} {p : Exponent} {ν Λ : ℝ}
 arXiv:2610.26466) after Borel modification. -/
 theorem exists_chartField {n : ℕ} {p : Exponent} {ν Λ : ℝ}
     (A : StructureOperator n) [IsPStructure p ν Λ A]
-    {Φ : Space n × ℝ → Space n × ℝ} (hΦ : Measure.QuasiMeasurePreserving Φ volume volume)
+    {Φ : Space n × ℝ → Space n × ℝ} (hΦ : QuasiMeasurePreserving Φ volume volume)
     {k : Space n × ℝ → ℝ} (hk : ∀ z, 0 < k z) (hm : Measurable k) :
     ∃ B : StructureOperator n, IsPStructure p ν Λ B ∧
       (∀ᵐ z ∂volume, B z = chartField p A Φ k hk z) := by
   obtain ⟨A', hA', hCont, hEq⟩ := exists_everywhere_continuous_field (p := p) (ν := ν) (Λ := Λ) A
   let : IsPStructure p ν Λ A' := hA'
-  refine ⟨chartField p A' Φ k hk, isPStructure_chartField A' hCont hΦ hk hm, ?_⟩
-  filter_upwards [hΦ.ae hEq] with z hz
+  let Φ₀ := hΦ.aemeasurable.mk Φ
+  have hΦ₀ : QuasiMeasurePreserving Φ₀ volume volume :=
+    hΦ.congr hΦ.aemeasurable.ae_eq_mk
+  refine ⟨chartField p A' Φ₀ k hk,
+    isPStructure_chartField A' hCont hΦ₀ hΦ.aemeasurable.measurable_mk hk hm, ?_⟩
+  filter_upwards [hΦ₀.ae hEq, hΦ.aemeasurable.ae_eq_mk] with z hz hzz
   funext ξ
-  change _ • A' (Φ z) _ = _ • A (Φ z) _
-  rw [hz]
+  change _ • A' (Φ₀ z) _ = _ • A (Φ z) _
+  rw [hz, hzz]
 
 /-- For a positive scale k, the transformed field at the scaled pulled-back gradient is the
 pulled-back flux times `k^(p-1)`. -/
@@ -228,7 +233,7 @@ open Wiener.Resolutivity.Regularity
 volume null sets. -/
 private theorem quasiMeasurePreserving_time {t J : ℝ → ℝ} (hJ : Measurable J)
     (ht : ∀ s, HasDerivAt t (J s) s) (hpos : ∀ s, 0 < J s) :
-    Measure.QuasiMeasurePreserving t volume volume := by
+    QuasiMeasurePreserving t volume volume := by
   have hmono : StrictMono t := strictMono_of_deriv_pos fun s => (ht s).deriv ▸ hpos s
   have hmeas : Measurable t :=
     (continuous_iff_continuousAt.mpr fun s => (ht s).continuousAt).measurable
@@ -242,17 +247,17 @@ private theorem quasiMeasurePreserving_time {t J : ℝ → ℝ} (hJ : Measurable
   have habs := (withDensity_absolutelyContinuous' (μ := (volume : Measure ℝ)) hJ.ennreal_ofReal.aemeasurable
     (Filter.Eventually.of_forall fun s => (ENNReal.ofReal_pos.mpr (hpos s)).ne')).map hmeas
   rw [hmap] at habs
-  exact ⟨hmeas, habs.trans Measure.absolutelyContinuous_restrict⟩
+  exact ⟨hmeas.aemeasurable, habs.trans Measure.absolutelyContinuous_restrict⟩
 
 /-- A positive spatial dilation and translation together with a quasi-measure-preserving time map
 give a quasi-measure-preserving space-time chart. -/
 private theorem quasiMeasurePreserving_spaceTime {n : ℕ} (y : Space n)
     {r : ℝ} (hr : 0 < r) {t : ℝ → ℝ}
-    (ht : Measure.QuasiMeasurePreserving t volume volume) :
-    Measure.QuasiMeasurePreserving (fun z : Space n × ℝ => (y+r • z.1,t z.2)) volume volume := by
+    (ht : QuasiMeasurePreserving t volume volume) :
+    QuasiMeasurePreserving (fun z : Space n × ℝ => (y+r • z.1,t z.2)) volume volume := by
   have hm : Measurable (fun x : Space n => y+r • x) := by fun_prop
-  have hs : Measure.QuasiMeasurePreserving (fun x : Space n => y+r • x) volume volume := by
-    refine ⟨hm, ?_⟩
+  have hs : QuasiMeasurePreserving (fun x : Space n => y+r • x) volume volume := by
+    refine ⟨hm.aemeasurable, ?_⟩
     change Measure.map (Equation.LocalEnergy.Scaling.affineSpace y r) volume ≪ volume
     rw [Wiener.LocalEnergy.Scaling.map_affineSpace_volume y hr]
     exact Measure.AbsolutelyContinuous.smul_left (c := (ENNReal.ofReal ((r ^ n)⁻¹)))
@@ -476,7 +481,7 @@ private theorem map_time_le_smul {T : ℝ → ℝ} (hT : ContDiff ℝ ∞ T)
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
     exact ENNReal.ofReal_le_ofReal (hmin (Ioo_subset_Icc_self hs))
   have hle := Measure.map_mono (withDensity_mono hden) hT.continuous.measurable
-  rw [withDensity_const, Measure.map_smul, map_time_jacobian hT hJ] at hle
+  rw [withDensity_const, Measure.map_smul _ hT.continuous.measurable.aemeasurable, map_time_jacobian hT hJ] at hle
   refine Measure.le_iff.mpr fun S hS => ?_
   have hi := Measure.le_iff.mp hle S hS
   simp only [Measure.smul_apply, smul_eq_mul] at hi ⊢
@@ -486,23 +491,23 @@ private theorem map_time_le_smul {T : ℝ → ℝ} (hT : ContDiff ℝ ∞ T)
 /-- Null-set transport for the actual time chart. -/
 private theorem time_chart_quasiMeasurePreserving {T : ℝ → ℝ} (hT : ContDiff ℝ ∞ T)
     (hJ : ∀ t, 0 < deriv T t) {l r : ℝ} (hlr : l ≤ r) :
-    Measure.QuasiMeasurePreserving T (volume.restrict (Ioo l r))
+    QuasiMeasurePreserving T (volume.restrict (Ioo l r))
       (volume.restrict (Ioo (T l) (T r))) := by
   obtain ⟨C, _, hC⟩ := map_time_le_smul hT hJ hlr
-  exact ⟨hT.continuous.measurable, (Measure.absolutelyContinuous_of_le hC).trans
+  exact ⟨hT.continuous.measurable.aemeasurable, (Measure.absolutelyContinuous_of_le hC).trans
     Measure.smul_absolutelyContinuous⟩
 
 /-- A smooth time chart with everywhere positive derivative pulls back null sets on cylinders with
 the same spatial base. -/
 private theorem cylinder_chart_quasiMeasurePreserving {n : ℕ} (D : Set (Space n))
     {T : ℝ → ℝ} (hT : ContDiff ℝ ∞ T) (hJ : ∀ t, 0 < deriv T t) {l r : ℝ} (hlr : l ≤ r) :
-    Measure.QuasiMeasurePreserving (fun z : Space n × ℝ => (z.1, T z.2))
+    QuasiMeasurePreserving (fun z : Space n × ℝ => (z.1, T z.2))
       (volume.restrict (spaceTimeCylinder D l r))
       (volume.restrict (spaceTimeCylinder D (T l) (T r))) := by
   have h := MeasureTheory.QuasiMeasurePreserving.prodMap
-    (Measure.QuasiMeasurePreserving.id (volume.restrict D))
+    (QuasiMeasurePreserving.id (volume.restrict D))
     (time_chart_quasiMeasurePreserving hT hJ hlr)
-  change Measure.QuasiMeasurePreserving (Prod.map id T)
+  change QuasiMeasurePreserving (Prod.map id T)
     (volume.restrict (D ×ˢ Ioo l r)) (volume.restrict (D ×ˢ Ioo (T l) (T r)))
   simpa only [Measure.prod_restrict, ← Measure.volume_eq_prod] using h
 
@@ -529,7 +534,7 @@ private theorem memLp_clock_smul {n : ℕ} {E : Type*} [NormedAddCommGroup E] [N
         (ae_restrict_mem (MeasurableSet.univ.prod measurableSet_Ioo) |>.mono fun _ hz => hz.2)
     filter_upwards [ht] with z hz
     exact hmax (Ioo_subset_Icc_self hz)
-  exact ((hF.of_measure_le_smul hC hmap').comp_of_map hΦ.aemeasurable).smul hA
+  exact hA.smul ((hF.of_measure_le_smul hC hmap').comp_of_map hΦ.aemeasurable)
 
 /-- The spatial energy on a single window transports with
 the amplitude multiplying both the value and the spatial gradient. -/
@@ -619,7 +624,7 @@ private theorem map_clockTime_le {T : ℝ → ℝ} (hT : ContDiff ℝ ∞ T)
   have hV : Measurable V := (hT.continuous.measurable.comp measurable_subtype_coe).subtype_mk
   have hmap' : Measure.map (Subtype.val : Time (T l) (T r) → ℝ) (Measure.map V (timeMeasure l r)) ≤
       Measure.map (Subtype.val : Time (T l) (T r) → ℝ) (C • timeMeasure (T l) (T r)) := by
-    rw [Measure.map_smul, Measure.map_map he.measurable hV]
+    rw [Measure.map_smul _ he.measurable.aemeasurable, Measure.map_map he.measurable hV]
     change Measure.map (T ∘ (Subtype.val : Time l r → ℝ)) _ ≤ _
     rw [← Measure.map_map hT.continuous.measurable measurable_subtype_coe]
     simpa only [timeMeasure, map_comap_subtype_coe measurableSet_Ioo] using hmap
@@ -814,8 +819,8 @@ theorem exists_isFullEnergyOn_smooth_clock {n : ℕ} {hn : 2 ≤ n} {p : Exponen
     (r ^ n)⁻¹ • (ContinuousLinearMap.compL ℝ _ _ ℝ).flip J
   obtain ⟨C, hC, hmap⟩ := map_clockTime_le hT hJ hsc.le
   have hV : Measurable V := (hT.continuous.measurable.comp measurable_subtype_coe).subtype_mk
-  have hVp : Measure.QuasiMeasurePreserving V (timeMeasure s c) (timeMeasure (T s) (T c)) :=
-    ⟨hV, (Measure.absolutelyContinuous_of_le hmap).trans Measure.smul_absolutelyContinuous⟩
+  have hVp : QuasiMeasurePreserving V (timeMeasure s c) (timeMeasure (T s) (T c)) :=
+    ⟨hV.aemeasurable, (Measure.absolutelyContinuous_of_le hmap).trans Measure.smul_absolutelyContinuous⟩
   have hd : MemLp (d ∘ V) (ENNReal.ofReal p.conjugate) (timeMeasure s c) :=
     (hP.full.2.1.of_measure_le_smul hC hmap).comp_of_map hV.aemeasurable
   rw [← Exponent.dual_q] at hd
@@ -840,7 +845,7 @@ theorem exists_isFullEnergyOn_smooth_clock {n : ℕ} {hn : 2 ≤ n} {p : Exponen
   let dr : Time s c → DirichletDual hn p hE hbE := reaction ∘ Time.toClosed
   let d' := da + dr
   have hda : MemLp da p.dual.q (timeMeasure s c) :=
-    MemLp.smul (p := ⊤) (q := p.dual.q) (r := p.dual.q) (Jstar.comp_memLp' hd) (htop hamp)
+    MemLp.smul (p := ⊤) (q := p.dual.q) (r := p.dual.q) (htop hamp) (Jstar.comp_memLp' hd)
   have hdr : MemLp dr p.dual.q (timeMeasure s c) := (htop hreaction).mono_exponent le_top
   have hd' : MemLp d' p.dual.q (timeMeasure s c) := MemLp.add (f := da) (g := dr) hda hdr
   have hder : HasDistributionalTimeDerivative hn p hE hbE
@@ -874,20 +879,20 @@ theorem exists_isFullEnergyOn_smooth_clock {n : ℕ} {hn : 2 ≤ n} {p : Exponen
       htop (h.comp continuous_subtype_val)
     have hFi : Integrable F (timeMeasure s c) := by
       have hAX : MemLp (fun t : Time s c => a t.val * X (V t)) ⊤ (timeMeasure s c) :=
-        MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hX (hφb a ha.continuous)
+        MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) (hφb a ha.continuous) hX
       exact (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤)
-        (hφb (deriv φ) (hφ.continuous_deriv (by simp))) hAX).integrable le_top
+        hAX (hφb (deriv φ) (hφ.continuous_deriv (by simp)))).integrable le_top
     have hRi : Integrable R (timeMeasure s c) := by
       have hAX : MemLp (fun t : Time s c => deriv a t.val * X (V t)) ⊤ (timeMeasure s c) :=
-        MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hX (hφb (deriv a) (ha.continuous_deriv (by simp)))
-      exact (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) (hφb φ hφ.continuous) hAX).integrable le_top
+        MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) (hφb (deriv a) (ha.continuous_deriv (by simp))) hX
+      exact (MemLp.mul (p := ⊤) (q := ⊤) (r := ⊤) hAX (hφb φ hφ.continuous)).integrable le_top
     have hSi : Integrable S (timeMeasure s c) := by
       let eval : DirichletDual hn p hE hbE →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ w
       have hm : MemLp (fun t => Jstar (d (V t)) w) p.dual.q (timeMeasure s c) :=
         (eval.comp Jstar).comp_memLp' hd
       let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
-      exact (MemLp.mul (p := ⊤) (q := p.dual.q) (r := p.dual.q) hm
-        (hφb _ (ha.continuous.mul (hT.continuous_deriv (by simp))))).integrable_mul
+      exact (MemLp.mul (p := ⊤) (q := p.dual.q) (r := p.dual.q)
+        (hφb _ (ha.continuous.mul (hT.continuous_deriv (by simp)))) hm).integrable_mul
           ((hφb φ hφ.continuous).mono_exponent le_top :
             MemLp (fun t : Time s c => φ t.val) p.q (timeMeasure s c))
     have hL : (fun t : Time s c => deriv T t.val * (X (V t) * deriv ψ (T t.val))) =
@@ -1306,7 +1311,7 @@ include ha
 
 omit ha in
 /-- Spatial dilation and a smooth time change with positive derivative pull back volume null sets. -/
-private theorem quasiMeasurePreserving_smooth_clock : Measure.QuasiMeasurePreserving Φ volume volume :=
+private theorem quasiMeasurePreserving_smooth_clock : QuasiMeasurePreserving Φ volume volume :=
   quasiMeasurePreserving_spaceTime x₀ hr
     (quasiMeasurePreserving_time (hT.continuous_deriv (by simp)).measurable
       (fun t => (hT.differentiable (by simp) t).hasDerivAt) hJ)
@@ -1738,8 +1743,9 @@ theorem exists_isWeakSupersolutionWith_exponential {n : ℕ} {p : Exponent}
   let : IsPStructure p ν Λ B := hB
   have hq := exponential_transport_cylinder_quasiMeasurePreserving p.val 1 κ c T
     hp zero_lt_one hκ hcT D
-  have hq' : Measure.QuasiMeasurePreserving Φ (volume.restrict V)
+  have hq' : QuasiMeasurePreserving Φ (volume.restrict V)
       (volume.restrict (D ×ˢ Ioo c T)) := by
+    change QuasiMeasurePreserving _ _ _ at hq
     simpa only [V, Φ, hlog, htime] using hq
   have hNonnegC : ∀ᵐ z ∂volume.restrict (D ×ˢ Ioo c T), 0 ≤ u z :=
     ae_mono (Measure.restrict_mono (Set.prod_mono Subset.rfl (Ioo_subset_Ioo hc.le le_rfl))
@@ -1871,7 +1877,7 @@ theorem exists_isClockSupersolutionWith_logarithmic {n : ℕ} (hn : 1 ≤ n) {p 
       hasEnergyOnOpen_smooth_clock y hρ ht hJ hh ha.continuous
         (hu.restrict ho ((hFiniteSub height hh).trans hVU)).1.rawEnergy
   have hV : IsOpen V := hD.prod isOpen_Ioi
-  have hq : Measure.QuasiMeasurePreserving Φ (volume.restrict V) (volume.restrict C) := by
+  have hq : QuasiMeasurePreserving Φ (volume.restrict V) (volume.restrict C) := by
     have h := quasiMeasurePreserving_smooth_clock y hρ ht hJ
     apply h.restrict
     intro z hz

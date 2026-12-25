@@ -59,7 +59,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheLpNemyts
       (fun x : Ω => f x (u x)) q μ) :=
     PParabolic.Analysis.Internal.seqContinuous_nemytskii_of_aeStronglyMeasurable
       (f := f) hf hc h1p hp h1q hq
-      (Lp.memLp a) hC hbound (fun j => (Lp.memLp (us j)).1)
+      (Lp.memLp a) hC hbound (fun j => Lp.aestronglyMeasurable (us j))
       (Lp.memLp u) hu
   apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun j => N (us j)) (N u)).mpr
   unfold PParabolic.Analysis.Internal.Function.ConvergesTo at hdonor

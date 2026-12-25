@@ -854,7 +854,8 @@ private theorem lower_poisson_energy_path (hn : 2 ≤ n) (p : Exponent)
   have hGLp : MemLp G p.q (cylinderMeasure D b T) := by
     have hnorm := Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hGmeas
       (fun t => grad (w t)) (hrep.mono fun _ ht => ht.2)
-    exact ⟨hGmeas, hnorm ▸ (grad.comp_memLp' hw).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (hnorm ▸ (grad.comp_memLp' hw).eLpNorm_lt_top)
   have hflux := memLp_flux p (ν := ν) (Λ := Λ) A (hμ ▸ Measure.restrict_le_self) hGLp
   obtain ⟨d, hd, hdraw⟩ := exists_source_flux_dual (hn := hn) (ho := hD) (hb := hDb)
     (f := 0) hflux MemLp.zero
@@ -975,8 +976,7 @@ theorem lowerPoissonZeroEnergy (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerExpon
   exact ⟨subset_closure hz.1, hz.2.1.le, hz.2.2⟩
 
 -- These spatial profile lemmas do not depend on the coefficient field.
-open private coordinateBox_zeroTrace_profile_of_collar zeroTraceProfile_of_ae_graph
-  from PParabolic.Perron.Capacity.SuperparabolicPointwiseCanonical
+open Wiener (coordinateBox_zeroTrace_profile_of_collar zeroTraceProfile_of_ae_graph)
 
 /-- The extension across the zero collar gives a zero-trace profile for the
 physical gradient of the homogeneous solution. -/
@@ -1053,7 +1053,7 @@ private theorem lower_poisson_bounded_slices (hn : 2 ≤ n) (p : Exponent)
   obtain ⟨w, hw, hwid⟩ := hlat
   let Q (t : ℝ) : ValueLp D := j (e.symm (w t))
   have hQm : AEStronglyMeasurable Q (volume.restrict (Ioo b T)) :=
-    (j.comp e.symm.toContinuousLinearMap).continuous.comp_aestronglyMeasurable hw.1
+    (j.comp e.symm.toContinuousLinearMap).continuous.comp_aestronglyMeasurable hw.aestronglyMeasurable
   have hQid : ∀ᵐ t ∂volume.restrict (Ioo b T), (Q t : Space n → ℝ) =ᵐ[spatialMeasure D]
       fun x => h (x,t) := hwid.mono fun t ht =>
     (DirichletSpace.toValueLp_ae he (e.symm (w t))).trans ht.1
@@ -1167,8 +1167,7 @@ theorem superparabolicNullRigidity (hn : 2 ≤ n) (p : Exponent) (hp : IsWienerE
   exact le_antisymm (hle q hqd) (hwq ▸ hwle q (hUouter hqd))
 
 open Coefficient.Internal (locallyBoundedValues)
-open private exists_centered_comparisonBox_closure_subset_ball from
-  PParabolic.Perron.Capacity.SuperparabolicPointwiseCanonical
+open Wiener.Capacity (exists_centered_comparisonBox_closure_subset_ball)
 
 /-- A locally bounded superparabolic function agrees pointwise
 with its full essential lower-limit representative. -/

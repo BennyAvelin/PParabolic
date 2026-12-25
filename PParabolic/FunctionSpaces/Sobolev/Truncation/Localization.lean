@@ -94,9 +94,9 @@ def _root_.PParabolic.FunctionSpaces.Internal.Replacement.Order.cutoffW1p {n : �
     (hχ : ContDiff ℝ (⊤ : ℕ∞) χ) (hcχ : HasCompactSupport χ) (hsχ : tsupport χ ⊆ D) :
     PParabolic.FunctionSpaces.W1pFunction (univ : Set (PParabolic.Space n)) p.q := by
   have hv : MemLp (D.indicator u.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 u.memLp
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 u.memLp
   have hg (i : Fin n) : MemLp (D.indicator (fun x => u.grad x i)) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (u.gradMemLp i)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (u.gradMemLp i)
   have hmul {f a : PParabolic.Space n → ℝ} (hf : MemLp f p.q volume)
       (ha : Continuous a) (hac : HasCompactSupport a) :
       MemLp (fun x => a x * f x) p.q volume := by

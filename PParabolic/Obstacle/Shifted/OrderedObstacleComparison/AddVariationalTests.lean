@@ -91,7 +91,7 @@ private theorem c18_flux_pair_neg_ae {n : ℕ} {p : PParabolic.Exponent} (d : PP
     (fun y => inner ℝ (PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u y))
       (G (-r) y)) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => -(inner ℝ (PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u y)) (G r y)) := by
-  have hmap : G (-r) = -G r := map_neg G r
+  have hmap : G (-r) = -G r := G.map_neg r
   have hcoe : (G (-r) : PParabolic.Space n × ℝ → PParabolic.HilbertVec n) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => -(G r y) := by
     exact (Lp.ext_iff.mp hmap).trans (Lp.coeFn_neg (G r))
@@ -147,38 +147,34 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_add_C15_te
       (∫ y, inner ℝ (PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u1 y) -
         PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u2 y)) (G r y)
           ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) ≤ 0) := by
-  have hs1 : v1-u1 = -r := by rw [hv1]; abel
-  have hs2 : v2-u2 = r := by rw [hv2]; abel
-  have hvi1a : Wiener.Resolutivity.Obstacle.c18VITest d P G u1 du1 (v1-u1) := by
+  have hs1 : v1-u1 = -r := by
+    rw [hv1]
+    exact (neg_sub u1 (u1-r)).symm.trans (congrArg Neg.neg (sub_sub_cancel u1 r))
+  have hs2 : v2-u2 = r := by rw [hv2, add_sub_cancel_left]
+  have hvi1 : Wiener.Resolutivity.Obstacle.c18VITest d P G u1 du1 (v1-u1) := by
     unfold Wiener.Resolutivity.Obstacle.c18VITest
     exact htest1
-  have hvi2a : Wiener.Resolutivity.Obstacle.c18VITest d P G u2 du2 (v2-u2) := by
+  have hvi2 : Wiener.Resolutivity.Obstacle.c18VITest d P G u2 du2 (v2-u2) := by
     unfold Wiener.Resolutivity.Obstacle.c18VITest
     exact htest2
-  have hvi1 : Wiener.Resolutivity.Obstacle.c18VITest d P G u1 du1 (-r) :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18VITest d P G u1 du1) hs1).mp hvi1a
-  have hvi2 : Wiener.Resolutivity.Obstacle.c18VITest d P G u2 du2 r :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18VITest d P G u2 du2) hs2).mp hvi2a
-  have ht1a : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du1 (v1-u1) := by
+  rw [hs1] at hvi1
+  rw [hs2] at hvi2
+  have hpairs1 :=
+    PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u1 (-r) du1
+  have hpairs2 :=
+    PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u2 r du2
+  have ht1n : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du1 (-r) := by
     unfold Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable
-    exact (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u1 (v1-u1) du1).1
-  have ht2a : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du2 (v2-u2) := by
+    exact hpairs1.1
+  have ht2 : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du2 r := by
     unfold Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable
-    exact (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u2 (v2-u2) du2).1
-  have hf1a : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u1 (v1-u1) := by
+    exact hpairs2.1
+  have hf1n : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u1 (-r) := by
     unfold Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable
-    exact (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u1 (v1-u1) du1).2
-  have hf2a : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u2 (v2-u2) := by
+    exact hpairs1.2
+  have hf2 : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u2 r := by
     unfold Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable
-    exact (PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c18_finite_pairings d G u2 (v2-u2) du2).2
-  have ht1n : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du1 (-r) :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du1) hs1).mp ht1a
-  have ht2 : Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du2 r :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable d du2) hs2).mp ht2a
-  have hf1n : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u1 (-r) :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u1) hs1).mp hf1a
-  have hf2 : Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u2 r :=
-    (congrArg (Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable d G u2) hs2).mp hf2a
+    exact hpairs2.2
   unfold Wiener.Resolutivity.Obstacle.c18VITest at hvi1 hvi2
   unfold Wiener.Resolutivity.Obstacle.c18TimeTestIntegrable at ht1n ht2
   unfold Wiener.Resolutivity.Obstacle.c18FluxTestIntegrable at hf1n hf2

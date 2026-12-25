@@ -419,7 +419,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
       _ = (2 : ℝ) ^ (2 - p.val) * ‖d x‖ ^ (p.val - 1) := by rw [← hd']
       _ = (2 : ℝ) ^ (2 - p.val) * ‖g x‖ := by rw [hg]
   have hsmall := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) hpoint p.dual.q
+    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) (Lp.aestronglyMeasurable E) hpoint p.dual.q
   have hqpos : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hexp : p.dual.q * ENNReal.ofReal (p.val - 1) = p.q := by
     rw [PParabolic.Exponent.dual_q, PParabolic.Exponent.q,
@@ -427,7 +427,7 @@ private theorem pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace α]
     congr 1
     dsimp [PParabolic.Exponent.conjugate]
     field_simp [ne_of_gt hqpos]
-  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d hqpos
+  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d (Lp.aestronglyMeasurable d) hqpos
   rw [hexp] at hpow
   have hsmall' : (eLpNorm g p.dual.q μ).toReal ≤ ‖d‖ ^ (p.val - 1) := by
     rw [hpow, ← ENNReal.toReal_rpow, Lp.norm_def]

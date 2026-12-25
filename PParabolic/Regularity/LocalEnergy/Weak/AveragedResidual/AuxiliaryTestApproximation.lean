@@ -102,7 +102,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.exists_sm
     rw [hmeasure]
     exact Measure.prod_mono le_rfl Measure.restrict_le_self
   have hV : AEStronglyMeasurable Hsrc (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
-    hHE.value_memLp.1
+    hHE.value_memLp.aestronglyMeasurable
   have hVB : ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T, ‖Hsrc y‖ ≤ k := by
     filter_upwards [] with y
     have hpos : 0 ≤ min k (max (Q y) 0) := le_min hk.le (le_max_right _ _)

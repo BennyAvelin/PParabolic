@@ -60,7 +60,8 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenalty
   · intro u v
     have hsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
         (F u - F v) (x,t) = PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceMixedGraphPValue p hD ((u - v) t) x := by
-      simpa only [map_sub] using hF (u - v)
+      rw [← F.map_sub u v]
+      exact hF (u - v)
     have hmono := @PParabolic.Existence.Internal.Resolutivity.Obstacle.cappedPenaltyA6Map_pairing_nonnegative n hn p D hD hDb hDpos T hT
       epsilon he h psi hh hpsi hpositive (F u) (F v) (u - v) hsections
     have heval := @PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceA6TimeDual_difference_evaluation n p D hD T

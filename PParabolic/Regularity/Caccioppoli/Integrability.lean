@@ -46,7 +46,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Caccioppoli.integrable
     (hθ0 : ∀ y, 0 ≤ θ y) (hθ1 : ∀ y, θ y ≤ 1) :
     Integrable (fun y => θ y ^ p.val * (p.val * c y ^ (p.val - 1) * v y) *
       inner ℝ (PParabolic.Equation.pFlux p (a y)) (d y)) μ := by
-  have hprod : MemLp (fun y => v y • d y) p.q μ := hd.smul hv
+  have hprod : MemLp (fun y => v y • d y) p.q μ := hv.smul hd
   have hi := PParabolic.Equation.Internal.integrable_pFlux_inner p ha hprod
   have hmθ := (Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable hθ
   have hmc := (Real.continuous_rpow_const (sub_pos.mpr p.one_lt).le).comp_aestronglyMeasurable hc

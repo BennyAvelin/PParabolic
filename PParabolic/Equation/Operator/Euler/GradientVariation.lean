@@ -44,7 +44,8 @@ private theorem integrable_gradient_derivative_bound
     (hF : MemLp F p.q μ) (hV : MemLp V p.q μ) :
     Integrable (fun x => (‖F x‖ + ‖V x‖) ^ (p.val - 1) * ‖V x‖) μ := by
   have hr : 0 < p.val - 1 := sub_pos.mpr p.one_lt
-  have hp := (hF.norm.add hV.norm).norm_rpow_div (ENNReal.ofReal (p.val - 1))
+  have hp := (hF.norm.add hV.norm).norm_rpow_div (q := ENNReal.ofReal (p.val - 1))
+    (Or.inr (ENNReal.ofReal_pos.mpr hr).ne') ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hp
   have he : p.q / ENNReal.ofReal (p.val - 1) = ENNReal.ofReal p.conjugate :=
     (ENNReal.ofReal_div_of_pos hr).symm
@@ -79,7 +80,7 @@ private theorem gradient_energy_aestronglyMeasurable
     (hF : MemLp F p.q μ) (hV : MemLp V p.q μ) (t : ℝ) :
     AEStronglyMeasurable (fun x => ‖F x + t • V x‖ ^ p.val / p.val) μ := by
   have h := ((Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable
-    (hF.1.add (hV.1.const_smul t)).norm).mul_const p.val⁻¹
+    (hF.aestronglyMeasurable.add (hV.aestronglyMeasurable.const_smul t)).norm).mul_const p.val⁻¹
   exact h.congr (ae_of_all μ fun x => by
     simp only [div_eq_mul_inv, Pi.add_apply, Pi.smul_apply])
 
@@ -105,7 +106,7 @@ theorem _root_.PParabolic.Equation.Internal.hasDerivAt_integral_gradient_energy
   have hdmeas : AEStronglyMeasurable
       (fun x => inner ℝ (PParabolic.Equation.pFlux p (F x + (0 : ℝ) • V x)) (V x)) μ := by
     simpa only [zero_smul, add_zero] using
-      ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hF.1).inner hV.1
+      ((PParabolic.Equation.Internal.continuous_pFlux p).comp_aestronglyMeasurable hF.aestronglyMeasurable).inner hV.aestronglyMeasurable
   have hdiff : ∀ᵐ x ∂μ, ∀ t ∈ Metric.ball (0 : ℝ) 1,
       HasDerivAt (fun s : ℝ => ‖F x + s • V x‖ ^ p.val / p.val)
         (inner ℝ (PParabolic.Equation.pFlux p (F x + t • V x)) (V x)) t :=

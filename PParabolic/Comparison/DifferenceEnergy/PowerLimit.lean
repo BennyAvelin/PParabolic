@@ -34,8 +34,8 @@ theorem _root_.PParabolic.Comparison.Internal.tendsto_integral_bounded_power {α
   have hem : MemLp e ∞ μ := memLp_top_of_bound he B heB
   have hps (k : ℕ) := PParabolic.Comparison.Internal.memLp_two_bounded_power μ (hws k) (by linarith : 1 ≤ ell-1) (hbs k)
   have hp := PParabolic.Comparison.Internal.memLp_two_bounded_power μ hw (by linarith : 1 ≤ ell-1) hb
-  have hms (k : ℕ) : MemLp (fun y => (ws k y)^(ell-1)*e y) 2 μ := hem.mul' (hps k)
-  have hm : MemLp (fun y => (w y)^(ell-1)*e y) 2 μ := hem.mul' hp
+  have hms (k : ℕ) : MemLp (fun y => (ws k y)^(ell-1)*e y) 2 μ := (hps k).fun_mul hem
+  have hm : MemLp (fun y => (w y)^(ell-1)*e y) 2 μ := hp.fun_mul hem
   have hmt : Tendsto (fun k => eLpNorm (fun y =>
       (ws k y)^(ell-1)*e y-(w y)^(ell-1)*e y) 2 μ) atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul ht
@@ -51,6 +51,7 @@ theorem _root_.PParabolic.Comparison.Internal.tendsto_integral_bounded_power {α
       _ ≤ ((Real.toNNReal C : ℝ)*‖ws k y-w y‖)*(max 1 B) :=
         mul_le_mul hnorm (hey.trans (le_max_right _ _)) (norm_nonneg _) (by positivity)
       _ = _ := by change _ = (max 1 B)*(Real.toNNReal C : ℝ)*‖ws k y-w y‖;ring
+    exact fun k => ((hms k).sub hm).aestronglyMeasurable
   have hlim := PParabolic.Analysis.Internal.EnergyDiagonal.tendsto_integral_mul_of_eLpNorm hws hms hw hm ht hmt
   have hseq (k : ℕ) : (∫ y, ws k y*((ws k y)^(ell-1)*e y) ∂μ) =
       ∫ y, (ws k y)^ell*e y ∂μ := by

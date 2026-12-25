@@ -1051,7 +1051,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.double_time_convolution_st
   have hdouble : Tendsto (fun j => eLpNorm (D j-F) p.q (μ.prod volume)) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
     intro j
-    have htri := eLpNorm_add_le ((hD j).sub (hA j)).1 ((hA j).sub hF).1
+    have htri := eLpNorm_add_le (μ := μ.prod volume) (f := D j - A j) (g := A j - F)
       (show 1 ≤ p.q from Fact.out)
     have hident : (D j-F) = (D j-A j)+(A j-F) := by ext z; simp only [Pi.sub_apply,Pi.add_apply]; abel
     have hcont := Wiener.Necessity.filter_vector_joint_convolution_sub_le p (hA j) hF

@@ -558,9 +558,8 @@ theorem restrict_partitionCell_eq_restrict_preimage_Ioo {b T : ℝ}
     simpa only [not_not] using
       (PParabolic.FunctionSpaces.Evolution.timeMeasure_preimage_singleton (b := b) (T := T) (a := P.point k.succ))
   filter_upwards [hnot] with t ht
-  change (t.val ∈ Ioc (P.point k.castSucc) (P.point k.succ)) =
-    (t.val ∈ Ioo (P.point k.castSucc) (P.point k.succ))
-  apply propext
+  change t.val ∈ Ioc (P.point k.castSucc) (P.point k.succ) ↔
+    t.val ∈ Ioo (P.point k.castSucc) (P.point k.succ)
   simp only [mem_Ioc, mem_Ioo]
   constructor
   · rintro ⟨ha, hc⟩

@@ -535,7 +535,7 @@ theorem lipschitzGraph_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent
 <a id="theorem-pparabolic-examples-lipschitzgraph-regular-singular-08c71b6b"></a>
 ### `PParabolic.Examples.lipschitzGraph_regular_singular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../PParabolic/Examples/API/LipschitzGraph.lean#L43)
 
@@ -602,7 +602,7 @@ theorem powerDomain_regular_iff_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponen
 <a id="theorem-pparabolic-examples-powerdomain-regular-iff-singular-7b1273b7"></a>
 ### `PParabolic.Examples.powerDomain_regular_iff_singular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../PParabolic/Examples/API/PowerDomain.lean#L87)
 
@@ -633,7 +633,7 @@ theorem powerDomain_regular_iff_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 <a id="theorem-pparabolic-examples-cuspdomain-regular-iff-4e818f08"></a>
 ### `PParabolic.Examples.cuspDomain_regular_iff`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/Cusp.lean`](../PParabolic/Examples/API/Cusp.lean#L49)
 
@@ -692,7 +692,7 @@ theorem logTube_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 <a id="theorem-pparabolic-examples-initialbottom-regular-b15c42cf"></a>
 ### `PParabolic.Examples.initialBottom_regular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/InitialBottom.lean`](../PParabolic/Examples/API/InitialBottom.lean#L26)
 
@@ -721,7 +721,7 @@ theorem initialBottom_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 <a id="theorem-pparabolic-examples-smalltube-regular-degenerate-924077c7"></a>
 ### `PParabolic.Examples.smallTube_regular_degenerate`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/SmallTube.lean`](../PParabolic/Examples/API/SmallTube.lean#L25)
 
@@ -752,7 +752,7 @@ theorem smallTube_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
 <a id="theorem-pparabolic-examples-lipschitzcriticaldomain-not-regular-7f60f995"></a>
 ### `PParabolic.Examples.lipschitzCriticalDomain_not_regular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../PParabolic/Examples/API/CriticalDomain.lean#L51)
 
@@ -781,7 +781,7 @@ theorem lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Expone
 <a id="theorem-pparabolic-examples-lipschitzcriticaldomain-regular-singular-609409e1"></a>
 ### `PParabolic.Examples.lipschitzCriticalDomain_regular_singular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../PParabolic/Examples/API/CriticalDomain.lean#L111)
 
@@ -989,7 +989,7 @@ These results establish Cauchy–Dirichlet uniqueness and comparison on cylinder
 <a id="theorem-pparabolic-iscauchydirichletsolution-eq-83a1c47d"></a>
 ### `PParabolic.IsCauchyDirichletSolution.eq`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Existence/API/CauchyDirichletUniqueness.lean`](../PParabolic/Existence/API/CauchyDirichletUniqueness.lean#L23)
 
@@ -1023,7 +1023,7 @@ theorem IsCauchyDirichletSolution.eq
 <a id="theorem-pparabolic-supersolutions-comparison-continuous-local-cylinder-comparison-bcb80797"></a>
 ### `PParabolic.Supersolutions.Comparison.continuous_local_cylinder_comparison`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean`](../PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean#L19)
 
@@ -1155,7 +1155,7 @@ theorem weakHarnack_degenerate_ae
 <a id="theorem-pparabolic-extinction-singular-098d7e9d"></a>
 ### `PParabolic.extinction_singular`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Regularity/API/SingularExtinction.lean`](../PParabolic/Regularity/API/SingularExtinction.lean#L22)
 

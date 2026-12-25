@@ -104,19 +104,21 @@ theorem _root_.PParabolic.Equation.Internal.exists_simple_simultaneous_Lp_L1_app
   refine ⟨s,fun k t => hSA k (j k) t,?_,?_⟩
   · have ht : Tendsto (fun k => eLpNorm (fun t => (s k t).1-(g t).1) p.q μ) atTop (𝓝 0) := by
       apply PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (show 1 ≤ p.q from Fact.out) hε
-        (fun k => ((hSp k (j k)).1.fst.sub (hum k).fst.aestronglyMeasurable))
-        (fun k => (hum k).fst.aestronglyMeasurable.sub hgp.1) ?_ huP
+        (fun k => ((hSp k (j k)).aestronglyMeasurable.fst.sub (hum k).fst.aestronglyMeasurable))
+        (fun k => (hum k).fst.aestronglyMeasurable.sub hgp.aestronglyMeasurable) ?_ huP
       intro k
-      exact (eLpNorm_mono fun t => norm_fst_le (s k t-u k t)).trans (hjp k).le
+      exact (eLpNorm_mono ((hSp k (j k)).aestronglyMeasurable.fst.sub (hum k).fst.aestronglyMeasurable)
+        (fun t => norm_fst_le (s k t-u k t))).trans (hjp k).le
     apply ht.congr
     intro k
     exact eLpNorm_congr_ae (EventuallyEq.rfl.sub (heq.fun_comp Prod.fst).symm)
   · have ht : Tendsto (fun k => eLpNorm (fun t => (s k t).2-(g t).2) 1 μ) atTop (𝓝 0) := by
       apply PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error le_rfl hε
-        (fun k => ((hSp k (j k)).1.snd.sub (hum k).snd.aestronglyMeasurable))
-        (fun k => (hum k).snd.aestronglyMeasurable.sub hg1.1) ?_ huOne
+        (fun k => ((hSp k (j k)).aestronglyMeasurable.snd.sub (hum k).snd.aestronglyMeasurable))
+        (fun k => (hum k).snd.aestronglyMeasurable.sub hg1.aestronglyMeasurable) ?_ huOne
       intro k
-      exact (eLpNorm_mono fun t => norm_snd_le (s k t-u k t)).trans (hj1 k).le
+      exact (eLpNorm_mono ((hSp k (j k)).aestronglyMeasurable.snd.sub (hum k).snd.aestronglyMeasurable)
+        (fun t => norm_snd_le (s k t-u k t))).trans (hj1 k).le
     apply ht.congr
     intro k
     exact eLpNorm_congr_ae (EventuallyEq.rfl.sub (heq.fun_comp Prod.snd).symm)

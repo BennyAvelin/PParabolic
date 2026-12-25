@@ -198,7 +198,7 @@ theorem _root_.PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionWitness.
       (fun x => G (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] ((Z t).val.snd : PParabolic.Space n → PParabolic.HilbertVec n) := by
     filter_upwards [hsec,hfull.2.2.1] with t ht hv
     exact ⟨ht.1.trans hv,ht.2⟩
-  have hUm := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr hraw.value_memLp).1
+  have hUm := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr hraw.value_memLp).aestronglyMeasurable
   let f : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T → ℝ := fun y => g y.1 y.2 (U (y.1,y.2.val))
   have hf (q : ℝ≥0∞) : MemLp f q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := (PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hb hUm q)
   have heq : PParabolic.Equation.Internal.Legacy.Replacement.SatisfiesForcedEquation hn p ho hb hp f Z d := by

@@ -130,7 +130,7 @@ private theorem integrable_capped_norm_rpow_allDomains {α : Type*} [MeasurableS
     (hn : ∀ᵐ x ∂μ, 0 ≤ w x) (k q : ℝ) (hk : 0 ≤ k) (hq : 2 ≤ q) :
     Integrable (fun x => |min (w x) k|^q) μ := by
   have hcap : MemLp (fun x => min (w x) k) 2 μ := by
-    apply hw.mono' ((continuous_id.min continuous_const).comp_aestronglyMeasurable hw.1)
+    apply hw.mono' ((continuous_id.min continuous_const).comp_aestronglyMeasurable hw.aestronglyMeasurable)
     filter_upwards [hn] with x hx
     simp only [id_eq,Real.norm_eq_abs,abs_of_nonneg (le_min hx hk)]
     exact min_le_left _ _

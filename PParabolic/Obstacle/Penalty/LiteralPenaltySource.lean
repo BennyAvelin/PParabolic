@@ -72,9 +72,9 @@ private theorem boundary_cap_literal_raw_supersolution {n : ℕ} (hn : 2 ≤ n)
       (fun z => F z.1) (fun z => G z.1) := by
     refine ⟨?_, ?_, ?_⟩
     · rw [show U = D ×ˢ Ioo b T by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact hMF.1.comp_fst
+      exact hMF.aestronglyMeasurable.comp_fst
     · rw [show U = D ×ˢ Ioo b T by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact hMG.1.comp_fst
+      exact hMG.aestronglyMeasurable.comp_fst
     · intro V hV hcV s t hst hsub
       change closure V ×ˢ Icc s t ⊆ D ×ˢ Ioo b T at hsub
       have hVD : V ⊆ D := by

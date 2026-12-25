@@ -137,8 +137,7 @@ private noncomputable def buildW10pOfELpNormTendsto
           simp only [Pi.add_apply]
           ring
         rw [hdecomp]
-        refine (eLpNorm_add_le (hsm_ψ.sub hsm_seq) (hsm_seq.sub hsm_target)
-          hpq).trans ?_
+        refine (eLpNorm_add_le hpq).trans ?_
         exact add_le_add (le_of_lt (hj k).1) le_rfl
       tendsto_approx_grad := by
         intro i
@@ -166,8 +165,7 @@ private noncomputable def buildW10pOfELpNormTendsto
           simp only [Pi.add_apply]
           ring
         rw [hdecomp]
-        refine (eLpNorm_add_le (hsm_dψ.sub hsm_seq) (hsm_seq.sub hsm_target)
-          hpq).trans ?_
+        refine (eLpNorm_add_le hpq).trans ?_
         exact add_le_add (le_of_lt ((hj k).2 i)) le_rfl }
 
 /-- Assuming `hu`, `hDu`, `hvalue`, and `hgradient` give the integrability and

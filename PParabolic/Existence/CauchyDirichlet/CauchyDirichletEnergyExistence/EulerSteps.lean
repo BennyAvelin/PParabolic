@@ -432,7 +432,7 @@ private theorem dd12_uniform_Lp_bound_of_pointwise
   rw [Lp.norm_def, eLpNorm_congr_ae (hrep t)]
   apply ENNReal.toReal_mono hN
   change eLpNorm (g t) q μ ≤ μ Set.univ ^ (q.toReal)⁻¹ * ENNReal.ofReal M
-  exact eLpNorm_le_of_ae_bound (hbound t)
+  exact eLpNorm_le_of_ae_bound ((Lp.aestronglyMeasurable (G t)).congr (hrep t)) (hbound t)
 
 private theorem dd12_uniform_operator_bound_of_growth
     {T V W : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]

@@ -43,7 +43,7 @@ private theorem source_memLp_zeroExtend {X : Type*} [NormedAddCommGroup X]
     · exact indicator_of_mem hx _
     · rw [indicator_of_notMem hx, PParabolic.FunctionSpaces.Internal.Evolution.IntervalPartition.zeroExtend, dif_neg hx]
   rw [← hind]
-  exact (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hrest
+  exact (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hrest
 
 private theorem eLpNorm_source_restriction_le {X : Type*} [NormedAddCommGroup X]
     {q : ℝ≥0∞} {f : ℝ → X} (a c : ℝ) :

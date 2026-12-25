@@ -185,16 +185,16 @@ private theorem strict_slice_band_bound {n : ℕ} (hn : 2 ≤ n) {p : Exponent} 
     Analysis.Internal.ae_memLp_sections p hC.value_memLp, Analysis.Internal.ae_memLp_sections p hC.gradient_memLp]
     with t ht hu hG hgrad hv hH
   let w := fun x => u (x,t)
-  let w₀ := hu.1.mk w
-  have hw₀ : Measurable w₀ := hu.1.stronglyMeasurable_mk.measurable
-  have hw : w =ᵐ[μ] w₀ := hu.1.ae_eq_mk
+  let w₀ := hu.aestronglyMeasurable.mk w
+  have hw₀ : Measurable w₀ := hu.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have hw : w =ᵐ[μ] w₀ := hu.aestronglyMeasurable.ae_eq_mk
   let E := {x | x ∈ D ∧ L < w₀ x}
   have hEm : MeasurableSet E := hD.inter (measurableSet_lt measurable_const hw₀)
   have hED : E ⊆ D := fun _ hx => hx.1
   have hvol : volume {x | x ∈ D ∧ L < w x} = volume E := by
     apply measure_congr
     filter_upwards [(ae_restrict_iff' hD).mp hw] with x hx
-    change (x ∈ D ∧ L < w x) = (x ∈ D ∧ L < w₀ x)
+    change (x ∈ D ∧ L < w x) ↔ (x ∈ D ∧ L < w₀ x)
     by_cases h : x ∈ D
     · rw [hx h]
     · simp only [h, false_and]
@@ -219,10 +219,10 @@ private theorem strict_slice_band_bound {n : ℕ} (hn : 2 ≤ n) {p : Exponent} 
       show (2:ℝ)*4 = 8 by norm_num] using this
   let low := {x | w x ≤ k/2}
   let band := {x | k/2 < w x ∧ w x < k}
-  have hmLow : NullMeasurableSet low μ := nullMeasurableSet_le hu.1.aemeasurable aemeasurable_const
+  have hmLow : NullMeasurableSet low μ := nullMeasurableSet_le hu.aemeasurable aemeasurable_const
   have hmBand : NullMeasurableSet band μ :=
-    (nullMeasurableSet_lt aemeasurable_const hu.1.aemeasurable).inter
-      (nullMeasurableSet_lt hu.1.aemeasurable aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hu.aemeasurable).inter
+      (nullMeasurableSet_lt hu.aemeasurable aemeasurable_const)
   have hg1 := hG.integrable p.q_one_lt.le
   have hv1 := hv.integrable p.q_one_lt.le
   have hlow : (k/2)*μ.real low ≤ ∫ x, |v (x,t)| ∂μ := by
@@ -932,9 +932,9 @@ private theorem ae_exponential_donor_fraction {n : ℕ} {p : Exponent} (hp : 2 <
       (measure_mono fun x hx => ⟨hx.1, (mul_le_mul_of_nonneg_left hpow hL.le).trans_lt hx.2⟩)
   let clock (τ : ℝ) := c * Real.exp (τ/c)
   obtain ⟨hEmb,hMap,_⟩ := degenerate_clock_map hc 0 S
-  have hqmp : Measure.QuasiMeasurePreserving clock (volume.restrict (Ioo 0 S))
+  have hqmp : QuasiMeasurePreserving clock (volume.restrict (Ioo 0 S))
       (volume.restrict (Ioo c T)) := by
-    refine ⟨hEmb.measurable, ?_⟩
+    refine ⟨hEmb.measurable.aemeasurable, ?_⟩
     simpa only [clock, T, zero_div, Real.exp_zero, mul_one] using hMap
   filter_upwards [hqmp.ae hSource] with τ hτ
   let E := Real.exp (τ/c)
@@ -1125,7 +1125,7 @@ private theorem norm_Lp_one_eq_integral {n : ℕ} (D : Set (PParabolic.Space n))
     ‖f‖ = ∫ x in D, |(f : PParabolic.Space n → ℝ) x| := by
   have hq0 : (1 : ℝ≥0∞) ≠ 0 := by norm_num
   have hqtop : (1 : ℝ≥0∞) ≠ ⊤ := by simp
-  rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable f)]
+  rw [Lp.norm_def, toReal_eLpNorm]
   rw [lpNorm_eq_integral_norm_rpow_toReal hq0 hqtop
     (Lp.aestronglyMeasurable f)]
   simp only [ENNReal.toReal_one, Real.rpow_one, inv_one, Real.norm_eq_abs]
@@ -1266,7 +1266,6 @@ private theorem measure_real_half_of_ae_union {α : Type*}
     μ.real A ≥ μ.real univ / 2 ∨ μ.real B ≥ μ.real univ / 2 := by
   have hUnionAE : Set.union A B =ᵐ[μ] univ := by
     filter_upwards [hcover] with x hx
-    apply propext
     change (x ∈ A ∨ x ∈ B) ↔ True
     simpa using hx
   have hUnionMeasure : μ (Set.union A B) = μ univ := measure_congr hUnionAE
@@ -1801,8 +1800,8 @@ private theorem compact_modulus_of_contraction {n : ℕ} (p : Exponent) (ν Λ :
   have hinterval (i : ℕ) : ∃ k : ℝ, ∀ᵐ z ∂volume.restrict (S i), k ≤ u z ∧ u z ≤ k+ωj i := by
     induction i with
     | zero =>
-      refine ⟨-M, (ae_restrict_of_ae_restrict_of_subset
-        (fun z hz => hfit 0 ⟨subset_closure hz.1, Ioo_subset_Icc_self hz.2⟩) hbound).mono ?_⟩
+      have hS0 : S 0 ⊆ U := (Set.prod_mono subset_closure Ioo_subset_Icc_self).trans (hfit 0)
+      refine ⟨-M, (ae_restrict_of_ae_restrict_of_subset hS0 hbound).mono ?_⟩
       intro z hz
       have ha := abs_le.mp hz
       have heq : ωj 0 = ω := by simp only [ωj,pow_zero,one_mul]

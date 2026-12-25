@@ -721,7 +721,7 @@ theorem homogeneous_tail_profile
           (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b S =>
             ρ (y.1,y.2.val) * U y)
           (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b S) := by
-        convert hρUMemST.integrable_mul hUm using 1; rfl
+        exact hρUMemST.integrable_mul hUm
       have hρWorkLe : (∫ y,
           ρ (y.1,y.2.val) * U y
           ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b S) ≤
@@ -1055,7 +1055,7 @@ theorem homogeneous_tail_profile
         PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
           hGmeasQ Gclass hgradProfile
       have hbound : eLpNorm w p.q ν ≤ ENNReal.ofReal C₀ * eLpNorm Gclass p.q ν := by
-        apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
+        apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul hwMem.aestronglyMeasurable _ p.q
         exact Eventually.of_forall fun t => hCbound (w t)
       refine ⟨w, hwMem, ?_, hwval⟩
       calc

@@ -152,7 +152,7 @@ private theorem zeroTrace_coordinate_moment {n : ℕ} (p : PParabolic.Exponent) 
       eventually_nhdsSet_iff_forall.1 hηone x (subset_closure hx)
     exact he.fderiv_eq.trans (fderiv_const_apply _)
   let test : PParabolic.Space n → ℝ := fun x => η x * x i
-  have htest : ContDiff ℝ (⊤ : ℕ∞) test := hη.mul (contDiff_apply ℝ ℝ i)
+  have htest : ContDiff ℝ (⊤ : ℕ∞) test := hη.mul (contDiff_apply ℝ (fun _ : Fin n => ℝ) i)
   have htestc : HasCompactSupport test := hηc.mul_right
   have htestval (x : PParabolic.Space n) (hx : x ∈ D) : test x = x i := by
     simp [test,hηx x hx]

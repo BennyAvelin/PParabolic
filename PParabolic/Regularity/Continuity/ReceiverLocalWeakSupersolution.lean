@@ -854,7 +854,7 @@ private theorem dr72_trace_error_integrable {n : ℕ}
     convert hu0Prod.comp_measurePreserving Measure.measurePreserving_swap using 1; rfl
   have hdiffMem : MemLp (fun z : ℝ × PParabolic.Space n => u (z.2,z.1)-u0 z.2)
       1 (ν.prod μ) := by
-    convert huSwap.sub hu0Swap using 1; rfl
+    exact huSwap.sub hu0Swap
   have hdiff : Integrable (fun z : ℝ × PParabolic.Space n => u (z.2,z.1)-u0 z.2)
       (ν.prod μ) := memLp_one_iff_integrable.mp hdiffMem
   have habs : Integrable (fun z : ℝ × PParabolic.Space n => |u (z.2,z.1)-u0 z.2|)
@@ -1055,8 +1055,8 @@ private theorem dr72_trace_early_actual_good_sequence {n : ℕ}
     rcases hPj with ⟨hSlicej,hEqj⟩
     have hsetAE : {x | 1/2 < w (x,t j)} =ᵐ[μ] {x | 1/2 < v (x,t j)} := by
       filter_upwards [hEqj] with x hx
-      change (1/2 < w (x,t j)) = (1/2 < v (x,t j))
-      exact congrArg (fun y : ℝ => 1/2 < y) hx
+      change (1/2 < w (x,t j)) ↔ (1/2 < v (x,t j))
+      rw [hx]
     have hmeasureEq := measure_congr hsetAE
     have hdonorActual : ENNReal.ofReal (alpha/2)*μ Set.univ ≤
         μ {x | 1/2 < v (x,t j)} := by
@@ -1077,8 +1077,8 @@ private theorem dr72_trace_early_actual_good_sequence {n : ℕ}
       measurableSet_Ioi.preimage hvRepMeas
     have hsetEq : {x | 1/2 < v (x,t j)} =ᵐ[μ] {x | 1/2 < vRep x} := by
       filter_upwards [hvAEM.ae_eq_mk] with x hx
-      change (1/2 < v (x,t j)) = (1/2 < vRep x)
-      exact congrArg (fun y : ℝ => 1/2 < y) hx
+      change (1/2 < v (x,t j)) ↔ (1/2 < vRep x)
+      rw [hx]
     have hnull : NullMeasurableSet {x | 1/2 < v (x,t j)} μ :=
       hsetRep.nullMeasurableSet.congr hsetEq.symm
     have hvolumeEq : μ {x | 1/2 < v (x,t j)} =

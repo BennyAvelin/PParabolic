@@ -98,12 +98,12 @@ private theorem energy_limit_of_slab_bounds {n : ℕ} (p : PParabolic.Exponent)
   have hfinite' : ∫⁻ z, ‖G j z‖ₑ ^ p.q.toReal ∂μ < ⊤ := by
     simpa only [p.q_toReal] using hfinite
   have hnorm : eLpNorm (G j) p.q μ < ⊤ :=
-    (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero p.q_lt_top.ne).2 hfinite'
+    (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne (hG j)).2 hfinite'
   have hcommon : ∫⁻ z, ‖G j z‖ₑ ^ p.val ∂μ ≤ ENNReal.ofReal (a * B) := by
     apply le_trans hglobal
     apply ENNReal.ofReal_le_ofReal
     exact mul_le_mul_of_nonneg_left (hM j).2 ha
-  refine ⟨⟨hG j, hnorm⟩, ?_, hcommon⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 hnorm, ?_, hcommon⟩
   simpa only [hM_eq j] using hglobal
 private def sourceFiniteRawValue {n : ℕ} {hn : 2 ≤ n} {p : PParabolic.Exponent}
     {hp : 2 * (n : ℝ) / ((n : ℝ) + 2) < p.val} {R b c a : ℝ}
@@ -701,10 +701,10 @@ private theorem coherent_eq_sourceFiniteRawGradient {n : ℕ}
   have hJmeas : AEStronglyMeasurable (sourceFiniteRawGradient q)
       (volume.restrict Q) := by
     rw [← hμ]
-    exact hfinite.gradient_memLp.1
+    exact hfinite.gradient_memLp.aestronglyMeasurable
   have hUmeas : AEStronglyMeasurable u (volume.restrict Q) := by
     rw [← hμ]
-    exact hfinite.value_memLp.1
+    exact hfinite.value_memLp.aestronglyMeasurable
   have hGopen : PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen
       p Q u G := by
     refine ⟨hUmeas, hGmeas, ?_⟩
@@ -916,7 +916,7 @@ private theorem horizonEnergy_congr_of_sections {n : ℕ} (p : PParabolic.Expone
     exact hu.mono_measure (Measure.restrict_mono hQsub le_rfl)
   have hWm : AEStronglyMeasurable w (volume.restrict Q) := by
     rw [← hμ]
-    exact hJ.value_memLp.1
+    exact hJ.value_memLp.aestronglyMeasurable
   have hwu : w =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T] u := by
     have hwu₁ := PParabolic.Equation.Internal.LocalEnergy.Weak.ae_le_on_cylinder_of_ae_le_sections D b T w u hWm hUm
       (hsections.mono fun t h => h.le)

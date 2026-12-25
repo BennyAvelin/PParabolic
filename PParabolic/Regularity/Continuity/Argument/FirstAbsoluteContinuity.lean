@@ -165,12 +165,13 @@ private theorem exists_uniform_integral_bound_norm_sum
     calc
       _ ≤ eLpNorm ((fun x => ‖f x‖) + (fun x => ‖g x‖)) p.q μ +
           eLpNorm (fun x => ‖hseq m x‖) p.q μ :=
-        eLpNorm_add_le ((hf.norm.add hg.norm).1) ((hseqLp m).norm.1) p.q_one_lt.le
+        eLpNorm_add_le p.q_one_lt.le
       _ ≤ eLpNorm (fun x => ‖f x‖) p.q μ + eLpNorm (fun x => ‖g x‖) p.q μ +
           eLpNorm (fun x => ‖hseq m x‖) p.q μ := by
-        exact add_le_add (eLpNorm_add_le hf.norm.1 hg.norm.1 p.q_one_lt.le) le_rfl
+        exact add_le_add (eLpNorm_add_le p.q_one_lt.le) le_rfl
       _ ≤ C := by
-        rw [eLpNorm_norm, eLpNorm_norm, eLpNorm_norm]
+        rw [eLpNorm_norm f hf.aestronglyMeasurable, eLpNorm_norm g hg.aestronglyMeasurable,
+          eLpNorm_norm (hseq m) (hseqLp m).aestronglyMeasurable]
         simpa [C, add_assoc, add_comm, add_left_comm] using
           (add_le_add_left (hB m)
             (eLpNorm f p.q μ + eLpNorm g p.q μ))
@@ -198,7 +199,7 @@ private theorem exists_uniform_integral_bound_norm_sum
       _ = (eLpNorm' (s m) p.val μ) ^ p.val :=
         lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
       _ = (eLpNorm (s m) p.q μ) ^ p.val := by
-        rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' hpq0 hpqTop]
+        rw [← p.q_toReal, ← eLpNorm_eq_eLpNorm' hpq0 hpqTop (hsMem m).aestronglyMeasurable]
   have hpowBound : (eLpNorm (s m) p.q μ) ^ p.val ≤ C ^ p.val :=
     ENNReal.rpow_le_rpow (hsBound m) (le_of_lt p.pos)
   have hrealBound : (∫ x, s m x ^ p.val ∂μ) ≤ M := by
@@ -233,7 +234,8 @@ private theorem first_flux_error_power_memLp_one
       (PParabolic.Equation.pFlux p (a z + ξ z) - PParabolic.Equation.pFlux p (a z)))
       (ENNReal.ofReal p.conjugate) (volume.restrict Q)
     exact h12.sub h34
-  have hh := herr.norm_rpow_div (ENNReal.ofReal p.conjugate)
+  have hh := herr.norm_rpow_div (q := ENNReal.ofReal p.conjugate)
+    (Or.inl (ENNReal.ofReal_pos.mpr hp').ne') ENNReal.ofReal_ne_top
   have he : ENNReal.ofReal p.conjugate / ENNReal.ofReal p.conjugate = 1 := by
     rw [← ENNReal.ofReal_div_of_pos hp']
     simp [hp'.ne']
@@ -297,9 +299,14 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
     apply Wiener.Resolutivity.exists_uniform_integral_bound_norm_sum p a aj ξ ha haj hξ hξBound
   have hfirstBounds (m : ℕ) :=
     PParabolic.Regularity.Internal.Resolutivity.first_set_flux_error_bounds p hn Q a aj (ξ m) ha haj (hξ m)
-  have hFae (m : ℕ) : AEStronglyMeasurable (F m) μ := (hFmem m).1
+  have hFae (m : ℕ) : AEStronglyMeasurable (F m) μ := (hFmem m).aestronglyMeasurable
   have hsmall : UnifIntegrable F 1 μ := by
-    intro ε hε
+    apply unifIntegrable_iff'.2
+    intro εₑ hεₑ
+    by_cases htop : εₑ = ∞
+    · exact ⟨1, zero_lt_one, fun _ _ _ _ => htop ▸ le_top⟩
+    let ε := εₑ.toReal
+    have hε : 0 < ε := ENNReal.toReal_pos hεₑ.ne' htop
     by_cases hp : p.val ≤ 2
     · let c : ℝ := ((2 : ℝ) ^ (3 - p.val)) ^ p.conjugate
       have hc : 0 < c := by
@@ -312,7 +319,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
       obtain ⟨δ, hδ, hGsmall⟩ :=
         Wiener.Resolutivity.exists_small_integral_of_integrable_nonneg hG hGnonneg
           τ hτ
-      refine ⟨δ, hδ, ?_⟩
+      refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.mpr hδ, ?_⟩
       intro m S hS hSμ
       let S' : Set (PParabolic.Space n × ℝ) := S ∩ Q
       have hS'meas : MeasurableSet S' := hS.inter hQ
@@ -359,10 +366,9 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
                   c * (ε / (c + 1)) ≤ (c + 1) * (ε / (c + 1)) :=
                     mul_le_mul_of_nonneg_right hratio hsmallε
                   _ = ε := by field_simp [ne_of_gt (by linarith : 0 < c + 1)]
-      have hnorm : eLpNorm (S.indicator (F m)) 1 μ =
+      have hnorm : eLpNorm (F m) 1 (μ.restrict S) =
           ENNReal.ofReal (∫ z, F m z ∂(μ.restrict S')) := by
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict hS]
-        rw [hrestrict, eLpNorm_one_eq_lintegral_enorm,
+        rw [hrestrict, eLpNorm_one_eq_lintegral_eNorm hFintS.aestronglyMeasurable,
           ← ofReal_integral_norm_eq_lintegral_enorm hFintS]
         congr 1
         apply integral_congr_ae
@@ -370,7 +376,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
         rw [Real.norm_of_nonneg]
         exact Real.rpow_nonneg (norm_nonneg _) _
       rw [hnorm]
-      exact ENNReal.ofReal_le_ofReal hreal
+      simpa only [ε, ENNReal.ofReal_toReal htop] using ENNReal.ofReal_le_ofReal hreal
     · have hp' : 2 < p.val := lt_of_not_ge hp
       obtain ⟨M, hM, hsum⟩ := hsumBound
       let c : ℝ := (2 * (p.val - 1)) ^ p.conjugate
@@ -401,7 +407,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
           inv_mul_cancel₀ hα.ne', Real.rpow_one]
       obtain ⟨δ, hδ, hGsmall⟩ :=
         Wiener.Resolutivity.exists_small_integral_of_integrable_nonneg hG hGnonneg τ hτ
-      refine ⟨δ, hδ, ?_⟩
+      refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.mpr hδ, ?_⟩
       intro m S hS hSμ
       let S' : Set (PParabolic.Space n × ℝ) := S ∩ Q
       have hS'meas : MeasurableSet S' := hS.inter hQ
@@ -496,10 +502,9 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
                     field_simp [hden]
               _ ≤ ε := by
                 simpa only [mul_one] using mul_le_mul_of_nonneg_left hratio hε.le
-      have hnorm : eLpNorm (S.indicator (F m)) 1 μ =
+      have hnorm : eLpNorm (F m) 1 (μ.restrict S) =
           ENNReal.ofReal (∫ z, F m z ∂(μ.restrict S')) := by
-        rw [eLpNorm_indicator_eq_eLpNorm_restrict hS]
-        rw [hrestrict, eLpNorm_one_eq_lintegral_enorm,
+        rw [hrestrict, eLpNorm_one_eq_lintegral_eNorm hFintS.aestronglyMeasurable,
           ← ofReal_integral_norm_eq_lintegral_enorm hFintS]
         congr 1
         apply integral_congr_ae
@@ -507,7 +512,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
         rw [Real.norm_of_nonneg]
         exact Real.rpow_nonneg (norm_nonneg _) _
       rw [hnorm]
-      exact ENNReal.ofReal_le_ofReal hreal
+      simpa only [ε, ENNReal.ofReal_toReal htop] using ENNReal.ofReal_le_ofReal hreal
   have hGlobalBound : ∃ C : ℝ, 0 ≤ C ∧ ∀ m,
       eLpNorm (F m) 1 μ ≤ ENNReal.ofReal C := by
     by_cases hp : p.val ≤ 2
@@ -529,7 +534,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
           _ ≤ ∫ z, c * G z ∂μ := hint
           _ = C := by simp [C, integral_const_mul]
       have hnorm : eLpNorm (F m) 1 μ = ENNReal.ofReal (∫ z, F m z ∂μ) := by
-        rw [eLpNorm_one_eq_lintegral_enorm,
+        rw [eLpNorm_one_eq_lintegral_eNorm (hFae m),
           ← ofReal_integral_norm_eq_lintegral_enorm (hFint m)]
         congr 1
         apply integral_congr_ae
@@ -587,7 +592,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
             exact mul_le_mul_of_nonneg_left hBmPow
               (mul_nonneg hc (Real.rpow_nonneg hA _))
       have hnorm : eLpNorm (F m) 1 μ = ENNReal.ofReal (∫ z, F m z ∂μ) := by
-        rw [eLpNorm_one_eq_lintegral_enorm,
+        rw [eLpNorm_one_eq_lintegral_eNorm (hFae m),
           ← ofReal_integral_norm_eq_lintegral_enorm (hFint m)]
         congr 1
         apply integral_congr_ae
@@ -598,9 +603,6 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_absolute_contin
       exact ENNReal.ofReal_le_ofReal hreal
   change UniformIntegrable F 1 μ
   rcases hGlobalBound with ⟨C, hC, hBound⟩
-  refine ⟨hFae, hsmall, ⟨NNReal.mk C hC, ?_⟩⟩
-  intro m
-  rw [← ENNReal.ofReal_eq_coe_nnreal hC]
-  exact hBound m
+  exact ⟨hsmall, (iSup_le hBound).trans_lt ENNReal.ofReal_lt_top⟩
 
 end Wiener.Resolutivity

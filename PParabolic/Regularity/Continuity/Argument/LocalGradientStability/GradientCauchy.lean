@@ -184,7 +184,7 @@ private theorem memLp_top_ae_norm_bound {α E : Type*} [MeasurableSpace α]
   have htop : eLpNorm f ∞ μ ≠ ∞ := hf.eLpNorm_ne_top
   have heq : eLpNormEssSup f μ = ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
     calc
-      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top).symm
+      eLpNormEssSup f μ = eLpNorm f ∞ μ := (eLpNorm_exponent_top hf.aestronglyMeasurable).symm
       _ = _ := (ENNReal.ofReal_toReal htop).symm
   filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with x hx
   have hx' : ‖f x‖ₑ ≤ ENNReal.ofReal (eLpNorm f ∞ μ).toReal := by
@@ -415,7 +415,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
       MemLp (fun z => η.val z ^ (2 : ℝ) * inner ℝ (J k l z) (d k l z)) 1 μ := by
     have hi : MemLp (fun z => inner ℝ (J k l z) (d k l z)) 1 μ :=
       memLp_one_iff_integrable.mpr (hInnerInt k l)
-    exact hi.mul hEtaSqMem
+    exact hEtaSqMem.mul hi
   have hWeightedInnerInt (k l : ℕ) :
       Integrable (fun z => η.val z ^ (2 : ℝ) * inner ℝ (J k l z) (d k l z)) μ :=
     memLp_one_iff_integrable.mp (hWeightedInnerMem k l)
@@ -447,7 +447,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
     exact mul_nonneg (sq_nonneg _) (hPairNonneg kl z)
   let dθ : ℕ → ℕ → PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun k l z => θ z • d k l z
   have hdθMem (k l : ℕ) : MemLp (dθ k l) p.q μ := by
-    exact (hg k).sub (hg l) |>.smul hθMem
+    exact hθMem.smul ((hg k).sub (hg l))
   have hdθMeas (k l : ℕ) : AEStronglyMeasurable (dθ k l) μ := (hdθMem k l).aestronglyMeasurable
   have hKLocalEq (kl : ℕ × ℕ) :
       d kl.1 kl.2 =ᵐ[μK] dθ kl.1 kl.2 := by
@@ -503,7 +503,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
       calc
         lpNorm (Gk j) p.q μ = lpNorm (g j) p.q μ := hEq
         _ = (eLpNorm (g j) p.q μ).toReal :=
-          (toReal_eLpNorm (hg j).aestronglyMeasurable).symm
+          (toReal_eLpNorm).symm
         _ = ‖(hg j).toLp (g j)‖ := (Lp.norm_toLp (g j) (hg j)).symm
         _ ≤ B := hB j
     calc
@@ -515,7 +515,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
           gcongr <;> first | exact hAA | exact hGkBound _
       _ = 2 * lpNorm A p.q μ + 2 * B := by rw [hAeq]; ring
   have hLpAnon : 0 ≤ lpNorm a p.q μ := by
-    rw [← toReal_eLpNorm ha.aestronglyMeasurable]
+    rw [← toReal_eLpNorm]
     exact ENNReal.toReal_nonneg
   have hBnon : 0 ≤ B := (norm_nonneg ((hg 0).toLp (g 0))).trans (hB 0)
   let M : ℝ := 2 * lpNorm a p.q μ + 2 * B
@@ -530,7 +530,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
     exact (memLp_congr_ae (hRrepAE k l)).mp (hRMem k l)
   have hRrepBound (k l : ℕ) : (eLpNorm (Rrep k l) p.q μ).toReal ≤ M := by
     have hmono : eLpNorm (R k l) p.q μ ≤ eLpNorm (Sbig k l) p.q μ := by
-      apply eLpNorm_mono
+      apply eLpNorm_mono (hRMem k l).aestronglyMeasurable
       intro z
       rw [Real.norm_of_nonneg (hRnon k l z), Real.norm_of_nonneg (hSbigNon k l z)]
       exact hRleSbig k l z
@@ -540,7 +540,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
       _ ≤ (eLpNorm (Sbig k l) p.q μ).toReal :=
         ENNReal.toReal_mono ((hSbigMem k l).eLpNorm_ne_top) hmono
       _ = lpNorm (Sbig k l) p.q μ :=
-        toReal_eLpNorm (hSbigMem k l).aestronglyMeasurable
+        toReal_eLpNorm
       _ ≤ M := by simpa only [M, hAeq] using hSbigLpBound k l
   have hdθR (k l : ℕ) : ∀ᵐ z ∂μ, ‖dθ k l z‖ ≤ Rrep k l z := by
     filter_upwards [hRrepAE k l] with z hrep
@@ -659,7 +659,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.Argument.dd51_gradien
           exact hFupper kl
       have hNormFormula (kl : ℕ × ℕ) :
           (eLpNorm (dθ kl.1 kl.2) p.q μ).toReal = F kl ^ (1 / p.val) := by
-        rw [toReal_eLpNorm (hdθMem kl.1 kl.2).aestronglyMeasurable]
+        rw [toReal_eLpNorm]
         rw [lpNorm_eq_integral_norm_rpow_toReal hpq0 hpqTop
           (hdθMem kl.1 kl.2).aestronglyMeasurable]
         simp only [F, PParabolic.Exponent.q_toReal, one_div]

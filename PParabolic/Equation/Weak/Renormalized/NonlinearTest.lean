@@ -75,17 +75,17 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlin
     hq.continuous.memLp_of_hasCompactSupport hcq
   have hdq : MemLp (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient q) ∞ μ :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_testSpatialGradient_C1 hq hcq ∞ μ
-  have hv2 : MemLp V 2 μ := MemLp.of_bound hE.value_memLp.1 B hB
+  have hv2 : MemLp V 2 μ := MemLp.of_bound hE.value_memLp.aestronglyMeasurable B hB
   have hNv2 : MemLp (fun y => N (V y)) 2 μ :=
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hv2 hN hA
   have hNv : MemLp (fun y => N (V y)) p.q μ :=
     PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hE.value_memLp hN hA
   have hmain := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
-    hE.value_memLp.1 hE.gradient_memLp hN hA
-  have hf : MemLp (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue q N V) 2 μ := hNv2.mul hqm
+    hE.value_memLp.aestronglyMeasurable hE.gradient_memLp hN hA
+  have hf : MemLp (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearValue q N V) 2 μ := hqm.mul hNv2
   have hg : MemLp (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient q N V G) p.q μ := by
-    have h₁ : MemLp (fun y => q y • (deriv N (V y) • G y)) p.q μ := hmain.smul hqm
-    have h₂ : MemLp (fun y => N (V y) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient q y) p.q μ := hdq.smul hNv
+    have h₁ : MemLp (fun y => q y • (deriv N (V y) • G y)) p.q μ := hqm.smul hmain
+    have h₂ : MemLp (fun y => N (V y) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient q y) p.q μ := hNv.smul hdq
     convert h₁.add h₂ using 1
     funext y
     simp only [Pi.add_apply, PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient, smul_smul]

@@ -46,7 +46,7 @@ private theorem integral_weakIntegrand_affine_flux_variable_time {n : ℕ} (p : 
       (∫ z : PParabolic.Space n × ℝ, (z.1 i-x0 i)*fderiv ℝ φ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) =
         -(∫ z, φ z) := by
     have hfi : ContDiff ℝ 1 (fun z : PParabolic.Space n × ℝ => z.1 i-x0 i) :=
-      ((contDiff_apply ℝ ℝ i).comp contDiff_fst).sub contDiff_const
+      ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp contDiff_fst).sub contDiff_const
     have hd (z : PParabolic.Space n × ℝ) :
         fderiv ℝ (fun y : PParabolic.Space n × ℝ => y.1 i-x0 i) z (PParabolic.FunctionSpaces.Internal.basisVec i,0) = 1 := by
       have hh := (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).hasFDerivAt).comp z
@@ -703,7 +703,9 @@ theorem _root_.PParabolic.Boundary.Internal.Comparison.source_diameter_time_boun
     exact (htime a ξ).trans hξbound
   have hclosed : IsClosed {a : PParabolic.Space n × ℝ | |a.2-ξ.2| ≤ D} :=
     isClosed_le ((continuous_snd.sub continuous_const).abs) continuous_const
-  exact closure_minimal haux hclosed
+  have hsub : U ⊆ {a : PParabolic.Space n × ℝ | |a.2-ξ.2| ≤ D} :=
+    fun a ha => haux a ha
+  exact closure_minimal hsub hclosed
 
 /-- The divergence of the source's affine spatial flux is the dimension,
 in the distributional sense. -/
@@ -716,7 +718,7 @@ theorem _root_.PParabolic.Boundary.Internal.Comparison.source_spatial_identity_d
       (∫ z : PParabolic.Space n × ℝ, (z.1 i-x0 i)*fderiv ℝ φ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) =
         -(∫ z, φ z) := by
     have hfi : ContDiff ℝ 1 (fun z : PParabolic.Space n × ℝ => z.1 i-x0 i) :=
-      ((contDiff_apply ℝ ℝ i).comp contDiff_fst).sub contDiff_const
+      ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).comp contDiff_fst).sub contDiff_const
     have hd (z : PParabolic.Space n × ℝ) :
         fderiv ℝ (fun y : PParabolic.Space n × ℝ => y.1 i-x0 i) z (PParabolic.FunctionSpaces.Internal.basisVec i,0) = 1 := by
       have hh := (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).hasFDerivAt).comp z

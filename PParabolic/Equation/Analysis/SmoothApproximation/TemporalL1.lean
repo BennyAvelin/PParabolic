@@ -136,7 +136,7 @@ theorem _root_.PParabolic.Equation.Internal.integrable_of_global_weak_timeDeriva
   have hdtbound (k : ℕ) : eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (A k)) 1 volume ≤ eLpNorm h 1 volume := by
     rw [hAtime]
     have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := 1)
-      (PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hHc (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).1
+      (PParabolic.FunctionSpaces.Internal.SpatialLpMollification.memLp_smooth_l1 hHc (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).aestronglyMeasurable
     have hle := PParabolic.FunctionSpaces.Internal.SpatialLpMollification.eLpNorm_convolution_le_l1 hHc
       (PParabolic.Analysis.Internal.SpatialLpMollification.contDiff_kernel (n+1) (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).continuous
       (PParabolic.Analysis.Internal.SpatialLpMollification.hasCompactSupport_kernel (n+1) (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k))
@@ -156,13 +156,13 @@ theorem _root_.PParabolic.Equation.Internal.integrable_of_global_weak_timeDeriva
       (memLp_one_iff_integrable.mp (hdtmem k))
     calc
       _ = ENNReal.ofReal (∫ z, ‖A k z‖) := by
-        rw [ofReal_integral_norm_eq_lintegral_enorm hi,eLpNorm_one_eq_lintegral_enorm]
+        rw [ofReal_integral_norm_eq_lintegral_enorm hi,eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable]
       _ ≤ ENNReal.ofReal (((c+1)-(a-1))*(∫ z, ‖PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (A k) z‖)) :=
         ENNReal.ofReal_le_ofReal hbound
       _ = ENNReal.ofReal (c-a+2)*eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (A k)) 1 volume := by
         rw [ENNReal.ofReal_mul (by linarith only [hac]),
           ofReal_integral_norm_eq_lintegral_enorm (memLp_one_iff_integrable.mp (hdtmem k)),
-          ← eLpNorm_one_eq_lintegral_enorm]
+          ← eLpNorm_one_eq_lintegral_eNorm (hdtmem k).aestronglyMeasurable]
         congr 2
         ring
       _ ≤ C := by
@@ -174,16 +174,16 @@ theorem _root_.PParabolic.Equation.Internal.integrable_of_global_weak_timeDeriva
   have hlim : Tendsto (fun k => eLpNorm (fun z => A k z-f z) p.q volume) atTop (𝓝 0) := by
     apply hconv.congr
     intro k
-    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfc (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).sub hfc).1
+    have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate (q := p.q) ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfc (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)).sub hfc).aestronglyMeasurable
     change eLpNorm (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) (fun y => f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y))
         (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate z)-f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate z))) p.q volume =
       eLpNorm (fun y => PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) (fun y => f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y)) y-
         f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y)) p.q volume at he
     simpa only [A,PParabolic.Equation.Internal.LocalEnergy.Weak.Density.jointSmooth,PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm_apply_apply] using he.symm
   obtain ⟨σ,_hσ,hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.memLp_jointSmooth p hf _).1) hf.1 hlim).exists_seq_tendsto_ae
+    p.q_ne_zero hlim).exists_seq_tendsto_ae
   have hFatou : eLpNorm f 1 volume ≤ C := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
+    rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
     have he : (fun z => ‖f z‖ₑ) =ᵐ[volume] fun z =>
         Filter.liminf (fun k => ‖A (σ k) z‖ₑ) atTop := by
       filter_upwards [hae] with z hz
@@ -195,10 +195,10 @@ theorem _root_.PParabolic.Equation.Internal.integrable_of_global_weak_timeDeriva
       _ ≤ C := by
         apply Filter.liminf_le_of_frequently_le
         · exact Frequently.of_forall (fun k => by
-            simpa only [eLpNorm_one_eq_lintegral_enorm] using hAbound (σ k))
+            simpa only [eLpNorm_one_eq_lintegral_eNorm (hA (σ k)).continuous.aestronglyMeasurable] using hAbound (σ k))
         · exact ⟨0,Eventually.of_forall (fun _ => zero_le)⟩
-  have hCtop : C < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hH1.2
-  exact ⟨memLp_one_iff_integrable.mp ⟨hf.1,hFatou.trans_lt hCtop⟩,hFatou⟩
+  have hCtop : C < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hH1.eLpNorm_lt_top
+  exact ⟨memLp_one_iff_integrable.mp ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (hFatou.trans_lt hCtop)),hFatou⟩
 
 end Wiener
 end

@@ -46,7 +46,7 @@ private theorem signed_time_convolution_memLp {n : ℕ} (p : PParabolic.Exponent
   have hdom := (PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution (volume : Measure (PParabolic.Space n)) p hfp.norm
     hwc hws hwn hwi).1.const_mul C
   have hsm := PParabolic.Regularity.Internal.LocalEnergy.Weak.aestronglyMeasurable_joint_time_sub (volume : Measure (PParabolic.Space n))
-    (volume : Measure ℝ) hfp.1
+    (volume : Measure ℝ) hfp.aestronglyMeasurable
   have hprod : AEStronglyMeasurable (fun z : (PParabolic.Space n × ℝ) × ℝ =>
       d z.2 * f (z.1.1,z.1.2-z.2))
       (((volume : Measure (PParabolic.Space n)).prod volume).prod volume) :=
@@ -128,7 +128,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.local_mollifier_conve
   let v := C'.indicator u
   let d : ℝ → ℝ := fun t => (h⁻¹)^2 * deriv κ (t/h)
   let k : ℝ → ℝ := fun t => h⁻¹ * κ (t/h)
-  have hv : MemLp v two.q volume := (memLp_indicator_iff_restrict hC'.measurableSet).mpr hu2'
+  have hv : MemLp v two.q volume := (memLp_indicator_iff_restrict hC'.measurableSet.nullMeasurableSet).mpr hu2'
   have hk := PParabolic.Regularity.Internal.LocalEnergy.Weak.scaledCompactKernel_probability_data hc.continuous hs hn hi hh.1
   have hdc : Continuous d := continuous_const.mul ((hc.continuous_deriv (by simp)).comp (continuous_id.div_const h))
   have hds : HasCompactSupport d := by

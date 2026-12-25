@@ -68,8 +68,8 @@ private theorem tendsto_timeKernel_translation_L1 {κ : ℝ → ℝ}
     exact hfirst.sub hsecond
   have hnorm (t : ℝ) : eLpNorm (fun s : ℝ => κ (t-s) - κ (t₀-s)) 1 volume =
       ENNReal.ofReal (∫ s : ℝ, |κ (t-s) - κ (t₀-s)|) := by
-    rw [eLpNorm_one_eq_lintegral_enorm,
-      ← ofReal_integral_norm_eq_lintegral_enorm (hdiffInt t)]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hdiffInt t).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hdiffInt t)]
     simp only [Real.norm_eq_abs]
   have hlim : Tendsto
       (fun t : ℝ => ENNReal.ofReal (∫ s : ℝ, |κ (t-s) - κ (t₀-s)|))

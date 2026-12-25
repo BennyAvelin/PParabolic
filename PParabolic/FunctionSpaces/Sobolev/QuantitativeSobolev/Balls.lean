@@ -329,7 +329,8 @@ theorem exists_lp_norm_le_radius_mul_gradient_norm {n : ℕ} (hn : 2 ≤ n)
   have hgradient₀ :=
     eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
       (f := fderiv ℝ w) (g := PParabolic.FunctionSpaces.smoothSpatialGradient w)
-      (μ := volume) (c := (n : ℝ≥0)) hpointAE p.q
+      (μ := volume) (c := (n : ℝ≥0))
+      ((hw.continuous_fderiv (by norm_num)).aestronglyMeasurable) hpointAE p.q
   have hgradient :
       eLpNorm (fderiv ℝ w) p.q volume ≤
         (n : ℝ≥0∞) * eLpNorm (PParabolic.FunctionSpaces.smoothSpatialGradient w) p.q volume := by

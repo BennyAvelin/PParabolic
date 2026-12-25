@@ -69,7 +69,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen
     have hh := hc.image continuous_fst
     rw [heq,Set.fst_image_prod _ (nonempty_Icc.mpr hab.le)] at hh
     exact hh.isBounded.subset subset_closure
-  exact (PParabolic.Equation.Internal.SobolevFoundations.local_profile_iff_energy p hD hDbounded a b u hE.value_memLp.1).mpr
+  exact (PParabolic.Equation.Internal.SobolevFoundations.local_profile_iff_energy p hD hDbounded a b u hE.value_memLp.aestronglyMeasurable).mpr
     ⟨G,hE⟩
 /-- Integrability of every original signed weak test follows from raw energy alone. -/
 theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen.integrable_weakIntegrand {n : ℕ} {p : PParabolic.Exponent}

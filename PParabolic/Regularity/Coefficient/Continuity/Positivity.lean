@@ -350,9 +350,9 @@ private theorem ae_exponential_donor_fraction {n : ℕ} {p : Exponent} (hp : 2 <
       (measure_mono fun x hx => ⟨hx.1, (mul_le_mul_of_nonneg_left hpow hL.le).trans_lt hx.2⟩)
   let clock (τ : ℝ) := c * Real.exp (τ/c)
   obtain ⟨hEmb,hMap,_⟩ := degenerateClock_map hc 0 S
-  have hqmp : Measure.QuasiMeasurePreserving clock (volume.restrict (Ioo 0 S))
+  have hqmp : QuasiMeasurePreserving clock (volume.restrict (Ioo 0 S))
       (volume.restrict (Ioo c T)) := by
-    refine ⟨hEmb.measurable, ?_⟩
+    refine ⟨hEmb.measurable.aemeasurable, ?_⟩
     simpa only [clock, T, zero_div, Real.exp_zero, mul_one] using hMap
   filter_upwards [hqmp.ae hSource] with τ hτ
   let E := Real.exp (τ/c)

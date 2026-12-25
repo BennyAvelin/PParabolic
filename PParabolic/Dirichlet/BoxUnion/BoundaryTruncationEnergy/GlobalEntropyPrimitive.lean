@@ -49,7 +49,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_global_
     PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mp hVinner
   let W := (D ×ˢ Ioo b T).indicator V
   have hW : MemLp W 1 volume := by
-    apply (memLp_indicator_iff_restrict (hD.measurableSet.prod measurableSet_Ioo)).mpr
+    apply (memLp_indicator_iff_restrict (hD.measurableSet.prod measurableSet_Ioo).nullMeasurableSet).mpr
     simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure, Measure.prod_restrict, ← Measure.volume_eq_prod] using hVcyl
   refine ⟨W,memLp_one_iff_integrable.mp hW,?_,?_⟩
   · intro y hy

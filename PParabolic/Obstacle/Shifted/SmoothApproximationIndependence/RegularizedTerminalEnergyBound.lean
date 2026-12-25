@@ -68,8 +68,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c26_regsol_c14
         z.base.objects.U (PParabolic.FunctionSpaces.Evolution.Time.toClosed ⟨t, ht.1, ht.2⟩) := dif_pos ht
     exact hU.trans (hbranch.symm.trans hAt.symm)
   refine ⟨hcont, hinit, hpath, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolTimePairing, PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c14RegSolStatePairing] using
-      z.base.derivative_spec.holds
+  · exact z.base.derivative_spec.holds
   · exact z.c14.obstacle.holds
   · exact z.c14.reaction_bounds.holds
   · intro v

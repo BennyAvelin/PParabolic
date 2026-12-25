@@ -7,7 +7,7 @@
 <a id="theorem-pparabolic-supersolutions-comparison-continuous-local-cylinder-comparison-bcb80797"></a>
 ### `PParabolic.Supersolutions.Comparison.continuous_local_cylinder_comparison`
 
-**Audit status:** Not listed in the release axiom audit or comparator index.
+**Audit status:** Axiom-audited; no comparator group is listed.
 
 **Source:** [`PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean`](../../PParabolic/Dirichlet/API/ContinuousCylinderComparison.lean#L19)
 

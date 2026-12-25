@@ -85,7 +85,7 @@ private theorem dr9_lp_one_norm_eq_setIntegral {n : ℕ} (D : Set (PParabolic.Sp
     ‖f‖ = ∫ x in D, |(f : PParabolic.Space n → ℝ) x| := by
   have hq0 : (1 : ℝ≥0∞) ≠ 0 := by norm_num
   have hqtop : (1 : ℝ≥0∞) ≠ ⊤ := by simp
-  rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable f)]
+  rw [Lp.norm_def, toReal_eLpNorm]
   rw [lpNorm_eq_integral_norm_rpow_toReal hq0 hqtop
     (Lp.aestronglyMeasurable f)]
   simp only [ENNReal.toReal_one, Real.rpow_one, inv_one, Real.norm_eq_abs]

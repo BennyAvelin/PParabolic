@@ -74,5 +74,5 @@ theorem _root_.PParabolic.Comparison.Internal.source_average_range {n : ℕ} (p 
       rw [indicator_of_notMem hyt]
       exact ⟨le_refl 0,hA.le⟩
   exact PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) _
-    (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension_memLp w hw).1 (max 1 M) hbe hh
+    (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension_memLp w hw).aestronglyMeasurable (max 1 M) hbe hh
 end Wiener

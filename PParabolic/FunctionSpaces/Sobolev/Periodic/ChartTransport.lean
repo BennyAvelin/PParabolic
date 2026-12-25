@@ -120,7 +120,7 @@ theorem quasiMeasurePreserving_quotient {n : ℕ} (ℓ : ℝ) [Fact (0 < ℓ)] :
     Measure.QuasiMeasurePreserving (quotient (n := n) ℓ) volume (torusVolume n ℓ) := by
   let hq : Measurable (quotient (n := n) ℓ) :=
     (measurePreserving_quotient_cell ℓ (0 : Space n)).measurable
-  refine ⟨hq, Measure.AbsolutelyContinuous.mk ?_⟩
+  refine ⟨hq.aemeasurable, Measure.AbsolutelyContinuous.mk ?_⟩
   intro A hA hA0
   have hℓ : 0 < ℓ := Fact.out
   have hcover (x : Space n) :

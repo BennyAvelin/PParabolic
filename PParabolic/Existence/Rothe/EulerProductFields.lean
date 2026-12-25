@@ -57,9 +57,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGradientProduc
   apply ((Lp.memLp (PParabolic.Existence.Internal.Existence.Rothe.gradientMap d (u k.succ))).comp_fst
     (PParabolic.FunctionSpaces.timeMeasure d.T)).indicator
   have hm : MeasurableSet (PParabolic.Existence.Internal.Existence.Rothe.eulerCell d N hN k) := measurableSet_Ioc
-  convert hm.preimage (measurable_snd : Measurable (Prod.snd : PParabolic.Space n × ℝ → ℝ)) using 1
-  ext z
-  simp
+  exact (MeasurableSet.univ.prod hm).nullMeasurableSet
 
 /-- A time in one Euler cell belongs to no other cell. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerGradientCell_other_not_mem {n : ℕ} {p : PParabolic.Exponent}
@@ -127,9 +125,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerFamilyFluxProd
     intro k _
     apply (Lp.memLp (PParabolic.Existence.Internal.Existence.Rothe.fluxProduct d (u k.succ))).indicator
     have hm : MeasurableSet (PParabolic.Existence.Internal.Existence.Rothe.eulerCell d N hN k) := measurableSet_Ioc
-    convert hm.preimage (measurable_snd : Measurable (Prod.snd : PParabolic.Space n × ℝ → ℝ)) using 1
-    ext z
-    simp
+    exact (MeasurableSet.univ.prod hm).nullMeasurableSet
   have hself : ∀ᵐ y ∂PParabolic.Existence.Rothe.productMeasure d, y ∈ d.Q := by
     rw [← PParabolic.Existence.Rothe.cylinder_measure_eq d]
     exact self_mem_ae_restrict (PParabolic.Existence.Internal.Existence.Rothe.cylinder_open d).measurableSet

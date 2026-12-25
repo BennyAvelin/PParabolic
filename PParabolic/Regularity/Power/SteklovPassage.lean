@@ -5,7 +5,7 @@ Authors: Benny Avelin
 -/
 module
 public import PParabolic.Regularity.Power.Caccioppoli
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Analysis.MovingTimeAverages
 public import PParabolic.FunctionSpaces.Sobolev.CompactSobolevZeroTrace
 import PParabolic.Equation.Weak.TruncatedEnergy
@@ -69,7 +69,7 @@ private theorem energy_comp_of_bounded_deriv {n : ℕ} (p : PParabolic.Exponent)
   let : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a c) := inferInstanceAs
     (IsFiniteMeasure ((PParabolic.FunctionSpaces.spatialMeasure D).prod (volume.restrict (Ioo a c))))
   refine ⟨PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hv.value_memLp hN hA,
-    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.value_memLp.1 hv.gradient_memLp hN hA, ?_⟩
+    PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hv.value_memLp.aestronglyMeasurable hv.gradient_memLp hN hA, ?_⟩
   filter_upwards [PParabolic.Analysis.Internal.ae_memLp_sections p hv.value_memLp,
     PParabolic.Analysis.Internal.ae_memLp_sections p hv.gradient_memLp, hv.weakGradient] with t hvt hgt hwt
   let w : PParabolic.FunctionSpaces.W1pFunction D p.q :=
@@ -924,8 +924,8 @@ private theorem buffered_source_raw_truncated_power_test {n : ℕ} (p : PParabol
   let : IsFiniteMeasure (volume.restrict (Ioo a s)) := isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   let : IsFiniteMeasure mu := inferInstanceAs
     (IsFiniteMeasure ((PParabolic.FunctionSpaces.spatialMeasure U).prod (volume.restrict (Ioo a s))))
-  have hflocal : MemLp f p.q mu := hWlocal.mul
-    (heta.continuous.memLp_of_hasCompactSupport hceta : MemLp eta ∞ mu)
+  have hflocal : MemLp f p.q mu :=
+    (heta.continuous.memLp_of_hasCompactSupport hceta : MemLp eta ∞ mu).fun_mul hWlocal
   change (∀ᵐ y ∂mu, 0 ≤ PParabolic.Regularity.Internal.LocalEnergy.Power.steklovTruncatedPowerTest p v phi eps h k y) ∧ _
   refine ⟨?_, hflocal.ae_eq hfEq, (hgrad.mono_measure hmu_le).ae_eq hgEq,
     (htime.mono_measure hmu_nu).congr hQfEq,
@@ -1570,9 +1570,9 @@ private theorem nonlinearGradient_memLp_finite {n : ℕ} (p : PParabolic.Exponen
   have hNm := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hv hN hA
   have hetaTop : MemLp eta ∞ mu := heta.continuous.memLp_of_hasCompactSupport hceta
   have hdetaTop := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_testSpatialGradient_C1 heta hceta ∞ mu
-  have hmain : MemLp (fun y => eta y • (deriv N (v y) • g y)) p.q mu := hm.smul hetaTop
+  have hmain : MemLp (fun y => eta y • (deriv N (v y) • g y)) p.q mu := hetaTop.smul hm
   have hcut : MemLp (fun y => N (v y) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient eta y) p.q mu :=
-    hdetaTop.smul hNm
+    hNm.smul hdetaTop
   convert hmain.add hcut using 1
   funext y
   simp only [PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient, Pi.add_apply, smul_smul]
@@ -1594,6 +1594,8 @@ private theorem tendsto_nonlinearGradient_of_norm_convergence {n : ℕ} (p : PPa
       PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient eta N (vs k) (gs k) y -
         PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.nonlinearGradient eta N v g y) p.q mu) atTop (𝓝 0) := by
   have hd := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p hvs hv hgs hg hvt hgt hN hA
+  have hdc := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1 heta
+  have hderc := hN.continuous_deriv (by norm_num)
   obtain ⟨C, hC⟩ := heta.continuous.norm.bddAbove_range_of_hasCompactSupport hceta.norm
   obtain ⟨B, hB⟩ := (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1 heta).norm.bddAbove_range_of_hasCompactSupport
     (PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.hasCompactSupport_testSpatialGradient hceta).norm
@@ -1602,22 +1604,26 @@ private theorem tendsto_nonlinearGradient_of_norm_convergence {n : ℕ} (p : PPa
     (fun k => Eventually.of_forall fun y => by
       rw [norm_smul]
       exact mul_le_mul_of_nonneg_right (hC (mem_range_self y)) (norm_nonneg _))
+    (fun k => heta.continuous.aestronglyMeasurable.smul
+      (((hderc.comp_aestronglyMeasurable (hvs k)).smul (hgs k).aestronglyMeasurable).sub
+        ((hderc.comp_aestronglyMeasurable hv).smul hg.aestronglyMeasurable)))
   have hA0 := PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA
   have hcut : Tendsto (fun k => eLpNorm (fun y =>
       (N (vs k y)-N (v y)) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient eta y) p.q mu) atTop (𝓝 0) := by
     apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_eLpNorm_of_norm_le_mul hvt (C := A*B)
+      (hf := fun k => ((hN.continuous.comp_aestronglyMeasurable (hvs k)).sub
+        (hN.continuous.comp_aestronglyMeasurable hv)).smul hdc.aestronglyMeasurable)
     intro k
     filter_upwards with y
     have hLip := (PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hN hA).dist_le_mul (vs k y) (v y)
     have hLip' : ‖N (vs k y)-N (v y)‖ ≤ A*‖vs k y-v y‖ := by
       simpa only [Real.dist_eq, Real.norm_eq_abs, Real.coe_toNNReal _ hA0] using hLip
+    change ‖(N (vs k y)-N (v y)) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient eta y‖ ≤ _
     rw [norm_smul]
     calc
       _ ≤ (A*‖vs k y-v y‖)*B := mul_le_mul hLip' (hB (mem_range_self y))
         (norm_nonneg _) (mul_nonneg hA0 (norm_nonneg _))
       _ = (A*B)*‖vs k y-v y‖ := by ring
-  have hdc := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1 heta
-  have hderc := hN.continuous_deriv (by norm_num)
   have hsum := hmain.add hcut
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [zero_add] using hsum) (fun _ => zero_le)
@@ -1631,12 +1637,7 @@ private theorem tendsto_nonlinearGradient_of_norm_convergence {n : ℕ} (p : PPa
     module
   dsimp only
   rw [heq]
-  exact eLpNorm_add_le
-    (heta.continuous.aestronglyMeasurable.smul
-      (((hderc.comp_aestronglyMeasurable (hvs k)).smul (hgs k).aestronglyMeasurable).sub
-        ((hderc.comp_aestronglyMeasurable hv).smul hg.aestronglyMeasurable)))
-    (((hN.continuous.comp_aestronglyMeasurable (hvs k)).sub
-      (hN.continuous.comp_aestronglyMeasurable hv)).smul hdc.aestronglyMeasurable) Fact.out
+  exact eLpNorm_add_le (show 1 ≤ p.q from Fact.out)
 
 
 /-- Identifying the scalar extension also identifies both physical power-gradient terms. -/
@@ -2034,7 +2035,7 @@ private theorem testTimeDerivative_eq_deriv_section_C1 {n : ℕ}
     {q : PParabolic.Space n × ℝ → ℝ} (hq : ContDiff ℝ 1 q) (x : PParabolic.Space n) (t : ℝ) :
     PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative q (x,t) = deriv (fun r => q (x,r)) t := by
   have hd := ((hq.differentiable (by norm_num)).differentiableAt.hasFDerivAt).comp_hasDerivAt t
-    ((hasDerivAt_const t x).prodMk (hasDerivAt_id t))
+    (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))
   exact hd.deriv.symm
 
 /-- The actual time derivative of a compact C1 cutoff has every joint Lp class. -/
@@ -2122,7 +2123,7 @@ private theorem local_source_steklov_power_time_identity {n : ℕ} (p : PParabol
     memLp_power_of_positive_bounds hmean.aestronglyMeasurable hrl (by linarith only [heps]) 1
   have hdtTop := PParabolic.Regularity.Internal.LocalEnergy.Power.memLp_testTimeDerivative_C1 hqP hcqP ∞ mu
   have hRtemp : Integrable (fun y => PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative qP y*PParabolic.Regularity.Internal.LocalEnergy.Power.forwardSteklovValue v h y^(1+eps)) mu :=
-    memLp_one_iff_integrable.mp (hpower.mul' hdtTop)
+    memLp_one_iff_integrable.mp (hdtTop.fun_mul hpower)
   have hderEq (y : PParabolic.Space n × ℝ) (ht : y.2 ∈ Ioo a s) :
       PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative qP y = deriv (fun t => phi (y.1,t)^p.val) y.2 :=
     (testTimeDerivative_eq_deriv_section_C1 hqP y.1 y.2).trans (hqdt y.1 y.2 ht p.val)
@@ -2150,7 +2151,7 @@ private theorem local_source_steklov_power_time_identity {n : ℕ} (p : PParabol
     memLp_top_of_bound (hqP.continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable Cq
       (Eventually.of_forall fun x => hCq (mem_range_self (x,s)))
   have hBtemp : Integrable (fun x => qP (x,s)*PParabolic.Regularity.Internal.LocalEnergy.Power.forwardSteklovValue v h (x,s)^(1+eps)) mux :=
-    memLp_one_iff_integrable.mp (hterminalPower.mul' hqTerminal)
+    memLp_one_iff_integrable.mp (hqTerminal.fun_mul hterminalPower)
   have hBraw : Integrable Braw mux := by
     apply hBtemp.congr
     filter_upwards with x
@@ -2535,7 +2536,7 @@ private theorem exists_steklov_sequence_tendsto_ae {n : ℕ} (p : PParabolic.Exp
     exact interior_forwardSteklovValue_memLp p hEj.value_memLp (hs j).1 ha0a.le hB.le
   have hEu := H.localEnergy U hU hcU hUD a c hba hac hcT
   obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun j => (hseqMem j).aestronglyMeasurable) hEu.value_memLp.aestronglyMeasurable ht).exists_seq_tendsto_ae
+    ht).exists_seq_tendsto_ae
   exact ⟨fun j => seq (ns j), fun j => hs (ns j), hst.comp hns.tendsto_atTop,
     fun j => hseqMem (ns j), hae⟩
 
@@ -2644,7 +2645,7 @@ private theorem norm_time_power_integrand_le {n : ℕ} (p : PParabolic.Exponent)
   have hdiff : DifferentiableAt ℝ phi y := (hphi.differentiableOn (by norm_num)).differentiableAt
     ((isOpen_univ.prod isOpen_Ioo).mem_nhds ⟨mem_univ _, ht⟩)
   have hd := hdiff.hasFDerivAt.comp_hasDerivAt y.2
-    ((hasDerivAt_const y.2 y.1).prodMk (hasDerivAt_id y.2))
+    (HasDerivAt.prodMk (hasDerivAt_const y.2 y.1) (hasDerivAt_id y.2))
   have hder : deriv (fun t => phi (y.1,t)^p.val) y.2 =
       (p.val*phi y^(p.val-1))*PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative phi y := by
     have hderiv := (hd.rpow_const (p := p.val) (Or.inr p.one_lt.le)).deriv
@@ -2678,7 +2679,7 @@ private theorem testTimeDerivative_eq_deriv_section_on {n : ℕ} {a c : ℝ}
   have hdiff := (hq.differentiableOn (by norm_num)).differentiableAt
     ((isOpen_univ.prod isOpen_Ioo).mem_nhds ⟨mem_univ _, ht⟩)
   have hd := hdiff.hasFDerivAt.comp_hasDerivAt y.2
-    ((hasDerivAt_const y.2 y.1).prodMk (hasDerivAt_id y.2))
+    (HasDerivAt.prodMk (hasDerivAt_const y.2 y.1) (hasDerivAt_id y.2))
   exact hd.deriv.symm
 
 

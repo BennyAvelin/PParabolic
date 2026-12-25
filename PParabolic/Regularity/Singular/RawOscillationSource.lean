@@ -27,7 +27,7 @@ namespace Wiener.LocalEnergy.Singular
 private theorem eLpNorm_two_sq_le_bounded_power_integral
     {X : Type*} [MeasurableSpace X] (μ : Measure X) (p : PParabolic.Exponent)
     (f : X → ℝ) {ω : ℝ} (hω : 0 < ω) (hp2 : p.val < 2)
-    (hb : ∀ᵐ x ∂μ, |f x| ≤ ω) :
+    (hb : ∀ᵐ x ∂μ, |f x| ≤ ω) (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ≤ (ENNReal.ofReal ω ^ (2-p.val) *
       (∫⁻ x, ENNReal.ofReal (|f x| ^ p.val) ∂μ)) ^ (1/2:ℝ) := by
   have hpoint : ∀ᵐ x ∂μ,
@@ -57,7 +57,7 @@ private theorem eLpNorm_two_sq_le_bounded_power_integral
         lintegral_mono_ae hpoint
       _ = _ := by rw [lintegral_const_mul' _ _ (by finiteness)]
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2:ENNReal) ≠ 0)
-    (by norm_num : (2:ENNReal) ≠ ∞)]
+    (by norm_num : (2:ENNReal) ≠ ∞) hf]
   have hformula : (∫⁻ x, ‖f x‖ₑ ^ (2:ℝ) ∂μ) =
       ∫⁻ x, ENNReal.ofReal (|f x| ^ 2) ∂μ := by
     apply lintegral_congr_ae
@@ -98,7 +98,7 @@ private theorem good_bottom_l2_trace
         _ ≤ u (x,t) := hx.1
     · exact hx.2.trans (le_trans (le_abs_self M) (le_max_right _ _))
   have hL2 : MemLp (fun x => u (x,t)) 2 μ :=
-    MemLp.of_bound hSlice.1 C hsliceBound
+    MemLp.of_bound hSlice.aestronglyMeasurable C hsliceBound
   let A : ℝ → ℝ≥0∞ := fun τ =>
     ∫⁻ x, ENNReal.ofReal (|u (x,τ)-u (x,t)|^p.val) ∂μ
   have hDiffLp : MemLp (fun z : X × ℝ => u z-u (z.1,t)) p.q
@@ -114,7 +114,7 @@ private theorem good_bottom_l2_trace
   let Croot : ℝ≥0∞ := Cpow ^ (1/2:ℝ)
   have hNormBound : ∀ᵐ τ ∂ν,
       eLpNorm (fun x => u (x,τ)-u (x,t)) 2 μ ≤ (Cpow*A τ)^(1/2:ℝ) := by
-    filter_upwards [hBounds] with τ hτ
+    filter_upwards [hBounds, hDiffLp.aestronglyMeasurable.prodMk_right] with τ hτ hm
     have hdiff : ∀ᵐ x ∂μ, |u (x,τ)-u (x,t)| ≤ M-m := by
       filter_upwards [hτ,hBoundsT] with x hτx htx
       have hlo : -(M-m) ≤ u (x,τ)-u (x,t) := by linarith [hτx.1,htx.2]
@@ -122,7 +122,7 @@ private theorem good_bottom_l2_trace
       exact abs_le.mpr ⟨hlo,hhi⟩
     simpa only [A,Cpow] using
       eLpNorm_two_sq_le_bounded_power_integral μ p
-        (fun x => u (x,τ)-u (x,t)) (sub_pos.mpr hmM) hp2 hdiff
+        (fun x => u (x,τ)-u (x,t)) (sub_pos.mpr hmM) hp2 hdiff hm
   have htimeWidth : ∀ᶠ h : ℝ in 𝓝[>] 0, h < min (t-a) (b-t) := by
     have hta : 0 < t-a := sub_pos.mpr ht.1
     have hbt : 0 < b-t := sub_pos.mpr ht.2
@@ -148,7 +148,7 @@ private theorem good_bottom_l2_trace
     have hroot : AEMeasurable (fun τ => A τ^(1/2:ℝ)) μI := hAμ.pow_const _
     have hhold := ENNReal.lintegral_Lp_mul_le_Lq_mul_Lr
       (p := (1:ℝ)) (q := (2:ℝ)) (r := (2:ℝ))
-      (by norm_num) (by norm_num) (by norm_num) μI
+      ⟨by norm_num, by norm_num, by norm_num⟩ μI
       (f := fun _ : ℝ => (1:ℝ≥0∞)) (g := fun τ => A τ^(1/2:ℝ))
       (aemeasurable_const (b := (1:ℝ≥0∞))) hroot
     have hsquare : (∫⁻ τ, (A τ^(1/2:ℝ))^2 ∂μI) =

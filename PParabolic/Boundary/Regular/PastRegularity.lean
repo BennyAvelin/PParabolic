@@ -266,16 +266,12 @@ theorem _root_.PParabolic.Boundary.Internal.Comparison.future_cylinder_boundary_
     simp_rw [PParabolic.Analysis.spatialLength_eq_norm]
     fun_prop
   have hlenB : ∀ z ∈ closure G, PParabolic.spatialLength z.1 ≤ ρ := by
-    apply closure_minimal
-    · intro z hz
-      have hh : PParabolic.spatialLength z.1 < ρ := hz.2.1
-      exact hh.le
-    · exact isClosed_le hlen continuous_const
+    exact closure_minimal (t := (fun z : PParabolic.Space n × ℝ => PParabolic.spatialLength z.1) ⁻¹' Iic ρ)
+      (fun z hz => (show PParabolic.spatialLength z.1 < ρ from hz.2.1).le)
+      (isClosed_Iic.preimage hlen)
   have htime : ∀ z ∈ closure G, 0 ≤ z.2 := by
-    apply closure_minimal
-    · intro z hz
-      exact hz.2.2.1.le
-    · exact isClosed_le continuous_const continuous_snd
+    exact closure_minimal (t := Prod.snd ⁻¹' Ici 0)
+      (fun _ hz => hz.2.2.1.le) (isClosed_Ici.preimage continuous_snd)
   have hζnot : ζ ∉ G := by
     rw [hG.frontier_eq] at hζ
     exact hζ.2

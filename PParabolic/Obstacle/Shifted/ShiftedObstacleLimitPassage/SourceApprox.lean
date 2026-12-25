@@ -47,7 +47,7 @@ private theorem c29AmbientExtension_memLp {n : ℕ} (p : PParabolic.Exponent)
   have ha : MemLp (fun y => a y) p.q μ := by
     simpa only [← hμ] using (Lp.memLp a)
   have hprod : MemLp (g.Q.indicator (fun z => a z)) p.q volume :=
-    (memLp_indicator_iff_restrict hQmeas).2 ha
+    (memLp_indicator_iff_restrict hQmeas.nullMeasurableSet).2 ha
   exact PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate_symmPullback_memLp hprod
 
 private def c29SmoothBackgroundAt {n : ℕ} (p : PParabolic.Exponent)

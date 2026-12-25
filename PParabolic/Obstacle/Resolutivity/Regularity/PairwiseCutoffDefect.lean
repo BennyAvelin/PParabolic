@@ -281,7 +281,7 @@ private theorem dr101_exists_compact_open_neighborhood {n : ℕ}
 
 private theorem dr101_eLpNorm_bound_of_power_integral {n : ℕ} (p : PParabolic.Exponent)
     {K : Set (PParabolic.Space n × ℝ)} {G : PParabolic.Space n × ℝ → PParabolic.HilbertVec n} {A : ℝ}
-    (hA : 0 ≤ A)
+    (hA : 0 ≤ A) (hGmeas : AEStronglyMeasurable G (volume.restrict K))
     (hbound : (∫⁻ z, ENNReal.ofReal (‖G z‖ ^ p.val)
       ∂volume.restrict K) ≤ ENNReal.ofReal A) :
     eLpNorm G p.q (volume.restrict K) ≤ ENNReal.ofReal (A ^ (1/p.val)) := by
@@ -293,7 +293,7 @@ private theorem dr101_eLpNorm_bound_of_power_integral {n : ℕ} (p : PParabolic.
   have hlin : (∫⁻ z, ‖G z‖ₑ ^ p.val ∂volume.restrict K) ≤ ENNReal.ofReal A := by
     rw [hEq]
     exact hbound
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top hGmeas,
     p.q_toReal]
   calc
     _ ≤ (ENNReal.ofReal A) ^ (1/p.val) :=
@@ -379,11 +379,11 @@ private theorem dr101_defect_tendsto {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Ex
   have hL : 0 ≤ L := Real.rpow_nonneg hA _
   have hGnormBound (j : ℕ) :
       eLpNorm (G j) p.q (volume.restrict K) ≤ ENNReal.ofReal L := by
-    apply dr101_eLpNorm_bound_of_power_integral p hA
-    exact hPowerBoundG j
+    exact dr101_eLpNorm_bound_of_power_integral p hA
+      ((hG j).1.memLp_compact hU hK hKU).2.aestronglyMeasurable (hPowerBoundG j)
   have hHnormBound : eLpNorm H p.q (volume.restrict K) ≤ ENNReal.ofReal L := by
-    apply dr101_eLpNorm_bound_of_power_integral p hA
-    exact hPowerBoundH
+    exact dr101_eLpNorm_bound_of_power_integral p hA
+      (hH.1.memLp_compact hU hK hKU).2.aestronglyMeasurable hPowerBoundH
   have hsmall := Metric.tendstoUniformlyOn_iff.mp (hlim K hK hKU)
   refine ⟨?_,?_,⟨L,hL,hGnormBound,hHnormBound⟩⟩
   · intro j
@@ -508,8 +508,7 @@ private theorem dr101_strong_gradient_tendsto_ge_two {n : ℕ} (p : PParabolic.E
     exact (hpow.comp hmomentLim).congr' (Eventually.of_forall fun j => (heq j).symm)
   have hnormEq (j : ℕ) : eLpNorm (fun z => G j z-H z) p.q μ =
       ENNReal.ofReal (lpNorm (fun z => G j z-H z) p.q μ) := by
-    rw [← ENNReal.ofReal_toReal ((hdiffMem j).eLpNorm_ne_top), toReal_eLpNorm
-      (hdiffMem j).aestronglyMeasurable]
+    rw [← ENNReal.ofReal_toReal ((hdiffMem j).eLpNorm_ne_top), toReal_eLpNorm]
   have hfinal : Tendsto (fun j => ENNReal.ofReal
       (lpNorm (fun z => G j z-H z) p.q μ)) atTop (𝓝 0) := by
     change Tendsto (ENNReal.ofReal ∘ fun j => lpNorm (fun z => G j z-H z) p.q μ)
@@ -551,13 +550,13 @@ private theorem dr101_pair_gradient_source_estimates {n : ℕ} (hn : 1 ≤ n)
       (∫ z, ‖A z-B z‖ ^ p.val ∂μ) ≤
         (∫ z, PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity p (A z-B z) (‖A z‖+‖B z‖) ∂μ) ^ (p.val/2) *
         (∫ z, (‖A z‖+‖B z‖) ^ p.val ∂μ) ^ ((2-p.val)/2) := by
-  let Ar : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := hA.1.mk
-  let Br : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := hB.1.mk
+  let Ar : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := hA.aestronglyMeasurable.mk
+  let Br : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := hB.aestronglyMeasurable.mk
   let D : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun z => Ar z-Br z
   let S : PParabolic.Space n × ℝ → ℝ := fun z => ‖Ar z‖+‖Br z‖
   let W : PParabolic.Space n × ℝ → ℝ := fun z => PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity p (D z) (S z)
-  have hAae : A =ᵐ[μ] Ar := hA.1.ae_eq_mk
-  have hBae : B =ᵐ[μ] Br := hB.1.ae_eq_mk
+  have hAae : A =ᵐ[μ] Ar := hA.aestronglyMeasurable.ae_eq_mk
+  have hBae : B =ᵐ[μ] Br := hB.aestronglyMeasurable.ae_eq_mk
   have hDae : (fun z => A z-B z) =ᵐ[μ] D := by
     filter_upwards [hAae,hBae] with z hzA hzB
     simp [D,Ar,Br,hzA,hzB]
@@ -571,8 +570,8 @@ private theorem dr101_pair_gradient_source_estimates {n : ℕ} (hn : 1 ≤ n)
       hDmem.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
   have hSmeas : Measurable S := by
     dsimp [S]
-    exact (continuous_norm.measurable.comp hA.1.measurable_mk).add
-      (continuous_norm.measurable.comp hB.1.measurable_mk)
+    exact (continuous_norm.measurable.comp hA.aestronglyMeasurable.measurable_mk).add
+      (continuous_norm.measurable.comp hB.aestronglyMeasurable.measurable_mk)
   have hSmem : MemLp S p.q μ := by
     have hArMem : MemLp Ar p.q μ := hA.ae_eq hAae
     have hBrMem : MemLp Br p.q μ := hB.ae_eq hBae
@@ -592,7 +591,7 @@ private theorem dr101_pair_gradient_source_estimates {n : ℕ} (hn : 1 ≤ n)
     change AEStronglyMeasurable
       (fun z => ‖D z‖ ^ (2 : ℝ) / (max (S z) 0) ^ (2-p.val)) μ
     exact (((Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 2)).measurable.comp_aemeasurable
-      hDmem.1.norm.aemeasurable).div hden.aemeasurable).aestronglyMeasurable
+      hDmem.aestronglyMeasurable.norm.aemeasurable).div hden.aemeasurable).aestronglyMeasurable
   have hWnonneg : ∀ z, 0 ≤ W z := by
     intro z
     dsimp [W,PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity]
@@ -661,16 +660,16 @@ private theorem dr101_pair_gradient_source_estimates {n : ℕ} (hn : 1 ≤ n)
       exact PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity_of_nonpos p hp (A z-B z) 0 (by norm_num)
     exact ⟨by simpa only [c] using hineqActual, fun z hz => hzeroActual z hz⟩
   ·
-    have hHolder := PParabolic.Regularity.Internal.Resolutivity.weighted_holder μ p hp.le D S hDmem.1 hSmeas
+    have hHolder := PParabolic.Regularity.Internal.Resolutivity.weighted_holder μ p hp.le D S hDmem.aestronglyMeasurable hSmeas
       hDpow hSpow (Filter.Eventually.of_forall hDom)
     have hDnormEq : (eLpNorm D p.q μ).toReal =
         (∫ z, ‖D z‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-      rw [toReal_eLpNorm hDmem.aestronglyMeasurable,
+      rw [toReal_eLpNorm,
         lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hDmem.aestronglyMeasurable,
         p.q_toReal,one_div]
     have hSnormEq : (eLpNorm S p.q μ).toReal =
         (∫ z, ‖S z‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-      rw [toReal_eLpNorm hSmem.aestronglyMeasurable,
+      rw [toReal_eLpNorm,
         lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hSmem.aestronglyMeasurable,
         p.q_toReal,one_div]
     rw [hDnormEq,hSnormEq] at hHolder
@@ -762,16 +761,16 @@ private theorem dr101_strong_gradient_tendsto_lt_two {n : ℕ} (hn : 1 ≤ n)
   have hc : 0 < c := (PParabolic.Equation.Internal.singular_weighted_monotonicity p hp.le hn 0 0 0).1
   obtain ⟨LG,hLG,hGnorm⟩ := hGbound
   obtain ⟨LH,hLH,hHnorm⟩ := hHbound
-  let Gr : ℕ → PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun j => (hGmem j).1.mk
-  let Hr : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := (hHmem.1.mk)
-  have hGae (j : ℕ) : G j =ᵐ[μ] Gr j := (hGmem j).1.ae_eq_mk
-  have hHae : H =ᵐ[μ] Hr := hHmem.1.ae_eq_mk
+  let Gr : ℕ → PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun j => (hGmem j).aestronglyMeasurable.mk
+  let Hr : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := (hHmem.aestronglyMeasurable.mk)
+  have hGae (j : ℕ) : G j =ᵐ[μ] Gr j := (hGmem j).aestronglyMeasurable.ae_eq_mk
+  have hHae : H =ᵐ[μ] Hr := hHmem.aestronglyMeasurable.ae_eq_mk
   have hGrepMem (j : ℕ) : MemLp (Gr j) p.q μ := (hGmem j).ae_eq (hGae j)
   have hHrepMem : MemLp Hr p.q μ := hHmem.ae_eq hHae
   let S : ℕ → PParabolic.Space n × ℝ → ℝ := fun j z => ‖Gr j z‖+‖Hr z‖
   have hSmeas (j : ℕ) : Measurable (S j) :=
-    (continuous_norm.measurable.comp ((hGmem j).1.measurable_mk)).add
-      (continuous_norm.measurable.comp (hHmem.1.measurable_mk))
+    (continuous_norm.measurable.comp ((hGmem j).aestronglyMeasurable.measurable_mk)).add
+      (continuous_norm.measurable.comp (hHmem.aestronglyMeasurable.measurable_mk))
   have hSmeasMem (j : ℕ) : MemLp (S j) p.q μ := by
     exact (hGrepMem j).norm.add hHrepMem.norm
   have hSpowInt (j : ℕ) : Integrable (fun z => ‖S j z‖ ^ p.val) μ := by
@@ -781,8 +780,10 @@ private theorem dr101_strong_gradient_tendsto_lt_two {n : ℕ} (hn : 1 ≤ n)
     calc
       eLpNorm (S j) p.q μ ≤ eLpNorm (fun z => ‖Gr j z‖) p.q μ +
           eLpNorm (fun z => ‖Hr z‖) p.q μ :=
-        eLpNorm_add_le (hGrepMem j).norm.1 hHrepMem.norm.1 p.q_one_lt.le
-      _ = eLpNorm (Gr j) p.q μ + eLpNorm Hr p.q μ := by rw [eLpNorm_norm, eLpNorm_norm]
+        eLpNorm_add_le p.q_one_lt.le
+      _ = eLpNorm (Gr j) p.q μ + eLpNorm Hr p.q μ := by
+        rw [eLpNorm_norm (Gr j) (hGrepMem j).aestronglyMeasurable,
+          eLpNorm_norm Hr hHrepMem.aestronglyMeasurable]
       _ = eLpNorm (G j) p.q μ + eLpNorm H p.q μ := by
         rw [eLpNorm_congr_ae (hGae j), eLpNorm_congr_ae hHae]
       _ ≤ ENNReal.ofReal LG + ENNReal.ofReal LH := add_le_add (hGnorm j) hHnorm
@@ -807,7 +808,7 @@ private theorem dr101_strong_gradient_tendsto_lt_two {n : ℕ} (hn : 1 ≤ n)
       (Real.continuous_rpow_const (sub_nonneg.mpr hp.le)).measurable.comp
         ((continuous_id.max continuous_const).measurable.comp (hSmeas j))
     exact (((Real.continuous_rpow_const (by norm_num : (0:ℝ) ≤ 2)).measurable.comp_aemeasurable
-      (hdMem j).1.norm.aemeasurable).div hm.aemeasurable).aestronglyMeasurable
+      (hdMem j).aestronglyMeasurable.norm.aemeasurable).div hm.aemeasurable).aestronglyMeasurable
   have hDensityBound (j : ℕ) : ∀ᵐ z ∂μ,
       PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity p (d j z) (S j z) ≤ ‖S j z‖ ^ p.val := by
     filter_upwards [hdom j] with z hz
@@ -823,7 +824,7 @@ private theorem dr101_strong_gradient_tendsto_lt_two {n : ℕ} (hn : 1 ≤ n)
         div_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (Real.rpow_nonneg (le_max_right _ _) _)
       simpa only [Real.norm_of_nonneg hn] using hz)
   have hweighted (j : ℕ) := PParabolic.Regularity.Internal.Resolutivity.weighted_holder μ p hp.le (d j) (S j)
-    (hdMem j).1 (hSmeas j) (hdInt j) (hSpowInt j) (hdom j)
+    (hdMem j).aestronglyMeasurable (hSmeas j) (hdInt j) (hSpowInt j) (hdom j)
   have hDensityLeDefect (j : ℕ) : ∫ z,
       PParabolic.Regularity.Internal.Resolutivity.weightedHolderDensity p (d j z) (S j z) ∂μ ≤
         (∫ z, inner ℝ (PParabolic.Equation.pFlux p (G j z)-PParabolic.Equation.pFlux p (H z)) (G j z-H z) ∂μ) / c := by
@@ -888,13 +889,12 @@ private theorem dr101_strong_gradient_tendsto_lt_two {n : ℕ} (hn : 1 ≤ n)
             a j ^ 2 = a j ^ (2 : ℝ) := (Real.rpow_two (a j)).symm
             _ ≤ upper j := hAsq j))
   have hnormEq (j : ℕ) : eLpNorm (d j) p.q μ = ENNReal.ofReal (lpNorm (d j) p.q μ) := by
-    rw [← ENNReal.ofReal_toReal ((hdMem j).eLpNorm_ne_top), toReal_eLpNorm
-      (hdMem j).aestronglyMeasurable]
+    rw [← ENNReal.ofReal_toReal ((hdMem j).eLpNorm_ne_top), toReal_eLpNorm]
   have hlp : Tendsto (fun j => lpNorm (d j) p.q μ) atTop (𝓝 0) := by
     apply hrealLim.congr'
     exact Eventually.of_forall fun j => by
       dsimp [a]
-      exact toReal_eLpNorm (hdMem j).1
+      exact toReal_eLpNorm
   have hfinal : Tendsto (fun j => ENNReal.ofReal (lpNorm (d j) p.q μ)) atTop (𝓝 0) := by
     change Tendsto (ENNReal.ofReal ∘ fun j => lpNorm (d j) p.q μ) atTop (𝓝 0)
     simpa only [ENNReal.ofReal_zero] using (ENNReal.continuous_ofReal.tendsto 0).comp hlp
@@ -1193,17 +1193,7 @@ private theorem DR101_convolution_equation {n : ℕ} {p : PParabolic.Exponent}
           (fun z => ∫ t : ℝ, (h⁻¹)^2*deriv κ (t/h)*
             (V.indicator (fun z => u z-v z)) (z.1,z.2-t)) :=
         Eventually.of_forall hdhEq
-      refine ⟨hdh.1.congr heq,?_⟩
-      have hnormEq : eLpNorm
-          (fun z => ∫ t : ℝ, (h⁻¹)^2*deriv κ (t/h)*
-            (V.indicator (fun z => (u z+Cshift)-(v z+Cshift))) (z.1,z.2-t))
-          ∞ (volume.restrict C) =
-        eLpNorm
-          (fun z => ∫ t : ℝ, (h⁻¹)^2*deriv κ (t/h)*
-            (V.indicator (fun z => u z-v z)) (z.1,z.2-t))
-          ∞ (volume.restrict C) := eLpNorm_congr_ae heq
-      rw [← hnormEq]
-      exact hdh.2
+      exact hdh.ae_eq heq
     have hDeriv : ∀ᵐ z ∂volume.restrict C,
         HasDerivAt
           (fun t => ∫ s : ℝ, (h⁻¹*κ (s/h))*
@@ -1682,14 +1672,12 @@ private theorem DR101_gradient {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent
         (volume.restrict K) ≤
         eLpNorm (fun z => G ij.1 z-H z) p.q (volume.restrict K) +
           eLpNorm (fun z => G ij.2 z-H z) p.q (volume.restrict K) := by
-      have h := eLpNorm_sub_le ((hGmem ij.1).sub hHmem).1
-        ((hGmem ij.2).sub hHmem).1 p.q_one_lt.le
       have heq : (fun z => (G ij.1 z-H z)-(G ij.2 z-H z)) =
           (fun z => G ij.1 z-G ij.2 z) := by
         funext z
         abel
       rw [← heq]
-      exact h
+      exact eLpNorm_sub_le p.q_one_lt.le
     exact hpair
   · intro K hK hKU
     exact dr101_uniform_gradient_power_envelope p U hU v u hP hlim hG K hK hKU
@@ -3155,10 +3143,10 @@ private theorem DR101_source_spatial_mollification {n : ℕ} (p : PParabolic.Exp
   let F : PParabolic.Space n → ℝ := K.indicator q.toFun
   let G : PParabolic.Space n → PParabolic.Space n := fun x i => D.indicator (fun y => q.grad y i) x
   have hF : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).2
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2
       (q.memLp.mono_measure (Measure.restrict_mono hKD le_rfl))
   have hG (i : Fin n) : MemLp (fun x => G x i) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 (q.gradMemLp i)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 (q.gradMemLp i)
   have hFzero : F =ᵐ[volume] D.indicator q.toFun := by
     have h := (ae_restrict_iff' hD.measurableSet).1 hzero
     filter_upwards [h] with x hx
@@ -3698,10 +3686,7 @@ private theorem dr101_test_common_time_fixed {n : ℕ} (p : PParabolic.Exponent)
       filter_upwards [] with x
       change dh (x,t) = _
       exact hDhEq (x,t)
-    have hdt : MemLp dhSource p.dual.q μ := by
-      refine ⟨hdt0.1.congr hdhEqSlice, ?_⟩
-      rw [← eLpNorm_congr_ae hdhEqSlice]
-      exact hdt0.2
+    have hdt : MemLp dhSource p.dual.q μ := hdt0.ae_eq hdhEqSlice
     refine ⟨hdt, ?_⟩
     rcases hLdata with ⟨L,hLrepr,hLbound⟩
     let P := (ContinuousLinearMap.mul ℝ ℝ).lpPairing μ p.dual.q p.q
@@ -4555,7 +4540,7 @@ private theorem DR101_defect_flux_bound {n : ℕ} (p : PParabolic.Exponent)
   let : ENNReal.HolderTriple ∞ p.dual.q p.dual.q :=
     (ENNReal.holderTriple_iff ∞ p.dual.q p.dual.q).2 (by simp)
   have hweighted : MemLp (fun z => a z • F z) p.dual.q μ :=
-    MemLp.smul (p := ∞) (q := p.dual.q) (r := p.dual.q) hF hcoefTop
+    hcoefTop.smul hF
   have hweightedPoint : ∀ᵐ z ∂μ, ‖a z • F z‖ ≤ d * ‖F z‖ := by
     filter_upwards [hcoefBound] with z hz
     rw [norm_smul]
@@ -4563,24 +4548,24 @@ private theorem DR101_defect_flux_bound {n : ℕ} (p : PParabolic.Exponent)
   have hweightedNorm :
       eLpNorm (fun z => a z • F z) p.dual.q μ ≤
         ENNReal.ofReal d * eLpNorm F p.dual.q μ :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul hweightedPoint p.dual.q
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul hweighted.aestronglyMeasurable hweightedPoint p.dual.q
   let b : PParabolic.Space n × ℝ → ℝ := fun z => inner ℝ (a z • F z)
     (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient χ z)
   have hbInt : Integrable b μ := PParabolic.Analysis.Internal.integrable_dual_inner p hweighted hgrad
   let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
-  have hbHolder := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm
+  have hbHolder := eLpNorm_le_eLpNorm_mul_eLpNorm
     (p := p.dual.q) (q := p.q) (r := 1)
-    hweighted.1 hgrad.1 (inner ℝ) 1
+    (inner ℝ) 1 continuous_inner hweighted.aestronglyMeasurable hgrad.aestronglyMeasurable
     (Eventually.of_forall (fun z : PParabolic.Space n × ℝ => by
-      simpa only [one_mul] using nnnorm_inner_le_nnnorm
+      simpa only [one_mul] using nnNorm_inner_le_nnNorm
         (a z • F z) (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient χ z)))
   have hbHolder' : eLpNorm b 1 μ ≤
       eLpNorm (fun z => a z • F z) p.dual.q μ *
         eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient χ) p.q μ := by
     simpa only [b, ENNReal.coe_one, one_mul] using hbHolder
   have hbL1 : (eLpNorm b 1 μ).toReal = ∫ z, ‖b z‖ ∂μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm,
-      ← ofReal_integral_norm_eq_lintegral_enorm hbInt]
+    rw [eLpNorm_one_eq_lintegral_eNorm hbInt.aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm hbInt]
     exact ENNReal.toReal_ofReal (integral_nonneg fun z => norm_nonneg (b z))
   have hFfinite : eLpNorm F p.dual.q μ ≠ ∞ := hF.eLpNorm_ne_top
   have hgradfinite : eLpNorm (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient χ) p.q μ ≠ ∞ :=
@@ -4764,14 +4749,12 @@ private theorem DR101_defect_pairwise_cutoff_bounds {n : ℕ} (p : PParabolic.Ex
           ∂volume.restrict C) ≤ ENNReal.ofReal A := by
       rw [← ofReal_integral_eq_lintegral_ofReal hqInt hq0]
       exact ENNReal.ofReal_le_ofReal (hPower j).2.2
-    exact dr101_eLpNorm_bound_of_power_integral p.dual hA hqLin
+    exact dr101_eLpNorm_bound_of_power_integral p.dual hA (hFluxMem j).aestronglyMeasurable hqLin
   have hFluxPairNorm (i j : ℕ) :
       eLpNorm (fun z => PParabolic.Equation.pFlux p (G i z)-PParabolic.Equation.pFlux p (G j z))
         p.dual.q (volume.restrict C) ≤
         ENNReal.ofReal (2 * A ^ (1/p.dual.val)) := by
     let μ := volume.restrict C
-    have hsum := eLpNorm_add_le (hFluxMem i).1
-      ((hFluxMem j).neg).1 p.dual.q_one_lt.le
     have hnegNorm :
         eLpNorm (fun z => -(PParabolic.Equation.pFlux p (G j z))) p.dual.q
           (volume.restrict C) =
@@ -4788,7 +4771,7 @@ private theorem DR101_defect_pairwise_cutoff_bounds {n : ℕ} (p : PParabolic.Ex
     rw [hpointEq]
     calc
       _ ≤ eLpNorm (fun z => PParabolic.Equation.pFlux p (G i z)) p.dual.q μ +
-          eLpNorm (fun z => -(PParabolic.Equation.pFlux p (G j z))) p.dual.q μ := hsum
+          eLpNorm (fun z => -(PParabolic.Equation.pFlux p (G j z))) p.dual.q μ := eLpNorm_add_le p.dual.q_one_lt.le
       _ = eLpNorm (fun z => PParabolic.Equation.pFlux p (G i z)) p.dual.q μ +
           eLpNorm (fun z => PParabolic.Equation.pFlux p (G j z)) p.dual.q μ := by
             rw [hnegNorm]

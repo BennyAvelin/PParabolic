@@ -55,11 +55,11 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.poisson_subtract_time_is_
   have huMeas : AEStronglyMeasurable u (volume.restrict U) := by
     rw [show U = D ×ˢ (univ : Set ℝ) by rfl, Measure.volume_eq_prod,
       ← Measure.prod_restrict, Measure.restrict_univ]
-    exact (b.memLp.1.comp_fst).sub continuous_snd.aestronglyMeasurable
+    exact (b.memLp.aestronglyMeasurable.comp_fst).sub continuous_snd.aestronglyMeasurable
   have hGMeas : AEStronglyMeasurable G (volume.restrict U) := by
     rw [show U = D ×ˢ (univ : Set ℝ) by rfl, Measure.volume_eq_prod,
       ← Measure.prod_restrict, Measure.restrict_univ]
-    exact hGx.1.comp_fst
+    exact hGx.aestronglyMeasurable.comp_fst
   have hRaw : PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen p U u G := by
     refine ⟨huMeas, hGMeas, ?_⟩
     intro E hE hEc a d had hsub
@@ -818,10 +818,10 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.poisson_absolute_time_kin
     refine ⟨?_, ?_, ?_⟩
     ·
       rw [show U = D ×ˢ Ioo a d by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact henergy.value_memLp.1
+      exact henergy.value_memLp.aestronglyMeasurable
     ·
       rw [show U = D ×ˢ Ioo a d by rfl, Measure.volume_eq_prod, ← Measure.prod_restrict]
-      exact henergy.gradient_memLp.1
+      exact henergy.gradient_memLp.aestronglyMeasurable
     · intro V hV hcV s T hst hsub
       have hVD : V ⊆ D := by
         intro x hx
@@ -1055,7 +1055,7 @@ private theorem w10p_coordinate_moment {n : ℕ} (p : PParabolic.Exponent)
   let ψ : PParabolic.Space n → ℝ := fun x => χ x * x i
   have hψ : ContDiff ℝ (↑(⊤ : ℕ∞) : WithTop ℕ∞) ψ := by
     dsimp [ψ]
-    exact hχ.mul (contDiff_apply ℝ ℝ i)
+    exact hχ.mul (contDiff_apply ℝ (fun _ : Fin n => ℝ) i)
   have hcψ : HasCompactSupport ψ := by
     dsimp [ψ]
     exact hcχ.mul_right
@@ -1616,7 +1616,7 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.poisson_bounded_from_orig
     exact abs_le.mpr ⟨hlower,hupper⟩
   let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
   have hbmem : MemLp b.toFun 2 (volume.restrict D) := by
-    apply MemLp.of_bound b.memLp.1 C
+    apply MemLp.of_bound b.memLp.aestronglyMeasurable C
     filter_upwards [hbabs] with x hx
     simpa only [Real.norm_eq_abs] using hx
   refine ⟨m,M,R,hR,hball,hMtrace,?_,hbmem⟩

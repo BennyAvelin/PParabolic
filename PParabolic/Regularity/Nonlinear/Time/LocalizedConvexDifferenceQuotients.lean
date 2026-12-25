@@ -593,6 +593,55 @@ private theorem nonnegative_decomposition {b T : ℝ}
     intro x
     simp [ψ₁, ψ₂]
 
+
+/-- The two tested dual pairings in the convex squeeze are integrable and
+converge to the same pairing. -/
+private theorem localized_quotient_pairing_limits {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace ℝ X] (p : Exponent)
+    {b T ε : ℝ} (hbt : b < T) (hε : 0 < ε)
+    {d : Time b T → StrongDual ℝ X} {w : Time b T → X}
+    (hd : MemLp d p.dual.q (timeMeasure b T)) (hw : MemLp w p.q (timeMeasure b T))
+    {h : ℕ → ℝ} (hh : ∀ j, 0 < h j) (hsmall : ∀ j, h j < ε)
+    (ht : Tendsto h atTop (𝓝 0)) {ψ : ℝ → ℝ} (hψ : Continuous ψ) :
+    let μ := timeMeasure (b + ε) (T - ε)
+    let q (j : ℕ) := FunctionSpaces.Internal.Evolution.primitiveDifferenceQuotient
+      hbt hε (hh j) (hsmall j) d
+    let d₀ := FunctionSpaces.Internal.Evolution.innerTimeProfile hε d
+    let w₀ := FunctionSpaces.Internal.Evolution.innerTimeProfile hε w
+    let w₁ (j : ℕ) := FunctionSpaces.Internal.Evolution.shiftedInnerTimeProfile
+      hε (hh j) (hsmall j) w
+    (∀ j, Integrable (fun t => ψ t.val * q j t (w₀ t)) μ ∧
+      Integrable (fun t => ψ t.val * q j t (w₁ j t)) μ) ∧
+    Tendsto (fun j => ∫ t, ψ t.val * q j t (w₀ t) ∂μ) atTop
+      (𝓝 (∫ t, ψ t.val * d₀ t (w₀ t) ∂μ)) ∧
+    Tendsto (fun j => ∫ t, ψ t.val * q j t (w₁ j t) ∂μ) atTop
+      (𝓝 (∫ t, ψ t.val * d₀ t (w₀ t) ∂μ)) := by
+  intro μ q d₀ w₀ w₁
+  have hd₀ : MemLp d₀ p.dual.q μ := FunctionSpaces.Internal.Evolution.memLp_innerTimeProfile hε hd
+  have hw₀ : MemLp w₀ p.q μ := FunctionSpaces.Internal.Evolution.memLp_innerTimeProfile hε hw
+  have hq (j : ℕ) : MemLp (q j) p.dual.q μ :=
+    FunctionSpaces.Internal.Evolution.memLp_primitiveDifferenceQuotient p.dual hbt hε hd (hh j) (hsmall j)
+  have hw₁ (j : ℕ) : MemLp (w₁ j) p.q μ :=
+    FunctionSpaces.Internal.Evolution.memLp_shiftedInnerTimeProfile p hε hw (hh j) (hsmall j)
+  have hqconv : Tendsto (fun j => eLpNorm (q j - d₀) p.dual.q μ) atTop (𝓝 0) :=
+    FunctionSpaces.Internal.Evolution.tendsto_eLpNorm_primitiveDifferenceQuotient_sub
+      p.dual hbt hε hd hh hsmall ht
+  have hw₁conv : Tendsto (fun j => eLpNorm (w₁ j - w₀) p.q μ) atTop (𝓝 0) :=
+    FunctionSpaces.Internal.Evolution.tendsto_eLpNorm_shiftedInnerTimeProfile_sub p hε hw hh hsmall ht
+  have hw₀conv : Tendsto (fun _ : ℕ => eLpNorm (w₀ - w₀) p.q μ) atTop (𝓝 0) := by
+    simpa only [sub_self, eLpNorm_zero] using
+      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ≥0∞)) atTop (𝓝 0))
+  refine ⟨?_, ?_, ?_⟩
+  · intro j
+    exact ⟨integrable_test_mul (FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time
+        p (hq j) hw₀) hψ,
+      integrable_test_mul (FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time
+        p (hq j) (hw₁ j)) hψ⟩
+  · exact FunctionSpaces.Internal.Evolution.tendsto_integral_test_mul_dual_pairing_of_strong
+      p hd₀ hw₀ (fun _ => hw₀) hq hw₀conv hqconv hψ
+  · exact FunctionSpaces.Internal.Evolution.tendsto_integral_test_mul_dual_pairing_of_strong
+      p hd₀ hw₀ hw₁ hq hw₁conv hqconv hψ
+
 /-- On the original compactly supported tests, the
 localized primitive has the distributional time derivative given by the original dual derivative
 paired with the canonical nonlinear zero-trace test. -/
@@ -650,7 +699,6 @@ theorem integral_primitiveEnergy_mul_deriv_eq_neg {n : ℕ} (p : Exponent) (hp2 
       (fun x => (hη01 x).1) (fun x => (hη01 x).2) x
   have hGlip : LipschitzWith A.toNNReal G :=
     FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG hGbound
-  have hderivJ : deriv J = G := funext fun s => (hJ s).deriv
   have hGmonoOn : MonotoneOn (deriv J) univ :=
     hJconvex.monotoneOn_deriv (fun s _ => (hJ s).differentiableAt)
   have hGmono : Monotone G := by
@@ -719,92 +767,38 @@ theorem integral_primitiveEnergy_mul_deriv_eq_neg {n : ℕ} (p : Exponent) (hp2 
         hε (hh j) (hsmall j) W t
     let m := fun (j : ℕ) (t : Time (δ + ε) (τ - ε)) =>
       scalarQuotient Fcont hε (hh j) (hsmall j) t
-    have hdi := PParabolic.FunctionSpaces.Internal.Evolution.memLp_innerTimeProfile
-      (b := δ) (T := τ) (X := StrongDual ℝ (SobolevZero p ho))
-      (q := p.dual.q) hε hd
-    have hw₀ := PParabolic.FunctionSpaces.Internal.Evolution.memLp_innerTimeProfile
-      (b := δ) (T := τ) (X := SobolevZero p ho) (q := p.q) hε hWlp
-    have hqmem (j : ℕ) :=
-      PParabolic.FunctionSpaces.Internal.Evolution.memLp_primitiveDifferenceQuotient
-        (X := StrongDual ℝ (SobolevZero p ho)) p.dual hδτ hε hd (hh j) (hsmall j)
-    have hqconv :=
-      PParabolic.FunctionSpaces.Internal.Evolution.tendsto_eLpNorm_primitiveDifferenceQuotient_sub
-        (X := StrongDual ℝ (SobolevZero p ho)) p.dual hδτ hε hd hh hsmall ht
-    have hw₁ (j : ℕ) :=
-      PParabolic.FunctionSpaces.Internal.Evolution.memLp_shiftedInnerTimeProfile
-        p hε hWlp (hh j) (hsmall j)
-    have hw₁conv :=
-      PParabolic.FunctionSpaces.Internal.Evolution.tendsto_eLpNorm_shiftedInnerTimeProfile_sub
-        p hε hWlp hh hsmall ht
-    have hw₀conv : Tendsto (fun _ : ℕ => eLpNorm (w₀ - w₀) p.q
-        (timeMeasure (δ + ε) (τ - ε))) atTop (𝓝 0) := by
-      have hpoint : eLpNorm (w₀ - w₀) p.q
-          (timeMeasure (δ + ε) (τ - ε)) = 0 := by
-        have hzero : w₀ - w₀ =
-            (fun _ : Time (δ + ε) (τ - ε) => (0 : SobolevZero p ho)) := by
-          funext t
-          simp
-        rw [hzero]
-        exact eLpNorm_zero
-      have hseqzero : (fun _ : ℕ => eLpNorm (w₀ - w₀) p.q
-          (timeMeasure (δ + ε) (τ - ε))) = fun _ => (0 : ℝ≥0∞) := by
-        funext j
-        exact hpoint
-      rw [hseqzero]
-      exact tendsto_const_nhds
-    have hpairlim :=
-      PParabolic.FunctionSpaces.Internal.Evolution.tendsto_integral_test_mul_dual_pairing_of_strong
-        p hdi hw₀ (fun _ => hw₀) hqmem hw₀conv hqconv hψ.continuous
-    have hpairlim₁ :=
-      PParabolic.FunctionSpaces.Internal.Evolution.tendsto_integral_test_mul_dual_pairing_of_strong
-        p hdi hw₀ hw₁ hqmem hw₁conv hqconv hψ.continuous
+    have hpairings :=
+      localized_quotient_pairing_limits (d := d) (w := W) (h := hseq)
+        p hδτ hε hd hWlp hh hsmall ht hψ.continuous
+    have hbounds (j : ℕ) :
+        ∀ᵐ t ∂timeMeasure (δ + ε) (τ - ε),
+          qj j t (w₀ t) ≤ m j t ∧ m j t ≤ qj j t (w₁ j t) :=
+      ae_dual_quotient_bounds p hp2 hb hδτ U d Q
+        hQmeas hQnonneg hQle J G hJ hGlip hGmono Fcont hFcont W hprimitive hε
+        (hh j) (hsmall j) (hmatches j)
     have hlowBound (j : ℕ) :
         (∫ t, ψ t.val * qj j t (w₀ t) ∂timeMeasure (δ + ε) (τ - ε)) ≤
           ∫ t, ψ t.val * m j t ∂timeMeasure (δ + ε) (τ - ε) := by
-      have hlint := PParabolic.FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time
-        p (hqmem j) hw₀
-      have hmint := integrable_scalar_quotient Fcont hε
-        (hh j) (hsmall j)
-      apply integral_mono_ae (integrable_test_mul hlint hψ.continuous)
-        (integrable_test_mul hmint hψ.continuous)
-      filter_upwards [ae_dual_quotient_bounds p hp2 hb hδτ U d Q
-        hQmeas hQnonneg hQle J G hJ hGlip hGmono Fcont hFcont W hprimitive hε
-        (hh j) (hsmall j) (hmatches j)] with t hbound
-      exact mul_le_mul_of_nonneg_left hbound.1 (hψnonneg t.val)
+      have hmint := integrable_scalar_quotient Fcont hε (hh j) (hsmall j)
+      exact integral_mono_ae (hpairings.1 j).1 (integrable_test_mul hmint hψ.continuous)
+        ((hbounds j).mono fun t hbound => mul_le_mul_of_nonneg_left hbound.1 (hψnonneg t.val))
     have hhighBound (j : ℕ) :
         (∫ t, ψ t.val * m j t ∂timeMeasure (δ + ε) (τ - ε)) ≤
           ∫ t, ψ t.val * qj j t (w₁ j t) ∂timeMeasure (δ + ε) (τ - ε) := by
-      have hmint := integrable_scalar_quotient Fcont hε
-        (hh j) (hsmall j)
-      have hhint := PParabolic.FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time
-        p (hqmem j) (hw₁ j)
-      apply integral_mono_ae (integrable_test_mul hmint hψ.continuous)
-        (integrable_test_mul hhint hψ.continuous)
-      filter_upwards [ae_dual_quotient_bounds p hp2 hb hδτ U d Q
-        hQmeas hQnonneg hQle J G hJ hGlip hGmono Fcont hFcont W hprimitive hε
-        (hh j) (hsmall j) (hmatches j)] with t hbound
-      exact mul_le_mul_of_nonneg_left hbound.2 (hψnonneg t.val)
-    have hpairlim₀ : Tendsto
-        (fun j => ∫ t, ψ t.val * qj j t (w₀ t) ∂timeMeasure (δ + ε) (τ - ε))
-        atTop (𝓝 (∫ t, ψ t.val * PParabolic.FunctionSpaces.Internal.Evolution.innerTimeProfile
-          hε d t (w₀ t) ∂timeMeasure (δ + ε) (τ - ε))) := by
-      simpa only [qj, w₀] using hpairlim
-    have hpairlim₁' : Tendsto
-        (fun j => ∫ t, ψ t.val * qj j t (w₁ j t) ∂timeMeasure (δ + ε) (τ - ε))
-        atTop (𝓝 (∫ t, ψ t.val * PParabolic.FunctionSpaces.Internal.Evolution.innerTimeProfile
-          hε d t (w₀ t) ∂timeMeasure (δ + ε) (τ - ε))) := by
-      simpa only [qj, w₁, w₀] using hpairlim₁
+      have hmint := integrable_scalar_quotient Fcont hε (hh j) (hsmall j)
+      exact integral_mono_ae (integrable_test_mul hmint hψ.continuous) (hpairings.1 j).2
+        ((hbounds j).mono fun t hbound => mul_le_mul_of_nonneg_left hbound.2 (hψnonneg t.val))
     have hmidlim : Tendsto
         (fun j => ∫ t, ψ t.val * m j t ∂timeMeasure (δ + ε) (τ - ε))
         atTop (𝓝 (∫ t, ψ t.val * PParabolic.FunctionSpaces.Internal.Evolution.innerTimeProfile
           hε d t (w₀ t) ∂timeMeasure (δ + ε) (τ - ε))) :=
-      tendsto_of_tendsto_of_tendsto_of_le_of_le hpairlim₀ hpairlim₁'
+      tendsto_of_tendsto_of_tendsto_of_le_of_le hpairings.2.1 hpairings.2.2
         hlowBound hhighBound
     have hmidlimScalar : Tendsto
         (fun j => ∫ t, ψ t.val * m j t ∂timeMeasure (δ + ε) (τ - ε)) atTop
           (𝓝 (-(∫ t, deriv ψ t.val * Fcont (Time.toClosed t)
             ∂timeMeasure δ τ))) := by
-      simpa only [m] using hscalar
+      exact hscalar
     have hpairScalar := tendsto_nhds_unique hmidlim hmidlimScalar
     have hpairFull := integral_test_inner hε
       (fun t => d t (W t))
@@ -831,7 +825,7 @@ theorem integral_primitiveEnergy_mul_deriv_eq_neg {n : ℕ} (p : Exponent) (hp2 
       apply integral_congr_ae
       exact Eventually.of_forall fun t => mul_comm _ _
     rw [hpairInner, hpairFull, ← hpairReorder, hFReorder] at hpairScalar
-    linarith
+    exact neg_eq_iff_eq_neg.mp hpairScalar.symm
   have hidentity : ∀ ψ : ℝ → ℝ,
       ContDiff ℝ (⊤ : ℕ∞) ψ → HasCompactSupport ψ →
       tsupport ψ ⊆ Ioo δ τ →

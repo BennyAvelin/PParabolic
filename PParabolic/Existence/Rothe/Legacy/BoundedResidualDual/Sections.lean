@@ -32,7 +32,7 @@ private theorem sourceA6_linf_ae_bound {α : Type*} [MeasurableSpace α] {μ : M
   have heq : eLpNormEssSup (g : α → ℝ) μ = ENNReal.ofReal ‖g‖ := by
     calc
       eLpNormEssSup (g : α → ℝ) μ = eLpNorm (g : α → ℝ) ∞ μ :=
-        (eLpNorm_exponent_top).symm
+        (eLpNorm_exponent_top (Lp.aestronglyMeasurable g)).symm
       _ = ENNReal.ofReal ((eLpNorm (g : α → ℝ) ∞ μ).toReal) :=
         (ENNReal.ofReal_toReal htop).symm
       _ = ENNReal.ofReal ‖g‖ := by rw [Lp.norm_def]
@@ -98,7 +98,7 @@ theorem _root_.PParabolic.Existence.Internal.source_A6_spatial_sections {n : ℕ
     have hE : (F' t : PParabolic.Space n → ℝ) =ᵐ[μ] (F t : PParabolic.Space n → ℝ) :=
       Wiener.sourceA6LpReindex_coe hq (F t)
     exact hE.trans hFt
-  refine ⟨F', hF'.1, ?_, ?_⟩
+  refine ⟨F', hF'.aestronglyMeasurable, ?_, ?_⟩
   · simpa only [ν] using hFae'
   · have hgBoundSections : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, ‖g (x, t)‖ ≤ ‖g‖ := by
       exact Measure.ae_ae_of_ae_prod
@@ -112,7 +112,7 @@ theorem _root_.PParabolic.Existence.Internal.source_A6_spatial_sections {n : ℕ
     have hle : eLpNorm (fun x => g (x, t)) 2 μ ≤
         ENNReal.ofReal ‖g‖ * eLpNorm (fun _ : PParabolic.Space n => (1 : ℝ)) 2 μ :=
       eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-        (hsectionBound.mono fun x hx => by simpa using hx) 2
+        ((Lp.aestronglyMeasurable (F' t)).congr hsection) (hsectionBound.mono fun x hx => by simpa using hx) 2
     have hμne : μ ≠ 0 := by
       intro hzero
       have hmeasure : volume D = 0 := by

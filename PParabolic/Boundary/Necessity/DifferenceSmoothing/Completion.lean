@@ -96,33 +96,16 @@ private theorem compose_l2_linf_time_bounds {n : ℕ} (p : PParabolic.Exponent)
   have hq : 0 < q := by dsimp [q]; exact div_pos p.pos hden
   have halpha : 0 < alpha := by dsimp [alpha]; exact div_pos hn0 hden
   have hdelta : 0 < delta := by dsimp [delta]; exact div_pos hn0 hlam
-  have hlam0 : -(n:ℝ)*2+(n:ℝ)*p.val+p.val ≠ 0 := by
-    have hpos : 0 < (n:ℝ)*(p.val-2)+p.val := hsourceLam
-    have heq : (n:ℝ)*(p.val-2)+p.val =
-        -(n:ℝ)*2+(n:ℝ)*p.val+p.val := by ring
-    rw [← heq]
-    exact ne_of_gt hpos
-  have hden0 : -(n:ℝ)*2+(n:ℝ)*p.val+p.val*2 ≠ 0 := by
-    have hpos : 0 < (n:ℝ)*(p.val-2)+2*p.val := by
-      exact add_pos (mul_pos hn0 (sub_pos.mpr hp)) (mul_pos (by norm_num) p.pos)
-    have heq : (n:ℝ)*(p.val-2)+2*p.val =
-        -(n:ℝ)*2+(n:ℝ)*p.val+p.val*2 := by ring
-    rw [← heq]
-    exact ne_of_gt hpos
   have hqM : (1+p.val/lam)*q = p.val/lam := by
-    dsimp [q,den,lam]
-    field_simp [hden0,hlam0]
-    calc
-      _ = (-(n:ℝ)*2+(n:ℝ)*p.val+p.val*2) *
-          (-(n:ℝ)*2+(n:ℝ)*p.val+p.val*2)⁻¹ := by ring
-      _ = 1 := mul_inv_cancel₀ hden0
+    dsimp only [q]
+    field_simp [hlam.ne', hden.ne']
+    dsimp [lam, den]
+    ring
   have hqTime : -alpha+(-delta)*q = -delta := by
-    dsimp [q,alpha,delta,den,lam]
-    field_simp [hden0,hlam0]
-    calc
-      _ = -((-(n:ℝ)*2+(n:ℝ)*p.val+p.val*2) *
-          (-(n:ℝ)*2+(n:ℝ)*p.val+p.val*2)⁻¹) := by ring
-      _ = -1 := by rw [mul_inv_cancel₀ hden0]
+    dsimp only [q, alpha, delta]
+    field_simp [hlam.ne', hden.ne']
+    dsimp [lam, den]
+    ring
   have htpos : 0 < t-b := by linarith
   have hsp : 0 < s-b := by linarith
   have hgap1 : 0 < (t-b)/16 := by positivity

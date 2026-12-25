@@ -1,8 +1,8 @@
 # PParabolic
 
-[![Source checks](https://github.com/BennyAvelin/PParabolic/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/BennyAvelin/PParabolic/actions/workflows/checks.yml)
 [![Build and axiom audit](https://github.com/BennyAvelin/PParabolic/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/BennyAvelin/PParabolic/actions/workflows/build.yml)
-[![Lean](https://img.shields.io/badge/Lean-v4.33.1-blue)](lean-toolchain)
+[![Comparator checks](https://github.com/BennyAvelin/PParabolic/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/BennyAvelin/PParabolic/actions/workflows/comparator.yml)
+[![Lean](https://img.shields.io/badge/Lean-v4.37.1-blue)](lean-toolchain)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![arXiv](https://img.shields.io/badge/arXiv-2610.26466v1-b31b1b.svg)](https://arxiv.org/abs/2610.26466v1)
 [![arXiv](https://img.shields.io/badge/arXiv-2610.06497-b31b1b.svg)](https://arxiv.org/abs/2610.06497)
@@ -240,23 +240,23 @@ theorem parabolicCapacity_characterization (hn : 2 ≤ n) (p : Exponent) (hp : I
 
 ## Release audit
 
-The [theorem index](Audit/Release/theorems.json) lists 127 statements. The
-comparator covers 114 frozen theorem exports and six headline or API statements.
-Seven further statements are included only in the axiom audit. The index gives each
+The [theorem index](Audit/Release/theorems.json) lists 137 statements, including all 37 [Main results](docs/THEOREMS.md).
+The Audit comparator covers 114 frozen theorem exports and six headline or API statements.
+The axiom audit also covers 17 statements beyond those comparator targets. The index gives each
 statement's source module and audit category. [Comparator coverage](Audit/COVERAGE.md)
 lists all 120 targets across 21 groups and records their reviewed trust and
 visibility edges.
 
 ## Build and verify
 
-The repository pins Lean to `leanprover/lean4:v4.33.1` and Mathlib to commit
-`0df444a360eaa60ab8c11dca51a86af692955474` in
+The repository pins Lean to `leanprover/lean4:v4.37.1` and Mathlib to commit
+`58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` in
 [lake-manifest.json](lake-manifest.json). From a fresh checkout, install Elan
 and run:
 
 ```sh
 lake exe cache get
-lake build
+lake build PParabolic Audit PParabolicPalomar
 ```
 
 The first command downloads Mathlib's precompiled artifacts. If they are not
@@ -267,7 +267,7 @@ release metadata checks run with:
 python3 scripts/ci/check_release.py
 ```
 
-The dedicated axiom audit checks all 127 indexed results:
+The dedicated axiom audit checks all 137 indexed results, including all 37 Main results.
 
 ```sh
 lake -v build Audit.Release.Axioms
@@ -278,11 +278,22 @@ axiom target checks and prints every indexed statement's dependencies. It
 fails if any result uses an axiom outside Lean's standard set
 `propext`, `Quot.sound`, and `Classical.choice`.
 
-## Local comparator
+## Palomar entries
 
-The comparator is run locally and is not part of continuous integration. It
-checks exact elaborated statement equality, the permitted axiom set, and replay
-by Lean's kernel and NanoDa. A Challenge's locked import closure can include
+Two Mathlib-only Challenges state the measurable-coefficient results from the
+forthcoming revision of arXiv:2610.26466. The [Wiener entry](PParabolicPalomar/Wiener/Challenge.lean)
+gives the potential, intrinsic, and capacity-difference criteria for boundary
+regularity. The [resolutivity entry](PParabolicPalomar/Resolutivity/Challenge.lean)
+gives the global and local Perron resolutivity theorems. Each directory includes
+its Solution and comparator configuration. Palomar registration is pending.
+
+## Comparator checks
+
+Comparator checks exact elaborated statement equality and the permitted axioms.
+The replay runner exports each Challenge and Solution, streams the comparison,
+and checks the Solution export with Lean's kernel and con-ron in verified mode.
+
+A Challenge's locked import closure can include
 library proof modules as well as definition modules. The [import lock](Audit/Release/challenge_imports.lock)
 lists the closure contents, and [Comparator coverage](Audit/COVERAGE.md) describes reviewed exceptions. Three challenged results
 across two Challenge groups also include their target theorem's own source module:
@@ -305,64 +316,38 @@ headline definitions, `IsRegularBoundaryPoint`, `upperPerronEnvelope`,
 been checked against arXiv v1 on the manuscript inputs. They remain outside the
 frozen comparator definition set. The coefficient challenges use separately
 frozen vocabulary for the Wiener series and the compact potential and capacity.
-A Mathlib-only potential-criterion showcase is not included in the comparator
-surface.
 
-Run the comparator on Linux as a non-root user with a working systemd user
-session. The runner starts each group through `systemd-run --user` with Unix
-socket access restricted, following the comparator's documented isolation
-requirements. The runner processes groups sequentially and creates a fresh
-temporary Lake replay project for each one. Each project gets only that
-group's `Audit` sources and starts with an empty Audit build tree. It reuses
-the compiled production library and dependency artifacts. The
-`Audit/Release/challenge_imports.lock` file records the reviewed comparator
-groups and each Challenge's transitive PParabolic imports; the source check
-requires the discovered groups and import closures to match this lock. The
-challenge sources, their locked production import closures, the Lake
-configuration, and the pinned tool builds are trusted inputs; do not compile
-a potentially adversarial solution before the comparator run.
+The local runner uses Linux and bubblewrap. After building `PParabolic`, make
+the following tools available:
 
-In the checkout containing the Challenge sources, run `lake exe cache get`
-and `lake build PParabolic` before starting the runner. These commands provide
-the dependency and production artifacts reused by each replay project.
-
-Build Comparator with the pinned Lean toolchain, build `lean4export` for that
-Lean version, and build Landrun and NanoDa from their pinned source revisions
-and documented prerequisites. Set their executable paths before running the
-comparator. The runner discovers each `Audit/*/comparator.json`, processes one
-group at a time, and writes a log and JSON receipt for each group to the chosen
-output directory. Receipts label the source revisions as expected revisions
-and record the selected toolchain's Lake and Lean executable paths, SHA-256
-identities, and versions separately. They also record the comparator tool
-paths and hashes; these identities do not attest to the build provenance of
-those executables. GNU time runs inside the transient systemd unit so the
-recorded peak memory belongs to the replay process tree.
-
-| Tool | Pinned revision |
+| Tool | Revision |
 | --- | --- |
+| `leanexport`, `leanchecker`, and `con-ron` | Bundled with Lean v4.37.1 |
 | [Comparator](https://github.com/leanprover/comparator) | `3927ad383f208ae977c340a91c48ac9b497d2097` |
-| [lean4export](https://github.com/leanprover/lean4export) | `15f6055e299ad5b89345e533cc2192f4cc00f659` |
-| [Landrun](https://github.com/Zouuup/landrun) | `62823c05e58ec22c1f91b4c8468318c1f97f2d32` |
-| [NanoDa](https://github.com/ammkrn/nanoda_lib) | `6ae1f0cd962f081f6c423454c5da729d841236a7` |
 
-Set `COMPARATOR_BIN`, `COMPARATOR_LEAN4EXPORT`, `COMPARATOR_NANODA`,
-`LANDRUN_REAL`, and `COMPARATOR_LANDRUN` to the corresponding executable paths
-and the checked-in `Audit/landrun-argv-shim.sh`, then run:
+Set `COMPARATOR_SOURCE` to the pinned Comparator checkout, then run
 
 ```sh
 scripts/ci/run_comparator.sh ./comparator-receipts
 ```
 
-The pinned comparator parses each Solution export from an in-memory string.
-The largest observed Solution export was about 2.65 GB, and the highest
-expression-record count was about 47 million. The isolated buffered
-parse-and-match peaked at 15.3 GiB for `StationaryCylinder`, and several groups
-exceeded a 12 GiB limit in that step. With export, streaming statement match,
-and kernel replays run separately for the larger groups, both Lean and NanoDa
-passed under 12 GiB for all 21 groups. The highest measured peak for
-streaming statement matching was about 7.0 GiB. To run the largest groups with
-the pinned comparator as is, plan for about 20 GB of memory; this figure is an
-estimate, not a measurement.
+The runner processes one configuration at a time and records per-phase exit
+status, wall time, maximum resident memory, and export hashes. To run selected
+configurations, append their paths.
+
+On GitHub Actions, **Build and axiom audit** runs the quick source checks on
+pushes and pull requests. Its build and axiom audit run on pushes to `main`
+and by manual dispatch. **Comparator checks** runs all 23 configurations on
+pushes to `main` and by manual dispatch. Pull requests run only the quick
+source checks.
+
+Use **Run workflow** in Actions to dispatch either workflow. After a toolchain
+change, run **Build and axiom audit** first to warm the hosted build cache.
+Its build job saves a partial cache at the build time limit, so the first
+runs may need to be rerun. Once the build completes, dispatch **Comparator
+checks** to reuse the cache.
+
+In the Lean v4.37.1 release trial, Lean and con-ron accepted all 23 Solution exports. The measured phase totals per group ranged from 3.3 to 26.8 minutes. The largest cgroup memory peak was 5.97 GiB during `export-Solution` for `PParabolicPalomar/Wiener`. The largest Solution export was 2.69 GB for `Wiener`.
 
 ## License and credits
 

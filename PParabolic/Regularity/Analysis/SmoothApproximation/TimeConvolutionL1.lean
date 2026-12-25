@@ -83,9 +83,12 @@ private theorem eLpNorm_signed_joint_time_convolution_one_le {n : ℕ}
     eLpNorm (fun z : PParabolic.Space n × ℝ => ∫ s : ℝ, κ s*f (z.1,z.2-s)) 1 volume ≤
       eLpNorm κ 1 volume * eLpNorm f 1 volume := by
   obtain ⟨hV,hbound⟩ := PParabolic.Regularity.Internal.LocalEnergy.Weak.integrable_signed_joint_time_convolution hf hκ
-  rw [eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm hV,
-    eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm hκ,
-    eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm hf,
+  rw [eLpNorm_one_eq_lintegral_eNorm hV.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hV,
+    eLpNorm_one_eq_lintegral_eNorm hκ.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hκ,
+    eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
+    ← ofReal_integral_norm_eq_lintegral_eNorm hf,
     ← ENNReal.ofReal_mul (integral_nonneg fun _ => norm_nonneg _)]
   exact ENNReal.ofReal_le_ofReal hbound
 
@@ -143,10 +146,14 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_j
   have hA (j : ℕ) : MemLp (A j) 1 (μ.prod volume) := by
     simpa only [smul_eq_mul] using
       (PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution_one μ hf (hc j) (hs j) (hn j) (hi j)).1
+  have hsection {g : ℝ → ℝ} (hg : Integrable g volume) (j : ℕ) :
+      AEStronglyMeasurable (fun t => (∫ s, κ j s * g (t-s)) - g t) volume :=
+    (((hc j).integrable_of_hasCompactSupport (hs j)).aestronglyMeasurable.convolution
+      (lsmul ℝ ℝ) hg.aestronglyMeasurable).sub hg.aestronglyMeasurable
   let P := fun j x => ∫⁻ t : ℝ, ‖A j (x,t)-f (x,t)‖ₑ
   let B := fun x => (2 : ℝ≥0∞)*(∫⁻ t : ℝ, ‖f (x,t)‖ₑ)
   have hPm (j : ℕ) : AEMeasurable (P j) μ :=
-    (((hA j).1.sub hf.1).enorm).lintegral_prod_right'
+    (((hA j).aestronglyMeasurable.sub hf.aestronglyMeasurable).enorm).lintegral_prod_right'
   have hBfin : ∫⁻ x, B x ∂μ ≠ (∞ : ℝ≥0∞) := by
     rw [lintegral_const_mul' _ _ (by norm_num : (2 : ℝ≥0∞) ≠ ∞),
       ← lintegral_prod _ hf.1.enorm]
@@ -155,30 +162,33 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_j
     filter_upwards [hf.prod_right_ae] with x hx
     change (∫⁻ t : ℝ, ‖(∫ s, κ j s*f (x,t-s))-f (x,t)‖ₑ) ≤
       2*(∫⁻ t : ℝ, ‖f (x,t)‖ₑ)
-    simp only [← eLpNorm_one_eq_lintegral_enorm]
+    rw [← eLpNorm_one_eq_lintegral_eNorm (hsection hx j),
+      ← eLpNorm_one_eq_lintegral_eNorm hx.aestronglyMeasurable]
     apply Wiener.LocalEnergy.Weak.eLpNorm_time_convolution_sub_one_le hx (hc j) (hs j) (hn j) (hi j)
     intro s _hs
     have hmem := memLp_one_iff_integrable.mpr hx
-    have hshift := hmem.comp_measurePreserving (measurePreserving_sub_right volume s)
     calc
       _ ≤ eLpNorm (fun t => f (x,t-s)) 1 volume+eLpNorm (fun t => f (x,t)) 1 volume :=
-        eLpNorm_sub_le hshift.1 hmem.1 le_rfl
+        eLpNorm_sub_le le_rfl
       _ = 2*eLpNorm (fun t => f (x,t)) 1 volume := by
         have he : eLpNorm (fun t => f (x,t-s)) 1 volume =
             eLpNorm (fun t => f (x,t)) 1 volume :=
-          eLpNorm_comp_measurePreserving hmem.1 (measurePreserving_sub_right volume s)
+          eLpNorm_comp_measurePreserving hmem.aestronglyMeasurable (measurePreserving_sub_right volume s)
         rw [he,two_mul]
   have hlim : ∀ᵐ x ∂μ, Tendsto (fun j => P j x) atTop (𝓝 0) := by
     filter_upwards [hf.prod_right_ae] with x hx
-    simpa only [P,A,← eLpNorm_one_eq_lintegral_enorm] using
-      Wiener.LocalEnergy.Weak.tendsto_eLpNorm_time_convolution_sub_one hx hc hs hn hi hr hκr
+    apply (Wiener.LocalEnergy.Weak.tendsto_eLpNorm_time_convolution_sub_one hx hc hs hn hi hr hκr).congr
+    intro j
+    exact eLpNorm_one_eq_lintegral_eNorm (hsection hx j)
   have hlin : Tendsto (fun j => ∫⁻ x, P j x ∂μ) atTop (𝓝 0) := by
     simpa only [lintegral_zero] using
       tendsto_lintegral_of_dominated_convergence' B hPm hbound hBfin hlim
   have heq (j : ℕ) : eLpNorm (fun z => A j z-f z) 1 (μ.prod volume) =
       ∫⁻ x, P j x ∂μ := by
-    rw [eLpNorm_one_eq_lintegral_enorm]
-    exact lintegral_prod _ (((hA j).1.sub hf.1).enorm)
+    have hm : AEStronglyMeasurable (fun z => A j z - f z) (μ.prod volume) :=
+      (hA j).aestronglyMeasurable.sub hf.aestronglyMeasurable
+    rw [eLpNorm_one_eq_lintegral_eNorm hm]
+    exact lintegral_prod _ (((hA j).aestronglyMeasurable.sub hf.aestronglyMeasurable).enorm)
   simpa only [← heq] using hlin
 
 private theorem signed_joint_time_convolution_sub_ae {n : ℕ}
@@ -227,7 +237,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_f
       (∫ s : ℝ, κ s*f i (z.1,z.2-s))-(∫ s : ℝ, κ s*g (z.1,z.2-s))) 1 volume)
       l (𝓝 0) := by
   have hfin : eLpNorm κ 1 volume ≠ ∞ :=
-    (memLp_one_iff_integrable.mpr (hc.integrable_of_hasCompactSupport hs)).2.ne
+    (memLp_one_iff_integrable.mpr (hc.integrable_of_hasCompactSupport hs)).eLpNorm_ne_top
   have ht := ENNReal.Tendsto.mul_const hlim (Or.inr hfin)
   simp only [zero_mul] at ht
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun _ => zero_le)

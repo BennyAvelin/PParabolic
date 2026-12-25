@@ -31,7 +31,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
   let L : α → X := fun x => PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope ε (v x) • B x
   have hLc : Continuous (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope ε) := (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope_lipschitz hε).1.continuous
   have hL : MemLp L r μ := by
-    apply hB.norm.mono' ((hLc.measurable.comp hv).aestronglyMeasurable.smul hB.1)
+    apply hB.norm.mono' ((hLc.measurable.comp hv).aestronglyMeasurable.smul hB.aestronglyMeasurable)
     filter_upwards with x
     change ‖PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope ε (v x) • B x‖ ≤ ‖B x‖
     rw [norm_smul, Real.norm_eq_abs]
@@ -48,7 +48,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
   have hp (j : ℕ) : 0 < d' j ∧ d' j < 1 := hN (j+N) (Nat.le_add_left N j)
   have hto : Tendsto d' atTop (nhdsWithin 0 (Ioi 0)) := (Filter.tendsto_add_atTop_iff_nat N).2 hd
   have hmeas (j : ℕ) : AEStronglyMeasurable (F (d' j)) μ :=
-    (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε (hp j).1).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hB.1)
+    (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε (hp j).1).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hB.aestronglyMeasurable)
   have hbd (j : ℕ) : ∀ᵐ x ∂μ, ‖F (d' j) x‖ ≤ ‖C • B x‖ := by
     filter_upwards with x
     have herr := (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε (hp j).1).2.2.2.2 (v x)

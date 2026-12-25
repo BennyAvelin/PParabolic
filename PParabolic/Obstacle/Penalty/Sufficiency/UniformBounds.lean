@@ -1347,7 +1347,8 @@ private theorem areJointRepresentatives_restrictHorizon
     (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hT)
   refine ⟨hrep.1.comp_quasiMeasurePreserving hprod,
     hrep.2.1.comp_quasiMeasurePreserving hprod, ?_⟩
-  filter_upwards [(PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hT).ae hrep.2.2]
+  filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae
+    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hT) hrep.2.2]
     with t ht
   refine ⟨?_,ht.2⟩
   simpa only [PParabolic.FunctionSpaces.Evolution.HPath.interior_restrictHorizon] using ht.1
@@ -1417,8 +1418,9 @@ private theorem source_penalty_horizon_joint_profile_compatibility
     have hv : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T₁,
         PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (z₁ t) =
           PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (z₂ (PParabolic.Existence.Evolution.horizonTimeInclusion hT t)) := by
-      filter_upwards [hw₁.2.2.1, (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
-        (b := b) hT).ae hw₂.2.2.1] with t ht₁ ht₂
+      filter_upwards [hw₁.2.2.1, MeasureTheory.QuasiMeasurePreserving.ae
+        (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hT)
+        hw₂.2.2.1] with t ht₁ ht₂
       calc
         PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp hp (z₁ t) = PParabolic.FunctionSpaces.Evolution.HPath.interior u₁ t := ht₁
         _ = PParabolic.FunctionSpaces.Evolution.HPath.interior (u₂.restrictHorizon hT) t := by rw [hpath]
@@ -1797,7 +1799,7 @@ private theorem source_penalty_all_horizon_profiles_measurable
     have hμ : volume.restrict (cells k) ≤ PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
       rw [hmeasure]
       exact Measure.restrict_mono hsubset le_rfl
-    have hf := hraw.1.mono_measure hμ
+    have hf := hraw.aestronglyMeasurable.mono_measure hμ
     have heq : U =ᵐ[volume.restrict (cells k)] f := by
       have hcellMeas : MeasurableSet (cells k) := by
         simp only [cells, sourcePenaltyCell]
@@ -1833,7 +1835,7 @@ private theorem source_penalty_all_horizon_profiles_measurable
     have hμ : volume.restrict (cells k) ≤ PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
       rw [hmeasure]
       exact Measure.restrict_mono hsubset le_rfl
-    have hf := hraw.1.mono_measure hμ
+    have hf := hraw.aestronglyMeasurable.mono_measure hμ
     have heq : G =ᵐ[volume.restrict (cells k)] f := by
       have hcellMeas : MeasurableSet (cells k) := by
         simp only [cells, sourcePenaltyCell]
@@ -1866,7 +1868,7 @@ private theorem source_penalty_all_horizon_profiles_measurable
       linarith only [ht.1.2]
     have hμ : volume.restrict (sourcePenaltyTimeCell b k) ≤ volume.restrict (Ioo b T) :=
       Measure.restrict_mono hsubset le_rfl
-    have hf := hraw.1.mono_measure hμ
+    have hf := hraw.aestronglyMeasurable.mono_measure hμ
     have heq : z =ᵐ[volume.restrict (sourcePenaltyTimeCell b k)] f := by
       have hcellMeas : MeasurableSet (sourcePenaltyTimeCell b k) :=
         measurableSet_Ico.inter measurableSet_Ioi
@@ -2014,7 +2016,7 @@ private theorem exists_source_penalty_original_data_global_dirichlet_profile
       linarith only [ht.1.2]
     have hμ : volume.restrict (sourcePenaltyTimeCell b k) ≤
         volume.restrict (Ioo b T) := Measure.restrict_mono hsubset le_rfl
-    have hf := hraw.1.mono_measure hμ
+    have hf := hraw.aestronglyMeasurable.mono_measure hμ
     have heq : z =ᵐ[volume.restrict (sourcePenaltyTimeCell b k)] f := by
       have hcellMeas : MeasurableSet (sourcePenaltyTimeCell b k) :=
         measurableSet_Ico.inter measurableSet_Ioi
@@ -3005,7 +3007,7 @@ private theorem sourcePenalty_global_gradient_aesm
     have hμ : volume.restrict (cells k) ≤ PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
       rw [hmeasure]
       exact Measure.restrict_mono hsubset le_rfl
-    have hf := hraw.1.mono_measure hμ
+    have hf := hraw.aestronglyMeasurable.mono_measure hμ
     have heq : PParabolic.Obstacle.Internal.Evolution.Penalty.sourcePenaltyGlobalGradient d =ᵐ[volume.restrict (cells k)] f := by
       have hcellMeas : MeasurableSet (cells k) := by
         simp only [cells, sourcePenaltyCell]
@@ -3292,8 +3294,8 @@ private theorem source_penalty_global_gradient_energy_at_bound
   have hfinite' : ∫⁻ y, ‖G y‖ₑ ^ p.q.toReal ∂μ < ⊤ := by
     simpa [p.q_toReal] using hfinite
   have hnorm : eLpNorm G p.q μ < ⊤ :=
-    (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero p.q_lt_top.ne).2 hfinite'
-  exact ⟨hGm,⟨hGm,hnorm⟩,hglobalBound⟩
+    (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne hGm).2 hfinite'
+  exact ⟨hGm, (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 hnorm, hglobalBound⟩
 
 private theorem source_penalty_global_gradient_energy_exact
     (n : ℕ) (hn : 2 ≤ n) (p : PParabolic.Exponent)
@@ -3623,17 +3625,17 @@ private theorem source_penalty_global_value_and_gradient_energy_at_bound
     simpa [G,Jg,PParabolic.FunctionSpaces.DirichletSpace.gradientLinearIsometry_apply] using hg.symm
   have hGprodNorm := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hGmProd Wg hsecG
   have hWgMem : MemLp Wg p.q ν := by
-    refine ⟨hWgA,?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     rw [← hGprodNorm]
-    exact hGmemProd.2
+    exact hGmemProd.eLpNorm_lt_top
   have hnormEq : eLpNorm z p.q ν = eLpNorm Wg p.q ν := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hZm',
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hWgA]
     congr 1
   have hzMem : MemLp z p.q ν := by
-    refine ⟨hZm',?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     rw [hnormEq]
-    exact hWgMem.2
+    exact hWgMem.eLpNorm_lt_top
   let Jv : PParabolic.FunctionSpaces.DirichletSpace hn p (PParabolic.Analysis.isOpen_euclideanBall R)
       (PParabolic.Analysis.isBounded_euclideanBall R) →L[ℝ] Lp ℝ p.q μx :=
     LinearMap.mkContinuous PParabolic.FunctionSpaces.DirichletSpace.scalarLpLinear CP (fun w => by
@@ -3657,9 +3659,9 @@ private theorem source_penalty_global_value_and_gradient_energy_at_bound
     exact hUm
   have hUprodNorm := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne hUmProd Wv hsecV
   have hUmemProd : MemLp U p.q (μx.prod ν) := by
-    refine ⟨hUmProd,?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     rw [hUprodNorm]
-    exact hWvMem.2
+    exact hWvMem.eLpNorm_lt_top
   have hUmem : MemLp U p.q μhalf := by
     rw [← hprod]
     exact hUmemProd
@@ -3688,9 +3690,7 @@ private theorem source_penalty_global_value_and_gradient_energy_at_bound
       _ ≤ ‖Jv‖ * ‖z t‖ := Jv.le_opNorm (z t)
       _ ≤ CP * ‖z t‖ := mul_le_mul_of_nonneg_right hJvNorm (norm_nonneg _)
   have hWvBound : eLpNorm Wv p.q ν ≤ ENNReal.ofReal CP * eLpNorm z p.q ν := by
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    filter_upwards with t
-    exact hWvPoint t
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hWvA (Eventually.of_forall hWvPoint) p.q
   have hzBound : eLpNorm z p.q ν ≤ ENNReal.ofReal ((a*C) ^ p.val⁻¹) := by
     calc
       _ = eLpNorm Wg p.q ν := hnormEq

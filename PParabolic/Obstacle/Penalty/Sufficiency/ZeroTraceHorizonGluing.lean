@@ -80,7 +80,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Sufficiency.Penalization.zeroTrace_g
     apply PParabolic.FunctionSpaces.ZeroTraceClass.value_injective p hD
     apply Lp.ext
     exact hi.trans hj.symm
-  obtain ⟨W,hWm,hWeq⟩ := Wiener.Sufficiency.Penalization.coherent_trace_glue volume I hI w (fun k => (hw k).1) hcompat
+  obtain ⟨W,hWm,hWeq⟩ := Wiener.Sufficiency.Penalization.coherent_trace_glue volume I hI w (fun k => (hw k).aestronglyMeasurable) hcompat
   have hcover : (⋃ k, I k) = Ioi b := by
     ext t
     simp only [mem_iUnion, I, mem_Ioo, mem_Ioi]
@@ -130,7 +130,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Sufficiency.Penalization.zeroTrace_g
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
     rw [eLpNorm'_congr_ae (hWeq k)]
     have hb := hbound k
-    rw [eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne, p.q_toReal] at hb
+    rw [eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne (hw k).aestronglyMeasurable,
+      p.q_toReal] at hb
     exact ENNReal.rpow_le_rpow hb p.pos.le
   have hglobal : ∫⁻ t, ‖W t‖ₑ ^ p.val ∂μ ≤ C ^ p.val := by
     calc
@@ -141,7 +142,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Sufficiency.Penalization.zeroTrace_g
     rw [p.q_toReal]
     exact lt_of_le_of_lt hglobal (ENNReal.rpow_lt_top_of_nonneg p.pos.le hC.ne)
   have hn : eLpNorm W p.q μ < ∞ :=
-    (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero p.q_lt_top.ne).2 hfinite
-  exact ⟨W,⟨hWm,hn⟩,hrepW⟩
+    (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne hWm).2 hfinite
+  exact ⟨W, (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 hn, hrepW⟩
 end Wiener.Sufficiency.Penalization
 end

@@ -92,7 +92,7 @@ private theorem cold_integral_abs_le_l2 {α : Type*} [MeasurableSpace α]
           hf.aestronglyMeasurable]
         norm_num [Real.norm_eq_abs]
       _ = (eLpNorm f (↑(2:ℝ≥0)) μ).toReal :=
-        (MeasureTheory.toReal_eLpNorm hf.aestronglyMeasurable).symm
+        (MeasureTheory.toReal_eLpNorm).symm
       _ = (eLpNorm f 2 μ).toReal := by
         congr 2
   have hh := PParabolic.Analysis.Internal.integral_norm_le_measure_rpow_mul_integral_sq_rpow hf
@@ -264,8 +264,8 @@ private theorem cold_strong_lp_to_l1 {α : Type*} [MeasurableSpace α]
   have heq : (fun h : ℝ => ∫ x, |fh h x| ∂μ) =ᶠ[𝓝[>] 0]
       fun h => (eLpNorm (fh h) 1 μ).toReal := by
     filter_upwards [hmem1] with h hh
-    rw [eLpNorm_one_eq_lintegral_enorm,
-      ← integral_norm_eq_lintegral_enorm hh.aestronglyMeasurable]
+    rw [eLpNorm_one_eq_lintegral_eNorm hh.aestronglyMeasurable,
+      ← integral_norm_eq_lintegral_eNorm hh.aestronglyMeasurable]
     simp only [Real.norm_eq_abs]
   exact ⟨hmem1, hreal.congr' heq.symm⟩
 

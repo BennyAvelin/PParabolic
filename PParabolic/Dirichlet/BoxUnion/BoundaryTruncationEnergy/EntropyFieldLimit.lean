@@ -35,7 +35,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
   let F : ℝ → α → X := fun δ x => deriv (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ) (v x) • G x
   let L : α → X := fun x => (if x ∈ A then 1 / ε else 0) • G x
   have hL : MemLp L r μ := by
-    have h := (hG.indicator hA).const_smul (1 / ε : ℝ)
+    have h := (hG.indicator hA.nullMeasurableSet).const_smul (1 / ε : ℝ)
     convert h using 1
     funext x
     by_cases hx : x ∈ A <;> simp [L, hx]
@@ -50,7 +50,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
   have hmeas (j : ℕ) : AEStronglyMeasurable (F (d' j)) μ := by
     have hc : Continuous (deriv (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε (d' j))) :=
       ((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε (hp j)).1.of_le (show (1 : WithTop ℕ∞) ≤ _ by simp)).continuous_deriv (by norm_num)
-    exact (hc.measurable.comp hv).aestronglyMeasurable.smul hG.1
+    exact (hc.measurable.comp hv).aestronglyMeasurable.smul hG.aestronglyMeasurable
   have hbd (j : ℕ) : ∀ᵐ x ∂μ, ‖F (d' j) x‖ ≤ ‖(1 / ε : ℝ) • G x‖ := by
     filter_upwards with x
     rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (div_nonneg zero_le_one hε.le)]

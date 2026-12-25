@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Coefficient.Equation.Levels
 public import PParabolic.FunctionSpaces.ParabolicSobolev.Data.SmoothExtension
 public import PParabolic.Regularity.Coefficient.Propagation.FinitePropagation
@@ -237,7 +238,7 @@ theorem initial_parabolic_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (d : �
   have hwQ : AEStronglyMeasurable wQ μQ :=
     (aestronglyMeasurable_indicator_iff hU).mpr (by rwa [hrestrict])
   have hJQ : MemLp JQ p.q μQ :=
-    (memLp_indicator_iff_restrict hU).mpr (by rwa [hrestrict])
+    (memLp_indicator_iff_restrict hU.nullMeasurableSet).mpr (by rwa [hrestrict])
   have htime : ∀ᵐ t ∂μt, t ∈ Ioo b c := ae_restrict_mem measurableSet_Ioo
   have hwsect (t : ℝ) (ht : t ∈ Ioo b c) :
       (fun x => wQ (x,t)) = D.indicator (fun x => w (x,t)) := by
@@ -269,7 +270,7 @@ theorem initial_parabolic_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (d : �
         ∫⁻ x, ‖wQ (x,t)‖ₑ ^ (2 : ℝ) ∂spatialMeasure Q)] with t hslice ht hmeas hbound
     obtain ⟨v, hv, hgrad⟩ := hslice
     let vQ := FunctionSpaces.DirichletSpace.zeroExtensionWitness (hoU := hD) hDQ v
-    refine ⟨vQ, ?_, ?_, ⟨hmeas, ?_⟩⟩
+    refine ⟨vQ, ?_, ?_, (memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ?_⟩
     · rw [hwsect t ht]
       exact ((ae_eq_restrict_iff_indicator_ae_eq hD.measurableSet).mp hv).filter_mono
         (ae_mono Measure.restrict_le_self)
@@ -282,8 +283,8 @@ theorem initial_parabolic_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (d : �
       · simp only [JQ, indicator_of_notMem (show (x,t) ∉ U from fun h => hxD h.1),
           vQ, FunctionSpaces.DirichletSpace.zeroExtensionWitness, indicator_of_notMem hxD]
         exact (map_zero (HilbertVec.ofVecL n)).symm
-    · apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)).mpr
+    · apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+          (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) hmeas).mpr
       simpa only [ENNReal.toReal_ofNat] using hbound.trans_lt hSQ.lt_top
   have hHigh := hSob x₀ R₀ hR b c hbc wQ JQ hwQprod hJQprod hQslices hSQ
   change (∫⁻ z, ‖wQ z‖ₑ ^ (p.val * (↑n + 2) / ↑n) ∂((spatialMeasure Q).prod μt)) ≤
@@ -318,13 +319,13 @@ theorem initial_parabolic_sobolev {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (d : �
         ENNReal.ofReal (P + 1) * eLpNorm (fun x => J (x,t)) p.q μx := by
       have hh := ENNReal.ofReal_le_ofReal (hPnorm.trans
         (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) ENNReal.toReal_nonneg))
-      rw [ENNReal.ofReal_toReal hvMem.2.ne,
-        ENNReal.ofReal_mul hPpos.le, ENNReal.ofReal_toReal hJMem.2.ne] at hh
+      rw [ENNReal.ofReal_toReal hvMem.eLpNorm_lt_top.ne,
+        ENNReal.ofReal_mul hPpos.le, ENNReal.ofReal_toReal hJMem.eLpNorm_lt_top.ne] at hh
       exact hh
     have hh := ENNReal.rpow_le_rpow hNorm p.pos.le
     rw [ENNReal.mul_rpow_of_nonneg _ _ p.pos.le, ENNReal.ofReal_rpow_of_pos hPpos] at hh
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top,
-      eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top hvMem.aestronglyMeasurable,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top hJMem.aestronglyMeasurable,
       p.q_toReal, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
       one_div_mul_cancel p.pos.ne', ENNReal.rpow_one, ENNReal.rpow_one] at hh
     exact hh
@@ -1713,8 +1714,7 @@ open Regularity.Internal.LocalEnergy.Degenerate
     measureToPointBackwardLowSet measureToPointBackwardRadius measureToPointBackwardLevel)
 open Regularity.Internal.Resolutivity.Regularity (dr86Cube_eq_ball logarithmic_clock)
 
-open private exists_backward_lower_iteration_on_backward
-  from PParabolic.Regularity.Coefficient.Harnack.Plateau
+open PParabolic.Coefficient.Harnack (exists_backward_lower_iteration_on_backward)
 
 private def LateralDonor {n : ℕ} (β S : ℝ) (u : Space n × ℝ → ℝ) : Prop :=
   ∀ᵐ t ∂volume.restrict (Ioo 0 S),
@@ -2286,9 +2286,10 @@ private theorem lateral_exterior_step {n : ℕ} (p : Exponent) {ν Λ β R₀ S 
       have hyQ : Φ (y,t) ∈ Q := by rwa [← hpreQ] at hyQ'
       rw [hv, hzero _ (hQU ⟨subset_closure hyQ.1, Ioo_subset_Icc_self hyQ.2⟩) hy.2, sub_zero, inv_mul_cancel₀ hμ.ne']
       norm_num
+    have hBsub : {y | y ∈ B ∧ 1/2 < v (y,t)} ⊆ B := fun _ hz => hz.1
     exact hdensity.trans (ENNReal.toReal_mono
       ((Metric.isBounded_ball (x := (0 : Space n)) (r := 4)).subset
-        (fun _ hz => hz.1)).measure_lt_top.ne (measure_mono hsub))
+        hBsub).measure_lt_top.ne (measure_mono hsub))
   have hroom' : closure (Metric.ball (0 : Space n) 16) ×ˢ Icc 0 S ⊆ U' := by
     intro z hz
     apply hQU
@@ -2809,8 +2810,7 @@ open Equation.LocalEnergy.Weak (HasEnergyOn cylinderMeasure testSpatialGradient 
 open Equation.Internal.LocalEnergy.Weak.Renormalized
   (averagedValue nonlinearGradient memLp_testSpatialGradient_C1)
 open Harnack (ae_flux_bounds)
-open private renormalized_sub_le_source_of_average_nonneg
-  from PParabolic.Regularity.Coefficient.Harnack.Tests
+open PParabolic.Coefficient.Harnack (renormalized_sub_le_source_of_average_nonneg)
 
 /-- The bounded quadratic test from Harnack.Tests, whose argument applies
 in every dimension. -/
@@ -2928,7 +2928,8 @@ private theorem exists_dirichlet_cutoff_energy_constant (p : Exponent) {ν Λ : 
   have hφ : ContDiff ℝ 1 φ := hξ.rpow_const_of_le (by simpa using p.one_lt.le)
   have hcφ : HasCompactSupport φ := hcξ.rpow_const p.pos.ne'
   have hsφ : tsupport φ ⊆ spaceTimeCylinder D s t := by
-    apply (closure_minimal _ (isClosed_tsupport ξ)).trans hsξ
+    apply (closure_minimal (s := Function.support φ) (t := tsupport ξ) _
+      (isClosed_tsupport ξ)).trans hsξ
     intro z hz
     apply subset_tsupport
     exact fun h => hz (by simp only [φ,h,Real.zero_rpow p.pos.ne'])
@@ -2948,7 +2949,7 @@ private theorem exists_dirichlet_cutoff_energy_constant (p : Exponent) {ν Λ : 
   let : IsFiniteMeasure μ := inferInstanceAs (IsFiniteMeasure
     ((volume.restrict D).prod (volume.restrict (Ioo s t))))
   have huB : MemLp u ⊤ μ := by
-    refine memLp_top_of_bound hE.value_memLp.1 M ?_
+    refine memLp_top_of_bound hE.value_memLp.aestronglyMeasurable M ?_
     filter_upwards [ae_mono hsub huM] with z hz
     simpa only [Real.norm_of_nonneg hz.1] using hz.2
   have hφB := (hφ.continuous.memLp_of_hasCompactSupport hcφ : MemLp φ ⊤ μ)
@@ -2963,7 +2964,7 @@ private theorem exists_dirichlet_cutoff_energy_constant (p : Exponent) {ν Λ : 
   have hXi : Integrable X μ := by
     have hi : Integrable (fun z => ‖u z • testSpatialGradient ξ z‖^p.val) μ := by
       have hd : MemLp (fun z => u z • testSpatialGradient ξ z) p.q μ :=
-        MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hDξ huB
+        MemLp.smul (p := ⊤) (q := p.q) (r := p.q) huB hDξ
       simpa only [p.q_toReal] using hd.integrable_norm_rpow
         (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
     simpa only [X, norm_smul, Real.norm_eq_abs, Real.mul_rpow (abs_nonneg _) (norm_nonneg _)] using hi
@@ -2989,8 +2990,8 @@ private theorem exists_dirichlet_cutoff_energy_constant (p : Exponent) {ν Λ : 
   have hFi : Integrable
       (fun z => inner ℝ (A z (G z)) (φ z • G z + u z • testSpatialGradient φ z)) μ :=
     Analysis.Internal.integrable_dual_inner p hG
-      ((MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hE.gradient_memLp hφB).add
-        (MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hDφ huB))
+      ((MemLp.smul (p := ⊤) (q := p.q) (r := p.q) hφB hE.gradient_memLp).add
+        (MemLp.smul (p := ⊤) (q := p.q) (r := p.q) huB hDφ))
   have hlower : ∀ᵐ z ∂μ, (ν/2)*E z - C*X z ≤
       inner ℝ (A z (G z)) (φ z • G z + u z • testSpatialGradient φ z) := by
     filter_upwards [ae_flux_bounds p (ν := ν) (Λ := Λ) A hμ,
@@ -3157,7 +3158,8 @@ theorem homogeneous_dirichlet_local_energy {n : ℕ} (hn : 1 ≤ n) (p : Exponen
         change (∑ x : I, gradientPower (V x) p (J j)) ≤ ∑ x ∈ I, B x
         rw [← Finset.sum_coe_sort I B]
         exact Finset.sum_le_sum fun x _ => hbound x (u j) (J j) (hs j) (hM j)
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top, p.q_toReal]
+  have hm := ((hs j).1.rawEnergy.memLp_compact hU hK hKU).2
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top hm.aestronglyMeasurable, p.q_toReal]
   have hq : 0 ≤ 1 / p.val := div_nonneg zero_le_one p.pos.le
   exact ENNReal.toReal_mono (ENNReal.rpow_ne_top_of_nonneg hq hC)
     (ENNReal.rpow_le_rpow hpower hq)
@@ -3327,10 +3329,8 @@ open Equation.Internal.LocalEnergy.Weak.Trace (productTest tsupport_productTest
   hasCompactSupport_productTest)
 open FunctionSpaces (smoothSpatialGradient spatialMeasure)
 open FunctionSpaces.Internal.LocalEnergy.Spatial
-open private exists_energy_endpoints_of_distribution exists_bounded_weighted_energy_absorption
-  from PParabolic.Regularity.Coefficient.Harnack.Plateau
-open private essSup_add_lintegral_le_of_good_bottom
-  from PParabolic.Regularity.Coefficient.Propagation.ZeroBottomEnergy
+open PParabolic.Coefficient.Harnack (exists_energy_endpoints_of_distribution exists_bounded_weighted_energy_absorption)
+open PParabolic.Coefficient.Propagation (essSup_add_lintegral_le_of_good_bottom)
 
 /-- Apply the scalar distributional energy comparison to a spatial weight. -/
 private theorem initial_weighted_endpoints {n : ℕ} (p : Exponent)
@@ -3376,7 +3376,7 @@ private theorem initial_weighted_endpoints {n : ℕ} (p : Exponent)
       : MemLp (smoothSpatialGradient q) ⊤ μx).comp_fst μt
   have hFi : Integrable F μ := Analysis.Internal.integrable_dual_inner p
     (Propagation.memLp_flux_on_cylinder p (ν := ν) (Λ := Λ) A hH)
-    ((hH.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q) hdqtop hw))
+    ((hqtop.smul hH).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q) hw hdqtop))
   have hweak {θ : ℝ → ℝ} (hθ : ContDiff ℝ ∞ θ) (hcθ : HasCompactSupport θ)
       (hsθ : tsupport θ ⊆ Ioo b τ) (hθ0 : ∀ r, 0 ≤ θ r) :
       (∫ r in Ioo b τ, F₁ r * θ r) ≤ ∫ r in Ioo b τ, E₁ r * deriv θ r := by
@@ -3388,7 +3388,7 @@ private theorem initial_weighted_endpoints {n : ℕ} (p : Exponent)
       (∫ z, inner ℝ (A z (H z)) (φ z • H z + w z • testSpatialGradient φ z) ∂μ) ≤ 0 at hsign
     have htd (z : Space n × ℝ) : testTimeDerivative φ z = q z.1 * deriv θ z.2 := by
       have h := (hφ.differentiable (by simp) z).hasFDerivAt.comp_hasDerivAt z.2
-        ((hasDerivAt_const z.2 z.1).prodMk (hasDerivAt_id z.2))
+        (HasDerivAt.prodMk (hasDerivAt_const z.2 z.1) (hasDerivAt_id z.2))
       change HasDerivAt (fun t => q z.1 * θ t) _ _ at h
       exact h.unique (((hθ₁.differentiable (by simp) z.2).hasDerivAt).const_mul _)
     have hsd (z : Space n × ℝ) : testSpatialGradient φ z =
@@ -3614,10 +3614,10 @@ private theorem exists_initial_weighted_estimate (p : Exponent) {ν Λ : ℝ}
     exact max_le_max (sub_le_sub_right ((le_abs_self _).trans hz) k) le_rfl
   have hwm : AEStronglyMeasurable w μ :=
     (((continuous_id.sub continuous_const).max continuous_const :
-      Continuous (fun r : ℝ => max (r-k) 0)).comp_aestronglyMeasurable hU.1)
+      Continuous (fun r : ℝ => max (r-k) 0)).comp_aestronglyMeasurable hU.aestronglyMeasurable)
   have hw : MemLp w p.q μ := MemLp.of_bound hwm _ hwM
   have hw₂ : MemLp w 2 μ := MemLp.of_bound hwm _ hwM
-  have hH : MemLp H p.q μ := memLp_levelGradient hU.1 hG k
+  have hH : MemLp H p.q μ := memLp_levelGradient hU.aestronglyMeasurable hG k
   let q := fun x => η x ^ p.val
   obtain ⟨hq,hcq,hqs,hdq⟩ := Propagation.cutoff_rpow p.one_lt.le hη hcη
   have htest {θ : ℝ → ℝ} (hθ : ContDiff ℝ ∞ θ) (hcθ : HasCompactSupport θ)
@@ -3918,7 +3918,7 @@ namespace PParabolic.Coefficient.Internal
 open Equation.LocalEnergy.Weak (HasEnergyOn cylinderMeasure)
 open Equation.Internal.LocalEnergy.Weak.Raw (HasEnergyOnOpen)
 
-open private coherent_glue from PParabolic.Equation.Weak.LocalSobolevCoherence
+open Wiener.SobolevFoundations (coherent_glue)
 
 private theorem dirichlet_local_value_lp {n : ℕ} {U K : Set (Space n × ℝ)}
     (hK : IsCompact K) (hKU : K ⊆ U)
@@ -4000,7 +4000,7 @@ theorem homogeneous_dirichlet_local_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent
         lpNorm (J i) p.q (volume.restrict Q) ≤ E := by
       have hm := ((hE i).1.mono_measure hμ)
       exact ⟨hm, (by
-        rw [← toReal_eLpNorm hm.1]
+        rw [← toReal_eLpNorm]
         exact (ENNReal.toReal_mono (hE i).1.eLpNorm_ne_top (eLpNorm_mono_measure _ hμ)).trans
           (hE i).2)⟩
     obtain ⟨H, hH, hc, _⟩ :=
@@ -4486,8 +4486,8 @@ theorem initial_sobolev_cutoff_powers {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
     rw [hJB]
     exact hmoment J hJ0 p.pos
   have hJBmem : MemLp JB p.q (volume.restrict Bτ) := by
-    refine ⟨hJmeas, (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero
-      ENNReal.ofReal_ne_top).mpr ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero ENNReal.ofReal_ne_top hJmeas).mpr
     rw [p.q_toReal]
     exact ((hJBeq.le.trans hJ).trans_lt (lt_top_iff_ne_top.mpr
       (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hX)))

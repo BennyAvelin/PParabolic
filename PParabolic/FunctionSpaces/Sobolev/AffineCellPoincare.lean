@@ -93,11 +93,11 @@ private theorem unit_poincare_integral {n : ℕ} (hn : 1 ≤ n)
     u.toW1pFunction.gradMemLp i
   have hnorm : eLpNorm (fun x => u.toW1pFunction.grad x i) p.q μ ≤
       eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) p.q μ :=
-    eLpNorm_mono (fun x => PiLp.norm_apply_le
+    eLpNorm_mono hcoordLp.aestronglyMeasurable (fun x => PiLp.norm_apply_le
       (PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) i)
   have hPoincare := hcoord.trans
     (mul_le_mul_of_nonneg_left
-      (ENNReal.toReal_mono hgrad.2.ne hnorm) hC₀)
+      (ENNReal.toReal_mono hgrad.eLpNorm_ne_top hnorm) hC₀)
   have hvalue_nonneg : 0 ≤ (eLpNorm u.toW1pFunction.toFun p.q μ).toReal := ENNReal.toReal_nonneg
   have hgrad_nonneg : 0 ≤
       (eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) p.q μ).toReal :=

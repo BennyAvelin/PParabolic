@@ -78,9 +78,7 @@ local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheTraceTo
 
 noncomputable def _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheTraceEvaluation {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) : d.V →L[ℝ] StrongDual ℝ d.V →L[ℝ] ℝ :=
-  @ContinuousLinearMap.apply ℝ d.V ℝ
-    (PParabolic.Existence.Internal.Existence.Rothe.rotheTraceToolsGraphNorm p d).toSeminormedAddCommGroup
-    inferInstance inferInstance (PParabolic.Existence.Internal.Existence.Rothe.rotheTraceToolsGraphSpace p d) inferInstance
+  ContinuousLinearMap.apply ℝ ℝ
 
 noncomputable def _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheTraceLpPairingMap {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) :

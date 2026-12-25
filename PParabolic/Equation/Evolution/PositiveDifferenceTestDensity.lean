@@ -65,10 +65,10 @@ theorem _root_.PParabolic.Equation.Internal.Evolution.source_difference_test_pai
         (PParabolic.Equation.Internal.pFluxLp p (u t).val.snd-PParabolic.Equation.Internal.pFluxLp p (v t).val.snd) (ψ t)) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ∧
       Integrable (fun t => F t (ψ t)) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
   have hgu : MemLp (fun t => (u t).val.snd) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hu.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hu.1)
+    hu.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hu.aestronglyMeasurable)
       (ae_of_all _ fun t => WithLp.norm_snd_le _ (u t).val)
   have hgv : MemLp (fun t => (v t).val.snd) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hv.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hv.1)
+    hv.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hv.aestronglyMeasurable)
       (ae_of_all _ fun t => WithLp.norm_snd_le _ (v t).val)
   have hflux := (PParabolic.Equation.Internal.Evolution.memLp_flux_profile_source p D b T _ hgu).sub (PParabolic.Equation.Internal.Evolution.memLp_flux_profile_source p D b T _ hgv)
   have hK := (PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)).comp_memLp' hflux
@@ -88,38 +88,38 @@ private theorem exists_simpleFunc_approx_in_set_source {α E : Type*} [Measurabl
     ∃ fns : ℕ → SimpleFunc α E, (∀ j t, fns j t ∈ S) ∧ (∀ j, MemLp (fns j) q μ) ∧
       Tendsto (fun j => eLpNorm (fun t => fns j t-f t) q μ) atTop (𝓝 0) := by
   borelize E
-  let f0 := hf.1.mk f
-  have hf0 : MemLp f0 q μ := hf.ae_eq hf.1.ae_eq_mk
+  let f0 := hf.aestronglyMeasurable.mk f
+  have hf0 : MemLp f0 q μ := hf.ae_eq hf.aestronglyMeasurable.ae_eq_mk
   let S0 := (range f0 ∩ S) ∪ {0}
   have h00 : (0 : E) ∈ S0 := Or.inr (mem_singleton 0)
   have hsub : S0 ⊆ range f0 ∪ {0} := by
     rintro x (hx | hx)
     · exact Or.inl hx.1
     · exact Or.inr hx
-  have hsep := ((hf.1.stronglyMeasurable_mk.isSeparable_range).union (finite_singleton (0:E)).isSeparable).mono hsub
+  have hsep := ((hf.aestronglyMeasurable.stronglyMeasurable_mk.isSeparable_range).union (finite_singleton (0:E)).isSeparable).mono hsub
   let _ : TopologicalSpace.SeparableSpace S0 := hsep.separableSpace
-  let fns := SimpleFunc.approxOn f0 hf.1.measurable_mk S0 0 h00
+  let fns := SimpleFunc.approxOn f0 hf.aestronglyMeasurable.measurable_mk S0 0 h00
   have hs0 : ∀ᵐ t ∂μ, f0 t ∈ closure S0 := by
-    filter_upwards [hS, hf.1.ae_eq_mk] with t ht he
+    filter_upwards [hS, hf.aestronglyMeasurable.ae_eq_mk] with t ht he
     apply subset_closure
     refine Or.inl ⟨mem_range_self t, ?_⟩
-    change hf.1.mk f t ∈ S
+    change hf.aestronglyMeasurable.mk f t ∈ S
     rw [← he]
     exact ht
   refine ⟨fns, ?_, ?_, ?_⟩
   · intro j t
-    have hh := SimpleFunc.approxOn_mem hf.1.measurable_mk h00 j t
+    have hh := SimpleFunc.approxOn_mem hf.aestronglyMeasurable.measurable_mk h00 j t
     rcases hh with hx | hx
     · exact hx.2
     · exact (mem_singleton_iff.mp hx) ▸ h0
   · intro j
-    exact SimpleFunc.memLp_approxOn hf.1.measurable_mk hf0 h00 MemLp.zero j
-  · have ht := SimpleFunc.tendsto_approxOn_Lp_eLpNorm hf.1.measurable_mk h00 hq hs0
-      (by simpa only [sub_zero] using hf0.2)
+    exact SimpleFunc.memLp_approxOn hf.aestronglyMeasurable.measurable_mk hf0 h00 MemLp.zero j
+  · have ht := SimpleFunc.tendsto_approxOn_Lp_eLpNorm hf.aestronglyMeasurable.measurable_mk h00 hq hs0
+      (by simpa only [sub_zero] using hf0.eLpNorm_lt_top)
     convert ht using 1
     funext j
     apply eLpNorm_congr_ae
-    exact hf.1.ae_eq_mk.mono fun t ht => congrArg (fun x => fns j t-x) ht
+    exact hf.aestronglyMeasurable.ae_eq_mk.mono fun t ht => congrArg (fun x => fns j t-x) ht
 
 private theorem exists_supported_simpleFunc_approx_in_set_source {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] {μ : Measure α} {q : ℝ≥0∞} (hq : q ≠ ⊤)
@@ -144,7 +144,7 @@ private theorem exists_supported_simpleFunc_approx_in_set_source {α E : Type*} 
     rw [heq, indicator_of_notMem ht]
   · intro j
     rw [heq]
-    exact (hmem j).indicator hA
+    exact (hmem j).indicator hA.nullMeasurableSet
   · apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
       (Eventually.of_forall fun _ => (show (0 : ℝ≥0∞) ≤ _ from bot_le))
     apply Eventually.of_forall
@@ -156,7 +156,7 @@ private theorem exists_supported_simpleFunc_approx_in_set_source {α E : Type*} 
       · rw [indicator_of_mem hta, indicator_of_mem hta]
       · rw [indicator_of_notMem hta, indicator_of_notMem hta, ht hta, sub_self]
     rw [eLpNorm_congr_ae hd]
-    exact eLpNorm_indicator_le _
+    exact eLpNorm_indicator_le _ hA.nullMeasurableSet
 
 private theorem exists_nonneg_dirichlet_smooth_approx_source {n : ℕ} (hn : 2 ≤ n)
     (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (ho : IsOpen D) (hb : Bornology.IsBounded D)
@@ -229,7 +229,7 @@ private theorem tendsto_square_indicator_source {α : Type*} [MeasurableSpace α
   have hq : 1 ≤ p.q*2 := p.q_one_lt.le.trans (by
     exact le_mul_of_one_le_right (show (0:ℝ≥0∞) ≤ p.q from bot_le) (by norm_num))
   let N := eLpNorm f (p.q*2) μ
-  have hN : N ≠ ⊤ := hf.2.ne
+  have hN : N ≠ ⊤ := hf.eLpNorm_ne_top
   have hsum (j : ℕ) : eLpNorm (fun x => g j x+f x) (p.q*2) μ ≤
       eLpNorm (fun x => g j x-f x) (p.q*2) μ + (N+N) := by
     have heq : (fun x => g j x+f x) = (fun x => g j x-f x) + (f+f) := by
@@ -237,8 +237,8 @@ private theorem tendsto_square_indicator_source {α : Type*} [MeasurableSpace α
       simp only [Pi.add_apply]
       ring
     rw [heq]
-    exact (eLpNorm_add_le ((hg j).1.sub hf.1) (hf.1.add hf.1) hq).trans
-      (add_le_add le_rfl (eLpNorm_add_le hf.1 hf.1 hq))
+    exact (eLpNorm_add_le hq).trans
+      (add_le_add le_rfl (eLpNorm_add_le hq))
   have hbound (j : ℕ) : eLpNorm (fun x => (g j x)^2-f x) p.q μ ≤
       eLpNorm (fun x => g j x-f x) (p.q*2) μ *
         (eLpNorm (fun x => g j x-f x) (p.q*2) μ + (N+N)) := by
@@ -246,10 +246,12 @@ private theorem tendsto_square_indicator_source {α : Type*} [MeasurableSpace α
       funext x
       rcases hf01 x with hx|hx <;> rw [hx] <;> ring
     rw [heq]
-    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm'_of_norm
+    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_of_norm
       (p := p.q*2) (q := p.q*2) (r := p.q)
       (f := fun x => g j x-f x) (g := fun x => g j x+f x)
-      ((hg j).1.sub hf.1) ((hg j).1.add hf.1) (fun x y : ℝ => x*y) 1
+      (fun x y : ℝ => x*y) 1 (by fun_prop)
+      ((hg j).aestronglyMeasurable.sub hf.aestronglyMeasurable)
+      ((hg j).aestronglyMeasurable.add hf.aestronglyMeasurable)
       (ae_of_all μ fun x => by simp only [NNReal.coe_one, one_mul, norm_mul]; exact le_rfl)
     have hh' : eLpNorm (fun x => (g j x-f x)*(g j x+f x)) p.q μ ≤
         eLpNorm (fun x => g j x-f x) (p.q*2) μ * eLpNorm (fun x => g j x+f x) (p.q*2) μ := by
@@ -276,7 +278,7 @@ private theorem exists_nonneg_time_indicator_approx_source (p : PParabolic.Expon
         p.q volume) atTop (𝓝 0) := by
   let f := E.indicator (fun _ => (1:ℝ))
   have hEfin : volume E ≠ ⊤ := ne_of_lt ((measure_mono hEK).trans_lt (measure_Icc_lt_top : volume (Icc a c) < ⊤))
-  have hf : MemLp f (p.q*2) volume := memLp_indicator_const _ hE 1 (Or.inr hEfin)
+  have hf : MemLp f (p.q*2) volume := memLp_indicator_const _ hE.nullMeasurableSet 1 (Or.inr hEfin)
   have hqtop : p.q*2 ≠ ⊤ := ENNReal.mul_ne_top p.q_lt_top.ne (by norm_num)
   have hq : 1 ≤ p.q*2 := p.q_one_lt.le.trans (by
     exact le_mul_of_one_le_right (show (0:ℝ≥0∞) ≤ p.q from bot_le) (by norm_num))
@@ -317,9 +319,11 @@ private theorem exists_nonneg_time_indicator_approx_source (p : PParabolic.Expon
       (Eventually.of_forall fun _ => (show (0:ℝ≥0∞) ≤ _ from bot_le))
     apply Eventually.of_forall
     intro j
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae (((hχd.continuous.mul ((hgd j).continuous.pow 2)).aestronglyMeasurable).sub
+      hf.aestronglyMeasurable)
     exact ae_of_all volume fun t => by
       have he : θ j t-f t = χ t*((g j t)^2-f t) := by dsimp [θ]; rw [mul_sub, hχf]
+      change ‖θ j t - f t‖ ≤ _
       rw [he, norm_mul, Real.norm_of_nonneg (hχ01 t).1]
       exact mul_le_of_le_one_left (norm_nonneg _) (hχ01 t).2
 
@@ -405,7 +409,7 @@ theorem _root_.PParabolic.Equation.Internal.Evolution.nonpos_indicator_of_nonpos
     L (indicatorConstLp p.q hE (measure_ne_top _ _) z) ≤ 0 := by
   obtain ⟨θ,hθ,hmem,hlim⟩ := Wiener.Evolution.exists_subtype_time_indicator_approx_source p b T a c hba hcT E hE hEK
   let f := E.indicator (fun _ : PParabolic.FunctionSpaces.Evolution.Time b T => (1:ℝ))
-  have hf : MemLp f p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := memLp_indicator_const _ hE 1 (Or.inr (measure_ne_top _ _))
+  have hf : MemLp f p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := memLp_indicator_const _ hE.nullMeasurableSet 1 (Or.inr (measure_ne_top _ _))
   let A := ContinuousLinearMap.toSpanSingleton ℝ z
   have ht := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun (j : ℕ) (t : PParabolic.FunctionSpaces.Evolution.Time b T) => θ j t.val)
     hmem f hf).mpr hlim
@@ -620,10 +624,10 @@ theorem _root_.PParabolic.Equation.Internal.Evolution.source_positive_difference
         ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T) ≤ ∫ t, F t (ψ t) ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T := by
   let K := PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)
   have hgu : MemLp (fun t => (u t).val.snd) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hu.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hu.1)
+    hu.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hu.aestronglyMeasurable)
       (ae_of_all _ fun t => WithLp.norm_snd_le _ (u t).val)
   have hgv : MemLp (fun t => (v t).val.snd) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    hv.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hv.1)
+    hv.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable hv.aestronglyMeasurable)
       (ae_of_all _ fun t => WithLp.norm_snd_le _ (v t).val)
   have hflux := (PParabolic.Equation.Internal.Evolution.memLp_flux_profile_source p D b T _ hgu).sub
     (PParabolic.Equation.Internal.Evolution.memLp_flux_profile_source p D b T _ hgv)

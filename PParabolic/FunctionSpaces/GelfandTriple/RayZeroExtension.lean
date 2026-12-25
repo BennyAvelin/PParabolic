@@ -45,7 +45,7 @@ private theorem terminal_zeroExtension_memLp
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (q : ℝ≥0∞) (b T : ℝ) (u : Lp E q (PParabolic.FunctionSpaces.Evolution.rayVolume b)) :
     MemLp ((Ioo b T).indicator (u : ℝ → E)) q volume := by
-  rw [memLp_indicator_iff_restrict measurableSet_Ioo]
+  rw [memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet]
   have hsub : Ioo b T ⊆ Ioi b := fun _ ht => ht.1
   have hmeasure : volume.restrict (Ioo b T) ≤ PParabolic.FunctionSpaces.Evolution.rayVolume b := by
     dsimp [PParabolic.FunctionSpaces.Evolution.rayVolume]
@@ -116,12 +116,12 @@ private theorem terminal_zeroExtension_norm
         eLpNorm ((Ioo b T).indicator (u : ℝ → E)) q volume :=
           eLpNorm_congr_ae hcoe
     _ = eLpNorm (u : ℝ → E) q (volume.restrict (Ioo b T)) :=
-      eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo
+      eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet
     _ = eLpNorm (u : ℝ → E) q ((PParabolic.FunctionSpaces.Evolution.rayVolume b).restrict (Ioo b T)) := by
       rw [hmeasure]
     _ = eLpNorm ((Ioo b T).indicator (u : ℝ → E)) q
           (PParabolic.FunctionSpaces.Evolution.rayVolume b) :=
-      (eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo).symm
+      (eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioo.nullMeasurableSet).symm
     _ = eLpNorm (u : ℝ → E) q (PParabolic.FunctionSpaces.Evolution.rayVolume b) :=
       eLpNorm_congr_ae hindicator
 

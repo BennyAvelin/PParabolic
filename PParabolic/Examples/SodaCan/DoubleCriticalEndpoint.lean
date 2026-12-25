@@ -1788,10 +1788,10 @@ private noncomputable def radialSlice (p β t r : ℝ) : ℝ :=
 
 private theorem W_contDiffAt_two {p β t ρ : ℝ} (hρ : 1 < ρ)
     (ht : 0 < -t) : ContDiffAt ℝ 2 (fun q => W p β q t) ρ := by
-  have hL : 0 < L ρ := Real.log_pos hρ
-  have hy : 0 < Y p ρ t := Y_pos p ρ ht
+  have hL : 0 < Real.log ρ := Real.log_pos hρ
+  have hy : 0 < -t * Real.exp (p * ρ) := Y_pos p ρ ht
   unfold W f L U V T Y
-  fun_prop (disch := positivity)
+  fun_prop (disch := first | exact hL.ne' | exact hy.ne' | positivity)
 
 private theorem radialSlice_contDiffAt_two {p β t : ℝ} {r : ℝ}
     (hr : 0 < r) (hρ : 1 < -Real.log r) (ht : 0 < -t) :

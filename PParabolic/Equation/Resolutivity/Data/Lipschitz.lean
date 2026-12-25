@@ -81,7 +81,7 @@ private theorem memLpTop_norm_le_of_abs_bound {α : Type*}
     rw [Real.enorm_eq_ofReal_abs]
     exact ENNReal.ofReal_le_ofReal hx
   have hE : eLpNorm f (⊤ : ℝ≥0∞) μ ≤ ENNReal.ofReal C := by
-    rw [eLpNorm_exponent_top, eLpNormEssSup_eq_essSup_enorm]
+    rw [eLpNorm_exponent_top hmem.aestronglyMeasurable, eLpNormEssSup_eq_essSup_eNorm]
     exact essSup_le_of_ae_le _ hEnormBound
   have hnorm : ‖hmem.toLp f‖ = (eLpNorm f (⊤ : ℝ≥0∞) μ).toReal := by
     rw [Lp.norm_def, eLpNorm_congr_ae hmem.coeFn_toLp]
@@ -101,7 +101,7 @@ private theorem memLpTop_abs_bound_of_norm {α : Type*}
   have hess : eLpNormEssSup f μ = ENNReal.ofReal ‖hmem.toLp f‖ := by
     calc
       eLpNormEssSup f μ = eLpNorm f (⊤ : ℝ≥0∞) μ :=
-        (eLpNorm_exponent_top).symm
+        (eLpNorm_exponent_top hmem.aestronglyMeasurable).symm
       _ = ENNReal.ofReal ((eLpNorm f (⊤ : ℝ≥0∞) μ).toReal) :=
         (ENNReal.ofReal_toReal htop).symm
       _ = ENNReal.ofReal ‖hmem.toLp f‖ := by rw [hnormEq]
@@ -338,12 +338,12 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.exists_unique_join
     have hshiftData : (fun x : PParabolic.Space n => dShift x) =ᵐ[volume]
         fun x => data t (x + y) :=
       PParabolic.FunctionSpaces.Internal.Resolutivity.wholeSpaceTranslateLp_ae (2 : ℝ≥0∞) y (data t)
-    have hpres : MeasureTheory.Measure.QuasiMeasurePreserving
+    have hpres : QuasiMeasurePreserving
         (fun x : PParabolic.Space n => x + y)
         volume volume :=
       (measurePreserving_add_right (volume : Measure (PParabolic.Space n)) y).quasiMeasurePreserving
     have hshiftSource : (fun x : PParabolic.Space n => data t (x + y)) =ᵐ[volume]
-        fun x => G (x + y, t) := hpres.ae_eq (hDataAE t)
+        fun x => G (x + y, t) := hpres.ae_eq_comp (hDataAE t)
     have hdataDiff : ∀ᵐ x ∂volume, |(dShift - data t) x| ≤
         Lx * PParabolic.spatialLength y := by
       filter_upwards [Lp.coeFn_sub dShift (data t), hshiftData,

@@ -1276,8 +1276,7 @@ private theorem sourceA3_step3_uniform_H_limit
     rw [hintegrand] at he
     have hprod := PParabolic.FunctionSpaces.Internal.Evolution.integral_norm_mul_norm_le_time_Lp p
       ((hGσmem ij.1).sub (hGσmem ij.2)) ((hFσmem ij.1).sub (hFσmem ij.2))
-    rw [toReal_eLpNorm ((hGσmem ij.1).sub (hGσmem ij.2)).aestronglyMeasurable,
-      toReal_eLpNorm ((hFσmem ij.1).sub (hFσmem ij.2)).aestronglyMeasurable] at hprod
+    rw [toReal_eLpNorm, toReal_eLpNorm] at hprod
     have henergy :
         ‖j (g (σ ij.1) t.val)-j (g (σ ij.2) t.val)‖^2 -
           ‖j (g (σ ij.1) t0.val)-j (g (σ ij.2) t0.val)‖^2 ≤
@@ -1520,7 +1519,7 @@ private theorem sourceA3_step4_identification_and_energy
     (Lp.tendsto_Lp_iff_tendsto_eLpNorm''
       (fun k t => j (F k t)) hJmem (fun t => j (u t)) hJbase).1 hImageLpStrong
   have hInMeasure1 := tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero
-    (fun k => (hJmem k).aestronglyMeasurable) hJbase.aestronglyMeasurable hJlim
+    hJlim
   have hInMeasure2 := tendstoInMeasure_of_tendsto_ae
     (fun k => (hJmem k).aestronglyMeasurable)
     (Eventually.of_forall fun t : PParabolic.FunctionSpaces.Evolution.Time b T => hpoint (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))

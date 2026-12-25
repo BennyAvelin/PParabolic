@@ -49,10 +49,10 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.exists_positivePartAt (u
   let g : PParabolic.Space n → PParabolic.HilbertVec n :=
     PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (u.scalarLp : PParabolic.Space n → ℝ) (u.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n)
   have hfm : MemLp f p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    simpa only [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, max_eq_right (neg_nonpos.mpr hc), sub_zero] using
+    simpa only [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, max_eq_right (neg_nonpos.mpr hc), sub_zero, Pi.sub_apply, id_eq] using
       PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart (Lp.memLp u.scalarLp) c
   have hgm : MemLp g p.q (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (Lp.memLp u.scalarLp).1 (Lp.memLp u.gradientLp) c
+    PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (Lp.memLp u.scalarLp).aestronglyMeasurable (Lp.memLp u.gradientLp) c
   let z : PParabolic.FunctionSpaces.SobolevLpPair p D := WithLp.toLp p.q (hfm.toLp f, hgm.toLp g)
   have hz : PParabolic.FunctionSpaces.Internal.IsZeroTracePair p D z := by
     refine ⟨w, ?_, ?_⟩
@@ -84,8 +84,9 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.exists_positivePartAt (u
   have hg : (v.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] g := hgm.coeFn_toLp
   refine ⟨v, hv, hg, ?_, ?_⟩
   · rw [PParabolic.FunctionSpaces.DirichletSpace.norm_eq_gradient, PParabolic.FunctionSpaces.DirichletSpace.norm_eq_gradient, Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae hg]
-    exact ENNReal.toReal_mono (Lp.memLp u.gradientLp).2.ne
-      (PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le c (u.scalarLp : PParabolic.Space n → ℝ) (u.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n))
+    exact ENNReal.toReal_mono (Lp.memLp u.gradientLp).eLpNorm_ne_top
+      (PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le c (u.scalarLp : PParabolic.Space n → ℝ) (u.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n)
+          (Lp.aestronglyMeasurable u.scalarLp) (Lp.aestronglyMeasurable u.gradientLp))
   · intro hp
     have hH : ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := v) hp) : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D]
         (fun x => max ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := u) hp x) - c) 0) := by
@@ -94,10 +95,12 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.exists_positivePartAt (u
       exact congrArg (fun t => max (t - c) 0) huH.symm
     refine ⟨hH, ?_⟩
     rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae hH]
-    apply ENNReal.toReal_mono (Lp.memLp ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := u) hp))).2.ne
+    apply ENNReal.toReal_mono (Lp.memLp (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := u) hp)).eLpNorm_ne_top
     apply eLpNorm_mono
+      (((continuous_id.sub continuous_const).max continuous_const).comp_aestronglyMeasurable
+        (Lp.aestronglyMeasurable (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := u) hp)))
     intro x
-    simpa only [Real.norm_eq_abs, PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, max_eq_right (neg_nonpos.mpr hc), sub_zero] using
+    simpa only [Real.norm_eq_abs, PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, max_eq_right (neg_nonpos.mpr hc), sub_zero, Pi.sub_apply, id_eq] using
       PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_le c ((PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := u) hp x))
 
 
@@ -109,9 +112,9 @@ private theorem hasWeakGradient_zeroExtension_witness (ho : IsOpen D) (w : PPara
     PParabolic.FunctionSpaces.HasWeakGradientOn Set.univ (D.indicator w.toFun)
       (fun x i => D.indicator (fun y => w.grad y i) x) := by
   have hv : MemLp (D.indicator w.toFun) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 w.memLp
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 w.memLp
   have hg (i : Fin n) : MemLp (D.indicator (fun y => w.grad y i)) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (w.gradMemLp i)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (w.gradMemLp i)
   have ham (k : ℕ) : MemLp (w.approx k) p.q volume :=
     (w.approx_smooth k).continuous.memLp_of_hasCompactSupport (w.approx_hasCompactSupport k)
   have hgm (k : ℕ) (i : Fin n) : MemLp
@@ -128,7 +131,7 @@ private theorem hasWeakGradient_zeroExtension_witness (ho : IsOpen D) (w : PPara
       (fun x => w.approx k x - D.indicator w.toFun x) p.q volume) atTop (𝓝 0) := by
     apply w.tendsto_approx.congr
     intro k
-    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
     congr 1
     funext x
     by_cases hx : x ∈ D
@@ -139,7 +142,7 @@ private theorem hasWeakGradient_zeroExtension_witness (ho : IsOpen D) (w : PPara
         D.indicator (fun y => w.grad y i) x) p.q volume) atTop (𝓝 0) := by
     apply (w.tendsto_approx_grad i).congr
     intro k
-    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
     congr 1
     funext x
     by_cases hx : x ∈ D
@@ -199,7 +202,7 @@ private theorem tendsto_indicator_Lp {E : Type*} [NormedAddCommGroup E]
   apply ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' us u).1 h).congr
   intro k
   rw [← Set.indicator_sub D (us k : PParabolic.Space n → E) (u : PParabolic.Space n → E),
-    eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
   rfl
 
 private theorem indicator_levelGradient (c : ℝ) (f : PParabolic.Space n → ℝ)
@@ -226,7 +229,7 @@ private theorem positivePartAt_zeroExtension (u v : PParabolic.FunctionSpaces.Di
   intro x
   by_cases hx : x ∈ D
   · simp only [Set.indicator_of_mem hx, PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart,
-      max_eq_right (neg_nonpos.mpr hc), sub_zero]
+      max_eq_right (neg_nonpos.mpr hc), sub_zero, Pi.sub_apply, id_eq]
   · simp only [Set.indicator_of_notMem hx, PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart, zero_sub, sub_self]
 
 /-- Strong convergence in the original gradient-norm V preserves the actual
@@ -259,20 +262,20 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.tendsto_positivePartAt {
     (G.continuous.tendsto u).comp hu
   have hm (a : PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) :
       MemLp (D.indicator (a.scalarLp : PParabolic.Space n → ℝ)) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (Lp.memLp a.scalarLp)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (Lp.memLp a.scalarLp)
   have hgm (a : PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) :
       MemLp (D.indicator (a.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n)) p.q volume :=
-    (memLp_indicator_iff_restrict ho.measurableSet).2 (Lp.memLp a.gradientLp)
+    (memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (Lp.memLp a.gradientLp)
   have ht := (PParabolic.FunctionSpaces.Internal.SobolevTruncation.global_truncation_tendsto p (hm u) (hgm u)
-    (Wiener.DirichletSpace.hasWeakGradient_zeroExtension u) c (fun k => (hm (us k)).1)
-    (fun k => (hgm (us k)).1) (Wiener.DirichletSpace.tendsto_indicator_Lp ho hs)
+    (Wiener.DirichletSpace.hasWeakGradient_zeroExtension u) c (fun k => (hm (us k)).aestronglyMeasurable)
+    (fun k => (hgm (us k)).aestronglyMeasurable) (Wiener.DirichletSpace.tendsto_indicator_Lp ho hs)
     (Wiener.DirichletSpace.tendsto_indicator_Lp ho hg)).2
   have hvg : Tendsto (fun k => (vs k).gradientLp) atTop (𝓝 v.gradientLp) := by
     apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).2
     apply ht.congr
     intro k
     rw [Wiener.DirichletSpace.indicator_levelGradient, Wiener.DirichletSpace.indicator_levelGradient,
-      ← Set.indicator_sub D, eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+      ← Set.indicator_sub D, eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
     exact eLpNorm_congr_ae ((hgrad (us k) (vs k) (hvs k)).sub (hgrad u v hv)).symm
   rw [tendsto_iff_norm_sub_tendsto_zero]
   simpa only [PParabolic.FunctionSpaces.DirichletSpace.norm_eq_gradient, PParabolic.FunctionSpaces.DirichletSpace.gradientLp_sub] using
@@ -327,7 +330,7 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.exists_positivePart_memL
     intro us a hseq
     exact PParabolic.FunctionSpaces.DirichletSpace.tendsto_positivePartAt hc hseq (fun k => hf (us k)) (hf a)
   have hmem : MemLp (fun t => f (z t)) p.q μ :=
-    hz.of_le_mul (c := 1) (hcont.comp_aestronglyMeasurable hz.1)
+    hz.of_le_mul (c := 1) (hcont.comp_aestronglyMeasurable hz.aestronglyMeasurable)
       (Eventually.of_forall fun t => by simpa only [one_mul] using (hfull (z t)).2.1)
   let : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure D) :=
     isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne

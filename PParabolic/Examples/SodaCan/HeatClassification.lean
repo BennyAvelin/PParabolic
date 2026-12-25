@@ -1025,24 +1025,16 @@ lemma kernelUDeriv_continuousOn (n : ℕ) (y : ℝ) (hy : 0 ≤ y) :
     exact (hexp.mul hq).neg
   have hqpow : ContinuousOn (fun u : ℝ => q n *
       (1 + 4 * y * u) ^ (q n - 1)) (Ici 0) := by
-    convert continuousOn_const.mul hq1 using 1
-    ext u
-    rfl
+    exact continuousOn_const.mul hq1
   have hexpqpow : ContinuousOn (fun u : ℝ => Real.exp (-u) *
       (q n * (1 + 4 * y * u) ^ (q n - 1))) (Ici 0) := by
-    convert hexp.mul hqpow using 1
-    ext u
-    rfl
+    exact hexp.mul hqpow
   have hfour : ContinuousOn (fun u : ℝ => 4 *
       (Real.exp (-u) * (q n * (1 + 4 * y * u) ^ (q n - 1)))) (Ici 0) := by
-    convert continuousOn_const.mul hexpqpow using 1
-    ext u
-    rfl
+    exact continuousOn_const.mul hexpqpow
   have hsecond : ContinuousOn (fun u : ℝ => y * (4 *
       (Real.exp (-u) * (q n * (1 + 4 * y * u) ^ (q n - 1))))) (Ici 0) := by
-    convert continuousOn_const.mul hfour using 1
-    ext u
-    rfl
+    exact continuousOn_const.mul hfour
   change ContinuousOn (fun u : ℝ => -(Real.exp (-u) *
     (1 + 4 * y * u) ^ q n) + y * (4 *
       (Real.exp (-u) * (q n * (1 + 4 * y * u) ^ (q n - 1))))) (Ici 0)
@@ -4547,7 +4539,13 @@ private theorem pastedMember_superparabolic {l θ j : ℝ}
           PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient
             (fun _ : SpaceTime 2 => level l j)) z
       rw [hid]
-      fun_prop
+      have hzero : (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient
+          (fun _ : SpaceTime 2 => level l j)) = 0 := by
+        funext w
+        ext i
+        simp [PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient]
+      rw [hzero]
+      exact contDiffAt_const
     have hsign : ∀ᵐ z ∂volume.restrict O,
         0 ≤ PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative
             (fun _ : SpaceTime 2 => level l j) z -

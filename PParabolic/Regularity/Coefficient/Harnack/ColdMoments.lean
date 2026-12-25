@@ -275,7 +275,7 @@ private theorem superlevel_measure_of_mass_moment {X : Type*} [MeasurableSpace X
   let r := 1/(1-1/q)
   let : IsFiniteMeasure μE := isFiniteMeasure_restrict.mpr (measure_ne_top μ E)
   have hE : NullMeasurableSet E μ :=
-    hu.1.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
+    hu.aestronglyMeasurable.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
   have hq0 : 0 < q := zero_lt_one.trans hq
   have hinv : 0 < 1 / q := one_div_pos.mpr hq0
   have hinv₁ : 1 / q < 1 := (div_lt_one hq0).mpr hq
@@ -378,7 +378,7 @@ private theorem exists_cold_donor_of_mass_moment {n : ℕ} (p : Exponent) {K C q
       change NullMeasurableSet (Q ∩ {z | N < u z}) volume
       rw [inter_comm]
       exact (nullMeasurableSet_restrict hQm.nullMeasurableSet).mp
-        (huLp.1.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
+        (huLp.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
   have hMeasure : μ {z | N < u z} = volume E := by
     rw [Measure.restrict_apply' hQm, inter_comm]
   rw [hMeasure] at hH
@@ -693,8 +693,9 @@ theorem Internal.renormalized_cutoff_endpoint {n : ℕ} (hn : 2 ≤ n) {p : Expo
     exact Eventually.of_forall fun z => mul_comm _ _
   have hNU := FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hUm hN hL
   have hG₁ : MemLp (fun z => η z.1 • (deriv N (u z) • G z)) p.q μ :=
-    (FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hUm.1 hGm hN hL).smul hηm
-  have hG₂ : MemLp (fun z => N (u z) • smoothSpatialGradient η z.1) p.q μ := hdηm.smul hNU
+    hηm.smul (FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
+      hUm.aestronglyMeasurable hGm hN hL)
+  have hG₂ : MemLp (fun z => N (u z) • smoothSpatialGradient η z.1) p.q μ := hNU.smul hdηm
   have hF : Integrable F μ := by
     apply (Analysis.Internal.integrable_dual_inner p (memLp_flux p (ν := ν) (Λ := Λ) A hμ hGm)
       (hG₁.add hG₂)).congr
@@ -839,7 +840,7 @@ private theorem continuous_path_primitive {n : ℕ} {D : Set (Space n)}
       rw [← integral_zero (α := Space n) (G := ℝ) (μ := μ)]
       apply tendsto_integral_filter_of_dominated_convergence (fun _ => (B+B) ^ (2 : ℝ))
       · exact Eventually.of_forall fun r => (Real.continuous_rpow_const (by norm_num : (0 : ℝ) ≤ 2)).comp_aestronglyMeasurable
-          ((hηp r).1.sub (hηp t).1).norm
+          ((hηp r).sub (hηp t)).aestronglyMeasurable.norm
       · exact Eventually.of_forall fun r => Eventually.of_forall fun x => by
           rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
           exact Real.rpow_le_rpow (norm_nonneg _) ((norm_sub_le _ _).trans
@@ -857,14 +858,12 @@ private theorem continuous_path_primitive {n : ℕ} {D : Set (Space n)}
     · funext r
       change eLpNorm (fun x => η (x,r.val) - η (x,t.val)) 2 μ =
         (ENNReal.ofReal (∫ x, ‖η (x,r.val) - η (x,t.val)‖ ^ (2 : ℝ) ∂μ)) ^ (1 / 2 : ℝ)
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num),
-        ENNReal.toReal_ofNat, ofReal_integral_eq_lintegral_ofReal]
-      · congr 1
-        apply lintegral_congr_ae
-        filter_upwards with x
-        rw [← ofReal_norm, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) (by norm_num)]
-      · exact ((hηp r).sub (hηp t)).integrable_norm_rpow (by norm_num) (by norm_num)
-      · exact Eventually.of_forall fun x => Real.rpow_nonneg (norm_nonneg _) _
+      have hm : MemLp (fun x => η (x,r.val) - η (x,t.val)) 2 μ :=
+        (hηp r).sub (hηp t)
+      rw [hm.eLpNorm_eq_integral_rpow_norm (by norm_num) (by norm_num),
+        ENNReal.toReal_ofNat, ENNReal.ofReal_rpow_of_nonneg
+          (integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _) (by norm_num)]
+      norm_num [one_div]
     · simp
   have hPlim : Tendsto (fun r : ClosedTime a c =>
       eLpNorm (fun x => P r x - P t x) 2 μ) (𝓝 t) (𝓝 0) := by
@@ -882,11 +881,11 @@ private theorem continuous_path_primitive {n : ℕ} {D : Set (Space n)}
       ENNReal.ofReal M * eLpNorm (fun x => P r x - P t x) 2 μ
     have I := FunctionSpaces.Internal.deriv_bound_nonneg hM
     rw [← Real.enorm_of_nonneg I, ← eLpNorm_const_smul]
-    apply eLpNorm_mono
+    apply eLpNorm_mono ((hJp (P r)).sub (hJp (P t))).aestronglyMeasurable
     intro x
     have h := (FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hJ hM).dist_le_mul
       (P r x) (P t x)
-    simpa only [Pi.smul_apply, smul_eq_mul, norm_mul, Real.norm_of_nonneg
+    simpa only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, norm_mul, Real.norm_of_nonneg
       (FunctionSpaces.Internal.deriv_bound_nonneg hM), Real.dist_eq, Real.norm_eq_abs,
       Real.coe_toNNReal _ (FunctionSpaces.Internal.deriv_bound_nonneg hM)] using h
   exact Analysis.Internal.EnergyDiagonal.tendsto_integral_mul_of_eLpNorm
@@ -1321,7 +1320,7 @@ private theorem exists_cold_negative_power_energy (n : ℕ) (hn : 2 ≤ n) (p : 
     inferInstanceAs (IsFiniteMeasure (μx.prod (volume.restrict (Ioo s.val t.val))))
   obtain ⟨K, hK⟩ := hvr
   have hrange := ae_mono hsub hK
-  have hvmeas := (hE.value_memLp.mono_measure hsub).1
+  have hvmeas := (hE.value_memLp.mono_measure hsub).aestronglyMeasurable
   have hG := hE.gradient_memLp.mono_measure hsub
   have hη : ContDiff ℝ 1 (fun z => φ z^p.val) :=
     hφ.rpow_const_of_le (by simpa using p.one_lt.le)
@@ -1507,7 +1506,7 @@ theorem exists_cold_moment_gain (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 
   obtain ⟨L, hL⟩ := hV
   obtain ⟨K, hcK, hKD, hK⟩ := hsφ
   have hlocal : Equation.Internal.LocalEnergy.Weak.HasLocalEnergy p D a c v G :=
-    ⟨hE.value_memLp.1, hE.gradient_memLp.1, fun U _ _ hUD b t hab hbt htc =>
+    ⟨hE.value_memLp.aestronglyMeasurable, hE.gradient_memLp.aestronglyMeasurable, fun U _ _ hUD b t hab hbt htc =>
       HasEnergyOn.Internal.restrict hE (subset_closure.trans hUD) (Ioo_subset_Ioo hab.le htc.le)⟩
   have hslices := exists_transformed_w10_slices_common_support hn p hp hlocal hac hD subset_rfl
     hcK hKD he₀ he₁ hL hφ.contDiffOn (fun x t _ => (hφb (x,t)).1) hK
@@ -1560,7 +1559,7 @@ theorem exists_cold_moment_gain (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 
     ((max L 1)^(α/p.val)) (Real.rpow_nonneg (zero_le_one.trans (le_max_right _ _)) _)
     μt (fun τ x => w (x,τ)) (fun τ x => g (x,τ)) hslices'
     (Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hwB) (by rwa [hsup])).2
-  have hvmeas := hE.value_memLp.1.aemeasurable
+  have hvmeas := hE.value_memLp.aestronglyMeasurable.aemeasurable
   have hw : AEMeasurable w μ :=
     (hvmeas.pow_const _).mul (hφ.continuous.aemeasurable.pow_const _)
   have hdφ := continuous_testSpatialGradient_C1 hφ
@@ -1569,7 +1568,7 @@ theorem exists_cold_moment_gain (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 
       (hvmeas.pow_const _).aestronglyMeasurable
     have hφ' (r : ℝ) : AEStronglyMeasurable (fun z => φ z^r) μ :=
       (hφ.continuous.aemeasurable.pow_const _).aestronglyMeasurable
-    exact (((hv _).const_mul _).mul (hφ' _)).smul hE.gradient_memLp.1 |>.add
+    exact (((hv _).const_mul _).mul (hφ' _)).smul hE.gradient_memLp.aestronglyMeasurable |>.add
       ((((hv _).const_mul _).mul (hφ' _)).smul hdφ.aestronglyMeasurable)
   rw [← hq', hsup, ← lintegral_prod_symm _ (hw.enorm.pow_const _),
     ← lintegral_prod_symm _ (hg.enorm.pow_const _)] at hG
@@ -1635,7 +1634,7 @@ theorem exists_cold_moment_gain (n : ℕ) (hn : 2 ≤ n) (p : Exponent) (hp : 2 
   let I := fun z : Space n × ℝ => ENNReal.ofReal (v z^(e-1)*‖G z‖^p.val*φ z^p.val)
   let J := fun z : Space n × ℝ => ENNReal.ofReal (v z^α*‖testSpatialGradient φ z‖^p.val)
   have hI : AEMeasurable I μ := ((hvmeas.pow_const _).mul
-    (hE.gradient_memLp.1.aemeasurable.norm.pow_const _)|>.mul
+    (hE.gradient_memLp.aestronglyMeasurable.aemeasurable.norm.pow_const _)|>.mul
       (hφ.continuous.aemeasurable.pow_const _)).ennreal_ofReal
   have hJ : AEMeasurable J μ := ((hvmeas.pow_const _).mul
     (hdφ.aemeasurable.norm.pow_const _)).ennreal_ofReal
@@ -1789,7 +1788,7 @@ private theorem exists_cold_energy_window (n : ℕ) (hn : 2 ≤ n) (p : Exponent
     have hfi : Integrable f μx := by
       have hfm : AEStronglyMeasurable f μx := by
         have hPv : (fun x => v (x,τ)) =ᵐ[μx] (P r : Space n → ℝ) := hτP hτ
-        exact ((((Lp.memLp (P r)).1.congr hPv.symm).aemeasurable.pow_const _).aestronglyMeasurable).mul
+        exact ((((Lp.memLp (P r)).aestronglyMeasurable.congr hPv.symm).aemeasurable.pow_const _).aestronglyMeasurable).mul
           ((hφ.continuous.comp (continuous_id.prodMk continuous_const)).rpow_const
             (fun _ => Or.inr p.pos.le)).aestronglyMeasurable
       apply (integrable_const ((max K 1)^(1+e))).mono' hfm
@@ -1865,7 +1864,7 @@ private theorem exists_cold_reverse_holder_step (n : ℕ) (hn : 2 ≤ n) (p : Ex
   let W := ∫⁻ z, ENNReal.ofReal (v z^(e-1)*‖G z‖^p.val*φ z^p.val) ∂μ
   obtain ⟨L, hL⟩ := hvr
   have hRm : AEMeasurable (fun z => ENNReal.ofReal (v z^(p.val-1+e))) μ :=
-    (hE.value_memLp.1.aemeasurable.pow_const _).ennreal_ofReal
+    (hE.value_memLp.aestronglyMeasurable.aemeasurable.pow_const _).ennreal_ofReal
   have hB : (∫⁻ z, ENNReal.ofReal (B z) ∂μ) ≤ ENNReal.ofReal (Kx^p.val)*R := by
     rw [← lintegral_const_mul'' _ hRm]
     apply lintegral_mono_ae
@@ -2469,16 +2468,16 @@ private theorem bottom_nonneg_of_trace {n : ℕ} {D : Set (Space n)} {s t : ℝ}
   have hSec := (ae_restrict_iff' measurableSet_Ioo).mp
     (Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hNon)
   let w := fun x => max (-b x) 0
+  have hw : AEStronglyMeasurable w (spatialMeasure D) :=
+    (continuous_id.neg.max continuous_const).comp_aestronglyMeasurable hb.aestronglyMeasurable
   have hi : eLpNorm w 2 (spatialMeasure D) ≤ 0 := by
     refine ge_of_tendsto (hTrace.mono_left hℓn) ?_
     filter_upwards [hℓae hSec, hℓn self_mem_nhdsWithin] with r hr hrt
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae hw
     filter_upwards [hr hrt] with x hx
     rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ w x from le_max_right _ _)]
     exact max_le ((by linarith : -b x ≤ u (x,r) - b x).trans (le_abs_self _)) (abs_nonneg _)
-  have hw : AEStronglyMeasurable w (spatialMeasure D) :=
-    (continuous_id.neg.max continuous_const).comp_aestronglyMeasurable hb.1
-  have hz := (eLpNorm_eq_zero_iff hw (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp (le_antisymm hi bot_le)
+  have hz := (eLpNorm_eq_zero_iff (by norm_num : (2 : ℝ≥0∞) ≠ 0)).mp (le_antisymm hi bot_le)
   filter_upwards [hz] with x hx
   exact neg_nonpos.mp ((le_max_left (-b x) 0).trans_eq hx)
 
@@ -2757,7 +2756,7 @@ theorem coldMomentsAt {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (hp : 2 < p.val)
   have huLp : MemLp u (ENNReal.ofReal q) μ :=
     memLp_of_bounded (a := 0) (b := L₀) huv (hPath.1.1.rawEnergy.1.mono_measure (hsub.trans hmu)) _
   have huB : (∫ z, (u z)^q ∂μ) ≤ C := by
-    have hum := huLp.1.aemeasurable
+    have hum := huLp.aestronglyMeasurable.aemeasurable
     have huI := bounded_cold_power (v := v) (hVm.mono_measure hsub).aemeasurable (ae_mono hsub hvm)
       (zero_le_one.trans hq.le)
     have huI' : Integrable (fun z => (u z)^q) μ := by

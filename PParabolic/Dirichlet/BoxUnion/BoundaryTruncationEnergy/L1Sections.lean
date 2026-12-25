@@ -54,10 +54,10 @@ private noncomputable def finiteLpToOne {α : Type*} [MeasurableSpace α]
   intro f
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ p.q_one_lt.le (Lp.aestronglyMeasurable f)
   simp only [ENNReal.toReal_one, div_one, PParabolic.Exponent.q_toReal] at h
-  have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp f).2.ne hA) h
+  have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp f).eLpNorm_ne_top hA) h
   rw [ENNReal.toReal_mul] at hr
   change ‖((Lp.memLp f).integrable p.q_one_lt.le).toL1 f‖ ≤ A.toReal * ‖f‖
-  rw [Integrable.norm_toL1_eq_lintegral_enorm, ← eLpNorm_one_eq_lintegral_enorm, Lp.norm_def]
+  rw [Integrable.norm_toL1_eq_lintegral_enorm, ← eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable f), Lp.norm_def]
   exact hr.trans_eq (mul_comm _ _)
 
 /-- Product Lp data yield an L1-valued Bochner path with the same spatial sections. -/

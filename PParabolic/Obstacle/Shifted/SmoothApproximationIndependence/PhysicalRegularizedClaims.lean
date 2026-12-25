@@ -79,10 +79,14 @@ def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.regPath {n : ℕ} 
   have hD : (b.data δ).D = d.D := rfl
   exact Eq.mp (congrArg (fun D => PParabolic.FunctionSpaces.Evolution.HPath D 0 d.T) hD) (r b δ).lim.U
 
+-- Elaborate the generated SizeOf instance separately from the structure.
+set_option genSizeOf false in
 structure _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SmoothLimit {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p) where
   u : d.X
   U : PParabolic.FunctionSpaces.Evolution.HPath d.D 0 d.T
   G : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.C14RegSolGradientMapType d
+
+deriving instance SizeOf for PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SmoothLimit
 
 /-- The predicate that, for every admissible parameter sequence tending to
 zero, the regularized paths converge uniformly to `out.1` and their gradients
@@ -208,10 +212,13 @@ def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SourcePathAgreemen
       PParabolic.FunctionSpaces.timeMeasure g.T] (fun t => if ht : t ∈ Set.Ioo 0 g.T then
         U (PParabolic.FunctionSpaces.Evolution.Time.toClosed ⟨t, ht⟩) else 0)
 
+set_option genSizeOf false in
 structure _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SourceLimit {n : ℕ} (p : PParabolic.Exponent) (g : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SourceGeometry n) where
   u : g.X p
   U : PParabolic.FunctionSpaces.Evolution.HPath g.D 0 g.T
   G : PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SourceGradientMap p g
+
+deriving instance SizeOf for PParabolic.Obstacle.Internal.Resolutivity.Obstacle.SourceLimit
 
 /-- A family of source value maps and limits indexed by source geometry, datum,
 and background coefficient. -/

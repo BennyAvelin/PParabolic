@@ -82,11 +82,11 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_whole_space_penalt
             (∀ (K : ℝ) (hLK : L₀ ≤ K),
               PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall K) (PParabolic.Analysis.isBounded_euclideanBall K)
                 hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ξ)
-                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (fun _ hx => lt_of_lt_of_le hx hLK))) →
+                (P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀) (removal_euclideanBall_subset hLK))) →
             P.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L₀)
-              (fun _ hx => lt_of_lt_of_le hx (le_max_left L₀ L)) =
+              (removal_euclideanBall_subset (le_max_left L₀ L)) =
             (paths j T (hbt₁.trans (ht₁t₂.trans_lt ht₂T))).spatialZeroExtension
-              (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx (le_max_right L₀ L))) ∧
+              (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset (le_max_right L₀ L))) ∧
       ∀ K : Set (PParabolic.Space n × ℝ), IsCompact K → K ⊆ (univ : Set (PParabolic.Space n)) ×ˢ Ioi b →
         TendstoUniformlyOn u P atTop K)
     ∃ Pψ Pφ Pmax : PParabolic.Space n × ℝ → ℝ,

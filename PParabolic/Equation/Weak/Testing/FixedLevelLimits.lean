@@ -113,7 +113,7 @@ private theorem fixedLevel_memLp_of_bounded_compact_support {n : ℕ} (p : Expon
     rw [Real.norm_eq_abs]
     exact abs_le.mpr ⟨by linarith [(hr z).1, (hr z).2], (hr z).2⟩
   have hKlp : MemLp f p.q (volume.restrict K) :=
-    MemLp.of_bound hf.1.restrict a hbound
+    MemLp.of_bound hf.aestronglyMeasurable.restrict a hbound
   apply PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.memLp_global_of_support
     (isClosed_tsupport f).measurableSet hKlp
   exact subset_tsupport f
@@ -137,7 +137,7 @@ private theorem smoothPullback_eLpNorm_tendsto {n : ℕ} {X : Type*}
   have hmeas : AEStronglyMeasurable
       (fun y : Space (n + 1) => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius j) fe y - fe y) volume :=
-    ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfe _).1.sub hfe.1)
+    ((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfe _).aestronglyMeasurable.sub hfe.aestronglyMeasurable)
   have he := PParabolic.Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate
     (q := p.q) hmeas
   simpa only [e, fe, PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm_apply_apply]
@@ -178,7 +178,7 @@ private theorem coefficientGradient_limit {n : ℕ} (p : Exponent)
     have hm : AEStronglyMeasurable
         (fun y : Space (n + 1) => Analysis.Internal.SpatialLpMollification.smooth
           (Analysis.Internal.SpatialLpMollification.sequenceRadius j) He y - He y) volume :=
-      ((Analysis.Internal.SpatialLpMollification.memLp_smooth p hHe _).1.sub hHe.1)
+      ((Analysis.Internal.SpatialLpMollification.memLp_smooth p hHe _).aestronglyMeasurable.sub hHe.aestronglyMeasurable)
     have heq := Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate
       (q := p.q) hm
     simpa only [e, He, Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm_apply_apply]
@@ -199,7 +199,7 @@ private theorem coefficientGradient_limit {n : ℕ} (p : Exponent)
     exact (Analysis.Internal.SpatialLpMollification.memLp_smooth p hHe _).comp_measurePreserving
       (Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate_measurePreserving (n := n))
   have hbase := FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-    (fun j => (hfj j).1) hf2.1 hHj hH hfConv hHConv'
+    (fun j => (hfj j).aestronglyMeasurable) hf2.aestronglyMeasurable hHj hH hfConv hHConv'
     (FunctionSpaces.Internal.SobolevTruncation.positiveApprox_contDiff_one ε δ)
     (FunctionSpaces.Internal.SobolevTruncation.abs_deriv_positiveApprox_le ε δ)
   have hbase' : Tendsto (fun j => eLpNorm (fun z =>
@@ -230,7 +230,15 @@ private theorem coefficientGradient_limit {n : ℕ} (p : Exponent)
     exact mul_le_mul_of_nonneg_right (by simpa only [Real.norm_eq_abs] using hC z.2)
       (norm_nonneg _)
   exact PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul
-    hbase' (Eventually.of_forall hbound)
+    hbase' (Eventually.of_forall hbound) (Eventually.of_forall fun j => by
+      have hStep := FunctionSpaces.Internal.SobolevTruncation.gStep_continuous ε δ
+      have hcut : AEStronglyMeasurable (fun z : Space n × ℝ => χ z.2) volume :=
+        (hχ.continuous.comp continuous_snd).aestronglyMeasurable
+      have hleft := (hStep.comp_aestronglyMeasurable (hfj j).aestronglyMeasurable).smul
+        (hHj j).aestronglyMeasurable
+      have hright := (hStep.comp_aestronglyMeasurable hf2.aestronglyMeasurable).smul
+        hH.aestronglyMeasurable
+      exact (hcut.smul hleft).sub (hcut.smul hright))
 
 private theorem fixedLevelPrimitive_comp_hasCompactSupport {n : ℕ}
     {f : Space n × ℝ → ℝ} (hfc : HasCompactSupport f)
@@ -292,7 +300,10 @@ theorem obstacle_energy_scalar_primitive_pairing_limit {n : ℕ}
       filter_upwards with z
       exact fixedLevelPrimitive_lipschitzOn_Icc hε (hSrange j z) (hrange z)
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul
-      hfConv (Eventually.of_forall hbound)
+      hfConv (Eventually.of_forall hbound) (Eventually.of_forall fun j =>
+        (hPcont.comp_aestronglyMeasurable
+          (Equation.Internal.LocalEnergy.Weak.Density.contDiff_jointSmooth two hf2' _).continuous.aestronglyMeasurable).sub
+          (hPcont.comp_aestronglyMeasurable hf2.aestronglyMeasurable))
   obtain ⟨V, hV, hKV, hVc⟩ := exists_isOpen_superset_and_isCompact_closure hfc.isCompact
   let C := closure V
   have hC : IsCompact C := hVc
@@ -309,7 +320,7 @@ theorem obstacle_energy_scalar_primitive_pairing_limit {n : ℕ}
     exact hp.trans (le_max_left M 0)
   have hP0 : MemLp (fun z => obstacleEnergyPrimitive ε δ (f z)) 2 volume :=
     memLp_compact_support_of_bound
-      (hPcont.comp_aestronglyMeasurable hf2.1) hP0c (le_max_right M 0) hP0bound
+      (hPcont.comp_aestronglyMeasurable hf2.aestronglyMeasurable) hP0c (le_max_right M 0) hP0bound
   have hPjcont (j : ℕ) : Continuous (fun z => obstacleEnergyPrimitive ε δ (S j z)) := by
     exact hPcont.comp (Equation.Internal.LocalEnergy.Weak.Density.contDiff_jointSmooth
       two hf2' (Analysis.Internal.SpatialLpMollification.sequenceRadius j)).continuous
@@ -368,7 +379,7 @@ theorem obstacle_energy_scalar_primitive_pairing_limit {n : ℕ}
   have htargetSupport : HasCompactSupport
       (fun z => deriv χ z.2 * obstacleEnergyPrimitive ε δ (f z)) := hP0c.mul_left
   have htargetMeas : AEStronglyMeasurable
-      (fun z => deriv χ z.2 * obstacleEnergyPrimitive ε δ (f z)) volume := hχderivTop.1.mul hP0.1
+      (fun z => deriv χ z.2 * obstacleEnergyPrimitive ε δ (f z)) volume := hχderivTop.aestronglyMeasurable.mul hP0.aestronglyMeasurable
   have htargetBound (z : Space n × ℝ) :
       ‖deriv χ z.2 * obstacleEnergyPrimitive ε δ (f z)‖ ≤ max B 0 * max M 0 := by
     rw [norm_mul]
@@ -500,7 +511,7 @@ private theorem innerTest_has_spatial_gradient {n : ℕ} (p : Exponent)
   have hholder : ENNReal.HolderTriple ∞ p.q p.q :=
     (ENNReal.holderTriple_iff ∞ p.q p.q).2 (by simp)
   have hgradMem : MemLp (innerGradient ε δ r χ f H) p.q volume := by
-    have h := MemLp.smul (p := ∞) (q := p.q) (r := p.q) hHj hcoeffTop
+    have h := MemLp.smul (p := ∞) (q := p.q) (r := p.q) hcoeffTop hHj
     have heq : innerGradient ε δ r χ f H = fun z =>
         (χ z.2 * FunctionSpaces.Internal.SobolevTruncation.gStep ε δ (S z)) •
           Analysis.Internal.SpatialLpMollification.smooth r
@@ -640,7 +651,7 @@ private theorem outer_convolution_gradient_limit {n : ℕ} (p : Exponent)
   have hDnorm (j : ℕ) : eLpNorm (DE j) p.q volume =
       eLpNorm (fun z => Qj j z - Q z) p.q volume := by
     have hc := Equation.Internal.LocalEnergy.Weak.Density.eLpNorm_comp_spaceTimeCoordinate
-      (q := p.q) (f := DE j) (hDE j).1
+      (q := p.q) (f := DE j) (hDE j).aestronglyMeasurable
     calc
       eLpNorm (DE j) p.q volume =
           eLpNorm (fun z => DE j (e z)) p.q volume := hc.symm
@@ -684,7 +695,7 @@ private theorem outer_convolution_gradient_limit {n : ℕ} (p : Exponent)
       (q := p.q) (f := Analysis.Internal.SpatialLpMollification.smooth
         (Analysis.Internal.SpatialLpMollification.sequenceRadius j) (DE j))
       (Analysis.Internal.SpatialLpMollification.memLp_smooth p (hDE j)
-        (Analysis.Internal.SpatialLpMollification.sequenceRadius j)).1
+        (Analysis.Internal.SpatialLpMollification.sequenceRadius j)).aestronglyMeasurable
     exact hc.trans_le hs
   have hsmDlim : Tendsto (fun j => eLpNorm (fun z =>
       Analysis.Internal.SpatialLpMollification.smooth
@@ -716,19 +727,11 @@ private theorem outer_convolution_gradient_limit {n : ℕ} (p : Exponent)
           have hAt := congrFun (hlin j) (e z)
           exact congrArg (fun w => w +
             (Analysis.Internal.SpatialLpMollification.smooth r QE (e z) - Q z)) hAt
-    have hleft : AEStronglyMeasurable
-        (fun z => Analysis.Internal.SpatialLpMollification.smooth r (DE j) (e z)) volume :=
-      ((Analysis.Internal.SpatialLpMollification.memLp_smooth p (hDE j) r).comp_measurePreserving
-        (Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate_measurePreserving (n := n))).1
-    have hright : AEStronglyMeasurable
-        (fun z => Analysis.Internal.SpatialLpMollification.smooth r QE (e z) - Q z) volume :=
-      ((Analysis.Internal.SpatialLpMollification.memLp_smooth p hQE r).comp_measurePreserving
-        (Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate_measurePreserving (n := n))).1.sub hQ.1
     rw [show (fun z => Analysis.Internal.SpatialLpMollification.smooth r (QjE j) (e z) - Q z) =
       (fun z => Analysis.Internal.SpatialLpMollification.smooth r (DE j) (e z) +
         (Analysis.Internal.SpatialLpMollification.smooth r QE (e z) - Q z)) by
           funext z; exact hsplit z]
-    exact eLpNorm_add_le hleft hright p.q_one_lt.le
+    exact eLpNorm_add_le p.q_one_lt.le
   have hsumlim' : Tendsto (fun j =>
       eLpNorm (fun z => Analysis.Internal.SpatialLpMollification.smooth
         (Analysis.Internal.SpatialLpMollification.sequenceRadius j) (DE j) (e z)) p.q volume +
@@ -829,7 +832,7 @@ theorem obstacle_energy_fixed_level_limit {n : ℕ} (p : Exponent)
     have hstepCont := FunctionSpaces.Internal.SobolevTruncation.gStep_continuous ε δ
     have hstep : AEStronglyMeasurable
         (fun z => FunctionSpaces.Internal.SobolevTruncation.gStep ε δ (f z)) volume :=
-      hstepCont.comp_aestronglyMeasurable hf2.1
+      hstepCont.comp_aestronglyMeasurable hf2.aestronglyMeasurable
     have hcut : AEStronglyMeasurable (fun z : Space n × ℝ => χ z.2) volume :=
       (hχcont.comp continuous_snd).aestronglyMeasurable
     change AEStronglyMeasurable
@@ -859,7 +862,7 @@ theorem obstacle_energy_fixed_level_limit {n : ℕ} (p : Exponent)
     rw [smul_smul]
   have hQ : MemLp Q p.q volume := by
     rw [hQeq]
-    exact MemLp.smul (p := ∞) (q := p.q) (r := p.q) hH hcoeffTop
+    exact hcoeffTop.smul hH
   have hdata (j : ℕ) := innerTest_has_spatial_gradient p hf2 hfc hH hweak
     hε hδ hχ hχc (rj j)
   have hQj (j : ℕ) : MemLp (Qj j) p.q volume := by

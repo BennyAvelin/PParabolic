@@ -1069,7 +1069,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_actual_penalty_sou
   have hμfull : μ Set.univ = μ K := by
     apply measure_congr
     filter_upwards [hμae] with z hz
-    exact propext (iff_of_true (Set.mem_univ z) hz)
+    exact iff_of_true (Set.mem_univ z) hz
   have hμfinite : μ Set.univ < ⊤ := by
     rw [hμfull]
     exact hKcompact.measure_lt_top
@@ -1220,7 +1220,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_raw_penalty_source
     simp only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Q,PParabolic.spaceTimeCylinder,Measure.volume_eq_prod,← Measure.prod_restrict]
   have hZm : AEStronglyMeasurable Z (volume.restrict Q) := by
     rw [← hμ]
-    exact hEZ.value_memLp.1
+    exact hEZ.value_memLp.aestronglyMeasurable
   have hum : AEStronglyMeasurable u (volume.restrict Q) :=
     (hcont.mono hQΩ).aestronglyMeasurable hQopen.measurableSet
   have hZu : Z =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T] u := by
@@ -1584,15 +1584,15 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_penalty_raw_unforc
   have hrUmeas : AEStronglyMeasurable rU μ := by
     dsimp only [rU]
     exact (aemeasurable_const.mul ((hψ.aemeasurable.sub
-      (hEU.value_memLp.1.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
+      (hEU.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
   have hrVmeas : AEStronglyMeasurable rV μ := by
     dsimp only [rV]
     exact (aemeasurable_const.mul ((hχ.aemeasurable.sub
-      (hEV.value_memLp.1.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
+      (hEV.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
   have hrZmeas : AEStronglyMeasurable rZ μ := by
     dsimp only [rZ]
     exact (aemeasurable_const.mul ((hφ.aemeasurable.sub
-      (hEZ.value_memLp.1.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
+      (hEZ.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max aemeasurable_const)).aestronglyMeasurable
   have hrUbound (y : PParabolic.Space n × ℝ) : ‖rU y‖ ≤ (N : ℝ)*a := by
     dsimp only [rU]
     rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (Nat.cast_nonneg N) (le_max_right _ _))]
@@ -1617,10 +1617,10 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_penalty_raw_unforc
     (hrV.sub hrU).mono_exponent le_top
   have hUQ : AEStronglyMeasurable U (volume.restrict Q) := by
     rw [← hμ]
-    exact hEU.value_memLp.1
+    exact hEU.value_memLp.aestronglyMeasurable
   have hVQ : AEStronglyMeasurable V (volume.restrict Q) := by
     rw [← hμ]
-    exact hEV.value_memLp.1
+    exact hEV.value_memLp.aestronglyMeasurable
   have hUVsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       U (x,t.val) ≤ V (x,t.val) := by
     filter_upwards [hsource] with t ht
@@ -2038,7 +2038,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.original_bounded_signed_fo
     (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hpositive)
   filter_upwards [hall,hL2s,horders] with t ht h2 horder
   have hfatou := PParabolic.Boundary.Internal.Necessity.source_sign_primitives_bound_extended_mass (volume.restrict D)
-    (fun x => u (x,t)-v (x,t)) (h2.1.sub h2.2.1).1 M hM ht
+    (fun x => u (x,t)-v (x,t)) (h2.1.sub h2.2.1).aestronglyMeasurable M hM ht
   have heq : (∫⁻ x in D, ENNReal.ofReal (u (x,t)-v (x,t))) =
       ∫⁻ x in D, ENNReal.ofReal (max (u (x,t)-v (x,t)) 0) := by
     apply lintegral_congr_ae
@@ -2696,10 +2696,10 @@ private theorem removal_raw_path_representatives_agree {n : ℕ} (p : PParabolic
     rfl
   have hUm : AEStronglyMeasurable U (volume.restrict (PParabolic.spaceTimeCylinder D b T)) := by
     rw [← hμ]
-    exact hEU.value_memLp.1
+    exact hEU.value_memLp.aestronglyMeasurable
   have hVm : AEStronglyMeasurable V (volume.restrict (PParabolic.spaceTimeCylinder D b T)) := by
     rw [← hμ]
-    exact hEV.value_memLp.1
+    exact hEV.value_memLp.aestronglyMeasurable
   have hUVs : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (fun x => U (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => V (x,t.val) := by
     filter_upwards [hU,hV] with t hu hv
@@ -2908,7 +2908,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_actual_raw_penalty
     simp only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Q,PParabolic.spaceTimeCylinder,Measure.volume_eq_prod,← Measure.prod_restrict]
   have hZm : AEStronglyMeasurable Z (volume.restrict Q) := by
     rw [← hμ]
-    exact hEZ.value_memLp.1
+    exact hEZ.value_memLp.aestronglyMeasurable
   have hzero := Wiener.Necessity.removal_cylinder_order_of_sections D b T (fun _ => 0) Z
     aestronglyMeasurable_const hZm (hsections.mono fun _ ht => ht.mono fun _ hx => hx.1)
   have htop := Wiener.Necessity.removal_cylinder_order_of_sections D b T Z (fun _ => a)
@@ -3221,6 +3221,13 @@ end Wiener.Necessity
 namespace Wiener.Necessity
 open Wiener.Evolution Wiener.Evolution.Penalty Wiener.LocalEnergy.Weak
 
+theorem removal_euclideanBall_subset {n : ℕ} {L L' : ℝ} (h : L ≤ L') :
+    PParabolic.euclideanBall (n := n) L ⊆ PParabolic.euclideanBall L' := by
+  intro x hx
+  change PParabolic.spatialLength x < L at hx
+  change PParabolic.spatialLength x < L'
+  exact hx.trans_le h
+
 /-- On a smaller ball, the energy representatives of a path and its zero extension
 from a larger ball agree almost everywhere, as do their raw gradients. -/
 private theorem removal_zero_extension_raw_gradient_agree {n : ℕ} (p : PParabolic.Exponent)
@@ -3233,22 +3240,22 @@ private theorem removal_zero_extension_raw_gradient_agree {n : ℕ} (p : PParabo
     (hU' : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
         ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-          (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) :
+          (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) :
     U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] U ∧
       G' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] G := by
   let D : Set (PParabolic.Space n) := PParabolic.euclideanBall L
   let D' : Set (PParabolic.Space n) := PParabolic.euclideanBall L'
-  have hsub : D ⊆ D' := fun _ hx => lt_of_lt_of_le hx hLL'
+  have hsub : D ⊆ D' := removal_euclideanBall_subset hLL'
   have hsp : PParabolic.FunctionSpaces.spatialMeasure D ≤ PParabolic.FunctionSpaces.spatialMeasure D' := Measure.restrict_mono hsub le_rfl
   have hsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => U (x,t.val) := by
     filter_upwards [hU,hU'] with t hu hu'
     have hout := hu'.filter_mono (ae_mono hsp)
     have hext : ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)
+        (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)
         =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D'] D.indicator (u.interior t : PParabolic.Space n → ℝ) := by
       exact PParabolic.Obstacle.Internal.Evolution.valueZeroExtension_ae (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL') (u.interior t)
+        (removal_euclideanBall_subset hLL') (u.interior t)
     have hext' := hext.filter_mono (ae_mono hsp)
     filter_upwards [hout,hext',hu,ae_restrict_mem (PParabolic.Analysis.isOpen_euclideanBall L).measurableSet]
       with x hxout hxext hxin hxD
@@ -3261,10 +3268,10 @@ private theorem removal_zero_extension_raw_gradient_agree {n : ℕ} (p : PParabo
     rfl
   have hU'm : AEStronglyMeasurable U' (volume.restrict (PParabolic.spaceTimeCylinder D b T)) := by
     rw [← hμ]
-    exact hEU'inner.value_memLp.1
+    exact hEU'inner.value_memLp.aestronglyMeasurable
   have hUm : AEStronglyMeasurable U (volume.restrict (PParabolic.spaceTimeCylinder D b T)) := by
     rw [← hμ]
-    exact hEU.value_memLp.1
+    exact hEU.value_memLp.aestronglyMeasurable
   have hUeq : U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T] U := by
     rw [hμ]
     exact removal_ae_sections_cylinder D b T U' U hU'm hUm hsec
@@ -3280,7 +3287,7 @@ private theorem removal_zero_extension_raw_outside {n : ℕ} (p : PParabolic.Exp
     (hU' : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
         ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-          (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) :
+          (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) :
     ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L') b T,
       y.1 ∉ PParabolic.euclideanBall L → U' y = 0 ∧ G' y = 0 := by
   let D : Set (PParabolic.Space n) := PParabolic.euclideanBall L
@@ -3293,15 +3300,15 @@ private theorem removal_zero_extension_raw_outside {n : ℕ} (p : PParabolic.Exp
     rfl
   have hWm : AEStronglyMeasurable W (volume.restrict (PParabolic.spaceTimeCylinder D' b T)) := by
     rw [← hμ]
-    exact hEU'.value_memLp.1.indicator hO
+    exact hEU'.value_memLp.aestronglyMeasurable.indicator hO
   have hsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
       (fun x => W (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D'] (fun _ => 0) := by
     filter_upwards [hU'] with t ht
     have hext : ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)
+        (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)
         =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D'] D.indicator (u.interior t : PParabolic.Space n → ℝ) := by
       exact PParabolic.Obstacle.Internal.Evolution.valueZeroExtension_ae (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL') (u.interior t)
+        (removal_euclideanBall_subset hLL') (u.interior t)
     filter_upwards [ht,hext] with x hx he
     by_cases hxD : x ∈ D
     · simp [W,O,hxD]
@@ -3428,14 +3435,14 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
       (∀ (L' : ℝ) (hLL' : L ≤ L'),
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0
           (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) (fun y => max (ψ y) (φ y)))
-          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL'))) ∧
+          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL'))) ∧
       (∀ η : PParabolic.Analysis.smoothTestSubmodule ((univ : Set (PParabolic.Space n)) ×ˢ Ioo b T),
         (∀ y, 0 ≤ η.val y) → (∀ y ∈ tsupport η.val, tstar < y.2) →
         ∃ (L' : ℝ) (hLL' : L ≤ L'),
@@ -3446,10 +3453,10 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
           (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
             (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
             (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) ∧
           U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] U ∧
           V' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] V ∧
           GU' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] GU ∧
@@ -3568,13 +3575,13 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
   have hstable (L' : ℝ) (hLL' : L ≤ L') :
       PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
         hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-        (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+        (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
       PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
         hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-        (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+        (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
       PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
         hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) χ)
-        (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) := by
+        (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) := by
     have hstab (obs : PParabolic.Space n × ℝ → ℝ) (hobs : Continuous obs)
         (hobsa : ∀ y, 0 ≤ obs y ∧ obs y ≤ a)
         (hsobs : tsupport obs ⊆ PParabolic.euclideanBall R ×ˢ Icc t₁ t₂)
@@ -3583,7 +3590,7 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
           hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) obs) q) :
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) obs)
-          (q.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) := by
+          (q.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) := by
       have hw := PParabolic.Capacity.Internal.Necessity.whole_space_stabilization_source hn ⟨p,hp2⟩ R L L' a b t₁ t₂ T
         hR hbt₁ ht₁t₂ ht₂T hprop hLL' obs hobs hobsa hsobs
       obtain ⟨q',hq',hq'ext,_⟩ := hw.2.1 (((j+1:ℕ):ℝ)) (Nat.cast_nonneg _)
@@ -3595,7 +3602,7 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
       have heq : q' = q := hq''.eq hpE hbT hg hq
       have hext : PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE hbT 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) obs)
-          (q'.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) := by
+          (q'.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) := by
         exact hq'ext
       simpa only [heq] using hext
     exact ⟨hstab ψ hψ hψa hsψ u hu,hstab φ hφ hφa hsφ z hz,
@@ -3610,10 +3617,10 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
           (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
             (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
             (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) ∧
           U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] U ∧
           V' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] V ∧
           GU' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] GU ∧
@@ -3652,16 +3659,16 @@ private theorem removal_whole_capacity_stabilized_ball_with {n : ℕ}
     have hgχ := PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty_bounded_reaction (D := PParabolic.euclideanBall L') (b := b) (T := T)
       (j+1) a ha.le χ hχ hχa
     have huEq : u' = u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL') := hu'.eq hpE' hbT hgψ huExt
+        (removal_euclideanBall_subset hLL') := hu'.eq hpE' hbT hgψ huExt
     have hvEq : v' = v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-        (fun _ hx => lt_of_lt_of_le hx hLL') := hv'.eq hpE' hbT hgχ hvExt
+        (removal_euclideanBall_subset hLL') := hv'.eq hpE' hbT hgχ hvExt
     have hsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
         (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
           ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-            (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+            (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
         (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
           ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-            (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) := by
+            (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) := by
       filter_upwards [hshare'] with t ht
       constructor
       · rw [← huEq]
@@ -3978,14 +3985,14 @@ private theorem removal_whole_capacity_smoothing_with {n : ℕ}
       (∀ (L' : ℝ) (hLL' : L ≤ L'),
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0
           (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) (fun y => max (ψ y) (φ y)))
-          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL'))) ∧
+          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL'))) ∧
       (∀ η : PParabolic.Analysis.smoothTestSubmodule ((univ : Set (PParabolic.Space n)) ×ˢ Ioo b T),
         (∀ y, 0 ≤ η.val y) → (∀ y ∈ tsupport η.val, tstar < y.2) →
         ∃ (L' : ℝ) (hLL' : L ≤ L'),
@@ -3996,10 +4003,10 @@ private theorem removal_whole_capacity_smoothing_with {n : ℕ}
           (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
             (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
             (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) ∧
           U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] U ∧
           V' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] V ∧
           GU' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] GU ∧
@@ -4146,14 +4153,14 @@ private theorem removal_retained_obstacle_finite_horizon {n : ℕ}
       (∀ (L' : ℝ) (hLL' : L ≤ L'),
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂T)) 0
           (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) (fun y => max (ψ y) (φ y)))
-          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL'))) ∧
+          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL'))) ∧
       (∀ η : PParabolic.Analysis.smoothTestSubmodule ((univ : Set (PParabolic.Space n)) ×ˢ Ioo b T),
         (∀ y, 0 ≤ η.val y) → (∀ y ∈ tsupport η.val, tstar < y.2) →
         ∃ (L' : ℝ) (hLL' : L ≤ L'),
@@ -4164,10 +4171,10 @@ private theorem removal_retained_obstacle_finite_horizon {n : ℕ}
           (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
             (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
             (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) ∧
           U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] U ∧
           V' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] V ∧
           GU' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b T] GU ∧
@@ -4386,14 +4393,14 @@ private theorem removal_retained_obstacle_after_source_composition {n : ℕ}
       (∀ (L' : ℝ) (hLL' : L ≤ L'),
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂S)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) ψ)
-          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂S)) 0 (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) φ)
-          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL')) ∧
+          (z.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL')) ∧
         PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionSolution hn p (PParabolic.Analysis.isOpen_euclideanBall L') (PParabolic.Analysis.isBounded_euclideanBall L')
           hpE (hbt₁.trans (ht₁t₂.trans_lt ht₂S)) 0
           (PParabolic.Obstacle.Internal.Evolution.Penalty.clippedPenalty (j+1) (fun y => max (ψ y) (φ y)))
-          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (fun _ hx => lt_of_lt_of_le hx hLL'))) ∧
+          (v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L) (removal_euclideanBall_subset hLL'))) ∧
       (∀ η : PParabolic.Analysis.smoothTestSubmodule ((univ : Set (PParabolic.Space n)) ×ˢ Ioo b S),
         (∀ y, 0 ≤ η.val y) → (∀ y ∈ tsupport η.val, tstar < y.2) →
         ∃ (L' : ℝ) (hLL' : L ≤ L'),
@@ -4404,10 +4411,10 @@ private theorem removal_retained_obstacle_after_source_composition {n : ℕ}
           (∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b S,
             (fun x => U' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((u.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ) ∧
             (fun x => V' (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L')]
               ((v.spatialZeroExtension (PParabolic.Analysis.isOpen_euclideanBall L)
-                (fun _ hx => lt_of_lt_of_le hx hLL')).interior t : PParabolic.Space n → ℝ)) ∧
+                (removal_euclideanBall_subset hLL')).interior t : PParabolic.Space n → ℝ)) ∧
           U' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b S] U ∧
           V' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b S] V ∧
           GU' =ᵐ[PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall L) b S] GU ∧

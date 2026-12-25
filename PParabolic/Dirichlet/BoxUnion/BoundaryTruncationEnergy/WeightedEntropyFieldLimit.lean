@@ -32,7 +32,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_weighte
       (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by
   let H : α → X := fun x => B x • G x
   have hH : MemLp H r μ := by
-    apply (hG.norm.const_mul C).mono' (hB.aestronglyMeasurable.smul hG.1)
+    apply (hG.norm.const_mul C).mono' (hB.aestronglyMeasurable.smul hG.aestronglyMeasurable)
     filter_upwards with x
     change ‖B x • G x‖ ≤ C * ‖G x‖
     rw [norm_smul]

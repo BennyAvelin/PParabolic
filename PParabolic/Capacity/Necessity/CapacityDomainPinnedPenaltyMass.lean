@@ -165,7 +165,7 @@ private theorem smooth_penalty_mass_identifies_continuation_source {n : ℕ} (hn
     rw [hrestrict (tsupport ψ) hsQ]
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (hμsupport hz) trivial)
+    exact iff_of_true (hμsupport hz) trivial
   have hEq (j : ℕ) :
       (∫ z in Ω, ((j+1:ℕ):ℝ) * max (ψ z-u j z) 0) =
         ∫ z in Q, ((j+1:ℕ):ℝ) * max (ψ z-u j z) 0 := by

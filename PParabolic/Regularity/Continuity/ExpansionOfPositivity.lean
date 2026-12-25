@@ -1084,7 +1084,7 @@ private theorem dr7_capped_slice_w11 {n : ℕ} {a b : ℝ} (hab : a < b)
         have hcoord := hgrad2.eval_piLp i
         exact hcoord.mono_exponent hq
       hasWeakGradient := hweak }
-  refine ⟨w, rfl, ?_, hbaseval.1⟩
+  refine ⟨w, rfl, ?_, hbaseval.aestronglyMeasurable⟩
   intro x i
   by_cases h : k-M < v (x,t) ∧ v (x,t) < k <;> simp [w,h]
 
@@ -1131,7 +1131,6 @@ private theorem dr7_zero_set_slice_bound {n : ℕ} (hn : 1 ≤ n)
   let Esource : Set (PParabolic.Space n) := {x | x ∈ D ∧ L < v (x,t)}
   have hEae : Erep =ᵐ[volume.restrict D] {x | L < v (x,t)} := by
     filter_upwards [ae_restrict_mem hDopen'.measurableSet, hvRepAE] with x hxD hxv
-    apply propext
     change (x ∈ D ∧ L < vRep x) ↔ L < v (x,t)
     rw [hxv]
     simp [hxD]
@@ -1772,12 +1771,10 @@ private theorem dr7_level_slice_estimate {n : ℕ} (hn : 1 ≤ n)
       (measurableSet_Iio.preimage hvRepMeas)
   have hAbarAE : Abar =ᵐ[μx] A := by
     filter_upwards [hvRepAE] with x hx
-    apply propext
     change (vRep x ≤ kj/2) ↔ (v (x,t) ≤ kj/2)
     rw [← hx]
   have hBbarAE : Bbar =ᵐ[μx] B := by
     filter_upwards [hvRepAE] with x hx
-    apply propext
     change (kj/2 < vRep x ∧ vRep x < kj) ↔
       (kj/2 < v (x,t) ∧ v (x,t) < kj)
     rw [← hx]
@@ -1832,12 +1829,11 @@ private theorem dr7_level_slice_estimate {n : ℕ} (hn : 1 ≤ n)
   have hBindicatorAE : Bbar.indicator (fun x => ‖G (x,t)‖) =ᵐ[μx]
       B.indicator (fun x => ‖G (x,t)‖) := by
     filter_upwards [hBbarAE] with x hx
-    have hx' : Bbar x ↔ B x := Iff.of_eq hx
     simp only [Set.indicator_apply]
     by_cases hxb : x ∈ Bbar
-    · have hxb' : x ∈ B := hx'.mp hxb
+    · have hxb' : x ∈ B := hx.mp hxb
       simp [hxb,hxb']
-    · have hxb' : x ∉ B := fun hh => hxb (hx'.mpr hh)
+    · have hxb' : x ∉ B := fun hh => hxb (hx.mpr hh)
       simp [hxb,hxb']
   have hBint : Integrable (B.indicator (fun x => ‖G (x,t)‖)) μx :=
     hBbarInt.congr hBindicatorAE
@@ -1891,7 +1887,6 @@ private theorem dr7_level_slice_estimate {n : ℕ} (hn : 1 ≤ n)
       (measurableSet_Iio.preimage hvRepMeas)
   have hBclosedBarAE : BclosedBar =ᵐ[μx] Bclosed := by
     filter_upwards [hvRepAE] with x hx
-    apply propext
     change (kj/2 ≤ vRep x ∧ vRep x < kj) ↔
       (kj/2 ≤ v (x,t) ∧ v (x,t) < kj)
     rw [← hx]
@@ -1902,12 +1897,11 @@ private theorem dr7_level_slice_estimate {n : ℕ} (hn : 1 ≤ n)
       (BclosedBar.indicator (fun x => ‖G (x,t)‖)) =ᵐ[μx]
         Bclosed.indicator (fun x => ‖G (x,t)‖) := by
     filter_upwards [hBclosedBarAE] with x hx
-    have hx' : BclosedBar x ↔ Bclosed x := Iff.of_eq hx
     simp only [Set.indicator_apply]
     by_cases hxb : x ∈ BclosedBar
-    · have hxb' : x ∈ Bclosed := hx'.mp hxb
+    · have hxb' : x ∈ Bclosed := hx.mp hxb
       simp [hxb,hxb']
-    · have hxb' : x ∉ Bclosed := fun hh => hxb (hx'.mpr hh)
+    · have hxb' : x ∉ Bclosed := fun hh => hxb (hx.mpr hh)
       simp [hxb,hxb']
   have hBclosedInt : Integrable (Bclosed.indicator (fun x => ‖G (x,t)‖)) μx :=
     hBclosedBarInt.congr hBclosedIndicatorAE
@@ -2598,10 +2592,9 @@ private theorem dr7_integrated_open_band_step {n : ℕ}
     simpa only [μ,Q] using hraw.1
   have hA : NullMeasurableSet A μ :=
     hV.aemeasurable.nullMeasurableSet_preimage measurableSet_Iic
-  have hB : NullMeasurableSet B μ := by
-    apply NullMeasurableSet.inter
-    · exact hV.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
-    · exact hV.aemeasurable.nullMeasurableSet_preimage measurableSet_Iio
+  have hB : NullMeasurableSet B μ :=
+    (nullMeasurableSet_lt aemeasurable_const hV.aemeasurable).inter
+      (nullMeasurableSet_lt hV.aemeasurable aemeasurable_const)
   have hAindicator : Integrable (A.indicator (fun _ => (1:ℝ))) μ := by
     have hsm : AEStronglyMeasurable (A.indicator (fun _ => (1:ℝ))) μ :=
       aestronglyMeasurable_const.indicator₀ hA
@@ -2673,10 +2666,9 @@ private theorem dr7_integrated_open_band_step {n : ℕ}
     let Bsec : Set (PParabolic.Space n) := {x | knext < v (x,t) ∧ v (x,t) < kj}
     have hAsec : NullMeasurableSet Asec μx :=
       hv.aemeasurable.nullMeasurableSet_preimage measurableSet_Iic
-    have hBsec : NullMeasurableSet Bsec μx := by
-      apply NullMeasurableSet.inter
-      · exact hv.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
-      · exact hv.aemeasurable.nullMeasurableSet_preimage measurableSet_Iio
+    have hBsec : NullMeasurableSet Bsec μx :=
+      (nullMeasurableSet_lt aemeasurable_const hv.aemeasurable).inter
+        (nullMeasurableSet_lt hv.aemeasurable aemeasurable_const)
     have hleft : (∫ x, f (x,t) ∂μx) = (kj/2)*μx.real Asec := by
       change (∫ x, (kj/2)*A.indicator (fun _ => (1:ℝ)) (x,t) ∂μx) = _
       rw [integral_const_mul]

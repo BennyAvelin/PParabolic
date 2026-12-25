@@ -194,12 +194,12 @@ theorem _root_.PParabolic.Regularity.Internal.exists_smooth_mixed_approximation_
       (hAs (m k)) (hK (m k)).isClosed (hvs (m k)) hz
     exact ⟨hKD (m k) hmz.1,by constructor <;> linarith only [hmz.2.1,hmz.2.2,hτδ k]⟩
   · exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (show 1 ≤ p.q from Fact.out) hεlim
-      (fun k => (hφ k).continuous.aestronglyMeasurable.sub (hUp k).1)
-      (fun k => ((hUp k).sub hf).1) hvalue hUlim
+      (fun k => (hφ k).continuous.aestronglyMeasurable.sub (hUp k).aestronglyMeasurable)
+      (fun k => ((hUp k).sub hf).aestronglyMeasurable) hvalue hUlim
   · intro j
     exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error (show 1 ≤ p.q from Fact.out) hεlim
-      (fun k => (hdm k (PParabolic.FunctionSpaces.Internal.basisVec j,0)).sub (hGp k j).1)
-      (fun k => ((hGp k j).sub (hg.eval_piLp j)).1) (fun k => hgrad k j) (hGlim j)
+      (fun k => (hdm k (PParabolic.FunctionSpaces.Internal.basisVec j,0)).sub (hGp k j).aestronglyMeasurable)
+      (fun k => ((hGp k j).sub (hg.eval_piLp j)).aestronglyMeasurable) (fun k => hgrad k j) (hGlim j)
   · exact PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error le_rfl hεlim
       (fun k => (hdm k (0,1)).sub (hH1 k).1)
       (fun k => ((hH1 k).sub hh).1) htimeerr hHlim

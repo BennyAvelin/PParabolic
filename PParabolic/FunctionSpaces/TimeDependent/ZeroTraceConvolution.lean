@@ -49,7 +49,7 @@ private theorem zero_trace_kernel_profile_contDiff {n : ℕ}
       (fun t => ∫ u in Ioi b, κ (t-u) • w u) := by
   let w0 : ℝ → FunctionSpaces.ZeroTraceClass p hD := (Ioi b).indicator w
   have hw0 : MemLp w0 p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioi).2 hw
+    (memLp_indicator_iff_restrict measurableSet_Ioi.nullMeasurableSet).2 hw
   have hloc : LocallyIntegrable w0 volume := hw0.locallyIntegrable Fact.out
   let L : FunctionSpaces.ZeroTraceClass p hD →L[ℝ]
       ℝ →L[ℝ] FunctionSpaces.ZeroTraceClass p hD := (lsmul ℝ ℝ).flip
@@ -137,7 +137,9 @@ theorem memLp_symmetric_kernel_profile {n : ℕ} (p : Exponent)
     exact hraw.1.1
   have hPnorm := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
     p.q_lt_top.ne huMeas (fun t => (w t).val.fst) hwval
-  have huMem : MemLp u p.q (μ.prod ν) := ⟨huMeas, hPnorm ▸ hwv.2⟩
+  have huMem : MemLp u p.q (μ.prod ν) := by
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, hPnorm]
+    exact hwv.eLpNorm_lt_top
   have hHMemU : MemLp H p.q (volume.restrict U) := by
     apply (integrable_norm_rpow_iff hraw.1.2.1 p.q_ne_zero p.q_lt_top.ne).mp
     simpa only [p.q_toReal] using hEnergy
@@ -151,11 +153,11 @@ theorem memLp_symmetric_kernel_profile {n : ℕ} (p : Exponent)
     simp only [Measure.restrict_univ]
     rfl
   have huExt : MemLp (S.indicator u) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),
+    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet,
       hmeasure]
     exact huMem
   have hHExt : MemLp (S.indicator H) p.q (μ.prod volume) := by
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi),
+    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioi).nullMeasurableSet,
       hmeasure]
     exact hHMem
   have hEP : MemLp EP p.q (μ.prod volume) := by
@@ -277,7 +279,8 @@ theorem symmetric_kernel_zeroTrace_profile {n : ℕ}
     have hwv : MemLp (fun t => (w t).val.fst) p.q ν := Lval.comp_memLp' hw
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne huMeas (fun t => (w t).val.fst) hwval
-    exact ⟨huMeas, heq ▸ hwv.2⟩
+    rw [memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero, heq]
+    exact hwv.eLpNorm_lt_top
   have hHMem : MemLp H p.q (μ.prod ν) := by
     have hU : MemLp H p.q (volume.restrict U) := by
       apply (integrable_norm_rpow_iff hraw.1.2.1
@@ -305,7 +308,7 @@ theorem symmetric_kernel_zeroTrace_profile {n : ℕ}
       hcκ.comp_homeomorph (Homeomorph.subLeft t)
     have hk : MemLp k p.dual.q ν := hkcont.memLp_of_hasCompactSupport hkcompact
     let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
-    have hkw : MemLp (fun s => k s • w s) 1 ν := hw.smul hk
+    have hkw : MemLp (fun s => k s • w s) 1 ν := hk.smul hw
     have hki : Integrable (fun s => k s • w s) ν :=
       memLp_one_iff_integrable.mp hkw
     have hkprod : MemLp (fun z : Space n × ℝ => k z.2)

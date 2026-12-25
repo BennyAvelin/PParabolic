@@ -39,8 +39,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.tends
   simp only [ENNReal.toReal_zero] at ht
   apply ht.congr'
   filter_upwards [hu] with i hi
-  change (eLpNorm (fun x => u i x-u0 x) 1 μ).toReal = _
-  rw [eLpNorm_one_eq_lintegral_enorm]
+  change (eLpNorm (u i - u0) 1 μ).toReal = _
+  rw [eLpNorm_one_eq_lintegral_eNorm (hi.sub hu0)]
   simpa only [Pi.sub_apply, Real.norm_eq_abs] using
     (integral_norm_eq_lintegral_enorm (hi.sub hu0)).symm
 

@@ -536,7 +536,7 @@ theorem _root_.PParabolic.Capacity.Internal.Capacity.compactPotential_canonical_
   have hμPK : μP KΩ = μP Set.univ := by
     apply measure_congr
     filter_upwards [hPAEK] with z hz
-    exact propext (iff_of_true hz (Set.mem_univ z))
+    exact iff_of_true hz (Set.mem_univ z)
   have hMassToP : Tendsto (fun j => (ν j) Set.univ) atTop (𝓝 (μP KΩ)) := by
     simpa only [hμeqP,hμPK] using hMassLimit
   have hUpperEach : ∀ ν₀ ∈ A, ∀ j : ℕ, ν₀ KΩ ≤ (ν j) Set.univ := by

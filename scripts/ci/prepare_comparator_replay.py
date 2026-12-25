@@ -89,17 +89,18 @@ def workspace_artifact_dirs(artifact_root: Path, lean_sysroot: str) -> list[Path
 def make_replay_project(
     source_root: Path,
     artifact_root: Path,
+    surface: str,
     group: str,
     replay: Path,
     lean_sysroot: str,
 ) -> None:
-    source = source_root / "Audit" / group
+    source = source_root / surface / group
     if not source.is_dir():
-        fail(f"missing comparator group source: Audit/{group}")
+        fail(f"missing comparator group source: {surface}/{group}")
     if any(replay.iterdir()):
         fail("replay directory must be empty")
 
-    replay_group = replay / "Audit" / group
+    replay_group = replay / surface / group
     replay_group.mkdir(parents=True)
     for path in sorted(source.rglob("*")):
         relative = path.relative_to(source)
@@ -115,7 +116,7 @@ def make_replay_project(
             # Never carry build output from the authoring checkout into replay.
             continue
         if path.name != "comparator.json" and path.suffix != ".lean":
-            fail(f"unexpected comparator group file: Audit/{group}/{relative}")
+            fail(f"unexpected comparator group file: {surface}/{group}/{relative}")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(path, target)
     shutil.copy2(artifact_root / "lean-toolchain", replay / "lean-toolchain")
@@ -139,8 +140,8 @@ def make_replay_project(
         "autoImplicit = false\n"
         "relaxedAutoImplicit = false\n"
         "\n[[lean_lib]]\n"
-        'name = "Audit"\n'
-        'globs = ["Audit.+"]\n'
+        f'name = "{surface}"\n'
+        f'globs = ["{surface}.+"]\n'
     )
 
     package_entries: list[dict[str, object]] = []
@@ -197,6 +198,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--artifact-root", type=Path, required=True)
+    parser.add_argument("--surface", choices=("Audit", "PParabolicPalomar"), default="Audit")
     parser.add_argument("--group", required=True)
     parser.add_argument("--replay", type=Path, required=True)
     args = parser.parse_args()
@@ -208,11 +210,7 @@ def main() -> int:
         fail("artifact root has no lean-toolchain file")
     lean_sysroot = lake_environment(artifact_root)
     make_replay_project(
-        source_root,
-        artifact_root,
-        args.group,
-        replay,
-        lean_sysroot,
+        source_root, artifact_root, args.surface, args.group, replay, lean_sysroot,
     )
     print(f"Prepared fresh replay project for {args.group}: {replay}")
     return 0

@@ -218,7 +218,7 @@ private theorem rawLpNormPower {α E : Type*} [MeasurableSpace α]
   have hq0 : q ≠ 0 := ne_of_gt (lt_of_lt_of_le zero_lt_one (Fact.out : 1 ≤ q))
   have hp : 0 < q.toReal := ENNReal.toReal_pos hq0 hq
   have hnorm : ‖v‖ = lpNorm (v : α → E) q μ := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable v)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   rw [hnorm, lpNorm_eq_integral_norm_rpow_toReal hq0 hq (Lp.aestronglyMeasurable v)]
   exact Real.rpow_inv_rpow
     (integral_nonneg fun x => Real.rpow_nonneg (norm_nonneg _) _) hp.ne'
@@ -414,14 +414,14 @@ theorem _root_.PParabolic.Perron.Internal.Resolutivity.Argument.sourceFluxErrorN
     PParabolic.Perron.Internal.Resolutivity.Argument.sourceFluxErrorNorm a b u herr = ‖PParabolic.Perron.Internal.Resolutivity.Argument.sourceFluxLp a b u‖ := by
   unfold PParabolic.Perron.Internal.Resolutivity.Argument.sourceFluxErrorNorm
   rw [eLpNorm_congr_ae (Wiener.Resolutivity.Argument.sourceFluxError_eq_sourceFluxLp a b u), Lp.norm_def,
-    toReal_eLpNorm (Lp.aestronglyMeasurable (PParabolic.Perron.Internal.Resolutivity.Argument.sourceFluxLp a b u))]
+    toReal_eLpNorm]
 
 theorem _root_.PParabolic.Perron.Internal.Resolutivity.Argument.eLpNorm_le_of_Lp_norm_le {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] [NormedSpace ℝ E] (μ : Measure α)
     (q : ℝ≥0∞) (_hq : q ≠ ∞) (f : Lp E q μ) (B : ℝ)
     (hB : ‖f‖ ≤ B) : eLpNorm (f : α → E) q μ ≤ ENNReal.ofReal B := by
   have heq : (eLpNorm (f : α → E) q μ).toReal = ‖f‖ := by
-    rw [Lp.norm_def, toReal_eLpNorm (Lp.aestronglyMeasurable f)]
+    rw [Lp.norm_def, toReal_eLpNorm]
   have hfinite : eLpNorm (f : α → E) q μ ≠ ∞ := (Lp.memLp f).eLpNorm_lt_top.ne
   calc
     eLpNorm (f : α → E) q μ = ENNReal.ofReal (eLpNorm (f : α → E) q μ).toReal :=
@@ -447,7 +447,7 @@ theorem _root_.PParabolic.Perron.Internal.Resolutivity.Argument.eLpNorm_pair_dif
       simp only [Pi.sub_apply]
       ring
     rw [hid]
-    exact eLpNorm_sub_le ((hu m).1.sub huLimit.1) ((hv m).1.sub hvLimit.1) (by norm_num)
+    exact eLpNorm_sub_le (by norm_num)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
     tendsto_const_nhds hsum (Eventually.of_forall fun _ => bot_le)
     (Eventually.of_forall hbound)

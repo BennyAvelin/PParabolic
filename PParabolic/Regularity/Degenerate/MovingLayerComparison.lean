@@ -104,7 +104,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.PlateauPath.plateau_so
       rw [hvx]
       exact hx
     intro ρ _hρ hρr
-    exact ae_mono (Measure.restrict_mono (fun x hx => hx.trans hρr) le_rfl) hbottom
+    have hρsub : PParabolic.euclideanBall (n := n) ρ ⊆ PParabolic.euclideanBall r :=
+      fun _ hx => hx.trans hρr
+    exact ae_mono (Measure.restrict_mono hρsub le_rfl) hbottom
   · exact ⟨P, hVP⟩
 
 open Wiener.LocalEnergy.Degenerate
@@ -118,12 +120,8 @@ private theorem plateau_full_restrictHorizon
     (he : PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p ho hb hp P z d) (hcT : c ≤ T) :
     PParabolic.FunctionSpaces.Internal.Legacy.Evolution.IsFullEnergyWitness hn p ho hb hp (P.restrictHorizon hcT)
       (fun t => z (PParabolic.Existence.Evolution.horizonTimeInclusion hcT t))
-      (fun t => d (PParabolic.Existence.Evolution.horizonTimeInclusion hcT t)) := by
-  refine ⟨PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT he.1,
-    PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hcT he.2.1,
-    (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion hcT).ae he.2.2.1,?_⟩
-  exact PParabolic.FunctionSpaces.Internal.Evolution.HasDistributionalTimeDerivative.restrictHorizon
-    (he.2.1.integrable p.dual.q_one_lt.le) he.2.2.2 hcT
+      (fun t => d (PParabolic.Existence.Evolution.horizonTimeInclusion hcT t)) :=
+  PParabolic.Regularity.Internal.LocalEnergy.fullEnergyWitness_restrictHorizon he hcT
 
 private theorem plateau_layer_comparison_data (n : ℕ) (hn : 2 ≤ n)
     (p : PParabolic.Exponent) (hp : 2 < p.val) :
@@ -449,10 +447,10 @@ private theorem plateau_barrier_order
         simp only [Pi.sub_apply, Pi.neg_apply] at hs1 hs2 hn
         rw [hzx,hinter,hs1,hs2,hn,hqx,hbtx,hvtx] at hhigh
         linarith only [hhigh,hx0]
-      have hrB := PParabolic.IsWeakSupersolutionWith.restrict_open hrawB
-        (prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1,hτ.2⟩)) (ho.prod isOpen_Ioo)
-      have hrV := PParabolic.IsWeakSupersolutionWith.restrict_open hrawV
-        (prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1,hτ.2⟩)) (ho.prod isOpen_Ioo)
+      have hrestrict : D ×ˢ Ioo a c ⊆ D ×ˢ Ioo s c :=
+        Set.prod_mono subset_rfl (fun τ hτ => ⟨ha.trans hτ.1, hτ.2⟩)
+      have hrB := PParabolic.IsWeakSupersolutionWith.restrict_open hrawB hrestrict (ho.prod isOpen_Ioo)
+      have hrV := PParabolic.IsWeakSupersolutionWith.restrict_open hrawV hrestrict (ho.prod isOpen_Ioo)
       have hmon := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.plateau_sum_energy_antitone
         hp hac heB heV hrB hrV
         (hEB a ha hac) (hEV a ha hac) hPB hPV hGB hGV q Z hZ hZv hZg

@@ -142,7 +142,7 @@ theorem _root_.PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.differe
               (fun z => PParabolic.Equation.pFlux p (GV z) i) (y.1,t)) y.2-PParabolic.Equation.pFlux p (GV y) i)) p.dual.q μ := by
             apply eLpNorm_congr_ae
             exact Eventually.of_forall fun y => congrFun heq y
-      _ ≤ _ := eLpNorm_sub_le hu.1 hv.1 (show 1 ≤ p.dual.q from Fact.out)
+      _ ≤ _ := eLpNorm_sub_le (show 1 ≤ p.dual.q from Fact.out)
   let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
   have hpair (i : Fin n) :
       Tendsto (fun j => ∫ y, Fs j y i*Hs j y i ∂μ) atTop
@@ -154,6 +154,7 @@ theorem _root_.PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.differe
       filter_upwards with y
       change ‖(Hs j y-H y) i‖ ≤ 1*‖Hs j y-H y‖
       simpa only [one_mul] using PiLp.norm_apply_le (Hs j y-H y) i
+      exact fun j => (((hHs j).sub hH).eval_piLp i).aestronglyMeasurable
     exact PParabolic.Equation.Internal.LocalEnergy.Weak.tendsto_integral_mul_of_strong_pair p (hF.eval_piLp i) (hH.eval_piLp i)
       (fun j => (hFs j).eval_piLp i) (fun j => (hHs j).eval_piLp i)
       (hFcoord i) hHtcoord

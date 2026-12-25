@@ -539,7 +539,7 @@ private theorem exists_extended_negative_truncation_endpoint_constant (p : PPara
       ENNReal.ofReal (F a) = ∫⁻ x in D, ENNReal.ofReal ((f x)^p.val*(max (k-u (x,a)) 0)^2) := by
     have hcapm : AEStronglyMeasurable (fun x => (min k (max (k-u (x,a)) 0))^2*(f x)^p.val)
         (volume.restrict D) :=
-      ((PParabolic.Regularity.Internal.LocalEnergy.Degenerate.capped_quadratic_deficit_lipschitz hk.le).continuous.comp_aestronglyMeasurable hm.1).mul hw
+      ((PParabolic.Regularity.Internal.LocalEnergy.Degenerate.capped_quadratic_deficit_lipschitz hk.le).continuous.comp_aestronglyMeasurable hm.aestronglyMeasurable).mul hw
     have hcapI : Integrable (fun x => (min k (max (k-u (x,a)) 0))^2*(f x)^p.val)
         (volume.restrict D) := by
       apply (integrable_const (k^2)).mono' hcapm
@@ -852,8 +852,8 @@ private theorem exists_local_horizon_positive_level_persistence_constant (n : �
           (K/(R-r)) hB hgrad k hk hs hgood
       have hDf : volume D ≠ ∞ := (PParabolic.FunctionSpaces.Internal.isBounded_quantitativePhysicalBall y (3*r/2)).measure_lt_top.ne
       let : IsFiniteMeasure (volume.restrict D) := isFiniteMeasure_restrict.mpr hDf
-      have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.1
-      have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.1
+      have hcS := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,s)) hs.1.aestronglyMeasurable
+      have hcT := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.integrable_capped_quadratic (volume.restrict D) hk.le (fun x => u (x,tau)) hgood.1.aestronglyMeasurable
       have hfzero : ∀ x ∉ PParabolic.FunctionSpaces.quantitativePhysicalBall y R, f x = 0 := by
         intro x hx
         exact image_eq_zero_of_notMem_tsupport (fun ht => hx (hsf ht))
@@ -1123,9 +1123,9 @@ private theorem exists_small_clock_original_persistent_separator {n : ℕ} (hn :
   let W := fun y : PParabolic.Space n × ℝ => ENNReal.ofReal (φ y.1^p.val*‖if u y < L then -G y else 0‖^p.val)
   let F := fun t => ∫⁻ x in D, W (x,t)
   have hmask : NullMeasurableSet {y : PParabolic.Space n × ℝ | u y < L} μ :=
-    nullMeasurableSet_lt hE.value_memLp.1.aemeasurable aemeasurable_const
+    nullMeasurableSet_lt hE.value_memLp.aestronglyMeasurable.aemeasurable aemeasurable_const
   have hgm : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ => if u y < L then -G y else 0) μ :=
-    hE.gradient_memLp.1.neg.indicator₀ hmask
+    hE.gradient_memLp.aestronglyMeasurable.neg.indicator₀ hmask
   have hW : AEMeasurable W μ :=
     ((((hφ.continuous.comp continuous_fst).aemeasurable.pow_const p.val).mul
       (hgm.norm.aemeasurable.pow_const p.val)).ennreal_ofReal)

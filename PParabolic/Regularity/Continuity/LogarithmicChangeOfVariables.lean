@@ -1759,7 +1759,7 @@ private theorem dr85_step2_claim1 {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Expon
           (fun z => -v z * PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative φ0.val z) μ := by
         have hmeas : AEStronglyMeasurable
             (fun z => -v z * PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative φ0.val z) μ :=
-          hvK.aestronglyMeasurable.neg.mul hdt.1
+          hvK.aestronglyMeasurable.neg.mul hdt.aestronglyMeasurable
         apply (hvK.norm.mul_of_top_right hdt.norm).mono' hmeas
         filter_upwards with z
         rw [norm_mul, norm_neg]

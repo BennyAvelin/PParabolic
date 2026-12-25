@@ -58,7 +58,7 @@ private theorem map_centeredDilation_volume {n : ℕ} (x0 : PParabolic.Space n) 
     _ = Measure.map R (dilationMeasureFactor a • volume) := by
       rw [dilationMeasureFactor, Measure.map_addHaar_smul volume ha]
     _ = dilationMeasureFactor a • volume := by
-      rw [Measure.map_smul, (measurePreserving_add_right volume x0).map_eq]
+      rw [Measure.map_smul _ hRmeas.aemeasurable, (measurePreserving_add_right volume x0).map_eq]
 
 private theorem dilationMeasureFactor_le_of_half_le {n : ℕ} {a : ℝ}
     (ha : (1 / 2 : ℝ) ≤ a) :
@@ -241,12 +241,13 @@ private theorem tendsto_eLpNorm_centered_dilation_sub_continuous
         simp [hx, hgx, hgTx]
     calc
       _ ≤ eLpNorm ((Metric.closedBall x0 B).indicator (fun _ : PParabolic.Space n => η)) p.q volume :=
-        eLpNorm_mono_enorm hpoint
+        eLpNorm_mono_eNorm
+          (((hg.comp (by unfold centeredDilation; fun_prop)).sub hg).aestronglyMeasurable) hpoint
       _ = ENNReal.ofReal η * C := by
         have hq0 : p.q ≠ 0 := by
           exact ne_of_gt (by simpa [PParabolic.Exponent.q] using ENNReal.ofReal_pos.mpr p.pos)
         have hqtop : p.q ≠ ∞ := by simp [PParabolic.Exponent.q]
-        rw [eLpNorm_indicator_const hCmeas hq0 hqtop]
+        rw [eLpNorm_indicator_const hCmeas.nullMeasurableSet hq0 hqtop]
         rw [Real.enorm_eq_ofReal hη.le]
   filter_upwards [hnear] with k hk
   exact (hbound k hk).trans hηbound
@@ -372,12 +373,12 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_centered_dilation_su
           (fun x => g (Wiener.centeredDilation x0 (a k) x)-f x)) p.q volume
         ≤ eLpNorm (fun x => (fun y => f y-g y) (Wiener.centeredDilation x0 (a k) x)) p.q volume +
           eLpNorm (fun x => g (Wiener.centeredDilation x0 (a k) x)-f x) p.q volume :=
-            eLpNorm_add_le (hmeasfg k) ((hmeasg k).sub hf.aestronglyMeasurable) (Fact.out : 1 ≤ p.q)
+            eLpNorm_add_le (Fact.out : 1 ≤ p.q)
       _ ≤ S * δ + (δ + δ) := by
         rw [hdecomp₂]
         have hfirst := hcompBound k hk
-        have hsecondRaw := eLpNorm_add_le ((hmeasg k).sub (hg.aestronglyMeasurable))
-          hgf.aestronglyMeasurable (Fact.out : 1 ≤ p.q)
+        have hsecondRaw := eLpNorm_add_le (f := fun x => g (Wiener.centeredDilation x0 (a k) x) - g x)
+          (g := fun x => g x - f x) (μ := volume) (Fact.out : 1 ≤ p.q)
         have hsecond : eLpNorm
             ((fun x => g (Wiener.centeredDilation x0 (a k) x)-g x) +
               (fun x => g x-f x)) p.q volume ≤

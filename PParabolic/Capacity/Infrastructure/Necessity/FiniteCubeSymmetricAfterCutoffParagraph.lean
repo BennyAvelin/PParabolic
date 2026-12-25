@@ -152,7 +152,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.finite_cube_symmetric_heig
   have hLambdaEq : HLambda =ᵐ[volume.restrict U] JL :=
     PParabolic.Capacity.Internal.Necessity.raw_coherent_spatial_gradient_ae_eq p U hU PLambda HLambda JL hrawLambda hJL
   have hOneInt : Integrable (fun z => ‖J1 z‖ ^ p.val) (volume.restrict U) := by
-    have h := (integrable_norm_rpow_iff hJ1lp.1 p.q_ne_zero p.q_lt_top.ne).mpr hJ1lp
+    have h := (integrable_norm_rpow_iff hJ1lp.aestronglyMeasurable p.q_ne_zero p.q_lt_top.ne).mpr hJ1lp
     simpa only [p.q_toReal] using h
   have hOneLin : (∫⁻ z, ENNReal.ofReal (‖J1 z‖ ^ p.val) ∂volume.restrict U) ≤ μOne univ := by
     have heq : (∫⁻ z, ENNReal.ofReal (‖J1 z‖ ^ p.val) ∂volume.restrict U) =

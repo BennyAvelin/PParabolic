@@ -69,7 +69,7 @@ private theorem exists_finite_euler_energy_constants :
   intro hp h hh K M hM q u F hF hbound heq
   let f (k : ℕ) (x : PParabolic.Space n) (_ : ℝ) := F k x
   have hf (k : ℕ) (hk : k < K) : PParabolic.Equation.IsBoundedNonincreasingReaction D M (f k) :=
-    isBoundedNonincreasingReaction_const_scalar (hF k hk).1 (hbound k hk)
+    isBoundedNonincreasingReaction_const_scalar (hF k hk).aestronglyMeasurable (hbound k hk)
   have he (k : ℕ) (hk : k < K) : PParabolic.Existence.Internal.SatisfiesDirichletEulerEquation hn ho hb p hp h
       (if k = 0 then q else (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (u (k - 1))) hp)) (f k) (u k) := heq k hk
   refine ⟨PParabolic.Existence.Internal.dirichlet_euler_energy_telescope hn ho hb p hp h hh q u f K he,

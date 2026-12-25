@@ -70,7 +70,7 @@ private theorem normLp_eq_integral_rpow {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {f : α → ℝ} {p : ℝ} (hp : 0 < p)
     (hf : AEStronglyMeasurable f μ) :
     (eLpNorm f (.ofReal p) μ).toReal = (∫ x, ‖f x‖ ^ p ∂μ) ^ (1 / p) := by
-  rw [toReal_eLpNorm hf, lpNorm_eq_integral_norm_rpow_toReal
+  rw [toReal_eLpNorm, lpNorm_eq_integral_norm_rpow_toReal
     (by simp [hp.not_ge]) ENNReal.ofReal_ne_top hf,
     ENNReal.toReal_ofReal hp.le, one_div]
 
@@ -94,11 +94,11 @@ private theorem integral_norm_rpow_mul_le
     hF.memLp_of_hasCompactSupport hFc
   have hgmem : MemLp g (.ofReal p) μ := hg.memLp_of_hasCompactSupport hgc
   have hh := integral_mul_norm_le_Lp_mul_Lq hpq.symm hFmem hgmem
-  rw [← normLp_eq_integral_rpow hpq.symm.pos hFmem.1,
-    ← normLp_eq_integral_rpow hpq.pos hgmem.1] at hh
+  rw [← normLp_eq_integral_rpow hpq.symm.pos hFmem.aestronglyMeasurable,
+    ← normLp_eq_integral_rpow hpq.pos hgmem.aestronglyMeasurable] at hh
   have hnorm : eLpNorm (fun x => ‖f x‖ ^ (p - 1)) (.ofReal q) μ =
       eLpNorm f (.ofReal p) μ ^ (p - 1) := by
-    rw [eLpNorm_norm_rpow f hpos, ← ENNReal.ofReal_mul hpq.symm.nonneg,
+    rw [eLpNorm_norm_rpow f hf.aestronglyMeasurable hpos, ← ENNReal.ofReal_mul hpq.symm.nonneg,
       mul_comm q, hpq.sub_one_mul_conj]
   simpa only [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _),
     hnorm, ENNReal.toReal_rpow] using hh

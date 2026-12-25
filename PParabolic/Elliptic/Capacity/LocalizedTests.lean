@@ -83,9 +83,9 @@ private theorem spatial_energy_eq_lp_norm_rpow {n : ℕ}
       _ = eLpNorm (PParabolic.FunctionSpaces.smoothSpatialGradient f) p.q volume ^ p.val := by
         congr 1
         rw [← p.q_toReal]
-        exact (eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne).symm
+        exact (eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne hgrad.aestronglyMeasurable).symm
   change (PParabolic.GeneralReference.smoothSpatialEnergyENNReal p f).toReal = _
-  rw [henergy, ← ENNReal.toReal_rpow, toReal_eLpNorm hgrad.aestronglyMeasurable]
+  rw [henergy, ← ENNReal.toReal_rpow, toReal_eLpNorm]
 
 private theorem lp_norm_rpow_eq_integral_abs {n : ℕ}
     (p : PParabolic.Exponent) (f : PParabolic.Space n → ℝ)
@@ -199,11 +199,13 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
   have hχbound (x : PParabolic.Space n) : ‖χ x‖ ≤ 1 := by
     rw [Real.norm_eq_abs]
     exact abs_le.mpr ⟨by linarith [(hχ01 x).1], (hχ01 x).2⟩
+  have hfirstAesm : AEStronglyMeasurable first volume :=
+    (hχcontinuous.smul hfgradcont).aestronglyMeasurable
   have hfirstBound : eLpNorm first p.q volume ≤ eLpNorm gradf p.q volume := by
     calc
       eLpNorm first p.q volume ≤
           (1 : ℝ≥0) • eLpNorm gradf p.q volume :=
-        eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
+        eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul hfirstAesm
           (Filter.Eventually.of_forall fun x => by
             calc
               ‖first x‖₊ ≤ ‖χ x‖₊ * ‖gradf x‖₊ := by
@@ -213,15 +215,13 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
                   (by exact_mod_cast hχbound x) (by positivity))
           p.q
       _ = eLpNorm gradf p.q volume := by simp
-  have hfirstAesm : AEStronglyMeasurable first volume := by
-    exact (hχcontinuous.smul hfgradcont).aestronglyMeasurable
   have hfirstMem : MemLp first p.q volume := by
-    refine ⟨hfirstAesm, ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     exact lt_of_le_of_lt hfirstBound hgradfMem.eLpNorm_lt_top
   have hgradχBound (x : PParabolic.Space n) : ‖gradχ x‖ ≤ Cχ / r := by
     simpa [gradχ, χ] using hχgradBound x
   have hgradχTop : eLpNorm gradχ ∞ (volume.restrict B) ≤ ENNReal.ofReal (Cχ / r) := by
-    rw [eLpNorm_exponent_top]
+    rw [eLpNorm_exponent_top hχgradcont.aestronglyMeasurable]
     apply eLpNormEssSup_le_of_ae_bound
     exact Eventually.of_forall hgradχBound
   have hcrossSupport : Function.support cross ⊆ B := by
@@ -247,11 +247,8 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
   have hcrossBoundB :
       eLpNorm cross p.q (volume.restrict B) ≤
         eLpNorm f.val p.q (volume.restrict B) * eLpNorm gradχ ∞ (volume.restrict B) := by
-    simpa [cross] using eLpNorm_le_eLpNorm_mul_eLpNorm_top
-      (p := p.q) (f := f.val) (hf := hfcontinuous.aestronglyMeasurable.restrict)
-      (g := gradχ) (b := fun a b => a • b) (c := 1)
-      (Filter.Eventually.of_forall fun x => by
-        simpa [mul_assoc] using nnnorm_smul_le (f.val x) (gradχ x))
+    exact eLpNorm_smul_le_eLpNorm_mul_eLpNorm_top (φ := f.val) (f := gradχ) p.q
+      hχgradcont.aestronglyMeasurable
   have hlocalENN :
       eLpNorm f.val p.q (volume.restrict B) ≤
         (Clp : ℝ≥0∞) * ENNReal.ofReal r * eLpNorm gradf p.q volume := by
@@ -287,13 +284,13 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
         simp [ENNReal.ofReal_mul, hgradχNonneg]
         rw [mul_comm]
   have hcrossMemB : MemLp cross p.q (volume.restrict B) := by
-    refine ⟨hcrossAesmB, ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     exact lt_of_le_of_lt hcrossBoundB' ENNReal.ofReal_lt_top
   have hcrossSupportNorm :
       eLpNorm cross p.q (volume.restrict B) = eLpNorm cross p.q volume :=
-    eLpNorm_restrict_eq_of_support_subset hcrossSupport
+    eLpNorm_restrict_eq_of_support_subset hcrossAesm hcrossSupport
   have hcrossMem : MemLp cross p.q volume := by
-    refine ⟨hcrossAesm, ?_⟩
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
     rw [← hcrossSupportNorm]
     exact hcrossMemB.eLpNorm_lt_top
   have hcrossLpB : lpNorm cross p.q (volume.restrict B) ≤
@@ -305,10 +302,10 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
           eLpNorm cross p.q (volume.restrict B) := ofReal_lpNorm hcrossMemB
       _ ≤ ENNReal.ofReal (Cχ / r * lpNorm f.val p.q (volume.restrict B)) := hcrossBoundB'
   have hcrossLp : lpNorm cross p.q volume = lpNorm cross p.q (volume.restrict B) := by
-    rw [← toReal_eLpNorm hcrossAesm, ← toReal_eLpNorm hcrossAesmB,
+    rw [← toReal_eLpNorm, ← toReal_eLpNorm,
       hcrossSupportNorm]
   have hfirstLp : lpNorm first p.q volume ≤ lpNorm gradf p.q volume := by
-    rw [← toReal_eLpNorm hfirstAesm, ← toReal_eLpNorm hgradfMem.aestronglyMeasurable]
+    rw [← toReal_eLpNorm, ← toReal_eLpNorm]
     exact ENNReal.toReal_mono hgradfMem.eLpNorm_ne_top hfirstBound
   have hpone : (1 : ℝ≥0∞) ≤ p.q := by
     let pN : ℝ≥0 := ⟨p.val, p.pos.le⟩
@@ -358,9 +355,9 @@ theorem exists_localized_elliptic_capacity_test {n : ℕ} (hn : 2 ≤ n)
           exact lpNorm_norm (hfMemB.aestronglyMeasurable) p.q
     have hvLpEq : lpNorm v p.q volume = lpNorm v p.q (volume.restrict B) := by
       have hvsup : Function.support v ⊆ B := (subset_tsupport v).trans hvsupport
-      rw [← toReal_eLpNorm (hvsmooth.continuous.aestronglyMeasurable),
-        ← toReal_eLpNorm (hvsmooth.continuous.aestronglyMeasurable.restrict),
-        eLpNorm_restrict_eq_of_support_subset hvsup]
+      rw [← toReal_eLpNorm,
+        ← toReal_eLpNorm,
+        eLpNorm_restrict_eq_of_support_subset hvsmooth.continuous.aestronglyMeasurable hvsup]
     exact hvLpEq ▸ hvLpRestricted.trans hLlocal
   have hEnergyF := spatial_energy_eq_lp_norm_rpow p f.val hf hfc
   have hEnergyV := spatial_energy_eq_lp_norm_rpow p v hvsmooth hvcompact

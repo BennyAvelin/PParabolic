@@ -172,13 +172,13 @@ private theorem eulerNormPowerClass {α E : Type*} [MeasurableSpace α]
       ‖m.toLp (fun x => ‖u x‖ ^ (p.val - 1))‖ = ‖u‖ ^ (p.val - 1) := by
   let r : ℝ := p.val - 1
   have hr : 0 < r := sub_pos.mpr p.one_lt
-  have hm := (Lp.memLp u).norm_rpow_div (ENNReal.ofReal r)
+  have hm := (Lp.memLp u).norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr.le] at hm
   have hexp : p.q / ENNReal.ofReal r = p.dual.q :=
     (ENNReal.ofReal_div_of_pos hr).symm
   rw [hexp] at hm
   refine ⟨hm, ?_⟩
-  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ hr]
+  rw [Lp.norm_toLp, eLpNorm_norm_rpow _ (Lp.memLp u).aestronglyMeasurable hr]
   have heq : p.dual.q * ENNReal.ofReal r = p.q := by
     rw [← hexp]
     exact ENNReal.div_mul_cancel (ENNReal.ofReal_pos.mpr hr).ne'
@@ -201,7 +201,7 @@ private theorem eulerVectorNemytskiiNormBound {α : Type*} [MeasurableSpace α]
   have haNorm : ‖a‖ = ‖hg.toLp g‖ := by
     calc
       ‖a‖ = (eLpNorm (fun x => ‖g x‖) p.dual.q μ).toReal := Lp.norm_toLp _ _
-      _ = (eLpNorm g p.dual.q μ).toReal := by rw [eLpNorm_norm]
+      _ = (eLpNorm g p.dual.q μ).toReal := congrArg ENNReal.toReal (eLpNorm_norm g (p := p.dual.q) hg.aestronglyMeasurable)
       _ = ‖hg.toLp g‖ := (Lp.norm_toLp g hg).symm
   have hcmp : ‖PParabolic.Analysis.Internal.vectorNemytskii p G hm hc g hg C hG u‖ ≤ |C| * ‖a+b‖ := by
     apply Lp.norm_le_mul_norm_of_ae_le_mul

@@ -177,6 +177,7 @@ private theorem capped_difference_distribution {p : Exponent} {D : Set (Space n)
       filter_upwards with y
       change ‖(gj j y - g y) i‖ ≤ 1 * ‖gj j y - g y‖
       simpa only [one_mul] using PiLp.norm_apply_le (gj j y - g y) i
+      exact fun j => (((hgjm j).sub hgm).eval_piLp i).aestronglyMeasurable
   have htransport (j : ℕ) :=
     cutoff_spatial_pairing_transport D a b η (Vj j) (Hj j) (Fj j) hsηb
   have hfluxi (j : ℕ) (i : Fin n) : Integrable (fun y => Fj j i y * gj j y i) μc :=
@@ -231,7 +232,7 @@ private theorem capped_difference_distribution {p : Exponent} {D : Set (Space n)
     simp only [nonlinearGradient, id_eq, deriv_id, mul_one, gj]
   have htest := Wiener.LocalEnergy.Weak.Testing.bounded_test_residual_nonpos p D hD a (b - s j) _ _ hQj (hFj j) hresj
     (tsupport η) hcη hsηj f (gj j) (nonlinearValue_support η id (Vj j))
-    hfE.1.1 1 hf1 hf0
+    hfE.1.aestronglyMeasurable 1 hf1 hf0
     (hg_eq ▸ hfE.2) (hg_eq ▸ hfG)
   have hTi : Integrable (fun y => -(forwardDifferenceQuotient (s j)
       (sourceTimeExtension a b w) y * Vj j y * η y)) μ := (hti j).neg
@@ -756,7 +757,15 @@ open PParabolic.Coefficient.Internal (frontierDistance) in
 /-- Order and constant shifts bound the literal essential norms of the two differences. -/
 theorem _root_.PParabolic.Coefficient.Internal.perron_uniform_stability
     {n : ℕ} (p : Exponent) (ν Λ : ℝ) (A : StructureOperator n)
-    [IsResolutivityStructure p ν Λ A] (Θ : PerronDomain n) (f g : C(frontier Θ.carrier, ℝ)) :
+    [IsResolutivityStructure p ν Λ A] (Θ : PerronDomain n) (f g : C(frontier Θ.carrier, ℝ))
+    (hUpper : AEStronglyMeasurable
+      (fun z : Θ.carrier => (PParabolic.Coefficient.upperPerronEnvelope p A Θ f z).toReal -
+        (PParabolic.Coefficient.upperPerronEnvelope p A Θ g z).toReal)
+      (Measure.comap Subtype.val volume))
+    (hLower : AEStronglyMeasurable
+      (fun z : Θ.carrier => (PParabolic.Coefficient.lowerPerronEnvelope p A Θ f z).toReal -
+        (PParabolic.Coefficient.lowerPerronEnvelope p A Θ g z).toReal)
+      (Measure.comap Subtype.val volume)) :
     eLpNorm (fun z : Θ.carrier => (PParabolic.Coefficient.upperPerronEnvelope p A Θ f z).toReal -
       (PParabolic.Coefficient.upperPerronEnvelope p A Θ g z).toReal) ⊤
         (Measure.comap Subtype.val volume) ≤ ENNReal.ofReal (frontierDistance Θ f g) ∧
@@ -789,11 +798,15 @@ theorem _root_.PParabolic.Coefficient.Internal.perron_uniform_stability
     exact perron_abs_toReal_sub_le_of_finite hb_bot hb_top h.1 h.2
   have horder (hn : 1 ≤ n) := (perron_order_finiteness hn p ν Λ A Θ g).2.2.2
   have hpoint := Internal.perron_pointwise_stability p ν Λ A Θ f g
-  constructor <;> rw [eLpNorm_exponent_top] <;> apply eLpNormEssSup_le_of_ae_bound
-  · exact Eventually.of_forall fun z => hbound (hpoint z).1 fun hn =>
+  constructor
+  · rw [eLpNorm_exponent_top hUpper]
+    apply eLpNormEssSup_le_of_ae_bound
+    exact Eventually.of_forall fun z => hbound (hpoint z).1 fun hn =>
       hfinite (hlo.trans ((horder hn z).1.trans (horder hn z).2.1))
         ((horder hn z).2.2.trans hhi)
-  · exact Eventually.of_forall fun z => hbound (hpoint z).2 fun hn =>
+  · rw [eLpNorm_exponent_top hLower]
+    apply eLpNormEssSup_le_of_ae_bound
+    exact Eventually.of_forall fun z => hbound (hpoint z).2 fun hn =>
       hfinite (hlo.trans (horder hn z).1)
         ((horder hn z).2.1.trans ((horder hn z).2.2.trans hhi))
 

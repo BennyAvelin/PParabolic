@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Regularity.Resolutivity.Argument.MollifierConvergence
 public import PParabolic.Regularity.Resolutivity.Argument.MollifierEquation
 public import PParabolic.Equation.Weak.TruncatedEnergySteps
@@ -37,7 +38,7 @@ private theorem memLp_of_compact_support {n : ℕ} {K : Set (PParabolic.Space n 
     (hf : MemLp f r (volume.restrict K))
     (hs : Function.support f ⊆ K) : MemLp f r volume := by
   have hI : MemLp (K.indicator f) r volume :=
-    (memLp_indicator_iff_restrict hK.measurableSet).2 hf
+    (memLp_indicator_iff_restrict hK.measurableSet.nullMeasurableSet).2 hf
   have hEq : K.indicator f =ᵐ[volume] f := by
     filter_upwards with z
     by_cases hz : z ∈ K
@@ -211,10 +212,7 @@ private theorem exists_signed_spatial_test_approximation {n : ℕ} (p : PParabol
         ring
     change eLpNorm (fun z => (φ j).val z-f z) 2 volume ≤ _
     rw [he]
-    exact eLpNorm_sub_le
-      (((φp j).property.1.continuous).aestronglyMeasurable.sub hfpos2.1)
-      (((φn j).property.1.continuous).aestronglyMeasurable.sub hfneg2.1)
-      (by norm_num)
+    exact eLpNorm_sub_le (by norm_num)
   have hgrad : Tendsto (fun j => eLpNorm
       (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (φ j).val z-g z) p.q volume) atTop (𝓝 0) := by
     have hsum := hgp''.add hgn''
@@ -238,12 +236,7 @@ private theorem exists_signed_spatial_test_approximation {n : ℕ} (p : PParabol
       abel
     change eLpNorm (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (φ j).val z-g z) p.q volume ≤ _
     rw [eLpNorm_congr_ae he]
-    exact eLpNorm_sub_le
-      ((PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1
-        ((φp j).property.1.of_le (by simp))).aestronglyMeasurable.sub hgpos.1)
-      ((PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1
-        ((φn j).property.1.of_le (by simp))).aestronglyMeasurable.sub hgneg.1)
-      p.q_one_lt.le
+    exact eLpNorm_sub_le p.q_one_lt.le
   exact ⟨φ,hval,hgrad⟩
 
 private theorem compact_weak_test_ext {n : ℕ} (p : PParabolic.Exponent)
@@ -268,13 +261,13 @@ private theorem compact_weak_test_ext {n : ℕ} (p : PParabolic.Exponent)
       (volume.restrict C)) atTop (𝓝 0) := by
     rw [htwo]
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j =>
-      ((φ j).property.1.continuous.aestronglyMeasurable.sub hf2.1)) hval C
+      ((φ j).property.1.continuous.aestronglyMeasurable.sub hf2.aestronglyMeasurable)) hval C
   have hgradR : Tendsto (fun j => eLpNorm
       (fun z => PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient (φ j).val z-g z) p.q (volume.restrict C)) atTop (𝓝 0) := by
     exact PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_eLpNorm_restrict_of_global (fun j =>
       ((PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.continuous_testSpatialGradient_C1
         ((φ j).property.1.of_le (by simp))).aestronglyMeasurable.sub
-        (memLp_of_compact_support hK (hE.memLp_compact hU hK hKU).2 hsg).1)) hgrad C
+        (memLp_of_compact_support hK (hE.memLp_compact hU hK hKU).2 hsg).aestronglyMeasurable)) hgrad C
   have hfg : MemLp g p.q volume := memLp_of_compact_support hK
     (hE.memLp_compact hU hK hKU).2 hsg
   have hD' : MemLp D two.dual.q (volume.restrict C) := by rwa [htwoDual]
@@ -368,7 +361,7 @@ private theorem signed_time_convolution_memLp {n : ℕ} (p : PParabolic.Exponent
   have hdom := (PParabolic.Regularity.Internal.LocalEnergy.Weak.memLp_joint_time_convolution (volume : Measure (PParabolic.Space n)) p hfp.norm
     hwc hws hwn hwi).1.const_mul C
   have hsm := PParabolic.Regularity.Internal.LocalEnergy.Weak.aestronglyMeasurable_joint_time_sub (volume : Measure (PParabolic.Space n))
-    (volume : Measure ℝ) hfp.1
+    (volume : Measure ℝ) hfp.aestronglyMeasurable
   have hprod : AEStronglyMeasurable (fun z : (PParabolic.Space n × ℝ) × ℝ =>
       d z.2 * f (z.1.1,z.1.2-z.2))
       (((volume : Measure (PParabolic.Space n)).prod volume).prod volume) :=
@@ -675,7 +668,7 @@ private theorem local_convolved_test_derivative_form {n : ℕ} (p : PParabolic.E
       inner ℝ (∫ s : ℝ, (h⁻¹*κ (s/h)) • (U.indicator J) (z.1,z.2-s))
         (PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient φ.val z)) = 0 := by
   let v : PParabolic.Space n × ℝ → ℝ := C'.indicator u
-  have hv : MemLp v 2 volume := (memLp_indicator_iff_restrict hC'.measurableSet).2 hu2
+  have hv : MemLp v 2 volume := (memLp_indicator_iff_restrict hC'.measurableSet.nullMeasurableSet).2 hu2
   have hbp := global_l2_time_convolution_test_by_parts hv hκ hcκ hh.1 hκn hκi
     φ.val φ.property.1 φ.property.2.1
   have hwin : ∀ z ∈ C, ∀ t : ℝ, |t| ≤ h → (z.1,z.2-t) ∈ C' :=
@@ -942,10 +935,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.mollified_product_tes
     have hwhTwo : MemLp (fun z : PParabolic.Space n × ℝ =>
         ∫ s : ℝ, h⁻¹*κ (s/h)*(U.indicator u) (z.1,z.2-s)) two.q
         (volume.restrict C) := by rw [htwo]; exact hwh2 hh
-    have hm : MemLp (fun z =>
-        (∫ s : ℝ, h⁻¹*κ (s/h)*(U.indicator u) (z.1,z.2-s))*ζ z) two.q
-        (volume.restrict C) := hζTopC.mul hwhTwo
-    simpa only [mul_comm] using hm
+    exact hζTopC.mul hwhTwo
   have hf2K : MemLp (fun z => ζ z *
       (∫ s : ℝ, h⁻¹*κ (s/h)*(U.indicator u) (z.1,z.2-s))) 2
       (volume.restrict (tsupport η.val)) := by
@@ -976,7 +966,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.mollified_product_tes
             (∫ s : ℝ, h⁻¹*κ (s/h)*(U.indicator u) (z.1,z.2-s)) •
               PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient ζ z)) = 0 := htestExtend
   have hv : MemLp (C'.indicator u) 2 volume :=
-    (memLp_indicator_iff_restrict hC'.measurableSet).2 hu2
+    (memLp_indicator_iff_restrict hC'.measurableSet.nullMeasurableSet).2 hu2
   have htimeGlobal := Wiener.Resolutivity.global_l2_time_convolution_square_by_parts hv hκ hcκ hh.1 hκn hκi
     η.val η.property.1 η.property.2.1
   have hWloc (z : PParabolic.Space n × ℝ) (hz : z ∈ C) :
@@ -1060,7 +1050,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.mollified_product_tes
       change D z * (ζ z * W z) = ζ z * (D z * W z)
       ring
     have hJHG : Integrable (fun z => inner ℝ (H z) (ζ z • G z))
-        (volume.restrict C) := PParabolic.Analysis.Internal.integrable_dual_inner p hJhp (hghp.smul hζTopC)
+        (volume.restrict C) := PParabolic.Analysis.Internal.integrable_dual_inner p hJhp (hζTopC.smul hghp)
     have hJcross : Integrable (fun z => inner ℝ (H z)
         (W z • ((η.val z) • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z))) (volume.restrict C) := by
       have hetaTop : MemLp η.val ∞ (volume.restrict C) :=
@@ -1076,8 +1066,8 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.mollified_product_tes
           p.q (volume.restrict C) := by
         have hcoef : MemLp (fun z => η.val z • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient η.val z) ∞
             (volume.restrict C) := by
-          exact hgηTop.smul hetaTop
-        exact MemLp.smul (p := p.q) (q := ∞) (r := p.q) hcoef hwhp
+          exact hetaTop.smul hgηTop
+        exact MemLp.smul (p := p.q) (q := ∞) (r := p.q) hwhp hcoef
       have hcross' := PParabolic.Analysis.Internal.integrable_dual_inner p hJhp hV
       apply hcross'.congr
       filter_upwards [] with z

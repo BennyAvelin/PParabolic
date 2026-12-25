@@ -37,13 +37,13 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Scaling.scaled_homeomorp
   let g : Measure Y → Measure X := fun ν => (ENNReal.ofReal a)⁻¹ • Measure.map e.symm ν
   have hgf (μ : Measure X) : g (f μ) = μ := by
     dsimp [g, f]
-    rw [Measure.map_smul, smul_smul, ENNReal.inv_mul_cancel hc ht, one_smul]
+    rw [Measure.map_smul _ e.symm.measurable.aemeasurable, smul_smul, ENNReal.inv_mul_cancel hc ht, one_smul]
     rw [Measure.map_map e.symm.measurable e.measurable]
     simp only [Function.comp_def, e.symm_apply_apply]
     exact Measure.map_id
   have hfg (ν : Measure Y) : f (g ν) = ν := by
     dsimp [g, f]
-    rw [Measure.map_smul, smul_smul, ENNReal.mul_inv_cancel hc ht, one_smul]
+    rw [Measure.map_smul _ e.measurable.aemeasurable, smul_smul, ENNReal.mul_inv_cancel hc ht, one_smul]
     rw [Measure.map_map e.measurable e.symm.measurable]
     simp only [Function.comp_def, e.apply_symm_apply]
     exact Measure.map_id

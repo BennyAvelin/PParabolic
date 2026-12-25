@@ -548,9 +548,7 @@ private theorem penalty_finite_raw_energy {n : ℕ} (hn : 2 ≤ n) (p : PParabol
     have hHmem : MemLp (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b S => H (y.1,y.2.val)) p.q
         (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure (PParabolic.euclideanBall L) b S) :=
       (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff).mpr henergy.gradient_memLp
-    refine ⟨hrep.2.1, ?_⟩
-    rw [← eLpNorm_congr_ae hGjoint]
-    exact hHmem.2
+    exact hHmem.ae_eq hGjoint
   have henergyEq : (∫ y in Q, ‖H y‖ ^ p.val) =
       ∫ t, ∫ x, ‖G (x,t)‖ ^ p.val ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall L) ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b S := by
     have hi : Integrable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b S => ‖G y‖ ^ p.val)

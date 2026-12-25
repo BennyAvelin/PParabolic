@@ -101,7 +101,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.exists_supported
           ‖hu.norm.toLp (fun x => ‖phi x‖)‖ := norm_add_le _ _
       _ = _ := by
         change _ = ‖hug.toLp (PParabolic.FunctionSpaces.smoothSpatialGradient phi)‖ + ‖hu.toLp phi‖
-        simp only [Lp.norm_toLp, eLpNorm_norm]
+        simp only [Lp.norm_toLp, eLpNorm_norm _ hug.aestronglyMeasurable, eLpNorm_norm _ hu.aestronglyMeasurable]
   have hwle : ‖w‖ ≤ ‖w.fst‖ + ‖w.snd‖ := by
     have he : w = WithLp.toLp p.q (w.fst, 0) + WithLp.toLp p.q (0, w.snd) := by
       rw [← WithLp.toLp_add]
@@ -165,11 +165,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.exists_boundary_
     have htri : (eLpNorm (∑ i, f i) p.q (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D)).toReal ≤
         ∑ i, (eLpNorm (f i) p.q (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D)).toReal := by
       have hfinite : (∑ i, eLpNorm (f i) p.q (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D)) ≠ ⊤ :=
-        ENNReal.sum_ne_top.mpr (fun i _ => (hf i).2.ne)
+        ENNReal.sum_ne_top.mpr (fun i _ => (hf i).eLpNorm_ne_top)
       have h := ENNReal.toReal_mono hfinite
-        (eLpNorm_sum_le (s := Finset.univ) (f := f) (fun i _ => (hf i).aestronglyMeasurable)
-          (show 1 ≤ p.q from Fact.out))
-      rw [ENNReal.toReal_sum (fun i _ => (hf i).2.ne)] at h
+        (eLpNorm_sum_le (s := Finset.univ) (f := f) (show 1 ≤ p.q from Fact.out))
+      rw [ENNReal.toReal_sum (fun i _ => (hf i).eLpNorm_ne_top)] at h
       exact h
     calc
       (eLpNorm (fun ξ : PParabolic.HilbertVec n => phi (PParabolic.HilbertVec.toVec ξ)) p.q

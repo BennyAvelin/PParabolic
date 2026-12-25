@@ -36,7 +36,7 @@ private theorem integral_abs_translation_le {n : ℕ}
     ((L1.integrable_coeFn f).comp_add_right h).sub (L1.integrable_coeFn f)
   have heq : (∫ x, |f (x + h) - f x|) =
       (eLpNorm (fun x => f (x + h) - f x) 1 volume).toReal := by
-    simpa only [eLpNorm_one_eq_lintegral_enorm, Real.norm_eq_abs] using
+    simpa only [eLpNorm_one_eq_lintegral_eNorm hi.aestronglyMeasurable, Real.norm_eq_abs] using
       integral_norm_eq_lintegral_enorm hi.aestronglyMeasurable
   rw [heq]
   exact (ENNReal.toReal_mono ENNReal.ofReal_ne_top hbound).trans_eq
@@ -93,7 +93,7 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.totallyBounded_range_toZ
     apply hx
     intro hxD
     apply hxo
-    exact (Iff.of_eq hc).mp (hDB (subset_closure hxD))
+    exact hc.mp (hDB (subset_closure hxD))
   let S := PParabolic.FunctionSpaces.FiniteGrid.shiftBox n h
   have hSfinite : volume S < ∞ := PParabolic.FunctionSpaces.Internal.FiniteGrid.volume_shiftBox_lt_top n hh.le
   have herror (j : J) :

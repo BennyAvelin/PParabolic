@@ -68,8 +68,8 @@ private theorem cDataEuler_flux_gradient_factorization {n : ℕ} {p : PParabolic
     change AEStronglyMeasurable (fun x => PParabolic.Equation.Internal.regularizedFlux p d.delta (a x + z) -
       PParabolic.Equation.Internal.regularizedFlux p d.delta (a x)) μ
     exact ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable
-      (ht.2.1.1.add aestronglyMeasurable_const)).sub
-      ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable ht.2.1.1)
+      (ht.2.1.aestronglyMeasurable.add aestronglyMeasurable_const)).sub
+      ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable ht.2.1.aestronglyMeasurable)
   have hc : ∀ᵐ x ∂μ, Continuous (G x) := by
     exact Filter.Eventually.of_forall fun x =>
       (PParabolic.Existence.Internal.shiftedFlux_continuity p d.delta (fun _ : Unit => a x) continuous_const).2.1 ()
@@ -79,7 +79,7 @@ private theorem cDataEuler_flux_gradient_factorization {n : ℕ} {p : PParabolic
   have hg : MemLp g p.dual.q μ := by
     have hbase : MemLp (fun x => ‖a x‖ + (d.delta : ℝ)) p.q μ :=
       ht.2.1.norm.add (memLp_const (d.delta : ℝ))
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm

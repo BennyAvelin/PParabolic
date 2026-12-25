@@ -28,9 +28,9 @@ theorem _root_.PParabolic.Equation.Internal.exists_simple_approximation_in_closu
       Tendsto (fun k => eLpNorm (fun t => s k t-f t) p.q μ) atTop (𝓝 0) := by
   let : MeasurableSpace E := borel E
   let : BorelSpace E := ⟨rfl⟩
-  let g := hf.1.mk f
-  have hgm : Measurable g := hf.1.stronglyMeasurable_mk.measurable
-  have heq : f =ᵐ[μ] g := hf.1.ae_eq_mk
+  let g := hf.aestronglyMeasurable.mk f
+  have hgm : Measurable g := hf.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have heq : f =ᵐ[μ] g := hf.aestronglyMeasurable.ae_eq_mk
   have hgp : MemLp g p.q μ := (memLp_congr_ae heq).mp hf
   have hgc : ∀ᵐ t ∂μ, g t ∈ closure A := by
     filter_upwards [hA,heq] with t ht he
@@ -39,7 +39,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_simple_approximation_in_closu
   refine ⟨s,fun k => SimpleFunc.memLp_approxOn hgm hgp hA0 MemLp.zero k,
     fun k t => SimpleFunc.approxOn_mem hgm hA0 k t,?_⟩
   have ht := SimpleFunc.tendsto_approxOn_Lp_eLpNorm hgm hA0 p.q_lt_top.ne hgc
-    (by simpa only [sub_zero] using hgp.2)
+    (by simpa only [sub_zero] using hgp.eLpNorm_lt_top)
   apply ht.congr
   intro k
   exact eLpNorm_congr_ae (EventuallyEq.rfl.sub heq.symm)
@@ -195,7 +195,7 @@ theorem _root_.PParabolic.Equation.Internal.exists_raw_capped_spatial_simple_app
   let Z : PParabolic.FunctionSpaces.Evolution.Time b T → Lp ℝ p.q μ × Lp (PParabolic.HilbertVec n) p.q μ := fun t => (F t,G t)
   have hZ : MemLp Z p.q ν := by
     apply ((Lp.memLp F).norm.add (Lp.memLp G).norm).of_le
-      ((Lp.memLp F).1.prodMk (Lp.memLp G).1)
+      ((Lp.aestronglyMeasurable F).prodMk (Lp.aestronglyMeasurable G))
     filter_upwards with t
     change ‖(F t,G t)‖ ≤ ‖‖F t‖+‖G t‖‖
     rw [Prod.norm_def,Real.norm_eq_abs,abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]

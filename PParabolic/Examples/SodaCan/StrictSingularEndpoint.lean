@@ -1140,7 +1140,6 @@ theorem radialSlice_second {n : ℕ} {p : ℝ} (P : Parameters n p)
       rw [hfirstval']
       convert (by ring : deriv g ((-Real.log) s) * (-s⁻¹) =
         deriv g ((-Real.log) s) * (-1 / s)) using 1
-      rfl
     change deriv f s = -1 * (deriv g (-Real.log s) / s)
     rw [hval]
     ring

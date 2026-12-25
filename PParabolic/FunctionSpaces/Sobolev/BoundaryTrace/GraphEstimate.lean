@@ -149,7 +149,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.graphRayMap_map_
         rw [Measure.map_map hT.measurable E.continuous.measurable,
           Measure.map_map (hT.measurable.comp E.continuous.measurable) hS.measurable, heq]
         rfl
-      _ = c • volume := by rw [hS.map_eq, hE, Measure.map_smul, hT.map_eq]
+      _ = c • volume := by rw [hS.map_eq, hE, Measure.map_smul _ hT.measurable.aemeasurable, hT.map_eq]
   have hfm : Measurable (PParabolic.FunctionSpaces.Internal.BoundaryTrace.graphRayMap x e g) := by
     rw [heq]
     exact hT.measurable.comp (E.continuous.measurable.comp hS.measurable)
@@ -457,15 +457,17 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.graphPatch_trace
   have hbudget : ENNReal.ofReal A * (V + G) < ⊤ :=
     ENNReal.mul_lt_top ENNReal.ofReal_lt_top hsum
   have hb : MemLp (fun ξ : PParabolic.HilbertVec n => phi ξ.toVec) p.q (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) := by
-    refine ⟨(hphi.continuous.comp (PParabolic.HilbertVec.continuousLinearEquivVec n).continuous).aestronglyMeasurable, ?_⟩
-    apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hq0 hqtop).mpr
+    have hm : AEStronglyMeasurable (fun ξ : PParabolic.HilbertVec n => phi ξ.toVec)
+        (PParabolic.FunctionSpaces.Internal.BoundaryTrace.boundarySurfaceMeasure D) :=
+      (hphi.continuous.comp (PParabolic.HilbertVec.continuousLinearEquivVec n).continuous).aestronglyMeasurable
+    apply (memLp_iff_lintegral_rpow_eNorm_lt_top hq0 hqtop hm).2
     simpa only [p.q_toReal] using hbound.trans_lt hbudget
   refine ⟨hb, ?_⟩
   have hVeq : V = eLpNorm phi p.q (volume.restrict D) ^ p.val := by
-    rw [eLpNorm_eq_eLpNorm' hq0 hqtop, p.q_toReal]
+    rw [eLpNorm_eq_eLpNorm' hq0 hqtop hv.aestronglyMeasurable, p.q_toReal]
     exact lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
   have hGeq : G = eLpNorm (PParabolic.FunctionSpaces.smoothSpatialGradient phi) p.q (volume.restrict D) ^ p.val := by
-    rw [eLpNorm_eq_eLpNorm' hq0 hqtop, p.q_toReal]
+    rw [eLpNorm_eq_eLpNorm' hq0 hqtop hgrad.aestronglyMeasurable, p.q_toReal]
     exact lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
   have hnorm : (V + G).toReal ^ (1 / p.val) = ‖PParabolic.FunctionSpaces.Internal.supportedSmoothPair p D phi hphi hc‖ := by
     rw [PParabolic.FunctionSpaces.SobolevLpPair.Internal.norm_eq]
@@ -476,7 +478,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.graphPatch_trace
   have hreal : B.toReal ≤ A * (V + G).toReal := by
     have h := ENNReal.toReal_mono hbudget.ne hbound
     simpa only [ENNReal.toReal_mul, ENNReal.toReal_ofReal hA.le] using h
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop, p.q_toReal,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop hb.aestronglyMeasurable, p.q_toReal,
     ← ENNReal.toReal_rpow]
   calc
     B.toReal ^ (1 / p.val) ≤ (A * (V + G).toReal) ^ (1 / p.val) :=

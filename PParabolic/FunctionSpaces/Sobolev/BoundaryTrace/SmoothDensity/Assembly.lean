@@ -44,10 +44,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.exists_smooth_se
   let G : ι → Fin n → PParabolic.Space n → ℝ := fun j i => D.indicator
     (fun x => χ j x*u.grad x i+u.toFun x*fderiv ℝ (χ j) x (PParabolic.FunctionSpaces.Internal.basisVec i))
   have hF (j : ι) : MemLp (F j) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2
       (PParabolic.FunctionSpaces.Internal.BoundaryTrace.memLp_compactSmooth_mul p u.memLp (hχ j) (hcχ j))
   have hG (j : ι) (i : Fin n) : MemLp (G j i) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2
       ((PParabolic.FunctionSpaces.Internal.BoundaryTrace.compactSmooth_mul p hD u (χ j) (hχ j) (hcχ j)).gradMemLp i)
   have hFc (j : ι) : HasCompactSupport (F j) := by
     apply HasCompactSupport.of_support_subset_isCompact (hcχ j).isCompact

@@ -36,7 +36,7 @@ private theorem toZeroExtensionL1_memLp_higher
     (v : PParabolic.FunctionSpaces.DirichletSpace hn p ho hb) :
     MemLp (v.toZeroExtensionL1 : PParabolic.Space n → ℝ)
       (ENNReal.ofReal (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.higherExponent hn p hp)) volume := by
-  exact ((memLp_indicator_iff_restrict ho.measurableSet).2
+  exact ((memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2
     (PParabolic.FunctionSpaces.DirichletSpace.scalarLp_memLp_higher hp v)).ae_eq v.toZeroExtensionL1_ae.symm
 
 /-- Indicator restriction preserves exactly the higher seminorm of the scalar class. -/
@@ -48,7 +48,7 @@ private theorem eLpNorm_toZeroExtensionL1_higher
       eLpNorm (v.scalarLp : PParabolic.Space n → ℝ)
         (ENNReal.ofReal (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.higherExponent hn p hp)) (PParabolic.FunctionSpaces.spatialMeasure D) := by
   rw [eLpNorm_congr_ae v.toZeroExtensionL1_ae,
-    eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet]
+    eLpNorm_indicator_eq_eLpNorm_restrict ho.measurableSet.nullMeasurableSet]
 
 /-- The original H class and ambient zero extension agree on the domain. -/
 private theorem toValueLp_ae_toZeroExtensionL1
@@ -72,7 +72,7 @@ private theorem exists_uniform_zeroExtensionL1_higher_bound
   obtain ⟨C, hC, hbound⟩ := PParabolic.FunctionSpaces.DirichletSpace.exists_higher_bound (hn := hn) (ho := ho) (hb := hb) hp
   refine ⟨ENNReal.ofReal (C * R), ENNReal.ofReal_ne_top, fun j => ?_⟩
   rw [eLpNorm_toZeroExtensionL1_higher hp]
-  exact (ENNReal.toReal_le_toReal (PParabolic.FunctionSpaces.DirichletSpace.scalarLp_memLp_higher hp (v j)).2.ne
+  exact (ENNReal.toReal_le_toReal (PParabolic.FunctionSpaces.DirichletSpace.scalarLp_memLp_higher hp (v j)).eLpNorm_ne_top
     ENNReal.ofReal_ne_top).mp (by
       rw [ENNReal.toReal_ofReal (mul_nonneg hC ((norm_nonneg (v 0)).trans (hR 0))) ]
       exact (hbound (v j)).trans (mul_le_mul_of_nonneg_left (hR j) hC))

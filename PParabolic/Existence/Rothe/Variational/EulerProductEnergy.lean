@@ -98,7 +98,7 @@ private theorem finite_euler_product_energy_identity
   have hgrad := PParabolic.Existence.Internal.Evolution.integral_gradientStepProductProfile_eq_sum hbt hK w
   obtain ⟨_, hreaction⟩ := integral_cellwise_spatial_function (μ := PParabolic.FunctionSpaces.spatialMeasure D) hbt hK
     (fun k x => f k x (u k.succ x) * u k.succ x)
-    (fun k => (PParabolic.Equation.IsBoundedNonincreasingReaction.Internal.integrable_mul_value (hf := (hf k)) (Lp.memLp (u k.succ)).1 (Lp.memLp (u k.succ))))
+    (fun k => (PParabolic.Equation.IsBoundedNonincreasingReaction.Internal.integrable_mul_value (hf := (hf k)) (Lp.memLp (u k.succ)).aestronglyMeasurable (Lp.memLp (u k.succ))))
   change (∫ y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T,
     f (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hbt hK y.2) y.1 (u (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hbt hK y.2).succ y.1) *
       PParabolic.Existence.Internal.Evolution.eulerHStepProductProfile hbt hK u y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) = _ at hreaction

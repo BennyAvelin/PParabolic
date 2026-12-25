@@ -51,7 +51,7 @@ private theorem bgs1_tendsto_eLpNorm_of_tendsto_sub
   have hupper : ∀ k, eLpNorm (F k) r μ ≤
       eLpNorm f r μ + eLpNorm (fun x => F k x - f x) r μ := by
     intro k
-    refine (le_of_eq ?_).trans (eLpNorm_add_le hf ((hF k).sub hf) hr)
+    refine (le_of_eq ?_).trans (eLpNorm_add_le hr)
     congr 1
     funext x
     simp only [Pi.add_apply]
@@ -69,7 +69,7 @@ private theorem bgs1_tendsto_eLpNorm_of_tendsto_sub
       eLpNorm f r μ = eLpNorm (fun x => F k x + (f x - F k x)) r μ := by
         congr 1; funext x; ring
       _ ≤ eLpNorm (F k) r μ + eLpNorm (fun x => f x - F k x) r μ :=
-        eLpNorm_add_le (hF k) (hf.sub (hF k)) hr
+        eLpNorm_add_le hr
       _ = _ := by rw [hneg]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun k => eLpNorm f r μ - eLpNorm (fun x => F k x - f x) r μ)
@@ -108,20 +108,20 @@ private theorem bgs1_approx_fderiv_eLpNorm_le_sum {n : ℕ} {D : Set (PParabolic
   calc
     eLpNorm (fderiv ℝ (u.approx k)) r volume ≤
         eLpNorm (fun x => ∑ i, ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume :=
-      eLpNorm_mono fun x => (bgs1_clm_norm_le_sum_basisVec _).trans_eq
+      eLpNorm_mono hcont.aestronglyMeasurable fun x => (bgs1_clm_norm_le_sum_basisVec _).trans_eq
         (Real.norm_of_nonneg (Finset.sum_nonneg fun i _ => norm_nonneg _)).symm
     _ ≤ ∑ i, eLpNorm (fun x => ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume := by
       rw [hsum_eq]
-      exact eLpNorm_sum_le
-        (fun i _ => ((hcont.clm_apply continuous_const).norm).aestronglyMeasurable)
-        hr
+      exact eLpNorm_sum_le hr
     _ = ∑ i, eLpNorm (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) r
         (volume.restrict D) := by
       apply Finset.sum_congr rfl
       intro i hi
-      have heq := eLpNorm_restrict_eq_of_support_subset (p := r) (μ := volume)
-        (bgs1_fderiv_coord_support_subset (u.approx_support_subset k) i)
-      simpa only [eLpNorm_norm] using heq.symm
+      have hm := (hcont.clm_apply (continuous_const
+        (y := PParabolic.FunctionSpaces.Internal.basisVec i))).aestronglyMeasurable
+        (μ := (volume : Measure (PParabolic.Space n)))
+      rw [eLpNorm_norm _ hm, eLpNorm_restrict_eq_of_support_subset hm
+        (bgs1_fderiv_coord_support_subset (u.approx_support_subset k) i)]
 
 theorem _root_.PParabolic.FunctionSpaces.Internal.exists_euclidean_zeroTrace_critical_constant
     {n : ℕ} (hn : 2 ≤ n) (p : PParabolic.Exponent) (hpn : p.val < (n : ℝ)) :
@@ -169,8 +169,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_euclidean_zeroTrace_cri
     · intro k
       exact ((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply
         continuous_const |>.aestronglyMeasurable
-    · exact (u.gradMemLp i).1
-    · exact (u.gradMemLp i).2.ne
+    · exact (u.gradMemLp i).aestronglyMeasurable
+    · exact (u.gradMemLp i).eLpNorm_ne_top
     · exact u.tendsto_approx_grad i
   have hG : Tendsto G atTop (𝓝 L) := by
     simpa only [G, L] using tendsto_finsetSum Finset.univ (fun i _ => hcoord i)
@@ -198,13 +198,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_euclidean_zeroTrace_cri
         gcongr
         exact Wiener.bgs1_approx_fderiv_eLpNorm_le_sum p u k p.q
           (inferInstance : Fact (1 ≤ p.q)).out
-  have htendMeasure : TendstoInMeasure μ u.approx atTop u.toFun := by
-    apply tendstoInMeasure_of_tendsto_eLpNorm (show p.q ≠ 0 by
-      simp [PParabolic.Exponent.q, ENNReal.ofReal_eq_zero, not_le.mpr p.pos])
-    · intro k
-      exact (u.approx_smooth k).continuous.aestronglyMeasurable
-    · exact u.memLp.aestronglyMeasurable
-    · exact u.tendsto_approx
+  have htendMeasure : TendstoInMeasure μ u.approx atTop u.toFun :=
+    tendstoInMeasure_of_tendsto_eLpNorm (ENNReal.ofReal_pos.mpr p.pos).ne' u.tendsto_approx
   have hlimit : Tendsto (fun k => (S : ℝ≥0∞) * G k) atTop
       (𝓝 ((S : ℝ≥0∞) * L)) :=
     ENNReal.Tendsto.const_mul hG (Or.inr ENNReal.coe_ne_top)
@@ -223,7 +218,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_euclidean_zeroTrace_cri
     dsimp [L]
     calc
       _ ≤ ∑ i : Fin n, eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q μ :=
-        Finset.sum_le_sum fun i hi => eLpNorm_mono fun x =>
+        Finset.sum_le_sum fun i _ => eLpNorm_mono (u.gradMemLp i).aestronglyMeasurable fun x =>
           PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (u.grad x)) i
       _ = (n : ℝ≥0∞) * eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q μ := by
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -251,9 +246,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_euclidean_zeroTrace_cri
       eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q μ < ⊤ :=
     ENNReal.mul_lt_top ENNReal.coe_lt_top hgradMem.eLpNorm_lt_top
   have hmem : MemLp u.toFun (ENNReal.ofReal qval) μ := by
-    rw [MemLp]
-    exact ⟨u.memLp.aestronglyMeasurable,
-      (htarget''.trans_lt hRhsTop)⟩
+    exact (memLp_iff_eLpNorm_of_pos (ENNReal.ofReal_pos.mpr hqpos)).2
+      (htarget''.trans_lt hRhsTop)
   refine ⟨?_, ?_⟩
   · simpa only [qval] using hmem
   · simpa only [qval] using htarget''
@@ -263,7 +257,7 @@ private theorem bgs1_spatial_interpolation
     {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     (p q d : ℝ) (hp : 0 < p) (hqp : p < q) (hd : 0 < d)
     (f : α → E) (g : α → F) (hf : AEStronglyMeasurable f μ)
-    (B : ℝ≥0∞)
+    (hg : AEStronglyMeasurable g μ) (B : ℝ≥0∞)
     (hSob : eLpNorm f (ENNReal.ofReal q) μ ≤ B * eLpNorm g (ENNReal.ofReal p) μ) :
     (∫⁻ x, ‖f x‖ₑ ^ (p + d * (1 - p / q)) ∂μ) ≤
       B ^ p * (∫⁻ x, ‖f x‖ₑ ^ d ∂μ) ^ (1 - p / q) *
@@ -282,12 +276,12 @@ private theorem bgs1_spatial_interpolation
     rw [hcancel, ENNReal.rpow_add_of_nonneg p (d * (1 - p / q)) hp.le (mul_nonneg hd.le hθ)]
   have hnormq : (∫⁻ x, ‖f x‖ₑ ^ q ∂μ) ^ (p / q) =
       eLpNorm f (ENNReal.ofReal q) μ ^ p := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top hf,
       ENNReal.toReal_ofReal hq.le, ← ENNReal.rpow_mul]
     congr 1
     ring
   have hnormp : eLpNorm g (ENNReal.ofReal p) μ ^ p = ∫⁻ x, ‖g x‖ₑ ^ p ∂μ := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hp)) ENNReal.ofReal_ne_top,
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ne_of_gt (ENNReal.ofReal_pos.mpr hp)) ENNReal.ofReal_ne_top hg,
       ENNReal.toReal_ofReal hp.le, ← ENNReal.rpow_mul,
       one_div_mul_cancel hp.ne', ENNReal.rpow_one]
   calc
@@ -364,7 +358,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_critical_para
       rw [eLpNorm_congr_ae hfu, eLpNorm_congr_ae hgu]
       exact (hcritical D hD u).2
     have hinterp := Wiener.bgs1_spatial_interpolation μ p.val qval d p.pos hqp hd
-      (f t) (g t) hf (Ccrit : ℝ≥0∞) hsob
+      (f t) (g t) hf
+      (((MemLp.of_eval_piLp fun i => u.gradMemLp i).aestronglyMeasurable).congr hgu.symm)
+      (Ccrit : ℝ≥0∞) hsob
     have hMpow : (∫⁻ x, ‖f t x‖ₑ ^ d ∂μ) ^ (1 - p.val / qval) ≤
         M ^ (p.val / (n : ℝ)) := by
       rw [← htheta]

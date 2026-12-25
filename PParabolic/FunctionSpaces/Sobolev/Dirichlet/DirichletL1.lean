@@ -67,12 +67,12 @@ theorem _root_.PParabolic.FunctionSpaces.DirichletSpace.exists_integral_abs_scal
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
     (show (1 : ℝ≥0∞) ≤ p.q from Fact.out) (Lp.aestronglyMeasurable v.scalarLp)
   simp only [ENNReal.toReal_one, div_one, PParabolic.Exponent.q_toReal] at h
-  have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp v.scalarLp).2.ne ha) h
+  have ht := ENNReal.toReal_mono (ENNReal.mul_ne_top (Lp.memLp v.scalarLp).eLpNorm_ne_top ha) h
   rw [ENNReal.toReal_mul] at ht
   calc
     (∫ x, |v.scalarLp x| ∂PParabolic.FunctionSpaces.spatialMeasure D) =
         (eLpNorm (v.scalarLp : PParabolic.Space n → ℝ) 1 (PParabolic.FunctionSpaces.spatialMeasure D)).toReal := by
-      rw [eLpNorm_one_eq_lintegral_enorm, ← integral_norm_eq_lintegral_enorm
+      rw [eLpNorm_one_eq_lintegral_eNorm (Lp.aestronglyMeasurable v.scalarLp), ← integral_norm_eq_lintegral_enorm
         (Lp.aestronglyMeasurable v.scalarLp)]
       rfl
     _ ≤ ‖v.scalarLp‖ * a.toReal := ht

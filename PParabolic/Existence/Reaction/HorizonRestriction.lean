@@ -78,7 +78,7 @@ private theorem map_timeMeasure_horizonTimeInclusion_le (hT : T₁ ≤ T₂) :
 theorem _root_.PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (hT : T₁ ≤ T₂) :
     Measure.QuasiMeasurePreserving (PParabolic.Existence.Evolution.horizonTimeInclusion hT) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T₁)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T₂) :=
-  ⟨(Wiener.Evolution.continuous_horizonTimeInclusion hT).measurable,
+  ⟨(Wiener.Evolution.continuous_horizonTimeInclusion hT).measurable.aemeasurable,
     Measure.absolutelyContinuous_of_le (Wiener.Evolution.map_timeMeasure_horizonTimeInclusion_le hT)⟩
 
 /-- Original Bochner memberships restrict at every exponent. -/
@@ -189,7 +189,7 @@ theorem _root_.PParabolic.Equation.Internal.Legacy.Evolution.IsEvolutionWitness.
       (fun t => d (PParabolic.Existence.Evolution.horizonTimeInclusion hT t)) := by
   have hq := PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion (b := b) hT
   refine ⟨PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hT hw.1, PParabolic.Existence.Internal.Evolution.memLp_horizonTimeInclusion hT hw.2.1,
-    hq.ae hw.2.2.1, ?_, hq.ae hw.2.2.2.2⟩
+    MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.1, ?_, MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.2.2⟩
   exact hw.2.2.2.1.restrictHorizon
     (hw.2.1.integrable (ENNReal.one_le_ofReal.mpr
       (Real.HolderConjugate.conjExponent p.one_lt).symm.lt.le)) hT

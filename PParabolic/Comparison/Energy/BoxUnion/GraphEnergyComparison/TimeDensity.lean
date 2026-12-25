@@ -40,7 +40,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.restrict_si
   refine ⟨s,?_,?_,?_,?_⟩
   · intro k
     rw [heq]
-    exact (hmem k).indicator hA
+    exact (hmem k).indicator hA.nullMeasurableSet
   · intro k t
     rw [heq]
     by_cases ht : t ∈ A
@@ -61,7 +61,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.restrict_si
       · rw [indicator_of_mem hta,indicator_of_mem hta]
       · rw [indicator_of_notMem hta,indicator_of_notMem hta,ht hta,sub_self]
     rw [eLpNorm_congr_ae hd]
-    exact eLpNorm_indicator_le _
+    exact eLpNorm_indicator_le _ hA.nullMeasurableSet
 
 theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.nonpos_of_compactTime_simple_approximants {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -120,7 +120,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.nonpos_of_c
     {t | t.val ∈ Icc (a+δ k) (b-δ k)}
   have hA (k : ℕ) : MeasurableSet (A k) := measurableSet_Icc.preimage measurable_subtype_coe
   let vₖ (k : ℕ) : PParabolic.FunctionSpaces.Evolution.Time a b → X := (A k).indicator v
-  have hvm (k : ℕ) : MemLp (vₖ k) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hv.indicator (hA k)
+  have hvm (k : ℕ) : MemLp (vₖ k) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := hv.indicator (hA k).nullMeasurableSet
   have hvpos (k : ℕ) : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, vₖ k t ∈ S := by
     filter_upwards [hpos] with t ht
     by_cases ha : t ∈ A k
@@ -149,7 +149,7 @@ theorem _root_.PParabolic.Comparison.Internal.Resolutivity.Dirichlet.nonpos_of_c
       constructor <;> linarith
     exact (indicator_of_mem ht v).symm
   have hnorm := PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-    p.q_ne_zero p.q_lt_top.ne (fun k => (hvm k).1) hv hv hbound (Eventually.of_forall hpoint)
+    p.q_ne_zero p.q_lt_top.ne (fun k => (hvm k).aestronglyMeasurable) hv hv hbound (Eventually.of_forall hpoint)
   have hLp := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' vₖ hvm v hv).mpr hnorm
   apply le_of_tendsto (L.continuous.tendsto _ |>.comp hLp)
   apply Eventually.of_forall

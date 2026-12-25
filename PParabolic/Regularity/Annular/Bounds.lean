@@ -61,9 +61,9 @@ private theorem closedOuterCylinder_measure_le {n : ℕ} (D : Set (PParabolic.Sp
       volume (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n) * ENNReal.ofReal (21 / 8) := by
   change (PParabolic.FunctionSpaces.spatialMeasure D).prod (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
     (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterAnnulus n ×ˢ (Subtype.val ⁻¹' PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterTime)) ≤ _
-  exact (Measure.prod_prod_le _ _).trans
-    (mul_le_mul' (spatialMeasure_closedOuterAnnulus_le D)
-      (timeMeasure_closedOuterTime_le b T))
+  rw [Measure.prod_prod]
+  exact mul_le_mul' (spatialMeasure_closedOuterAnnulus_le D)
+    (timeMeasure_closedOuterTime_le b T)
 
 private theorem closedOuterCylinder_measure_lt_top {n : ℕ} (D : Set (PParabolic.Space n)) (b T : ℝ) :
     PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T (PParabolic.Regularity.Internal.LocalEnergy.Annular.closedOuterCylinder n b T) < (∞ : ℝ≥0∞) :=

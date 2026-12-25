@@ -25,7 +25,7 @@ private theorem compact_caps_L2_tendsto {α : Type*} [MeasurableSpace α]
       (fun x => min (max (u x) 0) (max (v k x) 0)-u x) 2 μ) atTop (𝓝 0) := by
   apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
     (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num : (2 : ℝ≥0∞) ≠ ⊤)
-    (fun k => (hu.1.sup aestronglyMeasurable_const).inf
+    (fun k => (hu.aestronglyMeasurable.sup aestronglyMeasurable_const).inf
       ((hv k).sup aestronglyMeasurable_const)) hu hu
   · intro k
     filter_upwards [hu0] with x hx
@@ -92,7 +92,19 @@ private theorem min_gradient_error_bound {n : ℕ} (p : PParabolic.Exponent) {D 
         PParabolic.HilbertVec.ofVec (u.grad x)) p.q (volume.restrict D) ≤
       eLpNorm (fun x => PParabolic.HilbertVec.ofVec (v.grad x)-PParabolic.HilbertVec.ofVec (u.grad x))
         p.q (volume.restrict D) := by
+  have hum : MemLp (fun x => PParabolic.HilbertVec.ofVec (u.grad x)) p.q (volume.restrict D) :=
+    MemLp.of_eval_piLp u.gradMemLp
+  have hvm : MemLp (fun x => PParabolic.HilbertVec.ofVec (v.grad x)) p.q (volume.restrict D) :=
+    MemLp.of_eval_piLp v.gradMemLp
+  have ht := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient
+    (u.memLp.sub v.memLp).aestronglyMeasurable (hum.sub hvm) 0
   apply eLpNorm_mono
+  · apply ht.aestronglyMeasurable.neg.congr
+    filter_upwards with x
+    apply PiLp.ext
+    intro i
+    dsimp [PParabolic.FunctionSpaces.SobolevTruncation.levelGradient, Set.indicator]
+    split <;> simp only [PiLp.sub_apply, PiLp.neg_apply, PiLp.zero_apply] <;> ring
   intro x
   by_cases h : 0 < u x-v x
   · have heq : PParabolic.HilbertVec.ofVec
@@ -125,8 +137,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_w10p_compact_caps_L2 {n : �
         atTop (𝓝 0) := by
   have hm (k : ℕ) : AEStronglyMeasurable (u.approx k) (volume.restrict D) :=
     (u.approx_smooth k).continuous.aestronglyMeasurable
-  obtain ⟨σ,hσ,hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hm
-    u.memLp.1 u.tendsto_approx).exists_seq_tendsto_ae
+  obtain ⟨σ,hσ,hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero u.tendsto_approx).exists_seq_tendsto_ae
   exact ⟨σ,hσ,fun k => PParabolic.Comparison.Internal.compact_caps_support_subset _ _,
     fun k => ⟨u.approx_hasCompactSupport _,u.approx_support_subset _⟩,
     Wiener.compact_caps_L2_tendsto _ _ _ hu2 (fun k => hm (σ k)) hu0 hae⟩

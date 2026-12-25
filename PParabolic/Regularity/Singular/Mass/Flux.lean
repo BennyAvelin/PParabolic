@@ -54,7 +54,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_flux_hol
     congr 1
     rw [div_eq_mul_inv,mul_comm]
   have hgnorm : ‖g‖ ≤ μ.real univ ^ (1/p.val) * K := by
-    have hm := eLpNorm_le_of_ae_bound (p := p.q) hb
+    have hm := eLpNorm_le_of_ae_bound (p := p.q) hG hb
     have ht : μ univ ^ p.q.toReal⁻¹ * ENNReal.ofReal K ≠ ∞ :=
       ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg
         (inv_nonneg.mpr (by rw [PParabolic.Exponent.q_toReal]; exact p.pos.le)) (measure_ne_top μ univ))
@@ -86,7 +86,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.mass_weighted
       K * (∫ x, ‖F x‖ ^ p.val * η x ^ p.val ∂μ) ^ ((p.val-1)/p.val) *
         μ.real univ ^ (1/p.val) := by
   have hWF : MemLp (fun x => η x • F x) p.q μ := by
-    apply hF.of_le (hη.smul hF.1)
+    apply hF.of_le (hη.smul hF.aestronglyMeasurable)
     filter_upwards [hη01] with x hx
     change ‖η x • F x‖ ≤ ‖F x‖
     rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg hx.1]

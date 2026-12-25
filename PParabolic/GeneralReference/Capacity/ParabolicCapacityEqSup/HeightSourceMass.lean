@@ -87,7 +87,7 @@ theorem source_mass_eq_compact_and_capped_test_bound {n : ℕ}
         hνregular'
     apply measure_congr
     filter_upwards [hsupportAE] with z hz
-    exact propext (iff_of_true (hsupport hz) (mem_univ z))
+    exact iff_of_true (hsupport hz) (mem_univ z)
   have hunivFinite : ν univ < ⊤ := hmass.symm ▸ hcompactFinite
   refine ⟨hmass.symm, hunivFinite, ?_⟩
   intro φ hφ

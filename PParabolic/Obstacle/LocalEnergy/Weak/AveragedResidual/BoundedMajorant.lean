@@ -48,7 +48,7 @@ theorem _root_.PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.min_con
   let : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := inferInstanceAs
     (IsFiniteMeasure ((volume.restrict D).prod (volume.restrict (Ioo b T))))
   have hm : AEStronglyMeasurable (fun z => min (v z) a) (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
-    (LipschitzWith.id.min_const a).continuous.comp_aestronglyMeasurable hv.value_memLp.1
+    (LipschitzWith.id.min_const a).continuous.comp_aestronglyMeasurable hv.value_memLp.aestronglyMeasurable
   have hvp : MemLp (fun z => min (v z) a) p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     apply ((hv.value_memLp.norm).add (memLp_const |a|)).mono' hm
     filter_upwards [] with z
@@ -59,10 +59,10 @@ theorem _root_.PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.min_con
     · rw [min_eq_right hz]
       exact le_add_of_nonneg_left (norm_nonneg (v z))
   have hs : NullMeasurableSet {z | v z < a} (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
-    nullMeasurableSet_lt hv.value_memLp.1.aemeasurable aemeasurable_const
+    nullMeasurableSet_lt hv.value_memLp.aestronglyMeasurable.aemeasurable aemeasurable_const
   have hgp : MemLp (fun z => if v z < a then G z else 0) p.q
       (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
-    apply hv.gradient_memLp.norm.mono' (hv.gradient_memLp.1.indicator₀ hs)
+    apply hv.gradient_memLp.norm.mono' (hv.gradient_memLp.aestronglyMeasurable.indicator₀ hs)
     filter_upwards [] with z
     change ‖if v z < a then G z else 0‖ ≤ ‖G z‖
     split_ifs

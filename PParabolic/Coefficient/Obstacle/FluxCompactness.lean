@@ -252,7 +252,7 @@ private theorem gradient_cauchy_of_truncation {n : ℕ} (p : Exponent) {ν Λ : 
       _ ≤ ε := by simp only [b, ENNReal.add_halves, min_le_left]
   have hGn (i : ℕ) : MemLp (G i) p.q μ ∧ lpNorm (G i) p.q μ ≤ B := by
     refine ⟨(hG i).1, ?_⟩
-    rw [← toReal_eLpNorm (hG i).1.1]
+    rw [← toReal_eLpNorm]
     exact ENNReal.toReal_le_of_le_ofReal hB (hG i).2
   obtain ⟨R, htail⟩ := Internal.exists_uniform_gradient_tail p G hGn b hb hbtop
   have hfield := ae_mono (Measure.restrict_le_self (s := K))
@@ -289,9 +289,9 @@ private theorem gradient_cauchy_of_truncation {n : ℕ} (p : Exponent) {ν Λ : 
   have hP : NullMeasurableSet P μ := by
     simpa only [P, ← Real.norm_eq_abs, Pi.sub_apply] using
       nullMeasurableSet_lt ((hu ij.1).sub (hu ij.2)).aemeasurable.norm (aemeasurable_const (b := e))
-  have hnorm (i : ℕ) : AEMeasurable (fun z => ‖G i z‖) μ := (hG i).1.1.aemeasurable.norm
+  have hnorm (i : ℕ) : AEMeasurable (fun z => ‖G i z‖) μ := (hG i).1.aemeasurable.norm
   have hdiff : AEMeasurable (fun z => ‖G ij.1 z - G ij.2 z‖) μ :=
-    (((hG ij.1).1.sub (hG ij.2).1).1.aemeasurable).norm
+    ((hG ij.1).1.sub (hG ij.2).1).aemeasurable.norm
   have hS : NullMeasurableSet S μ :=
     (hdiff.nullMeasurableSet_preimage measurableSet_Ici).inter
       (((hnorm ij.1).nullMeasurableSet_preimage measurableSet_Iic).inter
@@ -470,7 +470,7 @@ theorem boundedSupersolutionFluxCompactness {n : ℕ} (hn : 2 ≤ n) (p : Expone
     have hL : MemLp L p.dual.q m :=
       memLp_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self (hGmem.mono_measure hm)
     have hFm : TendstoInMeasure m F atTop L := by
-      apply (exists_seq_tendstoInMeasure_atTop_iff fun j => (hF j).1).mpr
+      apply (exists_seq_tendstoInMeasure_atTop_iff fun j => (hF j).aestronglyMeasurable).mpr
       intro σ hσ
       obtain ⟨τ, hτ, hlimG⟩ := (hGs.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
       refine ⟨τ, hτ, ?_⟩

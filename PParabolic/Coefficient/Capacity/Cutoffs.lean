@@ -278,7 +278,8 @@ theorem _root_.PParabolic.Coefficient.Internal.heightCapacityNormalization {n : 
         (d.height ^ (2 - p.val) * 1 ^ p.val) z.val :=
     (hΦ.comp continuous_subtype_val).measurable
   have hFm : Measurable F := by rw [hF]; fun_prop
-  rw [hG.measure_eq hμ₀, hmapμ, Measure.map_map hFm measurable_subtype_coe, Measure.map_smul,
+  rw [hG.measure_eq hμ₀, hmapμ, Measure.map_map hFm measurable_subtype_coe,
+    Measure.map_smul _ (hFm.comp measurable_subtype_coe).aemeasurable,
     Measure.map_map (hFm.comp measurable_subtype_coe) hm.subtype_mk]
   congr 2
   funext z

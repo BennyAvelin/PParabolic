@@ -47,10 +47,10 @@ private theorem mass_ae_eq_of_sections
     dsimp [μ, ν, PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure]
   have hUm : AEStronglyMeasurable U (μ.prod ν) := by
     rw [← hmeasure]
-    exact hU.value_memLp.1
+    exact hU.value_memLp.aestronglyMeasurable
   have hVm : AEStronglyMeasurable V (μ.prod ν) := by
     rw [← hmeasure]
-    exact hV.value_memLp.1
+    exact hV.value_memLp.aestronglyMeasurable
   have hsections' : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, hUm.mk U (x,t) = hVm.mk V (x,t) := by
     filter_upwards [hsections,
       PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hUm.ae_eq_mk,
@@ -218,7 +218,7 @@ theorem source_capacity_mass
   have hrawMeas : AEStronglyMeasurable rawAdded
       (volume.restrict (cylinder Q₀)) := by
     rw [← hμ]
-    exact hrawAddedEnergy.value_memLp.1
+    exact hrawAddedEnergy.value_memLp.aestronglyMeasurable
   let : IsFiniteMeasure (volume.restrict Q₀.domain.carrier) :=
     isFiniteMeasure_restrict.mpr Q₀.domain.geometry.2.2.1.measure_lt_top.ne
   let : IsFiniteMeasure (volume.restrict (Ioo Q₀.bottom S)) :=

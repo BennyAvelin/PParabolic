@@ -50,7 +50,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.integral_Lp
     (fun _ _ _ => hleft.integrableOn) (fun _ _ _ => hright.integrableOn)
   intro S hS _
   have hb : MemLp (S.indicator (fun _ : α => (1 : ℝ))) p.dual.q μ :=
-    memLp_indicator_const p.dual.q hS 1 (Or.inr (measure_ne_top μ S))
+    memLp_indicator_const p.dual.q hS.nullMeasurableSet 1 (Or.inr (measure_ne_top μ S))
   let b := hb.toLp (S.indicator (fun _ : α => (1 : ℝ)))
   let B : E →L[ℝ] ℝ →L[ℝ] E := (ContinuousLinearMap.lsmul ℝ ℝ).flip
   let P := B.lpPairing μ p.q p.dual.q

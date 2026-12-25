@@ -64,7 +64,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c9_source_loca
   let _ : NormedSpace ℝ d.V := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c9LevelTestGraphSpace p hD
   let f : ℝ → d.V := (Ioo 0 t).indicator (fun s => v.val s)
   have hf : MemLp f p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-    (Lp.memLp v).indicator measurableSet_Ioo
+    (Lp.memLp v).indicator measurableSet_Ioo.nullMeasurableSet
   refine ⟨hf.toLp f, ?_⟩
   filter_upwards [hf.coeFn_toLp] with s hs
   exact hs.trans (Set.indicator_apply _ _ _)

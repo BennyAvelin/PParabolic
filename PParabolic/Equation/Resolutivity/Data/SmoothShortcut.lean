@@ -5,6 +5,8 @@ Authors: Benny Avelin
 -/
 module
 
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
+
 public import PParabolic.Equation.Resolutivity.Data.SliceFubini
 public import PParabolic.Equation.Operator.ClassicalResidualDefs
 import PParabolic.Equation.Operator.Euler.FluxRegularity

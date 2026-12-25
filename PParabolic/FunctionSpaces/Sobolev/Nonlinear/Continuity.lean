@@ -45,13 +45,13 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
   apply tendsto_of_subseq_tendsto
   intro ns hns
   obtain ⟨ms, hms, hae⟩ :=
-    ((tendstoInMeasure_of_tendsto_eLpNorm hp0 hus hu htu).comp hns).exists_seq_tendsto_ae
+    ((tendstoInMeasure_of_tendsto_eLpNorm hp0 htu).comp hns).exists_seq_tendsto_ae
   refine ⟨ms, ?_⟩
   let B : ℕ → α → X := fun k x =>
     (deriv G (us (ns (ms k)) x) - deriv G (u x)) • g x
   have hBm (k : ℕ) : AEStronglyMeasurable (B k) μ :=
     ((hc.comp_aestronglyMeasurable (hus _)).sub
-      (hc.comp_aestronglyMeasurable hu)).smul hg.1
+      (hc.comp_aestronglyMeasurable hu)).smul hg.aestronglyMeasurable
   have hBb (k : ℕ) : ∀ᵐ x ∂μ, ‖B k x‖ ≤ ‖(2 * A) • g x‖ := by
     filter_upwards with x
     have hb : |deriv G (us (ns (ms k)) x) - deriv G (u x)| ≤ 2 * A := by
@@ -75,6 +75,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
       (fun x => deriv G (us (ns (ms k)) x) • (gs (ns (ms k)) x - g x)) p.q μ ≤
       ENNReal.ofReal A * eLpNorm (fun x => gs (ns (ms k)) x - g x) p.q μ :=
     PParabolic.FunctionSpaces.Internal.eLpNorm_deriv_smul_le _ _ hA
+      ((hc.comp_aestronglyMeasurable (hus _)).smul
+        ((hgs _).aestronglyMeasurable.sub hg.aestronglyMeasurable))
   have hAt : Tendsto (fun k => eLpNorm
       (fun x => deriv G (us (ns (ms k)) x) • (gs (ns (ms k)) x - g x)) p.q μ)
       atTop (𝓝 0) := by
@@ -93,8 +95,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     abel
   dsimp only
   rw [heq]
-  exact eLpNorm_add_le
-    ((hc.comp_aestronglyMeasurable (hus _)).smul ((hgs _).1.sub hg.1)) (hBm k) Fact.out
+  exact eLpNorm_add_le Fact.out
 
 variable {n : ℕ} {p : PParabolic.Exponent} {D : Set (PParabolic.Space n)} {ho : IsOpen D}
 
@@ -117,6 +118,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
         ENNReal.ofReal A * eLpNorm
           (fun x => (zs k).val.fst x - z.val.fst x) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
       apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      · exact (hG.continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable (zs k).val.fst)).sub
+          (hG.continuous.comp_aestronglyMeasurable (Lp.aestronglyMeasurable z.val.fst))
       filter_upwards with x
       simpa only [Real.dist_eq, Real.norm_eq_abs,
         Real.coe_toNNReal _ (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)] using
@@ -127,7 +130,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa only [mul_zero] using! ht) (fun _ => zero_le) hbnd
   have htgraw := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-    (fun k => (Lp.memLp (zs k).val.fst).1) (Lp.memLp z.val.fst).1
+    (fun k => (Lp.memLp (zs k).val.fst).aestronglyMeasurable) (Lp.memLp z.val.fst).aestronglyMeasurable
     (fun k => Lp.memLp (zs k).val.snd) (Lp.memLp z.val.snd)
     ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hv)
     ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hg) hG hA

@@ -183,7 +183,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.smooth_penalty_energy_and_
     have heq : (ν i) (Subtype.val ⁻¹' tsupport ψ) = (ν i) univ := by
       apply measure_congr
       filter_upwards [(ν i).support_mem_ae_of_regular] with z hz
-      exact propext (iff_of_true (hsupp hz) trivial)
+      exact iff_of_true (hsupp hz) (mem_univ z)
     exact hm.trans heq
 
 end Wiener.Necessity

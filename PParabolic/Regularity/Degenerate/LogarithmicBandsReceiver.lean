@@ -301,11 +301,11 @@ private theorem br_cappedBand_slice_W11 {n : ℕ} {p : PParabolic.Exponent}
       hasWeakGradient := hweak }
   have hcapGrad := br_cappedBand_hasWeakGradientOn hD hb w hlohi
   have hmask : NullMeasurableSet {x | lo < W (x,t) ∧ W (x,t) < hi} μ :=
-    (nullMeasurableSet_lt aemeasurable_const hWt.1.aemeasurable).inter
-      (nullMeasurableSet_lt hWt.1.aemeasurable aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hWt.aestronglyMeasurable.aemeasurable).inter
+      (nullMeasurableSet_lt hWt.aestronglyMeasurable.aemeasurable aemeasurable_const)
   have hgmeas : AEStronglyMeasurable
       (fun x => if lo < W (x,t) ∧ W (x,t) < hi then -G (x,t) else 0) μ := by
-    apply (hGt.1.neg.indicator₀ hmask).congr
+    apply (hGt.aestronglyMeasurable.neg.indicator₀ hmask).congr
     filter_upwards with x
     by_cases hx : lo < W (x,t) ∧ W (x,t) < hi
     · simp [Set.indicator, hx]
@@ -326,7 +326,7 @@ private theorem br_cappedBand_slice_W11 {n : ℕ} {p : PParabolic.Exponent}
     have hcont : Continuous (fun r : ℝ => min (max (hi-r) 0) (hi-lo)) := by
       simpa [Function.comp_def, PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart, min_comm] using
         (PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart_lipschitz (hi-lo)).continuous.comp hlin
-    exact (hcont.comp_aestronglyMeasurable hWt.1).congr (by
+    exact (hcont.comp_aestronglyMeasurable hWt.aestronglyMeasurable).congr (by
       filter_upwards with x
       rfl)
   have hfmq : MemLp f p.q μ := by
@@ -769,7 +769,7 @@ private theorem restricted_predicate_congr {α : Type*} [MeasurableSpace α]
     (hfg : f =ᵐ[μ.restrict B] g) (P : ℝ → Prop) :
     {x | x ∈ B ∧ P (f x)} =ᵐ[μ] {x | x ∈ B ∧ P (g x)} := by
   filter_upwards [(ae_restrict_iff' hB).mp hfg] with x hx
-  change (x ∈ B ∧ P (f x)) = (x ∈ B ∧ P (g x))
+  change (x ∈ B ∧ P (f x)) ↔ (x ∈ B ∧ P (g x))
   by_cases hxB : x ∈ B
   · rw [hx hxB]
   · simp only [hxB, false_and]
@@ -808,9 +808,9 @@ private theorem exists_capped_band_slice_poincare (n : ℕ) (hn : 2 ≤ n) :
   let f := fun x : PParabolic.Space n => min (max (hi-W (x,t)) 0) (hi-lo)
   let g := fun x : PParabolic.Space n => if lo < W (x,t) ∧ W (x,t) < hi then -G (x,t) else 0
   obtain ⟨hf,hg,hgrad,hzero,hsat⟩ := ht
-  let w0 := hWt.1.mk (fun x => W (x,t))
-  have hw0 : Measurable w0 := hWt.1.stronglyMeasurable_mk.measurable
-  have heq : (fun x => W (x,t)) =ᵐ[μ] w0 := hWt.1.ae_eq_mk
+  let w0 := hWt.aestronglyMeasurable.mk (fun x => W (x,t))
+  have hw0 : Measurable w0 := hWt.aestronglyMeasurable.stronglyMeasurable_mk.measurable
+  have heq : (fun x => W (x,t)) =ᵐ[μ] w0 := hWt.aestronglyMeasurable.ae_eq_mk
   let Z := {x | x ∈ B ∧ 1 < w0 x}
   let L := {x | x ∈ B ∧ w0 x ≤ lo}
   have hZ : MeasurableSet Z := hB.inter (measurableSet_lt measurable_const hw0)
@@ -845,8 +845,8 @@ private theorem exists_capped_band_slice_poincare (n : ℕ) (hn : 2 ≤ n) :
       _ ≤ ∫⁻ x in B, ENNReal.ofReal |f x| := lintegral_mono_set hLsub
   let band := {x | x ∈ B ∧ lo < W (x,t) ∧ W (x,t) < hi}
   have hmask : NullMeasurableSet {x | lo < W (x,t) ∧ W (x,t) < hi} μ :=
-    (nullMeasurableSet_lt aemeasurable_const hWt.1.aemeasurable).inter
-      (nullMeasurableSet_lt hWt.1.aemeasurable aemeasurable_const)
+    (nullMeasurableSet_lt aemeasurable_const hWt.aestronglyMeasurable.aemeasurable).inter
+      (nullMeasurableSet_lt hWt.aestronglyMeasurable.aemeasurable aemeasurable_const)
   have hband : NullMeasurableSet band μ := hB.nullMeasurableSet.inter hmask
   have hgeq : (fun x => ENNReal.ofReal ‖g x‖) =ᵐ[μ]
       band.indicator (fun x => ENNReal.ofReal ‖G (x,t)‖) := by
@@ -942,8 +942,8 @@ private theorem band_holder {α : Type*} [MeasurableSpace α] (μ : Measure α)
         (μ univ)^(1-1/p.val) := by
   have h := eLpNorm_le_eLpNorm_mul_rpow_measure_univ
     (show (1 : ℝ≥0∞) ≤ p.q from Fact.out) hF
-  rw [eLpNorm_one_eq_lintegral_enorm,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne] at h
+  rw [eLpNorm_one_eq_lintegral_eNorm hF,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hF] at h
   simpa only [Real.enorm_eq_ofReal_abs,abs_of_nonneg (hF0 _),p.q_toReal,
     ENNReal.toReal_one,one_div_one,ENNReal.ofReal_rpow_of_nonneg (hF0 _) p.pos.le] using h
 
@@ -1647,12 +1647,12 @@ private theorem exists_literal_zero_set_poincare (n : ℕ) (hn : 2 ≤ n) :
   refine ⟨Cn,hCn,?_⟩
   intro ν hν hν1 f g hf hg hgrad hvol
   let B := PParabolic.euclideanBall (n := n) 3
-  let f0 := hf.1.mk f
+  let f0 := hf.aestronglyMeasurable.mk f
   let Z := {x | x ∈ B ∧ f0 x=0}
   have hB : MeasurableSet B := (PParabolic.Analysis.isOpen_euclideanBall 3).measurableSet
-  have hZ : MeasurableSet Z := hB.inter (measurableSet_eq_fun hf.1.stronglyMeasurable_mk.measurable measurable_const)
+  have hZ : MeasurableSet Z := hB.inter (measurableSet_eq_fun hf.aestronglyMeasurable.stronglyMeasurable_mk.measurable measurable_const)
   have hZsub : Z ⊆ B := fun x hx => hx.1
-  have heq : f =ᵐ[volume.restrict B] f0 := hf.1.ae_eq_mk
+  have heq : f =ᵐ[volume.restrict B] f0 := hf.aestronglyMeasurable.ae_eq_mk
   have hZeq : volume {x | x ∈ B ∧ f x=0}=volume Z :=
     measure_congr (restricted_predicate_congr hB heq (fun r => r=0))
   have hvolZ : ENNReal.ofReal ν*volume B ≤ volume Z := by rw [← hZeq]; exact hvol

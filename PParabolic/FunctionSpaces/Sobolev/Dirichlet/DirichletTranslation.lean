@@ -49,7 +49,7 @@ private theorem exists_zeroExtensionL1_translation_bound :
   have hcoord (i : Fin n) :
       eLpNorm (fun x => w.toW1pFunction.grad x i) p.q (PParabolic.FunctionSpaces.spatialMeasure D) ≤
         eLpNorm (v.gradientLp : PParabolic.Space n → PParabolic.HilbertVec n) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae (w.toW1pFunction.gradMemLp i).aestronglyMeasurable
     filter_upwards [hg] with x hx
     rw [hx]
     exact PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (w.toW1pFunction.grad x)) i

@@ -90,7 +90,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_capPosi
     {z : α → PParabolic.FunctionSpaces.DirichletSpace hn p (PParabolic.Analysis.isOpen_euclideanBall (6*R)) (PParabolic.Analysis.isBounded_euclideanBall (6*R))}
     (hz : MemLp z p.q μ) : MemLp (fun t => PParabolic.Regularity.Internal.LocalEnergy.Singular.capPositivePartTest hR e he ha (z t)) p.q μ :=
   hz.of_le_mul (c := ‖PParabolic.Regularity.Internal.LocalEnergy.Singular.capDifferenceSobolev (hn := hn) (p := p) hR e he ha‖)
-    ((Wiener.LocalEnergy.Singular.continuous_capPositivePartTest hR e he ha).comp_aestronglyMeasurable hz.1)
+    ((Wiener.LocalEnergy.Singular.continuous_capPositivePartTest hR e he ha).comp_aestronglyMeasurable hz.aestronglyMeasurable)
     (Eventually.of_forall (fun t => Wiener.LocalEnergy.Singular.norm_capPositivePartTest_le hR e he ha (z t)))
 
 end Wiener.LocalEnergy.Singular

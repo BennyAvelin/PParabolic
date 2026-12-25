@@ -26,7 +26,7 @@ private theorem norm_limit {α E : Type*} [MeasurableSpace α] [NormedAddCommGro
   have hupper : ∀ k, eLpNorm (F k) r μ ≤
       eLpNorm f r μ + eLpNorm (fun x => F k x - f x) r μ := by
     intro k
-    refine (le_of_eq ?_).trans (eLpNorm_add_le hf ((hF k).sub hf) hr)
+    refine (le_of_eq ?_).trans (eLpNorm_add_le hr)
     congr 1
     funext x
     simp only [Pi.add_apply, add_sub_cancel]
@@ -43,7 +43,7 @@ private theorem norm_limit {α E : Type*} [MeasurableSpace α] [NormedAddCommGro
       eLpNorm f r μ = eLpNorm (fun x => F k x + (f x - F k x)) r μ := by
         congr 1; funext x; abel
       _ ≤ eLpNorm (F k) r μ + eLpNorm (fun x => f x - F k x) r μ :=
-        eLpNorm_add_le (hF k) (hf.sub (hF k)) hr
+        eLpNorm_add_le hr
       _ = _ := by rw [hneg]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun k => eLpNorm f r μ - eLpNorm (fun x => F k x - f x) r μ)
@@ -52,17 +52,17 @@ private theorem norm_limit {α E : Type*} [MeasurableSpace α] [NormedAddCommGro
   · simpa only [tsub_zero] using ENNReal.Tendsto.sub tendsto_const_nhds h (Or.inl hfin)
   · simpa only [add_zero] using Tendsto.const_add (eLpNorm f r μ) h
 
-private theorem norm_four {α E : Type*} [MeasurableSpace α] [ENorm E]
-    (μ : Measure α) (f : α → E) :
+private theorem norm_four {α E : Type*} [MeasurableSpace α] [TopologicalSpace E] [ENorm E]
+    (μ : Measure α) (f : α → E) (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 4 μ ^ (4:ℝ) = ∫⁻ x, ‖f x‖ₑ ^ (4:ℝ) ∂μ := by
   simpa only [ENNReal.coe_ofNat, NNReal.coe_ofNat] using
-    eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := (4:ℝ≥0)) (by norm_num)
+    eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := (4:ℝ≥0)) (by norm_num) hf
 
-private theorem norm_two {α E : Type*} [MeasurableSpace α] [ENorm E]
-    (μ : Measure α) (f : α → E) :
+private theorem norm_two {α E : Type*} [MeasurableSpace α] [TopologicalSpace E] [ENorm E]
+    (μ : Measure α) (f : α → E) (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ (2:ℝ) = ∫⁻ x, ‖f x‖ₑ ^ (2:ℝ) ∂μ := by
   simpa only [ENNReal.coe_ofNat, NNReal.coe_ofNat] using
-    eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := (2:ℝ≥0)) (by norm_num)
+    eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := (2:ℝ≥0)) (by norm_num) hf
 
 private theorem gradient_support_subset {D : Set (PParabolic.Space 2)}
     {φ : PParabolic.Space 2 → ℝ} (hs : tsupport φ ⊆ D) :
@@ -106,12 +106,12 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.spatial_ladyzhenskaya_zeroTrac
     intro i
     exact u.tendsto_approx_grad i
   have hGnorm := Wiener.norm_limit (inferInstance : Fact (1 ≤ p.q)).out
-    (fun k => (hGseq k).aestronglyMeasurable) hG.aestronglyMeasurable hG.2.ne hGsub
+    (fun k => (hGseq k).aestronglyMeasurable) hG.aestronglyMeasurable hG.eLpNorm_ne_top hGsub
   have hUnorm := Wiener.norm_limit (inferInstance : Fact (1 ≤ p.q)).out
-    hφseq u.memLp.aestronglyMeasurable u.memLp.2.ne u.tendsto_approx
+    hφseq u.memLp.aestronglyMeasurable u.memLp.eLpNorm_ne_top u.tendsto_approx
   simp only [hq] at hGnorm hUnorm
-  have hGtop : eLpNorm G 2 μ ≠ ⊤ := by simpa only [hq] using hG.2.ne
-  have hUtop : eLpNorm u.toFun 2 μ ≠ ⊤ := by simpa only [hq] using u.memLp.2.ne
+  have hGtop : eLpNorm G 2 μ ≠ ⊤ := by simpa only [hq] using hG.eLpNorm_ne_top
+  have hUtop : eLpNorm u.toFun 2 μ ≠ ⊤ := by simpa only [hq] using u.memLp.eLpNorm_ne_top
   let A := 16 * eLpNorm G 2 μ ^ (2:ℝ) * eLpNorm u.toFun 2 μ ^ (2:ℝ)
   let Aseq := fun k => 16 * eLpNorm (Gseq k) 2 μ ^ (2:ℝ) *
     eLpNorm (u.approx k) 2 μ ^ (2:ℝ)
@@ -127,16 +127,23 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.spatial_ladyzhenskaya_zeroTrac
     have hs := PParabolic.FunctionSpaces.Internal.spatial_ladyzhenskaya_smooth (u.approx k) (u.approx_smooth k)
       (u.approx_hasCompactSupport k)
     dsimp only at hs
-    rw [← Wiener.norm_four volume (u.approx k), ← Wiener.norm_two volume (Gseq k),
-      ← Wiener.norm_two volume (u.approx k)] at hs
+    have hφ : AEStronglyMeasurable (u.approx k) volume :=
+      (u.approx_smooth k).continuous.aestronglyMeasurable
+    have hGrad : AEStronglyMeasurable (Gseq k) volume := by
+      apply Continuous.aestronglyMeasurable
+      apply (PParabolic.HilbertVec.ofVecL 2).continuous.comp
+      apply continuous_pi
+      intro i
+      exact ((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply continuous_const
+    rw [← Wiener.norm_four volume (u.approx k) hφ, ← Wiener.norm_two volume (Gseq k) hGrad,
+      ← Wiener.norm_two volume (u.approx k) hφ] at hs
     have hv : Function.support (u.approx k) ⊆ D :=
       subset_closure.trans (u.approx_support_subset k)
     have hg : Function.support (Gseq k) ⊆ D := Wiener.gradient_support_subset (u.approx_support_subset k)
-    simpa only [Aseq,μ,eLpNorm_restrict_eq_of_support_subset hv,
-      eLpNorm_restrict_eq_of_support_subset hg] using hs
+    simpa only [Aseq,μ,eLpNorm_restrict_eq_of_support_subset hφ hv,
+      eLpNorm_restrict_eq_of_support_subset hGrad hg] using hs
   have hm : TendstoInMeasure μ u.approx atTop u.toFun :=
-    tendstoInMeasure_of_tendsto_eLpNorm (by rw [hq]; norm_num)
-      hφseq u.memLp.aestronglyMeasurable u.tendsto_approx
+    tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero u.tendsto_approx
   have hroot : eLpNorm u.toFun 4 μ ≤ A ^ (1/(4:ℝ)) := by
     have hlim := (ENNReal.continuous_rpow_const (y := 1/(4:ℝ))).tendsto _ |>.comp hA
     have hb (k : ℕ) : eLpNorm (u.approx k) 4 μ ≤ Aseq k ^ (1/(4:ℝ)) := by
@@ -152,6 +159,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.spatial_ladyzhenskaya_zeroTrac
   have hfinal := ENNReal.rpow_le_rpow hroot (by norm_num : (0:ℝ) ≤ 4)
   rw [← ENNReal.rpow_mul, one_div_mul_cancel (by norm_num : (4:ℝ) ≠ 0),
     ENNReal.rpow_one] at hfinal
-  simpa only [Wiener.norm_four,Wiener.norm_two,A,μ,G] using hfinal
+  simpa only [Wiener.norm_four μ u.toFun u.memLp.aestronglyMeasurable,
+    Wiener.norm_two μ G hG.aestronglyMeasurable,
+    Wiener.norm_two μ u.toFun u.memLp.aestronglyMeasurable, A, μ, G] using hfinal
 
 end Wiener

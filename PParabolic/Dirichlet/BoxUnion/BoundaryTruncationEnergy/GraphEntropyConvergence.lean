@@ -93,11 +93,11 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_graph_e
         have hze := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_source_gradient_level p hD hDb q v hvm G hGp hvs hGs ε
         have hm : Measurable (fun y => if 0 < v y ∧ v y < ε then 1 / ε else (0 : ℝ)) :=
           Measurable.ite ((measurableSet_lt measurable_const hvm).inter (measurableSet_lt hvm measurable_const)) measurable_const measurable_const
-        apply (hm.aestronglyMeasurable.smul hGp.1).congr
+        apply (hm.aestronglyMeasurable.smul hGp.aestronglyMeasurable).congr
         filter_upwards [hz0,hze] with y h0 he
         exact (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropySlope_derivative_times_gradient hε (v y) (G y) h0 he).symm
-      exact ((hBm.aestronglyMeasurable.smul (hd.smul hGp.1)).add (hc.smul hK.1)).sub
-        ((hBm.aestronglyMeasurable.smul hdl).add (hl.smul hK.1))
+      exact ((hBm.aestronglyMeasurable.smul (hd.smul hGp.aestronglyMeasurable)).add (hc.smul hK.aestronglyMeasurable)).sub
+        ((hBm.aestronglyMeasurable.smul hdl).add (hl.smul hK.aestronglyMeasurable))
     exact ⟨PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_memLp_of_time_sections D a b p.q ENNReal.ofReal_ne_top (W δ) hWm _ hcomp.2.1 (hsecW δ hδ), hcomp.2.1, hsecW δ hδ⟩
   have h2time : Tendsto (fun δ : ℝ => eLpNorm (fun t => (w δ t-z t).val.snd) p.q tm)
       (nhdsWithin 0 (Ioi 0)) (𝓝 0) := by
@@ -111,8 +111,13 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_graph_e
       filter_upwards [hzv] with t ht
       have hc : ((z t).val.fst.val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (z t).val.snd := (z t).property
       exact hc.symm.trans ht
+    have hm (δ : ℝ) (hδ : 0 < δ) :
+        AEStronglyMeasurable (fun t => (w δ t).val.snd - (z t).val.snd) tm := by
+      let F := PParabolic.FunctionSpaces.Internal.sourceMixedInclusion p hD
+      exact (F.continuous.comp_aestronglyMeasurable (hw δ hδ).aestronglyMeasurable).sub
+        (F.continuous.comp_aestronglyMeasurable hz.aestronglyMeasurable)
     have hl := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_entropy_bochner_L2_limit hDb p.q φ hφ.continuous hcφ
-      (fun t x => (q t).val.snd x) (fun δ t => (w δ t).val.snd) (fun t => (z t).val.snd) hε hw2 hz2
+      (fun t x => (q t).val.snd x) (fun δ t => (w δ t).val.snd) (fun t => (z t).val.snd) hε hm hw2 hz2
     convert hl using 1
     funext δ
     congr 1

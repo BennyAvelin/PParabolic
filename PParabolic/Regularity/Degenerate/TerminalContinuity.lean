@@ -612,7 +612,7 @@ private theorem continuous_spatialL2_of_bounded
   simp only [Pi.sub_def]
   apply tendsto_eLpNorm_two_of_bounded_pointwise_zero
     (fun j x => g (v j) x-g t x)
-    (fun j => ((hg (v j)).sub (hg t)).1) (2*C) (by positivity)
+    (fun j => ((hg (v j)).sub (hg t)).aestronglyMeasurable) (2*C) (by positivity)
   · intro j
     filter_upwards [hbound (v j),hbound t] with x hx ht
     exact (norm_sub_le _ _).trans (by linarith only [hx,ht])

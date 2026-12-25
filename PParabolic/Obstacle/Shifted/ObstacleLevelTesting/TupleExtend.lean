@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
-import Mathlib.Logic.Basic
+import Mathlib.Init
 namespace Wiener
 end Wiener
 namespace Wiener.Resolutivity

@@ -187,12 +187,12 @@ theorem _root_.PParabolic.Capacity.Internal.Capacity.compact_potential_decreasin
     have hae : ∀ᵐ z ∂ν j, z ∈ (ν j).support := (ν j).support_mem_ae_of_regular
     apply measure_congr
     filter_upwards [hae] with z hz
-    exact propext (iff_of_true (hνsupport j hz) (mem_univ z))
+    exact iff_of_true (hνsupport j hz) (mem_univ z)
   have hμmass : μ (Subtype.val ⁻¹' d.compactSet) = μ univ := by
     have hae : ∀ᵐ z ∂μ, z ∈ μ.support := μ.support_mem_ae_of_regular
     apply measure_congr
     filter_upwards [hae] with z hz
-    exact propext (iff_of_true (hμsupport hz) (mem_univ z))
+    exact iff_of_true (hμsupport hz) (mem_univ z)
   refine ⟨μ, ν, hμloc, hμreg, hμbase.2.2, hμsupport, ?_, hνfinite,
     hμfinite, ?_, hμmass, ?_, hWeakSeq, hTest⟩
   · intro j

@@ -22,19 +22,8 @@ private theorem weighted_eLpNorm {α E : Type*} [MeasurableSpace α]
     (ν : Measure α) (p : PParabolic.Exponent) (w : α → ℝ≥0∞) (hw : Measurable w)
     (hwt : ∀ᵐ x ∂ν, w x < ∞) (f : α → E) :
     eLpNorm (fun x => (w x).toReal ^ (1 / p.val) • f x) p.q ν =
-      eLpNorm f p.q (ν.withDensity w) := by
-  simp only [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal]
-  congr 1
-  rw [lintegral_withDensity_eq_lintegral_mul_non_measurable ν hw hwt]
-  apply lintegral_congr_ae
-  filter_upwards [hwt] with x hx
-  rw [enorm_smul, ENNReal.mul_rpow_of_nonneg _ _ p.pos.le]
-  have hr : 0 ≤ (w x).toReal ^ (1 / p.val) := Real.rpow_nonneg (ENNReal.toReal_nonneg) _
-  rw [← ofReal_norm, Real.norm_eq_abs, abs_of_nonneg hr,
-    ENNReal.ofReal_rpow_of_nonneg hr p.pos.le,
-    ← Real.rpow_mul ENNReal.toReal_nonneg, one_div_mul_cancel p.pos.ne',
-    Real.rpow_one, ENNReal.ofReal_toReal hx.ne]
-  rfl
+      eLpNorm f p.q (ν.withDensity w) :=
+  PParabolic.FunctionSpaces.Internal.SobolevFoundations.weighted_eLpNorm ν p w hw hwt f
 
 /-- A sigma-finite measure admits a finite equivalent measure and explicit weighted
 linear isometric equivalence. -/
@@ -80,10 +69,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.finite_measure_weighted_lp_tra
     simpa only [r, ENNReal.toReal_ofReal (le_of_lt (hwpos _))] using
       Wiener.weighted_eLpNorm ν p (fun x => ENNReal.ofReal (w x)) hw.ennreal_ofReal hfinite f
   have hmem (f : Lp E p.q μ) : MemLp (fun x => r x • f x) p.q ν := by
-    refine ⟨hr.aestronglyMeasurable.smul ?_, ?_⟩
-    · exact (Lp.memLp f).1.mono_ac (toFinite_absolutelyContinuous μ)
-    · rw [hnorm]
-      exact (Lp.memLp f).2
+    apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+    rw [hnorm]
+    exact (Lp.memLp f).eLpNorm_lt_top
   let F : Lp E p.q μ →ₗᵢ[ℝ] Lp E p.q ν :=
     { toFun := fun f => (hmem f).toLp (fun x => r x • f x)
       map_add' := by
@@ -116,11 +104,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.finite_measure_weighted_lp_tra
       filter_upwards with x
       simp only [f, smul_smul, mul_inv_cancel₀ (hrpos x).ne', one_smul]
     have hf : MemLp f p.q μ := by
-      refine ⟨?_, ?_⟩
-      · exact (hr.inv.aestronglyMeasurable.smul (Lp.memLp g).1).mono_ac
-          (absolutelyContinuous_toFinite μ)
-      · rw [← hnorm, eLpNorm_congr_ae hcancel]
-        exact (Lp.memLp g).2
+      apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      rw [← hnorm, eLpNorm_congr_ae hcancel]
+      exact (Lp.memLp g).eLpNorm_lt_top
     refine ⟨hf.toLp f, ?_⟩
     apply Lp.ext
     exact ((hmem (hf.toLp f)).coeFn_toLp.trans (by

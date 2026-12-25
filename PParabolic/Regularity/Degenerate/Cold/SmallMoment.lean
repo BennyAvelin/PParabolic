@@ -184,8 +184,11 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exists_cold
       apply lintegral_congr_ae
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with l hl
       rw [hmu f l]
+      have hsubset :
+          {x : PParabolic.Space n | x ∈ PParabolic.euclideanBall 2 ∧ l < f x} ⊆
+            PParabolic.euclideanBall 2 := fun _ hx => hx.1
       have hsetfin : volume {x : PParabolic.Space n | x ∈ PParabolic.euclideanBall 2 ∧ l < f x} < (∞:ℝ≥0∞) :=
-        (measure_mono (fun _ hx => hx.1)).trans_lt
+        (measure_mono hsubset).trans_lt
           (PParabolic.Regularity.Internal.LocalEnergy.Moser.volume_euclideanBall_lt_top 2)
       have hcoef : 0 ≤ d*l^(d-1) := mul_nonneg hd.le (Real.rpow_nonneg hl.le _)
       rw [← ENNReal.ofReal_toReal (ne_of_lt hsetfin), ← ENNReal.ofReal_mul hcoef]

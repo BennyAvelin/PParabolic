@@ -54,7 +54,7 @@ private theorem simple_scalar_tensor_decomposition (p : PParabolic.Exponent) (b 
   let a : s.range → PParabolic.FunctionSpaces.Evolution.Time b T → ℝ := fun i =>
     {t | s t = i.val}.indicator (fun _ => (1 : ℝ))
   have ha (i : s.range) : MemLp (a i) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    (memLp_const (1 : ℝ)).indicator (s.measurableSet_fiber i.val)
+    (memLp_const (1 : ℝ)).indicator (s.measurableSet_fiber i.val).nullMeasurableSet
   refine ⟨a,ha,fun i t => indicator_nonneg (fun _ _ => zero_le_one) t,?_⟩
   have hpoint (t : PParabolic.FunctionSpaces.Evolution.Time b T) : (∑ i : s.range, a i t • i.val) = s t := by
     let j : s.range := ⟨s t,s.mem_range_self t⟩

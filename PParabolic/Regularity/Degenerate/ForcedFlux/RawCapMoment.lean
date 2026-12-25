@@ -32,7 +32,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.raw_capped_value_moment 
   let : IsFiniteMeasure (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) :=
     inferInstanceAs (IsFiniteMeasure ((PParabolic.FunctionSpaces.spatialMeasure D).prod (volume.restrict (Ioo b T))))
   have hi := PParabolic.Regularity.Internal.Necessity.integrable_capped_norm_rpow (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T)
-    (fun y => A y-V y) (hu.value_memLp.1.sub hv.value_memLp.1) hn k q hk hq
+    (fun y => A y-V y) (hu.value_memLp.aestronglyMeasurable.sub hv.value_memLp.aestronglyMeasurable) hn k q hk hq
   refine ⟨hi,?_⟩
   have he : (fun y : PParabolic.Space n × ℝ => ‖min (A y-V y) k‖ₑ^q) =
       (fun y => ENNReal.ofReal (|min (A y-V y) k|^q)) := by

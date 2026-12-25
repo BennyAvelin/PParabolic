@@ -63,11 +63,11 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.height_comparison_general_
   have hml : μl (Subtype.val ⁻¹' d.compactSet) = μl Set.univ := by
     apply measure_congr
     filter_upwards [μl.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (hlsupp hz) (Set.mem_univ z))
+    exact iff_of_true (hlsupp hz) (Set.mem_univ z)
   have hm₁ : μ₁ (Subtype.val ⁻¹' d.compactSet) = μ₁ Set.univ := by
     apply measure_congr
     filter_upwards [μ₁.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (h₁supp hz) (Set.mem_univ z))
+    exact iff_of_true (h₁supp hz) (Set.mem_univ z)
   exact ⟨μl, μ₁, hlid, h₁id, hlloc, hlreg, h₁loc, h₁reg,
     hlrep, h₁rep, hlsupp, h₁supp, hlcap.trans hml, h₁cap.trans hm₁⟩
 

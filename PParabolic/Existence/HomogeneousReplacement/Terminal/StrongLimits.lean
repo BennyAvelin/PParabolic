@@ -436,7 +436,7 @@ private theorem backward_path_interior_measure_tendsto {n : ℕ}
       (𝓝 (W (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))) at heval
     simpa only [PParabolic.FunctionSpaces.Evolution.HPath.interior] using heval
   exact tendstoInMeasure_of_tendsto_ae
-    (fun j => (Wseq j).memLp_interior p.q |>.1) hWae
+    (fun j => (Wseq j).memLp_interior p.q |>.aestronglyMeasurable) hWae
 
 private theorem backward_lp_map_measure_tendsto {n : ℕ}
     (hn : 2 ≤ n) (p : PParabolic.Exponent)

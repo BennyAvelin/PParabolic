@@ -31,7 +31,7 @@ private theorem vector_average_aestronglyMeasurable {α : Type*} [MeasurableSpac
       ((PiLp.proj 2 (fun _ : Fin n => ℝ) i : PParabolic.HilbertVec n →L[ℝ] ℝ).continuous.comp_aestronglyMeasurable hf)
   have hpi : AEStronglyMeasurable
       (fun z : (α × ℝ) × ℝ => fun i : Fin n => f (z.1.1,z.1.2+z.2) i)
-      ((μ.prod volume).prod ν) := (aemeasurable_pi_lambda _ (fun i => (hm i).aemeasurable)).aestronglyMeasurable
+      ((μ.prod volume).prod ν) := (AEMeasurable.of_eval (fun i => (hm i).aemeasurable)).aestronglyMeasurable
   have hv : AEStronglyMeasurable
       (fun z : (α × ℝ) × ℝ => f (z.1.1,z.1.2+z.2)) ((μ.prod volume).prod ν) :=
     (PParabolic.HilbertVec.ofVecL n).continuous.comp_aestronglyMeasurable hpi
@@ -45,7 +45,7 @@ theorem _root_.PParabolic.Comparison.Internal.memLp_vector_average {α : Type*} 
     {h : ℝ} (hh : 0 < h) :
     MemLp (fun y => PParabolic.Analysis.Internal.movingTimeAverage h (fun r => f (y.1,r)) y.2) p.q (μ.prod volume) := by
   have hn := PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_spatialMovingTimeAverage μ p hf.norm hh
-  apply hn.mono' (Wiener.vector_average_aestronglyMeasurable μ hf.1 h)
+  apply hn.mono' (Wiener.vector_average_aestronglyMeasurable μ hf.aestronglyMeasurable h)
   exact Eventually.of_forall fun y => by
     dsimp [PParabolic.Analysis.Internal.movingTimeAverage]
     rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (inv_nonneg.mpr hh.le)]

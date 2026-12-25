@@ -61,7 +61,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.tendsto_eLpNorm_
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le) (fun k => ?_)
   have heq : (fun x => ∑ j, f j k x) = ∑ j, f j k := by funext x; rw [Finset.sum_apply]
   rw [heq]
-  exact eLpNorm_sum_le (fun j _ => hm j k) (Fact.out : 1 ≤ p.q)
+  exact eLpNorm_sum_le (Fact.out : 1 ≤ p.q)
 
 /-- Both raw components converge to the same prescribed original Sobolev element. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.tendsto_globalSmoothClass_of_raw {n : ℕ} (p : PParabolic.Exponent)

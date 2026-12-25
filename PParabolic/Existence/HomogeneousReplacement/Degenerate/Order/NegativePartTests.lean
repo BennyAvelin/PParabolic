@@ -339,7 +339,7 @@ theorem gradient_negative_part_test_ae_and_bound
         (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
     apply MemLp.of_le hmember.1
     · exact (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val)
-        |>.comp_aestronglyMeasurable hmember.1.1)
+        |>.comp_aestronglyMeasurable hmember.1.aestronglyMeasurable)
     · filter_upwards with t
       exact WithLp.norm_snd_le _ (full t).val
   have hwRpow : Integrable (fun t => ‖w t‖ ^ p.val)
@@ -394,7 +394,7 @@ theorem gradient_negative_part_test_ae_and_bound
         ∫ t, ‖w t‖ ^ p.val
           ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T :=
       integral_nonneg fun t => Real.rpow_nonneg (norm_nonneg _) _
-    rw [toReal_eLpNorm hmember.2.1.aestronglyMeasurable]
+    rw [toReal_eLpNorm]
     rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne
       hmember.2.1.aestronglyMeasurable, PParabolic.Exponent.q_toReal]
     simpa only [PParabolic.Exponent.q_toReal, w] using

@@ -30,8 +30,8 @@ private instance sobolevZeroDualContinuousENorm (p : Exponent) {n : ℕ}
     {D : Set (Space n)} (ho : IsOpen D) :
     ContinuousENorm (StrongDual ℝ (SobolevZero p ho)) := by
   let group : NormedAddCommGroup (StrongDual ℝ (SobolevZero p ho)) := inferInstance
-  exact @SeminormedAddGroup.toContinuousENorm (StrongDual ℝ (SobolevZero p ho))
-    group.toSeminormedAddCommGroup.toSeminormedAddGroup
+  exact (@SeminormedAddGroup.toESeminormedAddMonoid (StrongDual ℝ (SobolevZero p ho))
+    group.toSeminormedAddCommGroup.toSeminormedAddGroup).toContinuousENorm
 
 /-- Pointwise primitive identity for a weakly differentiated closed dual path. -/
 theorem dual_path_eq_add_bochnerPrimitive {V : Type*}

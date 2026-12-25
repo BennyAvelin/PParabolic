@@ -37,7 +37,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_raw_mixed_graph_profile {n 
           (fun x => g (x,t.val)) := by
   classical
   obtain ⟨C,hC⟩ := h2
-  have hw2 := PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T w hw.1 C hC
+  have hw2 := PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T w hw.aestronglyMeasurable C hC
   obtain ⟨e,he,_⟩ := PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_spaceTimeLp_isometry D b T
     (E := ℝ) 2 (by norm_num)
   have hwt2 := PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_spaceTimeMeasure_iff.mpr hw2
@@ -64,11 +64,11 @@ theorem _root_.PParabolic.Comparison.Internal.exists_raw_mixed_graph_profile {n 
     have ha := abs_nonneg C
     nlinarith [sq_nonneg (‖L t‖-1)]
   have hLp : MemLp L p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    (memLp_top_of_bound hL.1 (|C|+1) hB).mono_exponent le_top
+    (memLp_top_of_bound hL.aestronglyMeasurable (|C|+1) hB).mono_exponent le_top
   obtain ⟨z,hz,hzs⟩ := PParabolic.Existence.Internal.exists_raw_zeroTrace_profile p D hD b T w g hw hg htrace
   let P := fun t => (z t,L t)
   have hP : MemLp P p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
-    apply (hz.norm.add hLp.norm).mono' (hz.1.prodMk hLp.1)
+    apply (hz.norm.add hLp.norm).mono' (hz.aestronglyMeasurable.prodMk hLp.aestronglyMeasurable)
     filter_upwards with t
     rw [Prod.norm_def]
     exact max_le (le_add_of_nonneg_right (norm_nonneg _))
@@ -83,7 +83,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_raw_mixed_graph_profile {n 
   have hZv : (fun t => (Z t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] P := hZ
   have hZm : AEStronglyMeasurable Z (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hZv.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hZv.symm)
   refine ⟨Z,hP.congr_norm hZm (hZv.symm.fun_comp norm),?_⟩
   filter_upwards [hzs,hLs,hZv] with t hzt hLt ht
   rw [ht]

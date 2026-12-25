@@ -122,7 +122,7 @@ theorem canonical_glue_global_tail {n : ℕ}
   have hWmeas : AEStronglyMeasurable W (volume.restrict C) := by
     rw [← hpiece]
     exact
-      (AEStronglyMeasurable.piecewise hA hVrestricted
+      (AEStronglyMeasurable.piecewise hA.nullMeasurableSet hVrestricted
         (hzero.1.mono_measure Measure.restrict_le_self))
   have hWzero := PParabolic.GeneralReference.HasZeroReferenceValues.paste_at_time
     p D hbT v V hzero Q hQmem hQvalue hWmeas

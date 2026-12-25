@@ -246,7 +246,7 @@ theorem source_free_uniform {n : ℕ} (hn : 2 ≤ n)
         u z.val = GeneralReference.obstaclePotential hn p hp d.domain d.bottom
             (outerDatum .retained m) z := congrFun huRecipe z
         _ = q m z.val := (congrFun (hqRecipe m) z).symm
-    exact (huContinuous.mono (fun z hz => hz.1)).congr
+    exact (huContinuous.mono hUΩ).congr
       (fun z hz => (huq ⟨z, hUΩ hz⟩).symm)
 
   have hOuterBounds (m : ℕ) (z : Space n × ℝ) (hz : z ∈ U) :

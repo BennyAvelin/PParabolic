@@ -312,13 +312,13 @@ private theorem c22_error_holder {α : Type*} [MeasurableSpace α]
   have hh := integral_mul_norm_le_Lp_mul_Lq p.real_holder_conjugate.symm hE hD
   have hEroot : (eLpNorm E p.dual.q μ).toReal =
       (∫ y, ‖E y‖ ^ p.conjugate ∂μ) ^ (1 / p.conjugate) := by
-    rw [toReal_eLpNorm hE.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.dual.q)
         (PParabolic.Exponent.q_ne_zero p.dual) p.dual.q_lt_top.ne hE.aestronglyMeasurable,
       p.dual.q_toReal, PParabolic.Exponent.dual_val, one_div]
   have hDroot : (eLpNorm D p.q μ).toReal =
       (∫ y, ‖D y‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm hD.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.q)
         (PParabolic.Exponent.q_ne_zero p) p.q_lt_top.ne hD.aestronglyMeasurable,
       p.q_toReal, one_div]
@@ -461,26 +461,17 @@ private theorem c22_weight_eLpNorm_bound
         eLpNorm a q μ + eLpNorm g2 q μ := by
   let f1 : α → ℝ := fun y => ‖a y + g1 y‖
   let f2 : α → ℝ := fun y => ‖a y + g2 y‖
-  have hf1 : AEStronglyMeasurable f1 μ := by
-    exact (ha.add hg1).norm
-  have hf2 : AEStronglyMeasurable f2 μ := by
-    exact (ha.add hg2).norm
-  have hsum1 := eLpNorm_add_le hδ.aestronglyMeasurable hf1 hq
-  have hsum2 := eLpNorm_add_le hδ.aestronglyMeasurable hf2 hq
+  have hsum1 := eLpNorm_add_le (f := fun _ : α => δ) (g := f1) (μ := μ) hq
   have hnorm1 : eLpNorm f1 q μ ≤ eLpNorm a q μ + eLpNorm g1 q μ := by
-    dsimp [f1]
-    rw [eLpNorm_norm]
-    exact eLpNorm_add_le ha hg1 hq
+    exact (eLpNorm_norm (fun y => a y + g1 y) (ha.add hg1)).le.trans (eLpNorm_add_le hq)
   have hnorm2 : eLpNorm f2 q μ ≤ eLpNorm a q μ + eLpNorm g2 q μ := by
-    dsimp [f2]
-    rw [eLpNorm_norm]
-    exact eLpNorm_add_le ha hg2 hq
+    exact (eLpNorm_norm (fun y => a y + g2 y) (ha.add hg2)).le.trans (eLpNorm_add_le hq)
   dsimp only [f1, f2]
   calc
     eLpNorm (fun y => δ + ‖a y + g1 y‖ + ‖a y + g2 y‖) q μ ≤
         eLpNorm (fun y => δ + ‖a y + g1 y‖) q μ +
           eLpNorm (fun y => ‖a y + g2 y‖) q μ := by
-      exact eLpNorm_add_le (hδ.aestronglyMeasurable.add hf1) hf2 hq
+      exact eLpNorm_add_le hq
     _ ≤ (eLpNorm (fun _ : α => δ) q μ + eLpNorm a q μ + eLpNorm g1 q μ) +
         (eLpNorm a q μ + eLpNorm g2 q μ) := by
       have hfirst : eLpNorm (fun y => δ + ‖a y + g1 y‖) q μ ≤
@@ -506,7 +497,7 @@ private theorem c22_norm_from_moment {α : Type*} [MeasurableSpace α]
     integral_nonneg (fun y => Real.rpow_nonneg (norm_nonneg _) _)
   have hroot : (eLpNorm u p.q μ).toReal =
       (∫ y, ‖u y‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm hu.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.q)
         (PParabolic.Exponent.q_ne_zero p) p.q_lt_top.ne hu.aestronglyMeasurable,
       p.q_toReal, one_div]
@@ -521,7 +512,7 @@ private theorem c22_moment_eq_norm_rpow {α : Type*} [MeasurableSpace α]
     integral_nonneg (fun y => Real.rpow_nonneg (norm_nonneg _) _)
   have hroot : (eLpNorm u p.q μ).toReal =
       (∫ y, ‖u y‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm hu.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.q)
         (PParabolic.Exponent.q_ne_zero p) p.q_lt_top.ne hu.aestronglyMeasurable,
       p.q_toReal, one_div]
@@ -534,7 +525,7 @@ private theorem c22_constant_one_norm {α : Type*} [MeasurableSpace α]
     (eLpNorm (fun _ : α => (1 : ℝ)) p.q μ).toReal =
       (μ.real Set.univ) ^ (1 / p.val) := by
   have hmem : MemLp (fun _ : α => (1 : ℝ)) p.q μ := memLp_const 1
-  rw [toReal_eLpNorm hmem.aestronglyMeasurable,
+  rw [toReal_eLpNorm,
     lpNorm_eq_integral_norm_rpow_toReal (p := p.q)
       (PParabolic.Exponent.q_ne_zero p) p.q_lt_top.ne hmem.aestronglyMeasurable,
     p.q_toReal, one_div]
@@ -664,7 +655,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c22_weight_uni
   have hone : MemLp (fun _ : α => (1 : ℝ)) p.q μ := memLp_const _
   have hconstLE : eLpNorm (fun _ : α => (δ : ℝ)) p.q μ ≤
       eLpNorm (fun _ : α => (1 : ℝ)) p.q μ := by
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae aestronglyMeasurable_const
     filter_upwards [] with y
     simpa only [Real.norm_eq_abs, abs_of_nonneg δ.coe_nonneg, abs_one] using hδreal
   have hconstReal := ENNReal.toReal_mono hone.eLpNorm_ne_top hconstLE

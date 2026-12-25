@@ -82,7 +82,7 @@ private theorem dr8_gradient_identification_pullback {n : ℕ}
     (g h : PParabolic.Space n × ℝ → PParabolic.HilbertVec n) (c : PParabolic.Space n × ℝ → ℝ)
     (he : g =ᵐ[ν] h) :
     (fun z => c z • g (F z)) =ᵐ[μ] (fun z => c z • h (F z)) := by
-  filter_upwards [hF.ae he] with z hz
+  filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae hF he] with z hz
   rw [hz]
 
 /-- Transfer the extended truncation-energy bound to a second identified gradient. -/
@@ -153,7 +153,7 @@ private theorem dr8_actual_chart_gradient_unique {n : ℕ} (hn : 1 ≤ n)
   have hq : Measure.QuasiMeasurePreserving Fext (volume.restrict (Ω ×ˢ Ioi (0:ℝ)))
       (volume.restrict V) := by
     simpa only [Ω,V,Fext] using hchart.1.2.2.1
-  have hpull := hq.ae hsource
+  have hpull := MeasureTheory.QuasiMeasurePreserving.ae hq hsource
   have hΩopen : IsOpen Ω := by
     have hs : Ω = ⋂ i : Fin n, {x : PParabolic.Space n | |x i| < 16} := by
       ext x
@@ -2257,13 +2257,14 @@ private theorem dr8_trace_qmp_transfers_time_ae {n : ℕ}
     exact hprodnull
   have hprenull : (volume.restrict (Ω ×ˢ I))
       (F ⁻¹' (D ×ˢ N')) = 0 := by
-    have hmap := hQMP.absolutelyContinuous htargetnull
-    rw [Measure.map_apply hQMP.measurable (hD.prod hNmeas)] at hmap
+    have hmap := MeasureTheory.QuasiMeasurePreserving.absolutelyContinuous hQMP htargetnull
+    rw [Measure.map_apply₀ (MeasureTheory.QuasiMeasurePreserving.aemeasurable hQMP)
+      (hD.prod hNmeas).nullMeasurableSet] at hmap
     exact hmap
   have htargetmem : ∀ᵐ z ∂volume.restrict (D ×ˢ J), z ∈ D ×ˢ J :=
     ae_restrict_mem (hD.prod hJ)
   have hmapmem : ∀ᵐ z ∂volume.restrict (Ω ×ˢ I), F z ∈ D ×ˢ J :=
-    hQMP.ae htargetmem
+    MeasureTheory.QuasiMeasurePreserving.ae hQMP htargetmem
   have hset : F ⁻¹' (D ×ˢ N') = {z | F z ∈ D ×ˢ N'} := by
     ext z
     rfl

@@ -45,7 +45,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.c30_obstacle_c
   haveI : IsFiniteMeasure (PParabolic.FunctionSpaces.timeMeasure d.T) :=
     isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   let hP : AEStronglyMeasurable (maps.P u : PParabolic.Space n × ℝ → ℝ) μ :=
-    (Lp.memLp (maps.P u)).1
+    (Lp.memLp (maps.P u)).aestronglyMeasurable
   have hPsection : ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
       ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure d.D,
         maps.P u (x,t) = hP.mk (maps.P u) (x,t) := by

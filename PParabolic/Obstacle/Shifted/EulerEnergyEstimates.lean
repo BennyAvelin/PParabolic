@@ -65,7 +65,7 @@ private theorem c10RestrictedMemLp {n : ℕ} {p : PParabolic.Exponent} (d : PPar
     (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) :
     MemLp ((Set.Ioc s.val t.val).indicator (fun τ : ℝ => u.1 τ))
       p.q (PParabolic.FunctionSpaces.timeMeasure d.T) :=
-  (Lp.memLp u).indicator (measurableSet_Ioc)
+  (Lp.memLp u).indicator measurableSet_Ioc.nullMeasurableSet
 
 private noncomputable def c10RestrictedTest {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)
     (u : d.X) (s t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) : d.X :=
@@ -178,11 +178,10 @@ private theorem c10RestrictedPairing {n : ℕ} {p : PParabolic.Exponent} (d : PP
           apply setIntegral_congr_set
           filter_upwards [Ioo_ae_eq_Ioc (μ := (volume : Measure ℝ))
             (a := s.val) (b := t.val)] with r hr
-          apply propext
           change (r ∈ Set.Ioo (0 : ℝ) d.T ∧ r ∈ Set.Ioc s.val t.val) ↔
             r ∈ Set.Ioc s.val t.val
           have hio : r ∈ Set.Ioo s.val t.val ↔ r ∈ Set.Ioc s.val t.val :=
-            Iff.of_eq hr
+            hr
           constructor
           · exact And.right
           · intro h
@@ -784,10 +783,10 @@ private theorem c10g_norm_sum_lp {α E F H : Type*} [MeasurableSpace α]
       _ = ‖w t‖ := by rw [hwval, Real.norm_of_nonneg hnonneg]
   have hgn : ‖gn‖ = ‖g‖ := by
     change ‖(Lp.memLp g).norm.toLp (fun t => ‖g t‖)‖ = ‖g‖
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.memLp g).aestronglyMeasurable, ← Lp.norm_def]
   have hhn : ‖hn‖ = ‖h‖ := by
     change ‖(Lp.memLp h).norm.toLp (fun t => ‖h t‖)‖ = ‖h‖
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.memLp h).aestronglyMeasurable, ← Lp.norm_def]
   calc
     ‖u‖ ≤ ‖w‖ := Lp.norm_le_norm_of_ae_le hw
     _ ≤ ‖A • gn‖ + ‖hn‖ := norm_add_le _ _
@@ -959,9 +958,7 @@ private theorem c10d_small_graph_choice {n : ℕ} {p : PParabolic.Exponent} (d :
   have hG : ‖c10GradientProduct d u‖ ≤ 1 + 2 * C / c :=
     @c10d_gradient_norm_bound n p d c C u hgrad
   have hsec := @c10GradientProduct_sections n p d u
-  have hgraphU : ‖u‖ ≤ A * ‖c10GradientProduct d u‖ + Real.sqrt (2 * C) *
-      (PParabolic.FunctionSpaces.timeMeasure d.T).real Set.univ ^ (1 / p.val) :=
-    hgraph u (c10GradientProduct d u) U (Real.sqrt (2 * C))
+  have hgraphU := hgraph u (c10GradientProduct d u) U (Real.sqrt (2 * C))
       (Real.sqrt_nonneg _) hsec hU hsup
   have hm : A * ‖c10GradientProduct d u‖ ≤ A * (1 + 2 * C / c) :=
     mul_le_mul_of_nonneg_left hG hA.le
@@ -982,8 +979,7 @@ private theorem c10d_large_graph_choice {n : ℕ} {p : PParabolic.Exponent} (d :
   have hG : ‖c10GradientProduct d u‖ ≤ 1 + 2 * C / c :=
     @c10d_gradient_norm_bound n p d c C u hgrad
   have hsec := @c10GradientProduct_sections n p d u
-  have hgraphU : ‖u‖ ≤ A * ‖c10GradientProduct d u‖ :=
-    hgraph u (c10GradientProduct d u) hsec
+  have hgraphU := hgraph u (c10GradientProduct d u) hsec
   exact hgraphU.trans (mul_le_mul_of_nonneg_left hG hA)
 
 

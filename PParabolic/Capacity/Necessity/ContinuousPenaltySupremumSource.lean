@@ -783,8 +783,9 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.continuous_penalty_supremu
         (fun x => rep j T hT (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) R)]
           (PParabolic.FunctionSpaces.Evolution.HPath.interior (paths j HT hHT)
             (PParabolic.Existence.Evolution.horizonTimeInclusion (b := b) hSH t) : PParabolic.Space n → ℝ) := by
-      have hlong := (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
-        (b := b) hSH).ae (repSlice j T hT)
+      have hlong := QuasiMeasurePreserving.ae
+        (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
+        (b := b) hSH) (repSlice j T hT)
       simpa only [HT, PParabolic.Existence.Evolution.horizonTimeInclusion] using hlong
     have hsections : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b HS,
         (fun x => rep j S hS (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) R)]
@@ -976,8 +977,9 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.continuous_penalty_supremu
         (fun x => rep j S hS (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) R)]
           (PParabolic.FunctionSpaces.Evolution.HPath.interior (paths j H hHb)
             (PParabolic.Existence.Evolution.horizonTimeInclusion (b := b) hTH t) : PParabolic.Space n → ℝ) := by
-      have hlong := (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
-        (b := b) hTH).ae (repSlice j S hS)
+      have hlong := QuasiMeasurePreserving.ae
+        (PParabolic.Existence.Internal.Evolution.quasiMeasurePreserving_horizonTimeInclusion
+        (b := b) hTH) (repSlice j S hS)
       simpa only [H, PParabolic.Existence.Evolution.horizonTimeInclusion] using hlong
     have hRepSource : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T,
         (fun x => rep j S hS (x,t.val)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (n := n) R)]

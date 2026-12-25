@@ -41,6 +41,8 @@ theorem _root_.PParabolic.Elliptic.Internal.Resolutivity.Dirichlet.separable_lif
   obtain ⟨C,hC⟩ := (isCompact_range hZ).isBounded.exists_norm_le
   let ℓ : PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.Sobolev p hD := fun t => Z (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
   have hℓ : MemLp ℓ p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by
+    let : SecondCountableTopologyEither (PParabolic.FunctionSpaces.Evolution.Time a b)
+        (PParabolic.Sobolev p hD) := ⟨Or.inl inferInstance⟩
     apply MemLp.of_bound (hZ.comp (PParabolic.FunctionSpaces.Internal.Evolution.continuous_timeToClosed a b)).aestronglyMeasurable C
     exact Eventually.of_forall fun t => hC _ (mem_range_self (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
   refine ⟨ℓ,hℓ,?_,?_⟩

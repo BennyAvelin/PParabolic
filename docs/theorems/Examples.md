@@ -4,6 +4,29 @@
 
 ## Theorems
 
+<a id="theorem-pparabolic-examples-cuspdomain-regular-iff-4e818f08"></a>
+### `PParabolic.Examples.cuspDomain_regular_iff`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/Cusp.lean`](../../PParabolic/Examples/API/Cusp.lean#L49)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.12, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](../REFERENCES.md#ref-ap26).
+
+**Docstring**
+
+The origin of the cusp domain is regular exactly when its spatial exponent is at least `p`.
+
+Let $`n\ge2`$, $`2\lt p\lt n`$, and $`l,\theta\gt 0`$. Set $`\Theta=\{(x,t):0\lt -t\lt \theta|x|^l\lt \theta\}`$. Every boundary point of $`\Theta`$ representing the origin is regular if and only if $`p\le l`$.
+
+```lean
+theorem cuspDomain_regular_iff {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < n) (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
+    let Θ : Set (Space n × ℝ) :=
+      (PParabolic.Examples.cuspDomain (n := n) l θ)
+    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → (IsRegularBoundaryPoint p Θ ζ ↔ p.val ≤ l)
+```
+
 <a id="theorem-pparabolic-examples-exteriorcone-regular-849066b8"></a>
 ### `PParabolic.Examples.exteriorCone_regular`
 
@@ -33,6 +56,75 @@ theorem exteriorCone_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ ζ
 ```
 
+<a id="theorem-pparabolic-examples-initialbottom-regular-b15c42cf"></a>
+### `PParabolic.Examples.initialBottom_regular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/InitialBottom.lean`](../../PParabolic/Examples/API/InitialBottom.lean#L26)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
+
+**Docstring**
+
+The initial bottom cylinder is regular at the origin.
+
+Let $`n\ge2`$, let $`p`$ lie in the Wiener range $`2n/(n+1)\lt p\lt2`$ or $`p\gt2`$, and require $`p\lt n`$ if $`p\gt 2`$. For the initial-bottom cylinder $`\Theta=\{(x,t):|x|\lt 1,\ 0\lt t\lt 1\}`$, every boundary point representing the origin is regular for the $`p`$-parabolic Perron problem.
+
+```lean
+theorem initialBottom_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : IsWienerExponent n p)
+    (hpn : 2 < p.val → p.val < n) :
+    let Θ : Set (Space n × ℝ) := initialBottomCylinder (n := n)
+    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ ζ
+```
+
+<a id="theorem-pparabolic-examples-lipschitzcriticaldomain-not-regular-7f60f995"></a>
+### `PParabolic.Examples.lipschitzCriticalDomain_not_regular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L51)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.9, irregularity conclusion, with Theorem 6.1.
+
+**Docstring**
+
+The origin is irregular for the critical Lipschitz domain in the degenerate range.
+
+Let $`n\ge2`$, $`2\lt p\lt n`$, and $`M\gt 0`$, and set $`\Theta=\{(x,t):|x|\lt 1,\ -1\lt t\lt 1,\ -M|t|^{1/p}\lt x_n\}`$. Every $`\zeta\in\partial\Theta`$ representing the origin is not a regular boundary point for the $`p`$-parabolic Perron problem.
+
+```lean
+theorem lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < n) (M : ℝ) (hM : 0 < M) :
+    let Θ : Set (Space n × ℝ) :=
+      (PParabolic.Examples.lipschitzCriticalDomain hn p M)
+    (∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → ¬ IsRegularBoundaryPoint p Θ ζ)
+```
+
+<a id="theorem-pparabolic-examples-lipschitzcriticaldomain-regular-singular-609409e1"></a>
+### `PParabolic.Examples.lipschitzCriticalDomain_regular_singular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L111)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular critical-domain case.
+
+**Docstring**
+
+The origin is regular for the critical Lipschitz domain in the singular range.
+
+Let $`n\ge2`$, $`2n/(n+1)\lt p\lt 2`$, and $`M\gt 0`$, and set $`\Theta=\{(x,t):|x|\lt 1,\ -1\lt t\lt 1,\ -M|t|^{1/p}\lt x_n\}`$. Every boundary point of $`\Theta`$ representing the origin is regular for the $`p`$-parabolic Perron problem.
+
+```lean
+theorem lipschitzCriticalDomain_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) (M : ℝ) (hM : 0 < M) :
+    let Θ : Set (Space n × ℝ) :=
+      (PParabolic.Examples.lipschitzCriticalDomain hn p M)
+    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ ζ
+```
+
 <a id="theorem-pparabolic-examples-lipschitzgraph-regular-degenerate-70d71f90"></a>
 ### `PParabolic.Examples.lipschitzGraph_regular_degenerate`
 
@@ -56,6 +148,37 @@ theorem lipschitzGraph_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent
     (hzero : (0 : Space n × ℝ) ∈ frontier Θ)
     (O : Space n ≃ₗ[ℝ] Space n) (hO : ∀ x, spatialLength (O x) = spatialLength x)
     (ρ T M γ : ℝ) (hρ : 0 < ρ) (hT : 0 < T) (hM : 0 ≤ M) (hγ : 1 / p.val < γ) (hγ1 : γ ≤ 1)
+    (f : Space (n - 1) → ℝ → ℝ) (hf0 : f 0 0 = 0)
+    (hfmod : ∀ x' y' : Space (n - 1), ∀ t τ : ℝ, spatialLength x' < ρ → spatialLength y' < ρ →
+      |t| < T → |τ| < T → |f x' t - f y' τ| ≤ M * (spatialLength (x' - y') + |t - τ| ^ γ))
+    (hgraph : ∀ (x : Space n) (t : ℝ), spatialLength x < ρ → |t| < T →
+      ((O x, t) ∈ Θ ↔ f (fun i => x (Fin.castLE (Nat.sub_le n 1) i)) t < x ⟨n - 1, by omega⟩)) :
+    IsRegularBoundaryPoint p Θ ⟨0, hzero⟩
+```
+
+<a id="theorem-pparabolic-examples-lipschitzgraph-regular-singular-08c71b6b"></a>
+### `PParabolic.Examples.lipschitzGraph_regular_singular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../../PParabolic/Examples/API/LipschitzGraph.lean#L43)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular graph case.
+
+**Docstring**
+
+A local Lipschitz graph with time exponent at least `1 / p` has a regular origin
+in the singular Wiener range.
+
+Let $`n\ge2`$ and $`2n/(n+1)\lt p\lt2`$. Let $`\Theta\subset\mathbb R^n\times\mathbb R`$ be open and bounded with $`(0,0)\in\partial\Theta`$, and let $`O:\mathbb R^n\to\mathbb R^n`$ be a linear isometry preserving Euclidean length. Let $`\rho,T\gt0`$, $`M\ge0`$, and $`1/p\le\gamma\le1`$. Suppose $`f:\mathbb R^{n-1}\times\mathbb R\to\mathbb R`$ satisfies $`f(0,0)=0`$ and obeys $`|f(x',t)-f(y',\tau)|\le M(|x'-y'|+|t-\tau|^\gamma)`$ whenever $`|x'|,|y'|\lt\rho`$ and $`|t|,|\tau|\lt T`$. Assume separately that for every $`x\in\mathbb R^n`$ and $`t\in\mathbb R`$ with $`|x|\lt\rho`$ and $`|t|\lt T`$, $`(Ox,t)\in\Theta`$ if and only if $`f(x',t)\lt x_n`$, where $`x'=(x_1,\dots,x_{n-1})`$. Then the origin is a regular boundary point of $`\Theta`$.
+
+```lean
+theorem lipschitzGraph_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)
+    (Θ : Set (Space n × ℝ)) (hΘo : IsOpen Θ) (hΘb : Bornology.IsBounded Θ)
+    (hzero : (0 : Space n × ℝ) ∈ frontier Θ)
+    (O : Space n ≃ₗ[ℝ] Space n) (hO : ∀ x, spatialLength (O x) = spatialLength x)
+    (ρ T M γ : ℝ) (hρ : 0 < ρ) (hT : 0 < T) (hM : 0 ≤ M) (hγ : 1 / p.val ≤ γ) (hγ1 : γ ≤ 1)
     (f : Space (n - 1) → ℝ → ℝ) (hf0 : f 0 0 = 0)
     (hfmod : ∀ x' y' : Space (n - 1), ∀ t τ : ℝ, spatialLength x' < ρ → spatialLength y' < ρ →
       |t| < T → |τ| < T → |f x' t - f y' τ| ≤ M * (spatialLength (x' - y') + |t - τ| ^ γ))
@@ -110,6 +233,56 @@ theorem powerDomain_regular_iff_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponen
       (PParabolic.Examples.powerDomain (n := n) C β)
     ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 →
         (IsRegularBoundaryPoint p Θ ζ ↔ 1 / p.val < β)
+```
+
+<a id="theorem-pparabolic-examples-powerdomain-regular-iff-singular-7b1273b7"></a>
+### `PParabolic.Examples.powerDomain_regular_iff_singular`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L87)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.4, regularity conclusion, with Theorem 6.1; earlier [\[BBG, Theorem 1.1(c)\]](../REFERENCES.md#ref-bbg) away from the critical exponent.
+
+**Docstring**
+
+The origin of a singular power domain is regular exactly at or above the critical exponent.
+
+Let $`n\ge2`$, $`2n/(n+1)\lt p\lt 2`$, and $`C,\beta\gt 0`$. For $`\Theta=\{(x,t):-1\lt t\lt 0,\ |x|\lt C(-t)^\beta\}`$, every boundary point representing the origin is regular if and only if $`1/p\le\beta`$.
+
+```lean
+theorem powerDomain_regular_iff_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) (C β : ℝ) (hC : 0 < C)
+    (hβ : 0 < β) :
+    let Θ : Set (Space n × ℝ) :=
+      (PParabolic.Examples.powerDomain (n := n) C β)
+    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 →
+        (IsRegularBoundaryPoint p Θ ζ ↔ 1 / p.val ≤ β)
+```
+
+<a id="theorem-pparabolic-examples-smalltube-regular-degenerate-924077c7"></a>
+### `PParabolic.Examples.smallTube_regular_degenerate`
+
+**Audit status:** Axiom-audited; no comparator group is listed.
+
+**Source:** [`PParabolic/Examples/API/SmallTube.lean`](../../PParabolic/Examples/API/SmallTube.lean#L25)
+
+**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7 with Theorem 6.1, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg).
+
+**Docstring**
+
+A bounded tube whose radius is below the intrinsic scale is regular at the origin.
+
+Let $`n\ge2`$ and $`2\lt p\lt n`$. Let $`\zeta:\mathbb R\to\mathbb R`$ be positive and continuous on $`(-1,0)`$, with $`\zeta(t)/(-t)^{1/p}\to0`$ as $`t\to0^-`$, and suppose $`\Theta=\{(x,t):-1\lt t\lt 0,\ |x|\lt \zeta(t)\}`$ is bounded. Every boundary point of $`\Theta`$ representing the origin is regular for the $`p`$-parabolic Perron problem.
+
+```lean
+theorem smallTube_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
+    (hp : 2 < p.val) (hpn : p.val < n) (ζ : ℝ → ℝ)
+    (hζpos : ∀ t ∈ Set.Ioo (-1 : ℝ) 0, 0 < ζ t) (hζc : ContinuousOn ζ (Set.Ioo (-1) 0))
+    (hζo : Tendsto (fun t => ζ t / (-t) ^ (1 / p.val)) (𝓝[<] 0) (𝓝 0))
+    (hb : Bornology.IsBounded (smallTubeDomain (n := n) ζ)) :
+    let Θ : Set (Space n × ℝ) := smallTubeDomain (n := n) ζ
+    ∀ z : frontier Θ, (z : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ z
 ```
 
 <a id="theorem-pparabolic-criticalheightcertificate-eventually-empty-below-0726a2c8"></a>
@@ -249,52 +422,6 @@ theorem CriticalHeightCertificate.summable_below {n : ℕ} {hn : 2 ≤ n}
     (hthreshold : T.threshold = Cstar) (a : ℝ) (ha : 0 < a)
     (hbelow : a < Examples.powerDomainCriticalHeight p C) :
     Summable (intrinsicWienerTerm hn p (Or.inr hp) T a ha)
-```
-
-<a id="theorem-pparabolic-examples-cuspdomain-regular-iff-4e818f08"></a>
-### `PParabolic.Examples.cuspDomain_regular_iff`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/Cusp.lean`](../../PParabolic/Examples/API/Cusp.lean#L49)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.12, regularity conclusion; earlier [\[AP26, Theorem 1.1 and Theorems 3.1 and 4.1\]](../REFERENCES.md#ref-ap26).
-
-**Docstring**
-
-The origin of the cusp domain is regular exactly when its spatial exponent is at least `p`.
-
-Let $`n\ge2`$, $`2\lt p\lt n`$, and $`l,\theta\gt 0`$. Set $`\Theta=\{(x,t):0\lt -t\lt \theta|x|^l\lt \theta\}`$. Every boundary point of $`\Theta`$ representing the origin is regular if and only if $`p\le l`$.
-
-```lean
-theorem cuspDomain_regular_iff {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 < p.val) (hpn : p.val < n) (l θ : ℝ) (hl : 0 < l) (hθ : 0 < θ) :
-    let Θ : Set (Space n × ℝ) :=
-      (PParabolic.Examples.cuspDomain (n := n) l θ)
-    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → (IsRegularBoundaryPoint p Θ ζ ↔ p.val ≤ l)
-```
-
-<a id="theorem-pparabolic-examples-initialbottom-regular-b15c42cf"></a>
-### `PParabolic.Examples.initialBottom_regular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/InitialBottom.lean`](../../PParabolic/Examples/API/InitialBottom.lean#L26)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.2 with Theorem 6.1, initial-boundary case. The paper cites [\[BBGP, Lemma 3.10, Theorem 3.9 and Proposition 5.3\]](../REFERENCES.md#ref-bbgp) jointly for the examples in the remark.
-
-**Docstring**
-
-The initial bottom cylinder is regular at the origin.
-
-Let $`n\ge2`$, let $`p`$ lie in the Wiener range $`2n/(n+1)\lt p\lt2`$ or $`p\gt2`$, and require $`p\lt n`$ if $`p\gt 2`$. For the initial-bottom cylinder $`\Theta=\{(x,t):|x|\lt 1,\ 0\lt t\lt 1\}`$, every boundary point representing the origin is regular for the $`p`$-parabolic Perron problem.
-
-```lean
-theorem initialBottom_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : IsWienerExponent n p)
-    (hpn : 2 < p.val → p.val < n) :
-    let Θ : Set (Space n × ℝ) := initialBottomCylinder (n := n)
-    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ ζ
 ```
 
 <a id="theorem-pparabolic-examples-isbounded-cuspdomain-461144b7"></a>
@@ -714,83 +841,6 @@ theorem isOpen_terminalCylinder {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     IsOpen Θ
 ```
 
-<a id="theorem-pparabolic-examples-lipschitzcriticaldomain-not-regular-7f60f995"></a>
-### `PParabolic.Examples.lipschitzCriticalDomain_not_regular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L51)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.9, irregularity conclusion, with Theorem 6.1.
-
-**Docstring**
-
-The origin is irregular for the critical Lipschitz domain in the degenerate range.
-
-Let $`n\ge2`$, $`2\lt p\lt n`$, and $`M\gt 0`$, and set $`\Theta=\{(x,t):|x|\lt 1,\ -1\lt t\lt 1,\ -M|t|^{1/p}\lt x_n\}`$. Every $`\zeta\in\partial\Theta`$ representing the origin is not a regular boundary point for the $`p`$-parabolic Perron problem.
-
-```lean
-theorem lipschitzCriticalDomain_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 < p.val) (hpn : p.val < n) (M : ℝ) (hM : 0 < M) :
-    let Θ : Set (Space n × ℝ) :=
-      (PParabolic.Examples.lipschitzCriticalDomain hn p M)
-    (∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → ¬ IsRegularBoundaryPoint p Θ ζ)
-```
-
-<a id="theorem-pparabolic-examples-lipschitzcriticaldomain-regular-singular-609409e1"></a>
-### `PParabolic.Examples.lipschitzCriticalDomain_regular_singular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/CriticalDomain.lean`](../../PParabolic/Examples/API/CriticalDomain.lean#L111)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular critical-domain case.
-
-**Docstring**
-
-The origin is regular for the critical Lipschitz domain in the singular range.
-
-Let $`n\ge2`$, $`2n/(n+1)\lt p\lt 2`$, and $`M\gt 0`$, and set $`\Theta=\{(x,t):|x|\lt 1,\ -1\lt t\lt 1,\ -M|t|^{1/p}\lt x_n\}`$. Every boundary point of $`\Theta`$ representing the origin is regular for the $`p`$-parabolic Perron problem.
-
-```lean
-theorem lipschitzCriticalDomain_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) (M : ℝ) (hM : 0 < M) :
-    let Θ : Set (Space n × ℝ) :=
-      (PParabolic.Examples.lipschitzCriticalDomain hn p M)
-    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ ζ
-```
-
-<a id="theorem-pparabolic-examples-lipschitzgraph-regular-singular-08c71b6b"></a>
-### `PParabolic.Examples.lipschitzGraph_regular_singular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/LipschitzGraph.lean`](../../PParabolic/Examples/API/LipschitzGraph.lean#L43)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Subsection 8.3 with Theorem 6.1, singular graph case.
-
-**Docstring**
-
-A local Lipschitz graph with time exponent at least `1 / p` has a regular origin
-in the singular Wiener range.
-
-Let $`n\ge2`$ and $`2n/(n+1)\lt p\lt2`$. Let $`\Theta\subset\mathbb R^n\times\mathbb R`$ be open and bounded with $`(0,0)\in\partial\Theta`$, and let $`O:\mathbb R^n\to\mathbb R^n`$ be a linear isometry preserving Euclidean length. Let $`\rho,T\gt0`$, $`M\ge0`$, and $`1/p\le\gamma\le1`$. Suppose $`f:\mathbb R^{n-1}\times\mathbb R\to\mathbb R`$ satisfies $`f(0,0)=0`$ and obeys $`|f(x',t)-f(y',\tau)|\le M(|x'-y'|+|t-\tau|^\gamma)`$ whenever $`|x'|,|y'|\lt\rho`$ and $`|t|,|\tau|\lt T`$. Assume separately that for every $`x\in\mathbb R^n`$ and $`t\in\mathbb R`$ with $`|x|\lt\rho`$ and $`|t|\lt T`$, $`(Ox,t)\in\Theta`$ if and only if $`f(x',t)\lt x_n`$, where $`x'=(x_1,\dots,x_{n-1})`$. Then the origin is a regular boundary point of $`\Theta`$.
-
-```lean
-theorem lipschitzGraph_regular_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2)
-    (Θ : Set (Space n × ℝ)) (hΘo : IsOpen Θ) (hΘb : Bornology.IsBounded Θ)
-    (hzero : (0 : Space n × ℝ) ∈ frontier Θ)
-    (O : Space n ≃ₗ[ℝ] Space n) (hO : ∀ x, spatialLength (O x) = spatialLength x)
-    (ρ T M γ : ℝ) (hρ : 0 < ρ) (hT : 0 < T) (hM : 0 ≤ M) (hγ : 1 / p.val ≤ γ) (hγ1 : γ ≤ 1)
-    (f : Space (n - 1) → ℝ → ℝ) (hf0 : f 0 0 = 0)
-    (hfmod : ∀ x' y' : Space (n - 1), ∀ t τ : ℝ, spatialLength x' < ρ → spatialLength y' < ρ →
-      |t| < T → |τ| < T → |f x' t - f y' τ| ≤ M * (spatialLength (x' - y') + |t - τ| ^ γ))
-    (hgraph : ∀ (x : Space n) (t : ℝ), spatialLength x < ρ → |t| < T →
-      ((O x, t) ∈ Θ ↔ f (fun i => x (Fin.castLE (Nat.sub_le n 1) i)) t < x ⟨n - 1, by omega⟩)) :
-    IsRegularBoundaryPoint p Θ ⟨0, hzero⟩
-```
-
 <a id="theorem-pparabolic-examples-nonintrinsiccapacityseries-diverges-d0f6c490"></a>
 ### `PParabolic.Examples.nonintrinsicCapacitySeries_diverges`
 
@@ -861,31 +911,6 @@ theorem Examples.powerDomain_critical_heights {n : ℕ} (hn : 2 ≤ n) (p : Expo
     Nonempty (CriticalHeightCertificate hn p hp hpn Cstar hCstar)
 ```
 
-<a id="theorem-pparabolic-examples-powerdomain-regular-iff-singular-7b1273b7"></a>
-### `PParabolic.Examples.powerDomain_regular_iff_singular`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/PowerDomain.lean`](../../PParabolic/Examples/API/PowerDomain.lean#L87)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Proposition 8.4, regularity conclusion, with Theorem 6.1; earlier [\[BBG, Theorem 1.1(c)\]](../REFERENCES.md#ref-bbg) away from the critical exponent.
-
-**Docstring**
-
-The origin of a singular power domain is regular exactly at or above the critical exponent.
-
-Let $`n\ge2`$, $`2n/(n+1)\lt p\lt 2`$, and $`C,\beta\gt 0`$. For $`\Theta=\{(x,t):-1\lt t\lt 0,\ |x|\lt C(-t)^\beta\}`$, every boundary point representing the origin is regular if and only if $`1/p\le\beta`$.
-
-```lean
-theorem powerDomain_regular_iff_singular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 * (n : ℝ) / ((n : ℝ) + 1) < p.val ∧ p.val < 2) (C β : ℝ) (hC : 0 < C)
-    (hβ : 0 < β) :
-    let Θ : Set (Space n × ℝ) :=
-      (PParabolic.Examples.powerDomain (n := n) C β)
-    ∀ ζ : frontier Θ, (ζ : Space n × ℝ) = 0 →
-        (IsRegularBoundaryPoint p Θ ζ ↔ 1 / p.val ≤ β)
-```
-
 <a id="theorem-pparabolic-examples-series-lipschitzcriticaldomain-not-regular-b13fd98d"></a>
 ### `PParabolic.Examples.series_lipschitzCriticalDomain_not_regular`
 
@@ -936,31 +961,6 @@ theorem series_terminalSlice_not_regular {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
     let Θ : Set (Space n × ℝ) := terminalCylinder (n := n)
     ∀ T : IntrinsicData n p, T.theta = Θ → ∀ (a : ℝ) (ha : 0 < a),
         Summable (PParabolic.Capacity.Internal.Legacy.Sufficiency.omega_a hn p hp T a ha)
-```
-
-<a id="theorem-pparabolic-examples-smalltube-regular-degenerate-924077c7"></a>
-### `PParabolic.Examples.smallTube_regular_degenerate`
-
-**Audit status:** Not listed in the release axiom audit or comparator index.
-
-**Source:** [`PParabolic/Examples/API/SmallTube.lean`](../../PParabolic/Examples/API/SmallTube.lean#L25)
-
-**Reference:** [arXiv:2610.26466v1](https://arxiv.org/abs/2610.26466v1), Remark 8.7 with Theorem 6.1, degenerate small-radius case; earlier [\[BBG, Theorem 6.1\]](../REFERENCES.md#ref-bbg).
-
-**Docstring**
-
-A bounded tube whose radius is below the intrinsic scale is regular at the origin.
-
-Let $`n\ge2`$ and $`2\lt p\lt n`$. Let $`\zeta:\mathbb R\to\mathbb R`$ be positive and continuous on $`(-1,0)`$, with $`\zeta(t)/(-t)^{1/p}\to0`$ as $`t\to0^-`$, and suppose $`\Theta=\{(x,t):-1\lt t\lt 0,\ |x|\lt \zeta(t)\}`$ is bounded. Every boundary point of $`\Theta`$ representing the origin is regular for the $`p`$-parabolic Perron problem.
-
-```lean
-theorem smallTube_regular_degenerate {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
-    (hp : 2 < p.val) (hpn : p.val < n) (ζ : ℝ → ℝ)
-    (hζpos : ∀ t ∈ Set.Ioo (-1 : ℝ) 0, 0 < ζ t) (hζc : ContinuousOn ζ (Set.Ioo (-1) 0))
-    (hζo : Tendsto (fun t => ζ t / (-t) ^ (1 / p.val)) (𝓝[<] 0) (𝓝 0))
-    (hb : Bornology.IsBounded (smallTubeDomain (n := n) ζ)) :
-    let Θ : Set (Space n × ℝ) := smallTubeDomain (n := n) ζ
-    ∀ z : frontier Θ, (z : Space n × ℝ) = 0 → IsRegularBoundaryPoint p Θ z
 ```
 
 <a id="theorem-pparabolic-examples-terminalslice-not-regular-cba60c69"></a>

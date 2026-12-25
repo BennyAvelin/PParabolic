@@ -116,6 +116,7 @@ private theorem capped_difference_test {p : Exponent} {D : Set (Space n)}
       filter_upwards with y
       change ‖(gj j y - g y) i‖ ≤ 1 * ‖gj j y - g y‖
       simpa only [one_mul] using PiLp.norm_apply_le (gj j y - g y) i
+      exact fun j => (((hgjm j).sub hgm).eval_piLp i).aestronglyMeasurable
   have htransport (j : ℕ) :=
     cutoff_spatial_pairing_transport D a b η (Vj j) (Hj j) (Fj j) hsηb
   have hfluxi (j : ℕ) (i : Fin n) : Integrable (fun y => Fj j i y * gj j y i) μc :=
@@ -170,7 +171,7 @@ private theorem capped_difference_test {p : Exponent} {D : Set (Space n)}
     simp only [nonlinearGradient, id_eq, deriv_id, mul_one, gj]
   have htest := Wiener.LocalEnergy.Weak.Testing.bounded_test_residual_nonpos p D hD a (b - s j) _ _ hQj (hFj j) hresj
     (tsupport η) hcη hsηj f (gj j) (nonlinearValue_support η id (Vj j))
-    hfE.1.1 1 hf1 hf0
+    hfE.1.aestronglyMeasurable 1 hf1 hf0
     (hg_eq ▸ hfE.2) (hg_eq ▸ hfG)
   have hTi : Integrable (fun y => -(forwardDifferenceQuotient (s j)
       (sourceTimeExtension a b w) y * Vj j y * η y)) μ := (hti j).neg
@@ -415,7 +416,7 @@ private theorem positive_lateral_profile {p : Exponent} {D : Set (Space n)} {b T
   have hV : MemLp V p.q (cylinderMeasure D b T) :=
     (LipschitzWith.id.max_const (0 : ℝ)).comp_memLp (max_self 0) hw.value_memLp
   have hK : MemLp K p.q (cylinderMeasure D b T) :=
-    FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hw.value_memLp.1 hw.gradient_memLp 0
+    FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hw.value_memLp.aestronglyMeasurable hw.gradient_memLp 0
   obtain ⟨v, hv, hvs⟩ := Analysis.Internal.exists_lp_sections (μ := μ) (ν := ν) p V hV
   obtain ⟨g, hg, hgs⟩ := Analysis.Internal.exists_lp_sections (μ := μ) (ν := ν) p K hK
   let y (t : ℝ) : FunctionSpaces.SobolevLpPair p D := WithLp.toLp p.q (v t, g t)

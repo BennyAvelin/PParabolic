@@ -28,7 +28,7 @@ namespace Wiener
 
 def _root_.PParabolic.MixedGraph {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (hD : IsOpen D) :
     Submodule ℝ (WithLp 1 (PParabolic.FunctionSpaces.ZeroTraceClass p hD × PParabolic.FunctionSpaces.ValueLp D)) where
-  carrier := fun x => (x.fst.val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] x.snd
+  carrier := {x | (x.fst.val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] x.snd}
   zero_mem' := by
     filter_upwards [Lp.coeFn_zero ℝ p.q (PParabolic.FunctionSpaces.spatialMeasure D),
       Lp.coeFn_zero ℝ 2 (PParabolic.FunctionSpaces.spatialMeasure D)] with x hx hy
@@ -58,20 +58,14 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.sourceMixedGraph_isClosed {n :
   have hzp : Tendsto (fun k => (xs k).fst.val.fst) atTop (𝓝 x.fst.val.fst) :=
     ((WithLp.continuous_fst p.q _ _).comp continuous_subtype_val).tendsto x.fst |>.comp hz
   have hcommon (k : ℕ) : ((xs k).fst.val.fst : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (xs k).snd := hx k
-  have hpn := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun k => (xs k).fst.val.fst) x.fst.val.fst).1 hzp
   have h2n := (Lp.tendsto_Lp_iff_tendsto_eLpNorm' (fun k => (xs k).snd) x.snd).1 hv
   have h2n' : Tendsto (fun k => eLpNorm (fun t => (xs k).fst.val.fst t - x.snd t) 2 (PParabolic.FunctionSpaces.spatialMeasure D)) atTop (𝓝 0) := by
     apply h2n.congr
     intro k
     exact eLpNorm_congr_ae ((hcommon k).symm.sub EventuallyEq.rfl)
-  have hm2 (k : ℕ) : AEStronglyMeasurable (fun t => (xs k).fst.val.fst t) (PParabolic.FunctionSpaces.spatialMeasure D) :=
-    (Lp.aestronglyMeasurable (xs k).snd).congr (hcommon k).symm
   exact tendstoInMeasure_ae_unique
-    (tendstoInMeasure_of_tendsto_eLpNorm (by exact (zero_lt_one.trans_le (inferInstance : Fact (1 ≤ p.q)).out).ne')
-      (fun k => Lp.aestronglyMeasurable (xs k).fst.val.fst)
-      (Lp.aestronglyMeasurable x.fst.val.fst) hpn)
-    (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      hm2 (Lp.aestronglyMeasurable x.snd) h2n')
+    (tendstoInMeasure_of_tendsto_Lp hzp)
+    (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0) h2n')
 
 /-- The source norm is inherited literally from the sum product. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.sourceMixedGraph_norm {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)}

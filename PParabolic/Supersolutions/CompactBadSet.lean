@@ -61,7 +61,7 @@ theorem _root_.PParabolic.Supersolutions.Internal.Comparison.exists_compact_bad_
     intro z hz
     have hzU : z ∈ closure U := closure_mono hFU hz
     have hzt : z.2 ≤ T-ε :=
-      closure_minimal (fun y hy => hy.2.1)
+      closure_minimal (fun y (hy : y ∈ F) => hy.2.1)
         (isClosed_le continuous_snd continuous_const) hz
     have hfreq : ∃ᶠ y in 𝓝[U] z, (ε : EReal) ≤ w y-v y := by
       rw [frequently_nhdsWithin_iff]

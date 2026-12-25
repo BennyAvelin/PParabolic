@@ -94,19 +94,21 @@ private theorem tendsto_eLpNorm_of_tendsto_ae_of_power_ui
       ∀ n S, MeasurableSet S → μ S ≤ ENNReal.ofReal δ →
         ∫⁻ x, H (f n x) ∂(μ.restrict S) ≤ ENNReal.ofReal ε := by
     intro ε hε
-    obtain ⟨δ, hδ, hsmall⟩ := hUI.2.1 hε
-    refine ⟨δ, hδ, ?_⟩
+    obtain ⟨Δ, hΔ, hsmall⟩ := unifIntegrable_iff'.1 hUI.unifIntegrable _ (ENNReal.ofReal_pos.mpr hε)
+    obtain ⟨δ, hδ, hδΔ⟩ := exists_between hΔ
+    have hδtop : δ ≠ ∞ := (hδΔ.trans_le le_top).ne
+    refine ⟨δ.toReal, ENNReal.toReal_pos hδ.ne' hδtop, ?_⟩
     intro n S hS hSμ
-    have heq : eLpNorm (S.indicator (F n)) 1 μ =
+    have heq : eLpNorm (F n) 1 (μ.restrict S) =
         ∫⁻ x, H (f n x) ∂(μ.restrict S) := by
-      rw [eLpNorm_indicator_eq_eLpNorm_restrict hS, eLpNorm_one_eq_lintegral_enorm]
+      rw [eLpNorm_one_eq_lintegral_eNorm (hFm n).restrict]
       apply lintegral_congr_ae
       filter_upwards [] with x
       rw [Real.enorm_eq_ofReal_abs]
       dsimp [H, F]
       rw [abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
     rw [← heq]
-    exact hsmall n S hS hSμ
+    exact hsmall n S hS (hSμ.trans ((ENNReal.ofReal_toReal hδtop).trans_le hδΔ.le))
   have hlimMoment (ε : ℝ) (hε : 0 < ε) : ∃ δ : ℝ, 0 < δ ∧
       ∀ S, MeasurableSet S → μ S ≤ ENNReal.ofReal δ →
         ∫⁻ x, H (g x) ∂(μ.restrict S) ≤ ENNReal.ofReal ε := by
@@ -306,8 +308,9 @@ private theorem tendsto_eLpNorm_of_tendsto_ae_of_power_ui
     simpa only [ENNReal.zero_rpow_of_pos hexp] using hroot.tendsto.comp hI
   have hformula (n : ℕ) :
       eLpNorm (fun x => f n x - g x) (ENNReal.ofReal q) μ = I n ^ (1 / q) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ENNReal.ofReal_pos.mpr hqpos).ne' ENNReal.ofReal_ne_top]
+    change eLpNorm (f n - g) (ENNReal.ofReal q) μ = _
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      (ENNReal.ofReal_pos.mpr hqpos).ne' ENNReal.ofReal_ne_top ((hf n).sub hg)]
     simp [I, ENNReal.toReal_ofReal hqpos.le]
   have heq :
       (fun n => eLpNorm (fun x => f n x - g x) (ENNReal.ofReal q) μ) =
@@ -357,10 +360,10 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.second_vitali_limit
     change AEStronglyMeasurable
       (fun z => (PParabolic.Equation.pFlux p (aj j z + ξ z) - PParabolic.Equation.pFlux p (aj j z)) -
         (PParabolic.Equation.pFlux p (a z + ξ z) - PParabolic.Equation.pFlux p (a z))) μ
-    exact (hfluxMeas (fun z => aj j z + ξ z) ((haj j).1.add hξ.1)).sub
-      (hfluxMeas (aj j) (haj j).1) |>.sub
-      ((hfluxMeas (fun z => a z + ξ z) (ha.1.add hξ.1)).sub
-        (hfluxMeas a ha.1))
+    exact (hfluxMeas (fun z => aj j z + ξ z) ((haj j).aestronglyMeasurable.add hξ.aestronglyMeasurable)).sub
+      (hfluxMeas (aj j) (haj j).aestronglyMeasurable) |>.sub
+      ((hfluxMeas (fun z => a z + ξ z) (ha.aestronglyMeasurable.add hξ.aestronglyMeasurable)).sub
+        (hfluxMeas a ha.aestronglyMeasurable))
   have hpoint : ∀ᵐ z ∂μ,
       Tendsto (fun j => f j z) atTop (𝓝 (g z)) := by
     filter_upwards [hajae] with z hz

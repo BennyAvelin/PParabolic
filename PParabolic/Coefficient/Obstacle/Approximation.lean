@@ -389,8 +389,8 @@ private theorem obstacle_slab_sobolev_of_coherent {n : ℕ} (p : Exponent)
   let hD : IsOpen D := Analysis.isOpen_euclideanBall R
   have hμ : cylinderMeasure D b c = volume.restrict (spaceTimeCylinder D b c) :=
     Measure.prod_restrict D (Ioo b c)
-  refine ⟨hu.1, (Equation.Internal.SobolevFoundations.local_profile_iff_energy
-    p hD (Analysis.isBounded_euclideanBall R) b c u (hμ.symm ▸ hu.1)).mpr ⟨G, ?_⟩⟩
+  refine ⟨hu.aestronglyMeasurable, (Equation.Internal.SobolevFoundations.local_profile_iff_energy
+    p hD (Analysis.isBounded_euclideanBall R) b c u (hμ.symm ▸ hu.aestronglyMeasurable)).mpr ⟨G, ?_⟩⟩
   refine ⟨hμ.symm ▸ hu, hμ.symm ▸ hG, ?_⟩
   obtain ⟨d, hanti, hd, hlim⟩ :=
     Equation.Internal.LocalEnergy.Weak.exists_source_exhaustion_buffers hR hbc
@@ -643,7 +643,7 @@ private theorem smooth_obstacle_energy_of_mass_bound {n : ℕ} (hn : 2 ≤ n) (p
   have hF (j : ℕ) : MemLp (F j) p.q (volume.restrict Q) :=
     hμ ▸ Internal.slab_gradient_memLp p (ν := ν) (Λ := Λ) Dref (hslab j).1 (hslab j).2.1
   obtain ⟨σ, _, hσ⟩ := Internal.exists_ae_subsequence_of_compact_tendstoInMeasure
-    hQ F H (fun j => (hF j).1) (by
+    hQ F H (fun j => (hF j).aestronglyMeasurable) (by
       intro L hL hLQ ε hε
       obtain ⟨O, hO, hLO, hOQ, hOc⟩ := exists_open_between_and_isCompact_closure hL hQ hLQ
       exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -658,9 +658,9 @@ private theorem smooth_obstacle_energy_of_mass_bound {n : ℕ} (hn : 2 ≤ n) (p
       (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _) (hbud j) (inv_nonneg.mpr p.pos.le))
   have hHlp : eLpNorm H p.q (volume.restrict Q) ≤ ENNReal.ofReal (B ^ p.val⁻¹) :=
     Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall fun j => hFlp (σ j))
-      (fun j => (hF (σ j)).1) hσ
+      (fun j => (hF (σ j)).aestronglyMeasurable) hw.1.coherent.1 hσ
   have hH : MemLp H p.q (volume.restrict Q) :=
-    ⟨hw.1.coherent.1, hHlp.trans_lt ENNReal.ofReal_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2 (hHlp.trans_lt ENNReal.ofReal_lt_top)
   have hHE : gradientEnergy p Q H ≤ B := by
     rw [hH.eLpNorm_eq_integral_rpow_norm p.q_ne_zero p.q_lt_top.ne, p.q_toReal] at hHlp
     have hnonneg : 0 ≤ gradientEnergy p Q H :=
@@ -1498,7 +1498,7 @@ private theorem zero_lateral_of_penalty_limit {n : ℕ} (p : Exponent)
     rw [Lp.norm_def]
     apply ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hB, hC.ne⟩)
     exact (hproj (s j)).trans (add_le_add
-      (eLpNorm_mono_ae ((hvb j).mono fun _ hz => hz.trans (le_abs_self a)))
+      (eLpNorm_mono_ae (Lp.aestronglyMeasurable _) ((hvb j).mono fun _ hz => hz.trans (le_abs_self a)))
       ((eLpNorm_congr_ae (hgrad j)).le.trans (hCj j)))
   obtain ⟨wLim, σ, hσ, hweak⟩ := penalty_time_weak_limit p hbc
     (FunctionSpaces.Evolution.zero_trace_bidual_surjective p hD) s _ hsBound
@@ -1759,7 +1759,7 @@ theorem smoothPenaltyClosedLimit {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
       (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _) (henergy j) (inv_nonneg.mpr p.pos.le))
   have hzeroLateral := zero_lateral_of_penalty_limit p hD hDb hbc v F u G hsidev
     (fun j => hm.symm ▸ (hsolv j).1.localBochnerSobolev.1)
-    (fun j => hm.symm ▸ (hGlp j).1) (hm.symm ▸ hsuper.1.localBochnerSobolev.1) hsuper
+    (fun j => hm.symm ▸ (hGlp j).aestronglyMeasurable) (hm.symm ▸ hsuper.1.localBochnerSobolev.1) hsuper
     ⟨a, fun j => hm.symm ▸ (hvCap j).mono fun _ hz => by
       rw [Real.norm_of_nonneg hz.1]
       exact hz.2⟩
@@ -2393,7 +2393,7 @@ theorem finiteBallObstacleMinimality {n : ℕ} (hn : 2 ≤ n) (p : Exponent)
       (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _) hE (inv_nonneg.mpr p.pos.le))
   have hzeroLateral := zero_lateral_of_penalty_limit p hD hDb hbc uj F u G hside
     (fun j => hm.symm ▸ (hsuper j).1.localBochnerSobolev.1)
-    (fun j => hm.symm ▸ (hFmem j).1) (hm.symm ▸ hG.1.localBochnerSobolev.1) hG
+    (fun j => hm.symm ▸ (hFmem j).aestronglyMeasurable) (hm.symm ▸ hG.1.localBochnerSobolev.1) hG
     ⟨a, fun j => hm.symm ▸ (hjCap j).mono fun _ hz => by
       rw [Real.norm_of_nonneg hz.1]
       exact hz.2⟩

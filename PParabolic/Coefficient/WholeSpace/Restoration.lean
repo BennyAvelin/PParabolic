@@ -63,7 +63,7 @@ private theorem slab_bounded_source_sections {D : Set (Space n)} {b c : ℝ}
     {f : Space n × ℝ → ℝ} (hf : MemLp f ∞ (volume.restrict (spaceTimeCylinder D b c))) :
     ∀ᵐ t ∂timeMeasure b c, MemLp (fun x => f (x, t.val)) ∞ (spatialMeasure D) := by
   have hb := hf.eLpNorm_lt_top
-  rw [eLpNorm_exponent_top, eLpNormEssSup_lt_top_iff_isBoundedUnder] at hb
+  rw [eLpNorm_exponent_top hf.aestronglyMeasurable, eLpNormEssSup_lt_top_iff_isBoundedUnder] at hb
   obtain ⟨K, hK⟩ := hb
   have hbound : ∀ᵐ z ∂volume.restrict (spaceTimeCylinder D b c), ‖f z‖ ≤ (K : ℝ) :=
     hK.mono fun _ hz => hz
@@ -896,8 +896,9 @@ theorem obstaclePenaltiesWithLimit {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (h₂
     intro z hz
     have hbz : b < z.2 := hz.2.1
     simp only [V, dif_pos hbz, ← hrepr i hz, EReal.toReal_coe]
-  have hlocal (i : ℕ) : TendstoLocallyUniformlyOn u V atTop (cylinder (Q i)) :=
-    (((hlim i).mono (fun _ hz => ⟨hz.1, hz.2.1⟩)).congr fun k => (huv i k).symm).congr_right (heq i)
+  have hlocal (i : ℕ) : TendstoLocallyUniformlyOn u V atTop (cylinder (Q i)) := by
+    have hsub : cylinder (Q i) ⊆ continuation (Q₀ i).domain b := fun _ hz => ⟨hz.1, hz.2.1⟩
+    exact (((hlim i).mono hsub).congr fun k => (huv i k).symm).congr_right (heq i)
   have hcover (z : Space n × ℝ) (hz : b < z.2) : ∃ i, z ∈ cylinder (Q i) := by
     obtain ⟨i, hi⟩ := hcompact {z} isCompact_singleton (singleton_subset_iff.mpr hz)
     exact ⟨i, hi (mem_singleton z)⟩

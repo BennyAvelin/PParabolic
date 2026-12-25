@@ -274,7 +274,7 @@ private theorem has_zero_reference_values_clip {n : ℕ} (p : Exponent)
   let clipProfile : ℝ → Sobolev p d.domain.geometry.1 :=
     fun t => clipSobolev p d (w t)
   have hclipAEM : AEStronglyMeasurable clipProfile μt :=
-    (clip_sobolev_continuous p d).comp_aestronglyMeasurable hwLp.1
+    (clip_sobolev_continuous p d).comp_aestronglyMeasurable hwLp.aestronglyMeasurable
   let : IsFiniteMeasure μt := isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   have hnorm : MemLp (fun t => ‖clipProfile t‖) p.q μt := by
     apply ((hwLp.norm.const_mul (2 : ℝ)).add

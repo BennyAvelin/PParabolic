@@ -161,7 +161,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.torsion_weak_
   have hcoord (i : Fin n) :
       (∫ x, x i * fderiv ℝ φ x (PParabolic.FunctionSpaces.Internal.basisVec i) ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)) =
         -(∫ x, φ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall R)) := by
-    have hc : ContDiff ℝ 1 (fun x : PParabolic.Space n => x i) := contDiff_apply ℝ ℝ i
+    have hc : ContDiff ℝ 1 (fun x : PParabolic.Space n => x i) := (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).contDiff
     have h := Wiener.LocalEnergy.Singular.hasWeakGradientOn_of_contDiff_one (D := PParabolic.euclideanBall R) hc i φ hφ hφc hφs
     have hd (x : PParabolic.Space n) : fderiv ℝ (fun x : PParabolic.Space n => x i) x (PParabolic.FunctionSpaces.Internal.basisVec i) = 1 := by
       change fderiv ℝ (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i) x

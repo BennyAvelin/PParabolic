@@ -32,9 +32,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.existsUnique_zer
       (w.val.snd : PParabolic.Space n → PParabolic.HilbertVec n) =ᵐ[volume]
         D.indicator (z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n) := by
   have hv : MemLp (D.indicator (z.val.fst : PParabolic.Space n → ℝ)) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 (Lp.memLp z.val.fst)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 (Lp.memLp z.val.fst)
   have hg : MemLp (D.indicator (z.val.snd : PParabolic.Space n → PParabolic.HilbertVec n)) p.q volume :=
-    (memLp_indicator_iff_restrict hD.measurableSet).2 (Lp.memLp z.val.snd)
+    (memLp_indicator_iff_restrict hD.measurableSet.nullMeasurableSet).2 (Lp.memLp z.val.snd)
   let pair : PParabolic.FunctionSpaces.SobolevLpPair p (univ : Set (PParabolic.Space n)) :=
     WithLp.toLp p.q
       (((hv.restrict univ).toLp _), ((hg.restrict univ).toLp _))
@@ -100,8 +100,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.norm_zeroExtensi
     Lp.norm_def, Lp.norm_def, Lp.norm_def, Lp.norm_def]
   simp only [Measure.restrict_univ]
   rw [eLpNorm_congr_ae hz.1, eLpNorm_congr_ae hz.2,
-    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet,
-    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet]
+    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet.nullMeasurableSet,
+    eLpNorm_indicator_eq_eLpNorm_restrict hD.measurableSet.nullMeasurableSet]
 
 /-- Restriction contracts the exact source Sobolev norm on arbitrary open subsets. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.BoundaryTrace.norm_restrict_le {n : ℕ} (p : PParabolic.Exponent) {D U : Set (PParabolic.Space n)}

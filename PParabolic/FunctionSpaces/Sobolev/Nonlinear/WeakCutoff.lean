@@ -54,15 +54,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     {μ : Measure α} {E : Type*} [NormedAddCommGroup E] {f : α → E} (hf : MemLp f ∞ μ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ᵐ x ∂μ, ‖f x‖ ≤ C := by
   refine ⟨(eLpNorm f ∞ μ).toReal, ENNReal.toReal_nonneg, ?_⟩
-  have ht : eLpNormEssSup f μ ≠ ⊤ := by simpa only [eLpNorm_exponent_top] using hf.2.ne
+  have ht : eLpNormEssSup f μ ≠ ⊤ := by simpa only [eLpNorm_exponent_top hf.aestronglyMeasurable] using hf.eLpNorm_ne_top
   filter_upwards [enorm_ae_le_eLpNormEssSup f μ] with x hx
-  simpa only [eLpNorm_exponent_top, toReal_enorm] using ENNReal.toReal_mono ht hx
+  simpa only [eLpNorm_exponent_top hf.aestronglyMeasurable, toReal_enorm] using ENNReal.toReal_mono ht hx
 
 private theorem memLp_mul_of_ae_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p : ℝ≥0∞} {a f : α → ℝ}
     (ha : AEStronglyMeasurable a μ) {C : ℝ} (hC : ∀ᵐ x ∂μ, ‖a x‖ ≤ C)
     (hf : MemLp f p μ) : MemLp (fun x => a x * f x) p μ := by
-  apply hf.of_le_mul (c := C) (ha.mul hf.1)
+  apply hf.of_le_mul (c := C) (ha.mul hf.aestronglyMeasurable)
   filter_upwards [hC] with x hx
   simp only [Pi.mul_apply, norm_mul]
   exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
@@ -70,6 +70,7 @@ private theorem memLp_mul_of_ae_bound {α : Type*} [MeasurableSpace α]
 private theorem tendsto_mul_of_ae_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {p : ℝ≥0∞} {a : α → ℝ} {f : ℕ → α → ℝ}
     {C : ℝ} (hC : ∀ᵐ x ∂μ, ‖a x‖ ≤ C)
+    (hm : ∀ k, AEStronglyMeasurable (fun x => a x * f k x) μ)
     (hf : Tendsto (fun k => eLpNorm (f k) p μ) atTop (𝓝 0)) :
     Tendsto (fun k => eLpNorm (fun x => a x * f k x) p μ) atTop (𝓝 0) := by
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
@@ -77,7 +78,7 @@ private theorem tendsto_mul_of_ae_bound {α : Type*} [MeasurableSpace α]
       ENNReal.Tendsto.const_mul (a := ENNReal.ofReal C) hf (Or.inr ENNReal.ofReal_ne_top))
     (fun _ => zero_le)
   intro k
-  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+  apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hm k)
   filter_upwards [hC] with x hx
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
@@ -90,12 +91,12 @@ private theorem weakGradient_mul_smooth_of_bounded {n : ℕ} (p : PParabolic.Exp
     PParabolic.FunctionSpaces.HasWeakGradientOn D (fun x => q x * a x)
       (fun x i => q x * fderiv ℝ a x (PParabolic.FunctionSpaces.Internal.basisVec i) + a x * q.grad x i) := by
   obtain ⟨C, _, hC⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top q.memLp
-  have hv := memLp_mul_of_ae_bound q.memLp.1 hC ham
+  have hv := memLp_mul_of_ae_bound q.memLp.aestronglyMeasurable hC ham
   intro i φ hφ hc hs
   obtain ⟨E, _, hE⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top (q.gradMemLp i)
-  have hg₁ := memLp_mul_of_ae_bound q.memLp.1 hC (hdam i)
+  have hg₁ := memLp_mul_of_ae_bound q.memLp.aestronglyMeasurable hC (hdam i)
   have hg₂ : MemLp (fun x => a x * q.grad x i) p.q (volume.restrict D) := by
-    simpa only [mul_comm] using memLp_mul_of_ae_bound (q.gradMemLp i).1 hE ham
+    simpa only [mul_comm] using memLp_mul_of_ae_bound (q.gradMemLp i).aestronglyMeasurable hE ham
   have hdφ : Continuous (fun x => fderiv ℝ φ x (PParabolic.FunctionSpaces.Internal.basisVec i)) :=
     (hφ.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hi₁ := PParabolic.FunctionSpaces.Internal.integrable_mul_test_of_memLp ho p hv hdφ
@@ -148,11 +149,11 @@ private theorem weakGradient_mul_global_sobolev {n : ℕ} (p : PParabolic.Expone
     exact PParabolic.FunctionSpaces.Internal.SpatialLpMollification.fderiv_smooth_apply p hum (u.hasWeakGradient i) _ x
   obtain ⟨C, _, hC⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top q.memLp
   have hQ (f : PParabolic.Space n → ℝ) (hf : MemLp f p.q (volume.restrict D)) :=
-    memLp_mul_of_ae_bound q.memLp.1 hC hf
+    memLp_mul_of_ae_bound q.memLp.aestronglyMeasurable hC hf
   have hR (i : Fin n) (f : PParabolic.Space n → ℝ) (hf : MemLp f p.q (volume.restrict D)) :
       MemLp (fun x => f x * q.grad x i) p.q (volume.restrict D) := by
     obtain ⟨E, _, hE⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top (q.gradMemLp i)
-    simpa only [mul_comm] using memLp_mul_of_ae_bound (q.gradMemLp i).1 hE hf
+    simpa only [mul_comm] using memLp_mul_of_ae_bound (q.gradMemLp i).aestronglyMeasurable hE hf
   have ht {f : PParabolic.Space n → ℝ} (hf : MemLp f p.q volume) :
       Tendsto (fun k => eLpNorm (fun x =>
         PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k) f x - f x)
@@ -163,13 +164,17 @@ private theorem weakGradient_mul_global_sobolev {n : ℕ} (p : PParabolic.Expone
   have hvlim : Tendsto (fun k => eLpNorm (fun x => q x * a k x - q x * u x)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     simp_rw [← mul_sub]
-    exact tendsto_mul_of_ae_bound hC (ht hum)
+    exact tendsto_mul_of_ae_bound hC
+      (fun k => (hQ _ ((ham k).sub (hum.restrict D))).aestronglyMeasurable) (ht hum)
   have hglim (i : Fin n) : Tendsto (fun k => eLpNorm (fun x =>
       (q x * d k x i + a k x * q.grad x i) -
         (q x * u.grad x i + u x * q.grad x i)) p.q (volume.restrict D)) atTop (𝓝 0) := by
     obtain ⟨E, _, hE⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top (q.gradMemLp i)
-    have h₁ := tendsto_mul_of_ae_bound hC (ht (hug i))
-    have h₂ := tendsto_mul_of_ae_bound hE (ht hum)
+    have h₁ := tendsto_mul_of_ae_bound hC
+      (fun k => (hQ _ ((hdm k i).sub ((hug i).restrict D))).aestronglyMeasurable) (ht (hug i))
+    have h₂ := tendsto_mul_of_ae_bound hE
+      (fun k => (memLp_mul_of_ae_bound (q.gradMemLp i).aestronglyMeasurable hE
+        ((ham k).sub (hum.restrict D))).aestronglyMeasurable) (ht hum)
     have he (k : ℕ) : (fun x => (q x * d k x i + a k x * q.grad x i) -
         (q x * u.grad x i + u x * q.grad x i)) =
         fun x => q x * (d k x i - u.grad x i) + q.grad x i * (a k x - u x) := by
@@ -178,10 +183,7 @@ private theorem weakGradient_mul_global_sobolev {n : ℕ} (p : PParabolic.Expone
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (by simpa only [zero_add] using h₁.add h₂) (fun _ => zero_le)
     intro k
-    apply eLpNorm_add_le _ _ Fact.out
-    · exact (hQ _ ((hdm k i).sub ((hug i).restrict D))).1
-    · exact (memLp_mul_of_ae_bound (q.gradMemLp i).1 hE
-        ((ham k).sub (hum.restrict D))).1
+    exact eLpNorm_add_le Fact.out
   apply PParabolic.FunctionSpaces.HasWeakGradientOn.Internal.of_tendsto_eLpNorm p
     (hQ _ (hum.restrict D))
     (fun i => (hQ _ ((hug i).restrict D)).add (hR i _ (hum.restrict D)))
@@ -246,15 +248,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
   obtain ⟨E, hE0, hE⟩ := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.exists_ae_bound_of_memLp_top hqm
   refine ⟨2 * C + E, by positivity, ?_⟩
   intro z
-  have hv := Wiener.LocalEnergy.Nonlinear.Spatial.memLp_mul_of_ae_bound q.memLp.1 hC (Lp.memLp z.val.fst)
+  have hv := Wiener.LocalEnergy.Nonlinear.Spatial.memLp_mul_of_ae_bound q.memLp.aestronglyMeasurable hC (Lp.memLp z.val.fst)
   have h₁ : MemLp (fun x => q x • z.val.snd x) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    apply (Lp.memLp z.val.snd).of_le_mul (c := C) (q.memLp.1.smul (Lp.memLp z.val.snd).1)
+    apply (Lp.memLp z.val.snd).of_le_mul (c := C) (q.memLp.aestronglyMeasurable.smul (Lp.aestronglyMeasurable z.val.snd))
     filter_upwards [hC] with x hx
     change ‖q x • z.val.snd x‖ ≤ C * ‖z.val.snd x‖
     rw [norm_smul]
     exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
   have h₂ : MemLp (fun x => z.val.fst x • PParabolic.HilbertVec.ofVec (q.grad x)) p.q (PParabolic.FunctionSpaces.spatialMeasure D) := by
-    apply (Lp.memLp z.val.fst).of_le_mul (c := E) ((Lp.memLp z.val.fst).1.smul hqm.1)
+    apply (Lp.memLp z.val.fst).of_le_mul (c := E) ((Lp.aestronglyMeasurable z.val.fst).smul hqm.aestronglyMeasurable)
     filter_upwards [hE] with x hx
     change ‖z.val.fst x • PParabolic.HilbertVec.ofVec (q.grad x)‖ ≤ E * ‖z.val.fst x‖
     rw [norm_smul, mul_comm]

@@ -269,7 +269,7 @@ private theorem provider_value_memLp {n : ℕ} [NeZero n] (p : PParabolic.Expone
   have hslab (T : ℝ) (hT : b < T) :
       eLpNorm u p.q (volume.restrict (PParabolic.spaceTimeCylinder D b T)) ≤
         ENNReal.ofReal C * eLpNorm G p.q (volume.restrict (D ×ˢ Ioi b)) := by
-    obtain ⟨w,_hw,hwrep⟩ := htrace T hT
+    obtain ⟨w,hw,hwrep⟩ := htrace T hT
     obtain ⟨z,_hz,hzrep⟩ :=
       PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.exists_profile hD hDb (hfinite T hT)
     have hgradrep : ∀ᵐ t ∂volume.restrict (Ioo b T),
@@ -284,13 +284,15 @@ private theorem provider_value_memLp {n : ℕ} [NeZero n] (p : PParabolic.Expone
       rw [hzw] at hz
       exact hz.2
     have huNorm := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
-      p.q_lt_top.ne (hfinite T hT).value_memLp.1 (fun t => (w t).val.fst) hwrep
+      p.q_lt_top.ne (hfinite T hT).value_memLp.aestronglyMeasurable (fun t => (w t).val.fst) hwrep
     have hGNorm := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
-      p.q_lt_top.ne (hfinite T hT).gradient_memLp.1 (fun t => (w t).val.snd) hgradrep
+      p.q_lt_top.ne (hfinite T hT).gradient_memLp.aestronglyMeasurable (fun t => (w t).val.snd) hgradrep
     have hbound : eLpNorm (fun t => (w t).val.fst) p.q (volume.restrict (Ioo b T)) ≤
         ENNReal.ofReal C * eLpNorm (fun t => (w t).val.snd) p.q (volume.restrict (Ioo b T)) := by
-      apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-      exact Filter.Eventually.of_forall fun t => hP (w t)
+      have hm : AEStronglyMeasurable (fun t => (w t).val.fst) (volume.restrict (Ioo b T)) :=
+        ((WithLp.continuous_fst p.q _ _).comp continuous_subtypeVal).comp_aestronglyMeasurable
+          hw.aestronglyMeasurable
+      exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm (Eventually.of_forall fun t => hP (w t)) p.q
     have hnorm : eLpNorm u p.q (volume.restrict (PParabolic.spaceTimeCylinder D b T)) ≤
         ENNReal.ofReal C * eLpNorm G p.q (volume.restrict (PParabolic.spaceTimeCylinder D b T)) := by
       rw [← hμ T]
@@ -314,7 +316,7 @@ private theorem provider_value_memLp {n : ℕ} [NeZero n] (p : PParabolic.Expone
     have hyt : y.2 < b+(i:ℝ)+1 := hy.2.2
     exact ⟨hy.1,hy.2.1,by linarith [Nat.cast_le (α := ℝ).mpr hij]⟩
   let A := ENNReal.ofReal C * eLpNorm G p.q (volume.restrict (D ×ˢ Ioi b))
-  have hA : A < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hG.2
+  have hA : A < ⊤ := ENNReal.mul_lt_top ENNReal.ofReal_lt_top hG.eLpNorm_lt_top
   have hpower : ∫⁻ y in D ×ˢ Ioi b, ‖u y‖ₑ ^ p.val ≤ A ^ p.val := by
     rw [← hcover,setLIntegral_iUnion_of_directed _ hmono.directed_le]
     apply iSup_le
@@ -322,10 +324,14 @@ private theorem provider_value_memLp {n : ℕ} [NeZero n] (p : PParabolic.Expone
     rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
     have hbk : b < b+(k:ℝ)+1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
     have h := hslab (b+(k:ℝ)+1) hbk
-    rw [eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne,p.q_toReal] at h
+    have hm : AEStronglyMeasurable u (volume.restrict (Q k)) := by
+      change AEStronglyMeasurable u (volume.restrict (PParabolic.spaceTimeCylinder D b (b + (k : ℝ) + 1)))
+      rw [← hμ]
+      exact (hfinite _ hbk).value_memLp.aestronglyMeasurable
+    rw [eLpNorm_eq_eLpNorm' p.q_ne_zero p.q_lt_top.ne hm, p.q_toReal] at h
     exact ENNReal.rpow_le_rpow h p.pos.le
-  refine ⟨hu, ?_⟩
-  apply (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top p.q_ne_zero p.q_lt_top.ne).2
+  apply (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+  apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top p.q_ne_zero p.q_lt_top.ne hu).2
   rw [p.q_toReal]
   exact hpower.trans_lt (ENNReal.rpow_lt_top_of_nonneg p.pos.le hA.ne)
 

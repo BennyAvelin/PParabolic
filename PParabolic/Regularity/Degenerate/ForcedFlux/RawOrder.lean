@@ -31,8 +31,8 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.raw_forced_difference_or
     ∃ H : ℝ, ∀ᵐ y ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T,
       0 ≤ V y ∧ V y ≤ A y ∧ A y-V y ≤ H := by
   obtain ⟨H,hH⟩ := hb
-  have ha := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hA.value_memLp).1
-  have hvstrong := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hV.value_memLp).1
+  have ha := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hA.value_memLp).aestronglyMeasurable
+  have hvstrong := (PParabolic.Equation.Internal.LocalEnergy.Weak.Trace.memLp_on_spaceTime hV.value_memLp).aestronglyMeasurable
   have hvs := PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hv
   have hsection : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       V (x,t.val) ≤ A (x,t.val) ∧ A (x,t.val)-V (x,t.val) ≤ H := by

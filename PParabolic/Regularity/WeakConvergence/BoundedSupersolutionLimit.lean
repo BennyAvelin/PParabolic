@@ -487,15 +487,17 @@ private theorem unifIntegrable_one_of_bounded_eLpNorm {α E : Type*} [Measurable
   have hr : 0 < r := by
     dsimp only [r]
     exact sub_pos.mpr ((div_lt_iff₀ p.pos).mpr (by simpa only [one_mul] using p.one_lt))
-  intro ε hε
+  apply unifIntegrable_iff'.2
+  intro εₑ hεₑ
+  obtain ⟨ε, _, hεpos, hεlt⟩ := ENNReal.lt_iff_exists_real_btwn.mp hεₑ
+  have hε := ENNReal.ofReal_pos.mp hεpos
   let δ : ℝ := (ε/(C+1))^r⁻¹
   have hCp : 0 < C+1 := by linarith only [hC]
   have hδ : 0 < δ := Real.rpow_pos_of_pos (div_pos hε hCp) _
-  refine ⟨δ,hδ,?_⟩
-  intro j s hs hμs
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hs]
+  refine ⟨ENNReal.ofReal δ, ENNReal.ofReal_pos.mpr hδ, ?_⟩
+  intro j s _hs hμs
   have hcomp := eLpNorm_le_eLpNorm_mul_rpow_measure_univ (μ := μ.restrict s) p.q_one_lt.le
-    (hf j).1.restrict
+    (hf j).aestronglyMeasurable.restrict
   have hrest : eLpNorm (f j) p.q (μ.restrict s) ≤ ENNReal.ofReal C :=
     (eLpNorm_mono_measure _ Measure.restrict_le_self).trans (hbound j)
   have hμs' : (μ.restrict s) univ ≤ ENNReal.ofReal δ := by simpa only [Measure.restrict_apply_univ] using hμs
@@ -512,6 +514,7 @@ private theorem unifIntegrable_one_of_bounded_eLpNorm {α E : Type*} [Measurable
     _ ≤ ENNReal.ofReal ε := ENNReal.ofReal_le_ofReal (by
       rw [← mul_div_assoc]
       exact (div_le_iff₀ hCp).mpr (by nlinarith only [hε]))
+    _ ≤ εₑ := hεlt.le
 /-- The lower exponent Vitali upgrade used for gradients and for fluxes. -/
 private theorem tendsto_eLpNorm_one_of_bounded_eLpNorm {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] (μ : Measure α) [IsFiniteMeasure μ] (p : PParabolic.Exponent)
@@ -520,12 +523,13 @@ private theorem tendsto_eLpNorm_one_of_bounded_eLpNorm {α E : Type*} [Measurabl
     (hlim : TendstoInMeasure μ f atTop g) :
     MemLp g p.q μ ∧
       Tendsto (fun j => eLpNorm (fun z => f j z-g z) 1 μ) atTop (𝓝 0) := by
-  have hg : MemLp g p.q μ := ⟨hlim.aestronglyMeasurable (fun j => (hf j).1),
-    (eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim (fun j => (hf j).1)).trans_lt
-      ENNReal.ofReal_lt_top⟩
+  have hg : MemLp g p.q μ :=
+    (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      ((eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim
+        (fun j => (hf j).aestronglyMeasurable)).trans_lt ENNReal.ofReal_lt_top)
   refine ⟨hg,?_⟩
   exact tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
-    (fun j => (hf j).1) (hg.mono_exponent p.q_one_lt.le)
+    (fun j => (hf j).aestronglyMeasurable) (hg.mono_exponent p.q_one_lt.le)
     (unifIntegrable_one_of_bounded_eLpNorm μ p f hf C hC hbound) hlim
 /-- Continuous transformations preserve convergence in measure on finite spaces. -/
 private theorem tendstoInMeasure_continuous_comp {α E F : Type*} [MeasurableSpace α]
@@ -552,18 +556,19 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.tendsto_integral_
       (𝓝 (∫ z, inner ℝ (g z) (V z) ∂μ)) := by
   have hint {w : α → E} (hw : Integrable w μ) :
       Integrable (fun z => inner ℝ (w z) (V z)) μ := by
-    apply (hw.norm.mul_of_top_right hV.norm).mono' (hw.1.inner hV.1)
+    apply (hw.norm.mul_of_top_right hV.norm).mono' (hw.1.inner hV.aestronglyMeasurable)
     filter_upwards with z
     change ‖inner ℝ (w z) (V z)‖ ≤ ‖V z‖*‖w z‖
     simpa only [mul_comm] using norm_inner_le_norm (w z) (V z)
   refine ⟨fun j => hint (hf j),hint hg,?_⟩
-  apply tendsto_integral_of_L1' (fun z => inner ℝ (g z) (V z)) (hg.1.inner hV.1)
+  apply tendsto_integral_of_L1' (fun z => inner ℝ (g z) (V z))
     (Eventually.of_forall fun j => hint (hf j))
   have hmul : Tendsto (fun j => eLpNorm (fun z => f j z-g z) 1 μ*eLpNorm V ∞ μ) atTop (𝓝 0) := by
-    simpa only [zero_mul] using ENNReal.Tendsto.mul_const hlim (Or.inr hV.2.ne)
+    simpa only [zero_mul] using ENNReal.Tendsto.mul_const hlim (Or.inr hV.eLpNorm_ne_top)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hmul (fun _ => zero_le)
   intro j
-  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_top 1 ((hf j).1.sub hg.1) V (inner ℝ) 1
+  have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_top (f := f j - g) (g := V) 1 (inner ℝ) 1
+    continuous_inner hV.aestronglyMeasurable
     (Eventually.of_forall fun z => by simpa only [one_mul,Pi.sub_apply] using nnnorm_inner_le_nnnorm (f j z-g z) (V z))
   change eLpNorm (fun z => inner ℝ (f j z) (V z)-inner ℝ (g z) (V z)) 1 μ ≤ _
   change eLpNorm (fun z => inner ℝ (f j z-g z) (V z)) 1 μ ≤
@@ -581,37 +586,44 @@ private theorem tendsto_integral_dual_inner_of_bounded_inMeasure {α : Type*} [M
     Integrable (fun z => inner ℝ (g z) (V z)) μ ∧
     Tendsto (fun j => ∫ z, inner ℝ (f j z) (V z) ∂μ) atTop
       (𝓝 (∫ z, inner ℝ (g z) (V z) ∂μ)) := by
-  have hg : MemLp g p.dual.q μ := ⟨hlim.aestronglyMeasurable (fun j => (hf j).1),
-    (eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim (fun j => (hf j).1)).trans_lt ENNReal.ofReal_lt_top⟩
+  have hg : MemLp g p.dual.q μ :=
+    (memLp_iff_eLpNorm_of_ne_zero p.dual.q_ne_zero).2
+      ((eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hlim
+        (fun j => (hf j).aestronglyMeasurable)).trans_lt ENNReal.ofReal_lt_top)
   let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
   have hpair (j) := PParabolic.Analysis.Internal.integrable_dual_inner p (hf j) hV
   have hpairg := PParabolic.Analysis.Internal.integrable_dual_inner p hg hV
   have hui : UnifIntegrable (fun j z => inner ℝ (f j z) (V z)) 1 μ := by
-    intro ε hε
+    apply unifIntegrable_iff'.2
+    intro εₑ hεₑ
+    obtain ⟨ε, _, hεpos, hεlt⟩ := ENNReal.lt_iff_exists_real_btwn.mp hεₑ
+    have hε := ENNReal.ofReal_pos.mp hεpos
     have hCp : 0 < C+1 := by linarith only [hC]
     have hεC : 0 < ε/(C+1) := div_pos hε hCp
-    obtain ⟨δ,hδ,hsmall⟩ := hV.eLpNorm_indicator_le p.q_one_lt.le ENNReal.ofReal_ne_top hεC
+    obtain ⟨δ,hδ,hsmall⟩ := hV.eLpNorm_indicator_le p.q_one_lt.le p.q_lt_top.ne (ENNReal.ofReal_pos.mpr hεC)
     refine ⟨δ,hδ,?_⟩
     intro j s hs hμs
-    have hVi : MemLp (s.indicator V) p.q μ := hV.indicator hs
+    have hVi : MemLp (s.indicator V) p.q μ := hV.indicator hs.nullMeasurableSet
     have heq : s.indicator (fun z => inner ℝ (f j z) (V z)) =
         (fun z => inner ℝ (f j z) (s.indicator V z)) := by
       funext z
       by_cases hz : z ∈ s
       · rw [indicator_of_mem hz,indicator_of_mem hz]
       · rw [indicator_of_notMem hz,indicator_of_notMem hz,inner_zero_right]
-    rw [heq]
-    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (p := p.dual.q) (q := p.q) (r := 1) (hf j).1 hVi.1 (inner ℝ) 1
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict hs.nullMeasurableSet, heq]
+    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm (p := p.dual.q) (q := p.q) (r := 1)
+      (inner ℝ) 1 continuous_inner (hf j).aestronglyMeasurable hVi.aestronglyMeasurable
       (Eventually.of_forall fun z => by simpa only [one_mul] using nnnorm_inner_le_nnnorm (f j z) (s.indicator V z))
     calc
       eLpNorm (fun z => inner ℝ (f j z) (s.indicator V z)) 1 μ ≤
           eLpNorm (f j) p.dual.q μ*eLpNorm (s.indicator V) p.q μ := by
             simpa only [ENNReal.coe_one,one_mul] using hh
-      _ ≤ ENNReal.ofReal C*ENNReal.ofReal (ε/(C+1)) := mul_le_mul (hbound j) (hsmall s hs hμs) (by positivity) (by positivity)
+      _ ≤ ENNReal.ofReal C*ENNReal.ofReal (ε/(C+1)) := mul_le_mul (hbound j) (hsmall s hs.nullMeasurableSet hμs) (by positivity) (by positivity)
       _ = ENNReal.ofReal (C*(ε/(C+1))) := (ENNReal.ofReal_mul hC).symm
       _ ≤ ENNReal.ofReal ε := ENNReal.ofReal_le_ofReal (by
         rw [← mul_div_assoc]
         exact (div_le_iff₀ hCp).mpr (by nlinarith only [hε]))
+      _ ≤ εₑ := hεlt.le
   have hpairlim : TendstoInMeasure μ (fun j z => inner ℝ (f j z) (V z)) atTop
       (fun z => inner ℝ (g z) (V z)) := by
     apply (exists_seq_tendstoInMeasure_atTop_iff (fun j => (hpair j).1)).mpr
@@ -623,7 +635,7 @@ private theorem tendsto_integral_dual_inner_of_bounded_inMeasure {α : Type*} [M
   have hL1 := tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top
     (fun j => (hpair j).1) (memLp_one_iff_integrable.mpr hpairg) hui hpairlim
   refine ⟨hpair,hpairg,?_⟩
-  exact tendsto_integral_of_L1' _ hpairg.1 (Eventually.of_forall hpair) hL1
+  exact tendsto_integral_of_L1' _ (Eventually.of_forall hpair) hL1
 /-- On a finite measure space, a Cauchy-in-measure family with a uniform
 higher-Lp bound has a genuine L1 limit and the same limit in measure. -/
 private theorem exists_local_limit_of_cauchy_inMeasure {α E : Type*} [MeasurableSpace α]
@@ -651,7 +663,7 @@ private theorem exists_local_limit_of_cauchy_inMeasure {α E : Type*} [Measurabl
       exact hiT.prodMk hjT
     have hdiff (k) : MemLp (fun z => f (i k) z-f (j k) z) p.q μ := (hf _).sub (hf _)
     have hb (k) : eLpNorm (fun z => f (i k) z-f (j k) z) p.q μ ≤ ENNReal.ofReal (C+C) := by
-      apply (eLpNorm_sub_le (hf _).1 (hf _).1 p.q_one_lt.le).trans
+      apply (eLpNorm_sub_le (f := f (i k)) (g := f (j k)) (μ := μ) p.q_one_lt.le).trans
       simpa only [ENNReal.ofReal_add hC hC] using add_le_add (hbound (i k)) (hbound (j k))
     have hdm : TendstoInMeasure μ (fun k z => f (i k) z-f (j k) z) atTop (fun _ => (0:E)) := by
       apply tendstoInMeasure_iff_norm.mpr
@@ -676,9 +688,11 @@ private theorem exists_local_limit_of_cauchy_inMeasure {α E : Type*} [Measurabl
     apply eLpNorm_congr_ae
     exact (hf1 j).coeFn_toLp.sub EventuallyEq.rfl
   have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (1:ℝ≥0∞) ≠ 0)
-    (fun j => (hf j).1) (Lp.aestronglyMeasurable g) hL1
-  have hgp : MemLp (g : α → E) p.q μ := ⟨Lp.aestronglyMeasurable g,
-    (eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hmeasure (fun j => (hf j).1)).trans_lt ENNReal.ofReal_lt_top⟩
+    hL1
+  have hgp : MemLp (g : α → E) p.q μ :=
+    (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      ((eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall hbound) hmeasure
+        (fun j => (hf j).aestronglyMeasurable)).trans_lt ENNReal.ofReal_lt_top)
   exact ⟨g,hgp,hL1,hmeasure⟩
 /-- Product L1 convergence has a subsequence converging in spatial L1
 at almost every time. No slice representative is selected. -/
@@ -694,21 +708,24 @@ private theorem exists_subseq_spatial_L1 {α β E : Type*} [MeasurableSpace α] 
   have hq (j) : Integrable (q j) ν := (hdiff j).integral_norm_prod_right
   have hq0 (j t) : 0 ≤ q j t := integral_nonneg fun _ => norm_nonneg _
   have hqEq (j) : eLpNorm (q j) 1 ν = eLpNorm (fun z => f j z-g z) 1 (μ.prod ν) := by
-    rw [eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm (hq j)]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hq j).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hq j)]
     simp_rw [Real.norm_of_nonneg (hq0 j _)]
     change ENNReal.ofReal (∫ t, ∫ x, ‖f j (x,t)-g (x,t)‖ ∂μ ∂ν) = _
-    rw [← integral_prod_symm _ (hdiff j).norm,ofReal_integral_norm_eq_lintegral_enorm (hdiff j),eLpNorm_one_eq_lintegral_enorm]
+    rw [← integral_prod_symm _ (hdiff j).norm,ofReal_integral_norm_eq_lintegral_eNorm (hdiff j),
+      eLpNorm_one_eq_lintegral_eNorm (hdiff j).aestronglyMeasurable]
   have hqLim : Tendsto (fun j => eLpNorm (fun t => q j t-(0:ℝ)) 1 ν) atTop (𝓝 0) := by
     simpa only [sub_zero,hqEq] using hlim
   have hqm := tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (1:ℝ≥0∞) ≠ 0)
-    (fun j => (hq j).1) aestronglyMeasurable_const hqLim
+    hqLim
   obtain ⟨σ,hσ,hσlim⟩ := hqm.exists_seq_tendsto_ae
   have hsections : ∀ᵐ t ∂ν, ∀ j, Integrable (fun x => f j (x,t)-g (x,t)) μ :=
     ae_all_iff.mpr (fun j => (hdiff j).prod_left_ae)
   refine ⟨σ,hσ,?_⟩
   filter_upwards [hσlim,hsections] with t ht hti
   have heq (j) : eLpNorm (fun x => f (σ j) (x,t)-g (x,t)) 1 μ = ENNReal.ofReal (q (σ j) t) := by
-    rw [eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm (hti (σ j))]
+    rw [eLpNorm_one_eq_lintegral_eNorm (hti (σ j)).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hti (σ j))]
   simpa only [heq,ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal ht
 /-- Distributional spatial derivatives are closed under genuine L1 convergence;
 compact smooth tests and their derivatives are bounded. -/
@@ -791,7 +808,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.exists_global_lim
     exact (hz hx.choose ⟨hzj,hx.choose_spec⟩).symm
   have hHm : AEStronglyMeasurable H (volume.restrict U) := by
     rw [← hcover]
-    exact aestronglyMeasurable_iUnion_iff.mpr (fun j => (hg j).1.congr (hHj j).symm)
+    exact aestronglyMeasurable_iUnion_iff.mpr (fun j => (hg j).aestronglyMeasurable.congr (hHj j).symm)
   refine ⟨H,hHm,?_⟩
   intro C hC hCU
   have hCsub : C ⊆ Set.range (Subtype.val : U → PParabolic.Space n × ℝ) := by
@@ -849,7 +866,9 @@ theorem _root_.PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.of_valu
       (fun x => G (σ (τ j)) (x,t) i-H (x,t) i) 1 μ) atTop (𝓝 0) := by
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgLt (fun _ => zero_le)
     intro j
-    exact eLpNorm_mono_ae (Eventually.of_forall fun x => PiLp.norm_apply_le (G (σ (τ j)) (x,t)-H (x,t)) i)
+    exact eLpNorm_mono_ae (((hgt (σ (τ j))).eval_piLp i).aestronglyMeasurable.sub
+      (hHt.eval_piLp i).aestronglyMeasurable)
+      (Eventually.of_forall fun x => PiLp.norm_apply_le (G (σ (τ j)) (x,t)-H (x,t)) i)
   exact Wiener.LocalEnergy.Weak.weakPartialDerivOn_of_L1_limit D i
     (fun j x => v (σ (τ j)) (x,t)) (fun j x => G (σ (τ j)) (x,t) i)
     (fun x => u (x,t)) (fun x => H (x,t) i)
@@ -942,10 +961,9 @@ private theorem cauchy_inMeasure_of_eLpNorm_limit {α E : Type*} [MeasurableSpac
       exact (sub_sub_sub_cancel_right _ _ _).symm
     change eLpNorm (fun z => f k.1 z-f k.2 z) p.q μ ≤ _
     rw [heq]
-    exact eLpNorm_sub_le ((hf _).sub hg).1 ((hf _).sub hg).1 p.q_one_lt.le
+    exact eLpNorm_sub_le p.q_one_lt.le
   have hmeasure : TendstoInMeasure μ (fun k : ℕ × ℕ => fun z => f k.1 z-f k.2 z) atTop (fun _ => (0:E)) := by
     apply tendstoInMeasure_of_tendsto_eLpNorm (p := p.q) p.q_ne_zero
-      (fun k : ℕ × ℕ => ((hf k.1).sub (hf k.2)).1) aestronglyMeasurable_const
     change Tendsto (fun k : ℕ × ℕ => eLpNorm (fun z => (f k.1 z-f k.2 z)-0) p.q μ) atTop (𝓝 0)
     simpa only [sub_zero] using hd
   intro ε hε
@@ -1194,7 +1212,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.bounded_supersolu
       obtain ⟨hH,hG1⟩ := Wiener.LocalEnergy.Weak.tendsto_eLpNorm_one_of_bounded_eLpNorm (volume.restrict K)
         p G H hGj C hC hGbound hgm
       have hfm := Wiener.LocalEnergy.Weak.tendstoInMeasure_continuous_comp (volume.restrict K) G H
-        (fun j => (hGj j).1) hgm (PParabolic.Equation.pFlux p) (PParabolic.Equation.Internal.continuous_pFlux p)
+        (fun j => (hGj j).aestronglyMeasurable) hgm (PParabolic.Equation.pFlux p) (PParabolic.Equation.Internal.continuous_pFlux p)
       obtain ⟨hF,hF1⟩ := Wiener.LocalEnergy.Weak.tendsto_eLpNorm_one_of_bounded_eLpNorm (volume.restrict K)
         p.dual (fun j z => PParabolic.Equation.pFlux p (G j z)) (fun z => PParabolic.Equation.pFlux p (H z))
         hFj D hD hFbound hfm

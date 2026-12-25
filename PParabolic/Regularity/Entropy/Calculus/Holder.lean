@@ -29,7 +29,8 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 private theorem memLp_rpow_inv_of_integrable {f : X → ℝ} {a : ℝ}
     (ha : 0 < a) (hf0 : ∀ᵐ x ∂μ, 0 ≤ f x) (hf : Integrable f μ) :
     MemLp (fun x => f x^a) (ENNReal.ofReal (1/a)) μ := by
-  have h := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (ENNReal.ofReal a)
+  have h := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (q := ENNReal.ofReal a)
+    (Or.inl one_ne_zero) ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal ha.le] at h
   rw [ENNReal.ofReal_div_of_pos ha, ENNReal.ofReal_one]
   apply (memLp_congr_ae ?_).mp h

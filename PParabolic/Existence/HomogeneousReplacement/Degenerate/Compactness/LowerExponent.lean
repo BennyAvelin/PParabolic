@@ -59,7 +59,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Compactness.tendsto_low
     simpa only [sub_self, norm_zero] using (h.sub_const U).norm
   have he : Tendsto (fun j => eLpNorm (d j) p.q μ) atTop (𝓝 0) := by
     simp only [Lp.norm_toLp] at hnorm
-    exact (ENNReal.tendsto_toReal_zero_iff (fun j => ((hf j).sub (Lp.memLp U)).2.ne)).mp
+    exact (ENNReal.tendsto_toReal_zero_iff (fun j => ((hf j).sub (Lp.memLp U)).eLpNorm_ne_top)).mp
       (show Tendsto (fun j => (eLpNorm (d j) p.q μ).toReal) atTop (𝓝 0) from hnorm)
   have hmass : μ Set.univ ^ (1 / r.q.toReal - 1 / p.q.toReal) ≠ ∞ :=
     ENNReal.rpow_ne_top_of_nonneg
@@ -71,8 +71,8 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Compactness.tendsto_low
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
       (Eventually.of_forall fun _ => bot_le)
     exact Eventually.of_forall fun j =>
-      eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp ((hf j).sub (Lp.memLp U)).1
-  have ht := (ENNReal.tendsto_toReal_zero_iff (fun j => ((hfr j).sub hU).2.ne)).mpr her
+      eLpNorm_le_eLpNorm_mul_rpow_measure_univ hqp ((hf j).sub (Lp.memLp U)).aestronglyMeasurable
+  have ht := (ENNReal.tendsto_toReal_zero_iff (fun j => ((hfr j).sub hU).eLpNorm_ne_top)).mpr her
   convert ht using 1
   ext j
   rw [← MemLp.toLp_sub, Lp.norm_toLp]

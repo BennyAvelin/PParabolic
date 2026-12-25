@@ -467,6 +467,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.localized_growth_source_ta
           have hh := mul_le_mul_of_nonneg_left hmulpow hC₂.le
           nlinarith only [hh]
         have hNv : N v ≤ C₁'*(N₀+F)+C₂*(T-b)^(1/L)*(Mr s+F)^(1+1/ν) := by
+          let : Nonempty {r : ℝ // ρ ≤ r} := ⟨⟨ρ, le_rfl⟩⟩
           apply csSup_le (Set.range_nonempty _)
           rintro _ ⟨r,rfl⟩
           have hh := hend' r.val r.property

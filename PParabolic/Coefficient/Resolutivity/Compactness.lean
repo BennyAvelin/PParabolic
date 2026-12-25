@@ -113,7 +113,7 @@ theorem exists_uniform_gradient_tail {Ω E : Type*} [MeasurableSpace Ω]
     exact (ENNReal.div_le_iff_le_mul (Or.inl hb.ne') (Or.inl hbtop)).mp hbig.le
   refine ⟨R, fun i => ?_⟩
   have hbound := mul_meas_ge_le_pow_eLpNorm' μ p.q_ne_zero ENNReal.ofReal_ne_top
-    (hG i).1.aestronglyMeasurable (ENNReal.ofReal R)
+    (f := G i) (ENNReal.ofReal R)
   have hset : {z | ENNReal.ofReal R ≤ ‖G i z‖ₑ} = {z | R ≤ ‖G i z‖} := by
     ext z
     change ENNReal.ofReal R ≤ ‖G i z‖ₑ ↔ R ≤ ‖G i z‖
@@ -251,12 +251,12 @@ theorem lpNorm_flux_le {n : ℕ} (p : Exponent) {ν Λ : ℝ} (A : StructureOper
     lpNorm (fun z => A z (F z)) p.dual.q μ ≤ Λ * lpNorm F p.q μ ^ (p.val - 1) := by
   have hΛ := (IsPStructure.Λ_pos (p := p) (ν := ν) (Λ := Λ) (𝒜 := A)).le
   have hflux := memLp_flux p (ν := ν) (Λ := Λ) A hμ hF
-  rw [← toReal_eLpNorm hflux.1, ← toReal_eLpNorm hF.1]
+  rw [← toReal_eLpNorm, ← toReal_eLpNorm]
   have hnorm : eLpNorm (fun z => A z (F z)) p.dual.q μ ≤
       ENNReal.ofReal Λ * eLpNorm F p.q μ ^ (p.val - 1) := by
     calc
       _ ≤ eLpNorm (Λ • fun z => Equation.pFlux p (F z)) p.dual.q μ := by
-        apply eLpNorm_mono_ae
+        apply eLpNorm_mono_ae hflux.aestronglyMeasurable
         filter_upwards [ae_mono hμ (IsPStructure.growth (p := p) (ν := ν) (Λ := Λ) (𝒜 := A))]
           with z hz
         simpa only [Pi.smul_apply, norm_smul, Real.norm_of_nonneg hΛ,
@@ -280,17 +280,17 @@ theorem tendsto_pairwise_lpNorm_zero {X : Type*} [MeasurableSpace X] {μ : Measu
   have hLp := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' v hv u hu).2 h
   have hdiff := ((hLp.comp tendsto_fst).sub (hLp.comp tendsto_snd)).norm
   simpa only [Function.comp_apply, sub_self, norm_zero, ← MemLp.toLp_sub, Lp.norm_toLp,
-    toReal_eLpNorm ((hv _).sub (hv _)).1] using hdiff
+    toReal_eLpNorm] using hdiff
 
 theorem lpNorm_smul_le {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure X} {r s t : ℝ≥0∞} [ENNReal.HolderTriple r s t]
     {b : X → ℝ} {f : X → E} (hb : MemLp b r μ) (hf : MemLp f s μ) :
     lpNorm (b • f) t μ ≤ lpNorm b r μ * lpNorm f s μ := by
-  have hbf : MemLp (b • f) t μ := hf.smul hb
-  rw [← toReal_eLpNorm hbf.aestronglyMeasurable, ← toReal_eLpNorm hb.1,
-    ← toReal_eLpNorm hf.1, ← ENNReal.toReal_mul]
+  have hbf : MemLp (b • f) t μ := hb.smul hf
+  rw [← toReal_eLpNorm, ← toReal_eLpNorm,
+    ← toReal_eLpNorm, ← ENNReal.toReal_mul]
   exact ENNReal.toReal_mono (ENNReal.mul_ne_top hb.eLpNorm_ne_top hf.eLpNorm_ne_top)
-    (eLpNorm_smul_le_mul_eLpNorm hf.1 hb.1)
+    (eLpNorm_smul_le_mul_eLpNorm hb.aestronglyMeasurable hf.aestronglyMeasurable)
 
 theorem tendsto_integral_bilinear_of_bounded_of_lpNorm_zero
     {X E F ι : Type*} [MeasurableSpace X] [NormedAddCommGroup E] [NormedAddCommGroup F]
@@ -314,7 +314,7 @@ theorem tendsto_integral_bilinear_of_bounded_of_lpNorm_zero
     calc
       _ ≤ ‖P‖ * ‖(hf i).toLp (f i)‖ * ‖(hg i).toLp (g i)‖ := P.le_opNorm₂ _ _
       _ ≤ _ := by
-        rw [Lp.norm_toLp, Lp.norm_toLp, toReal_eLpNorm (hf i).1, toReal_eLpNorm (hg i).1]
+        rw [Lp.norm_toLp, Lp.norm_toLp, toReal_eLpNorm, toReal_eLpNorm]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hi (norm_nonneg P)) lpNorm_nonneg
   · simpa only [mul_zero] using hsmall.const_mul (‖P‖ * M)
 
@@ -387,7 +387,7 @@ theorem shifted_local_difference_test {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
     (hF ij.1).sub (hF ij.2)
   have hJbound (ij : ℕ × ℕ) : lpNorm (J ij) p.dual.q μ ≤ M + M := by
     have hle : lpNorm (J ij) p.dual.q μ ≤ lpNorm (J ij) p.dual.q (volume.restrict Q) := by
-      rw [← toReal_eLpNorm ((hJ ij).mono_measure hμ).1, ← toReal_eLpNorm (hJ ij).1]
+      rw [← toReal_eLpNorm, ← toReal_eLpNorm]
       exact ENNReal.toReal_mono (hJ ij).eLpNorm_ne_top (eLpNorm_mono_measure _ hμ)
     exact hle.trans ((lpNorm_sub_le (hF ij.1) p.dual.q_one_lt.le).trans
       (add_le_add (hFbound ij.1) (hFbound ij.2)))
@@ -422,7 +422,7 @@ theorem shifted_local_difference_test {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
       ∫ z, η.val z * testTimeDerivative η.val z * (d ij z) ^ (2 : ℕ) ∂μ)
       (atTop ×ˢ atTop) (𝓝 0) := by
     let b := η.val • testTimeDerivative η.val
-    have hb : MemLp b ∞ μ := (memLp_testTimeDerivative η.property.1 η.property.2.1 ∞ μ).smul hη
+    have hb : MemLp b ∞ μ := hη.smul (memLp_testTimeDerivative η.property.1 η.property.2.1 ∞ μ)
     let : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     let : ENNReal.HolderConjugate 2 2 := by
       simpa only [ENNReal.ofReal_ofNat] using Real.HolderConjugate.two_two.ennrealOfReal
@@ -431,7 +431,7 @@ theorem shifted_local_difference_test {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
       squeeze_zero (fun _ => lpNorm_nonneg) (fun ij => lpNorm_smul_le hb (hd₂ ij))
         (by simpa only [mul_zero] using hd₂0.const_mul (lpNorm b ∞ μ))
     have hpair := tendsto_integral_bilinear_of_bounded_of_lpNorm_zero (ContinuousLinearMap.mul ℝ ℝ)
-      hd₂ (fun ij => (hd₂ ij).smul hb) (hd₂0.eventually_le_const zero_lt_one) hsmall
+      hd₂ (fun ij => hb.smul (hd₂ ij)) (hd₂0.eventually_le_const zero_lt_one) hsmall
     apply hpair.congr'
     filter_upwards [] with ij
     apply integral_congr_ae
@@ -444,14 +444,14 @@ theorem shifted_local_difference_test {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
       (atTop ×ˢ atTop) (𝓝 0) := by
     let W := η.val • testSpatialGradient η.val
     have hW : MemLp W ∞ μ :=
-      (memLp_testSpatialGradient η.property.1 η.property.2.1 ∞ μ).smul hη
+      hη.smul (memLp_testSpatialGradient η.property.1 η.property.2.1 ∞ μ)
     let : ENNReal.HolderConjugate p.dual.q p.q := p.holder_conjugate.symm
     let : ENNReal.HolderTriple p.q ∞ p.q := (ENNReal.holderTriple_iff p.q ∞ p.q).2 (by simp)
     have hsmall : Tendsto (fun ij => lpNorm (d ij • W) p.q μ) (atTop ×ˢ atTop) (𝓝 0) :=
       squeeze_zero (fun _ => lpNorm_nonneg) (fun ij => lpNorm_smul_le (hdp ij) hW)
         (by simpa only [zero_mul] using hdp0.mul_const (lpNorm W ∞ μ))
     have hpair := tendsto_integral_bilinear_of_bounded_of_lpNorm_zero (innerSL ℝ)
-      (fun ij => (hJ ij).mono_measure hμ) (fun ij => hW.smul (hdp ij))
+      (fun ij => (hJ ij).mono_measure hμ) (fun ij => (hdp ij).smul hW)
       (Eventually.of_forall hJbound) hsmall
     apply hpair.congr'
     filter_upwards [] with ij
@@ -505,7 +505,7 @@ theorem shifted_local_gradients_cauchy_in_measure {n : ℕ} (hn : 1 ≤ n) (p : 
       Measure.restrict_mono_set _ (hKU.trans hUQ)
     refine ⟨C, fun i => ⟨(hG i).1.mono_measure hμ, ?_⟩⟩
     refine le_trans ?_ (hG i).2
-    rw [← toReal_eLpNorm ((hG i).1.mono_measure hμ).1, ← toReal_eLpNorm (hG i).1.1]
+    rw [← toReal_eLpNorm, ← toReal_eLpNorm]
     exact ENNReal.toReal_mono (hG i).1.eLpNorm_ne_top (eLpNorm_mono_measure _ hμ)
 
 /-- The compact-local convergence uses one almost-everywhere subsequence
@@ -593,37 +593,44 @@ theorem tendsto_integral_inner_of_bounded_flux {Ω : Type*} [MeasurableSpace Ω]
   have hpair (i : ℕ) := Analysis.Internal.integrable_dual_inner p (hFᵢ i) hV
   have hpairF := Analysis.Internal.integrable_dual_inner p hF hV
   have hui : UnifIntegrable (fun i z => inner ℝ (Fᵢ i z) (V z)) 1 μ := by
+    apply unifIntegrable_iff'.2
     intro ε hε
+    by_cases he : ε = ⊤
+    · exact ⟨1, zero_lt_one, fun _ _ _ _ => he ▸ le_top⟩
+    have hεr : 0 < ε.toReal := ENNReal.toReal_pos hε.ne' he
     have hC₁ : 0 < C + 1 := add_pos_of_nonneg_of_pos hC one_pos
     obtain ⟨δ, hδ, hsmall⟩ := hV.eLpNorm_indicator_le p.q_one_lt.le ENNReal.ofReal_ne_top
-      (div_pos hε hC₁)
+      (ENNReal.ofReal_pos.mpr (div_pos hεr hC₁))
     refine ⟨δ, hδ, fun i S hS hμS => ?_⟩
-    have hVi := hV.indicator hS
+    have hVi := hV.indicator hS.nullMeasurableSet
     have heq : S.indicator (fun z => inner ℝ (Fᵢ i z) (V z)) =
         fun z => inner ℝ (Fᵢ i z) (S.indicator V z) := by
       funext z
       by_cases hz : z ∈ S <;> simp [hz]
-    rw [heq]
-    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm (p := p.dual.q) (q := p.q)
-      (r := 1) (hFᵢ i).1 hVi.1 (inner ℝ) 1
+    rw [← eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet, heq]
+    have hh := eLpNorm_le_eLpNorm_mul_eLpNorm (p := p.dual.q) (q := p.q)
+      (r := 1) (inner ℝ) 1 continuous_inner (hFᵢ i).aestronglyMeasurable hVi.aestronglyMeasurable
       (Eventually.of_forall fun z => by
         simpa only [one_mul] using nnnorm_inner_le_nnnorm (Fᵢ i z) (S.indicator V z))
     calc
       _ ≤ eLpNorm (Fᵢ i) p.dual.q μ * eLpNorm (S.indicator V) p.q μ := by
         simpa only [ENNReal.coe_one, one_mul] using hh
-      _ ≤ ENNReal.ofReal C * ENNReal.ofReal (ε / (C + 1)) :=
-        mul_le_mul (hb i) (hsmall S hS hμS) bot_le bot_le
-      _ = ENNReal.ofReal (C * (ε / (C + 1))) := (ENNReal.ofReal_mul hC).symm
-      _ ≤ ENNReal.ofReal ε := ENNReal.ofReal_le_ofReal (by
+      _ ≤ ENNReal.ofReal C * ENNReal.ofReal (ε.toReal / (C + 1)) :=
+        mul_le_mul (hb i) (hsmall S hS.nullMeasurableSet hμS) bot_le bot_le
+      _ = ENNReal.ofReal (C * (ε.toReal / (C + 1))) := (ENNReal.ofReal_mul hC).symm
+      _ ≤ ENNReal.ofReal ε.toReal := ENNReal.ofReal_le_ofReal (by
         rw [← mul_div_assoc]
-        exact (div_le_iff₀ hC₁).mpr (by nlinarith only [hε]))
+        apply (div_le_iff₀ hC₁).mpr
+        rw [mul_add, mul_one, mul_comm C]
+        exact le_add_of_nonneg_right hεr.le)
+      _ = ε := ENNReal.ofReal_toReal he
   have hmeasure : TendstoInMeasure μ (fun i z => inner ℝ (Fᵢ i z) (V z)) atTop
       (fun z => inner ℝ (F z) (V z)) := by
     apply (exists_seq_tendstoInMeasure_atTop_iff (fun i => (hpair i).1)).mpr
     intro σ hσ
     obtain ⟨τ, hτ, hστ⟩ := (hlim.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
     exact ⟨τ, hτ, hστ.mono fun _ hz => hz.inner tendsto_const_nhds⟩
-  exact tendsto_integral_of_L1' _ hpairF.1 (Eventually.of_forall hpair)
+  exact tendsto_integral_of_L1' _ (Eventually.of_forall hpair)
     (tendsto_Lp_finite_of_tendstoInMeasure le_rfl ENNReal.one_ne_top (fun i => (hpair i).1)
       (memLp_one_iff_integrable.mpr hpairF) hui hmeasure)
 
@@ -753,7 +760,7 @@ theorem shifted_local_weak_flux_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
   have hμU : volume.restrict U ≤ volume.restrict Q := Measure.restrict_mono hUQ le_rfl
   have hC : 0 ≤ C := lpNorm_nonneg.trans (hG 0).2
   have hGb (i : ℕ) : eLpNorm (G i) p.q (volume.restrict Q) ≤ ENNReal.ofReal C := by
-    rw [← ENNReal.ofReal_toReal (hG i).1.eLpNorm_ne_top, toReal_eLpNorm (hG i).1.1]
+    rw [← ENNReal.ofReal_toReal (hG i).1.eLpNorm_ne_top, toReal_eLpNorm]
     exact ENNReal.ofReal_le_ofReal (hG i).2
   obtain ⟨J, hJm, hlocal⟩ :=
     Regularity.Internal.LocalEnergy.Weak.exists_global_limit_of_compact_cauchy p U hU G
@@ -770,7 +777,7 @@ theorem shifted_local_weak_flux_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl
       (fun _ => zero_le) (fun _ => eLpNorm_mono_measure _ hμ)
   have henergy : HasEnergyOnOpen p U u J := by
-    refine ⟨(hp.1.mono_measure hμU).1, hJm, ?_⟩
+    refine ⟨(hp.1.mono_measure hμU).aestronglyMeasurable, hJm, ?_⟩
     intro D hD hDc b c hbc hDU
     let K := closure D ×ˢ Icc b c
     let μ := Equation.LocalEnergy.Weak.cylinderMeasure D b c
@@ -800,7 +807,7 @@ theorem shifted_local_weak_flux_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
       (mul_nonneg hΛ (Real.rpow_nonneg lpNorm_nonneg _))
   have hFbound (i : ℕ) : eLpNorm (F (G i)) p.dual.q (volume.restrict Q) ≤ ENNReal.ofReal M := by
     rw [← ENNReal.ofReal_toReal (hFmem le_rfl (hG i).1).eLpNorm_ne_top,
-      toReal_eLpNorm (hFmem le_rfl (hG i).1).1]
+      toReal_eLpNorm]
     apply ENNReal.ofReal_le_ofReal
     have htotal := ha.add (hG i).1
     have hFtotal := memLp_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self htotal
@@ -822,7 +829,7 @@ theorem shifted_local_weak_flux_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
     have hFᵢ (i : ℕ) := hFmem hμ ((hG i).1.mono_measure hμ)
     have hFJ := hFmem hμ hJ
     have hFm : TendstoInMeasure μ (fun i => F (G i)) atTop (F J) := by
-      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFᵢ i).1).mpr
+      apply (exists_seq_tendstoInMeasure_atTop_iff fun i => (hFᵢ i).aestronglyMeasurable).mpr
       intro σ hσ
       obtain ⟨τ, hτ, hae⟩ := (hlim.comp hσ.tendsto_atTop).exists_seq_tendsto_ae
       refine ⟨τ, hτ, ?_⟩
@@ -837,7 +844,7 @@ theorem shifted_local_weak_flux_limit {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (�
   have hmeasure (K : Set (Space n × ℝ)) (hK : IsCompact K) (hKU : K ⊆ U) :=
     (hlocal K hK hKU).2.2
   refine ⟨J, ?_, hmeasure, exists_ae_subsequence_of_compact_tendstoInMeasure hU G J
-    (fun i => ((hG i).1.mono_measure hμU).1) hmeasure, hflux⟩
+    (fun i => ((hG i).1.mono_measure hμU).aestronglyMeasurable) hmeasure, hflux⟩
   have hd : WeakData p (shiftedField A a) U u J q := by
     refine ⟨hU, henergy.localBochnerSobolev, henergy.coherent, ?_, hq.mono_measure hμU⟩
     intro φ

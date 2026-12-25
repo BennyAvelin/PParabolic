@@ -30,8 +30,6 @@ open scoped ENNReal Topology
 namespace PParabolic.Coefficient.Internal
 
 open Equation.Internal.LocalEnergy.Weak.Raw (HasEnergyOnOpen)
-open private Wiener.LocalEnergy.Weak.tendsto_eLpNorm_one_of_bounded_eLpNorm
-  from PParabolic.Regularity.WeakConvergence.BoundedSupersolutionLimit
 
 private theorem bounded_correction_value_limit {n : ℕ}
     {μ : Measure (Space n × ℝ)} [IsFiniteMeasure μ]
@@ -93,16 +91,16 @@ private theorem ambient_correction_gradient_limit {n : ℕ} (p : Exponent)
       rw [show G z = 0 from indicator_of_notMem hout.2 J]
       exact tendsto_const_nhds.congr (fun j => (hz j).symm)
   have hB (j : ℕ) : eLpNorm (Gj j) p.q μ ≤ ENNReal.ofReal B₀ := by
-    rw [← ENNReal.ofReal_toReal (hB₀ j).1.eLpNorm_ne_top, toReal_eLpNorm (hB₀ j).1.1]
+    rw [← ENNReal.ofReal_toReal (hB₀ j).1.eLpNorm_ne_top, toReal_eLpNorm]
     exact ENNReal.ofReal_le_ofReal (hB₀ j).2
-  have hgmeas (j : ℕ) := (hB₀ (σ j)).1.1
+  have hgmeas (j : ℕ) := (hB₀ (σ j)).1.aestronglyMeasurable
   have hmeasure : TendstoInMeasure μ (Gj ∘ σ) atTop G :=
     tendstoInMeasure_of_tendsto_ae hgmeas hGambient
   obtain ⟨hGmem, hGstrong⟩ := Wiener.LocalEnergy.Weak.tendsto_eLpNorm_one_of_bounded_eLpNorm
     μ p (Gj ∘ σ) G
     (fun j => (hB₀ (σ j)).1) B₀ (lpNorm_nonneg.trans (hB₀ 0).2) (fun j => hB (σ j)) hmeasure
   have hE : HasEnergyOnOpen p Q H G := by
-    refine ⟨hp.1.1, hGmem.1, ?_⟩
+    refine ⟨hp.1.aestronglyMeasurable, hGmem.aestronglyMeasurable, ?_⟩
     intro D hD hDc l r hlr hDQ
     let m := Equation.LocalEnergy.Weak.cylinderMeasure D l r
     have hm : m ≤ μ := by
@@ -119,7 +117,7 @@ private theorem ambient_correction_gradient_limit {n : ℕ} (p : Exponent)
   have hGnorm := eLpNorm_le_of_tendstoInMeasure (Eventually.of_forall fun j => hB (σ j))
     hmeasure hgmeas
   have hGle : lpNorm G p.q μ ≤ B₀ := by
-    rw [← toReal_eLpNorm hGmem.1, ← ENNReal.toReal_ofReal (lpNorm_nonneg.trans (hB₀ 0).2)]
+    rw [← toReal_eLpNorm, ← ENNReal.toReal_ofReal (lpNorm_nonneg.trans (hB₀ 0).2)]
     exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hGnorm
   exact ⟨hGmem, hE, hGle⟩
 
@@ -634,7 +632,7 @@ theorem exists_global_gradient_subsequences {n : ℕ} (hn : 1 ≤ n) (p : Expone
         ∀ᵐ z ∂μ, Tendsto (fun i => F (σ i) z) atTop (𝓝 (L z)) := by
     have hb : ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ i, eLpNorm (F i) p.q μ ≤ C := by
       refine ⟨ENNReal.ofReal B, ENNReal.ofReal_lt_top, fun i => ?_⟩
-      rw [← ENNReal.ofReal_toReal (hB i).1.eLpNorm_ne_top, toReal_eLpNorm (hB i).1.1]
+      rw [← ENNReal.ofReal_toReal (hB i).1.eLpNorm_ne_top, toReal_eLpNorm]
       exact ENNReal.ofReal_le_ofReal (hB i).2
     exact (Internal.global_gradient_upgrade p Q Θ hsub hQ u F v L
       (fun i => (hu i).coherent) hv.coherent hu0 hv0 hb hlocal).2.2
@@ -651,11 +649,12 @@ theorem exists_global_gradient_subsequences {n : ℕ} (hn : 1 ≤ n) (p : Expone
 
 open FunctionSpaces (spatialMeasure)
 
-private theorem correction_eLpNorm_sq {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) :
+private theorem correction_eLpNorm_sq {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ)
+    (hf : AEStronglyMeasurable f μ) :
     eLpNorm f 2 μ ^ (2 : ℕ) = ∫⁻ x, ‖f x‖ₑ ^ (2 : ℕ) ∂μ := by
   have htwo : ((2 : NNReal) : ℝ) = ((2 : ℕ) : ℝ) := by norm_num
   simpa only [ENNReal.coe_ofNat, htwo, ENNReal.rpow_natCast] using
-    (eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := 2) (by norm_num))
+    (eLpNorm_nnreal_pow_eq_lintegral (μ := μ) (f := f) (p := 2) (by norm_num) hf)
 
 /-- Integrating a uniform spatial L² bound costs the length of the physical time interval. -/
 private theorem correction_lp_norm_sq_le_of_time_slices {n : ℕ} (D : Set (Space n))
@@ -676,17 +675,21 @@ private theorem correction_lp_norm_sq_le_of_time_slices {n : ℕ} (D : Set (Spac
     dsimp [ν]
     rw [Measure.restrict_apply_univ, Real.volume_Ioo, add_sub_cancel_left]
   apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hT.le hM)).mp
-  rw [ENNReal.ofReal_pow lpNorm_nonneg, ofReal_lpNorm hv, ← hprod, correction_eLpNorm_sq,
-    lintegral_prod_symm _ (hprod.symm ▸ hv.aestronglyMeasurable.enorm.pow_const _)]
+  have hm : AEStronglyMeasurable v ((spatialMeasure D).prod ν) :=
+    hprod.symm ▸ hv.aestronglyMeasurable
+  rw [ENNReal.ofReal_pow lpNorm_nonneg, ofReal_lpNorm hv, ← hprod, correction_eLpNorm_sq _ _ hm,
+    lintegral_prod_symm _ (hm.eNorm.pow_const _)]
   calc
     _ ≤ ∫⁻ _ : ℝ, ENNReal.ofReal M ∂ν :=
-      lintegral_mono_ae (hslice.mono fun t ht => by rwa [correction_eLpNorm_sq] at ht)
+      lintegral_mono_ae (by
+        filter_upwards [hslice, hm.prodMk_right] with t ht htmeas
+        rwa [correction_eLpNorm_sq _ _ htmeas] at ht)
     _ = _ := by rw [lintegral_const, hmass, ← ENNReal.ofReal_mul hM, mul_comm M T]
 
 private theorem correction_norm_toLp {X Y : Type*} [MeasurableSpace X] [NormedAddCommGroup Y]
     {μ : Measure X} {r : ℝ≥0∞} {f : X → Y} (hf : MemLp f r μ) :
     ‖hf.toLp f‖ = lpNorm f r μ := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.aestronglyMeasurable]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
 
 set_option linter.unusedVariables false in
 /-- The matched-support comparison passes to the negative limits at each fixed background. -/
@@ -819,7 +822,7 @@ theorem negative_correction_background_limit {n : ℕ} (hn : 1 ≤ n) (p : Expon
     (aj ∘ σ) a (fun _ => J) J B ha hJ (fun j => ⟨(haj (σ j)).1, hajB j⟩)
     (fun _ => ⟨hJ, hJB⟩) haB hJB hae (Eventually.of_forall fun _ => tendsto_const_nhds)
   have hnorm (j : ℕ) : (eLpNorm (E j) p.dual.q μ).toReal = lpNorm (E j) p.dual.q μ :=
-    toReal_eLpNorm (hflux.1 j).2.1.aestronglyMeasurable
+    toReal_eLpNorm
   have he : Tendsto (fun j => eLpNorm (E j) p.dual.q μ) atTop (𝓝 0) := hflux.2
   have hlim : Tendsto (fun j => lpNorm (E j) p.dual.q μ) atTop (𝓝 0) := by
     simpa only [Function.comp_def, ENNReal.toReal_zero, hnorm] using

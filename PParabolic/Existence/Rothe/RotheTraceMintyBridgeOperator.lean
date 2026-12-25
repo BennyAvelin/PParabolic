@@ -158,6 +158,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperator
   exact hdf.trans
     (hf.trans ((congrArg (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeB d epsilon he t) hrv).symm.trans hNt.symm))
 
+
 /-- Every source-time operator with the common-time formula is
 norm-continuous. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperator_continuous {n : ℕ} {p : PParabolic.Exponent}
@@ -167,35 +168,21 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperator
       ∀ ht : t ∈ PParabolic.Existence.Internal.Existence.Rothe.eulerCommonTime d,
         (F u).1 t = PParabolic.Existence.Internal.Existence.Rothe.eulerCommonBAtTime d epsilon he t ht (u.1 t)) :
     Continuous F := by
-  letI : NormedAddCommGroup d.V := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorVNormed d
-  letI : NormedSpace ℝ d.V := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorVSpace d
-  letI : Module ℝ d.V := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorVModule d
-  letI : IsBoundedSMul ℝ d.V := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorVBounded d
-  letI : NormedAddCommGroup (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorDualNormed d
-  letI : SeminormedAddCommGroup (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorDualSeminormed d
-  letI : NormedSpace ℝ (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorDualSpace d
-  letI : Module ℝ (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorDualModule d
-  letI : IsBoundedSMul ℝ (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperatorDualBounded d
-  let Rv : d.X →ₗᵢ[ℝ]
-      Lp d.V p.q (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeMeasure d) :=
-    Lp.compMeasurePreservingₗᵢ (E := d.V) (p := p.q) ℝ Subtype.val
-      (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTime_measurePreserving d)
-  let Rd : d.XStar →ₗᵢ[ℝ]
-      Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeMeasure d) :=
-    Lp.compMeasurePreservingₗᵢ (E := StrongDual ℝ d.V) (p := p.dual.q) ℝ Subtype.val
-      (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTime_measurePreserving d)
-  have hEq : (fun u => Rd (F u)) = fun u =>
-      PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeNemytskii d epsilon he (Rv u) := by
+  let μ := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeMeasure d
+  let hm := PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTime_measurePreserving d
+  let Rv : d.X → Lp d.V p.q μ := Lp.compMeasurePreserving Subtype.val hm
+  let Rd : d.XStar → Lp (StrongDual ℝ d.V) p.dual.q μ := Lp.compMeasurePreserving Subtype.val hm
+  let N : Lp d.V p.q μ → Lp (StrongDual ℝ d.V) p.dual.q μ :=
+    PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeNemytskii d epsilon he
+  have hRv : Isometry Rv := Lp.isometry_compMeasurePreserving hm
+  have hRd : Isometry Rd := Lp.isometry_compMeasurePreserving hm
+  have hN : Continuous N :=
+    PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeNemytskii_continuous d epsilon he
+  have hEq : Rd ∘ F = N ∘ Rv := by
     funext u
     exact PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperator_restriction d epsilon he F hF u
-  apply Rd.isometry.isEmbedding.isInducing.continuous_iff.mpr
-  change Continuous (fun u => Rd (F u))
-  have hc : Continuous (fun u : d.X =>
-      PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeNemytskii d epsilon he (Rv u)) :=
-    (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeNemytskii_continuous d epsilon he).comp Rv.continuous
-  exact (congrArg (fun g : d.X →
-    Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.Existence.Internal.Existence.Rothe.rotheSourceGoodTimeMeasure d) => Continuous g)
-      hEq).mpr hc
+  have hcomp : Continuous (Rd ∘ F) := hEq.symm ▸ hN.comp hRv.continuous
+  exact (hRd.isEmbedding.continuous_iff (f := F)).mpr hcomp
 
 /-- Pointwise monotonicity integrates on the original source-time spaces. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.rotheSourceOperator_monotone {n : ℕ} {p : PParabolic.Exponent}

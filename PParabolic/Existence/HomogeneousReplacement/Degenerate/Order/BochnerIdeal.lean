@@ -74,7 +74,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Order.memLp_lowerTest {
     (hu : MemLp u p.q μ) (hw : MemLp w p.q μ) :
     MemLp (fun t => PParabolic.Existence.Internal.Replacement.Order.lowerTest (u t) (w t)) p.q μ := by
   apply (hw.norm.add hu.norm).of_le
-    (PParabolic.Existence.Internal.Replacement.Order.continuous_lowerTest.comp_aestronglyMeasurable (hu.1.prodMk hw.1))
+    (PParabolic.Existence.Internal.Replacement.Order.continuous_lowerTest.comp_aestronglyMeasurable (hu.aestronglyMeasurable.prodMk hw.aestronglyMeasurable))
   filter_upwards with t
   simpa only [Pi.add_apply, Real.norm_eq_abs,
     abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))] using

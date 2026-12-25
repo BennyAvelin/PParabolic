@@ -32,7 +32,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.cData_linf_ae_bound
   have heq : eLpNormEssSup (g : α → ℝ) μ = ENNReal.ofReal ‖g‖ := by
     calc
       eLpNormEssSup (g : α → ℝ) μ = eLpNorm (g : α → ℝ) (∞ : ℝ≥0∞) μ :=
-        (eLpNorm_exponent_top).symm
+        (eLpNorm_exponent_top (Lp.memLp g).aestronglyMeasurable).symm
       _ = ENNReal.ofReal
           ((eLpNorm (g : α → ℝ) (∞ : ℝ≥0∞) μ).toReal) :=
         (ENNReal.ofReal_toReal htop).symm

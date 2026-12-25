@@ -463,7 +463,7 @@ theorem _root_.PParabolic.IsWeakSupersolutionWith.Internal.source_cylinder_measu
 private theorem source_buffered_essSup_transport (a b d : ℝ) (hd : 0 ≤ d) (f : ℝ → ℝ≥0∞) :
     essSup ((Ioo (a+d) (b-d)).indicator f) (volume.restrict (Ioo a b)) =
       essSup f (volume.restrict (Ioo (a+d) (b-d))) := by
-  rw [ENNReal.essSup_indicator_eq_essSup_restrict measurableSet_Ioo,
+  rw [ENNReal.essSup_indicator_eq_essSup_restrict measurableSet_Ioo.nullMeasurableSet,
     Measure.restrict_restrict measurableSet_Ioo]
   have hs : Ioo (a+d) (b-d) ⊆ Ioo a b := fun t ht =>
     ⟨by linarith only [ht.1, hd], by linarith only [ht.2, hd]⟩

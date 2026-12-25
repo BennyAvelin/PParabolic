@@ -149,6 +149,10 @@ private theorem sourceA6_timeLp_bound {E : Type*} [NormedAddCommGroup E]
     (hF : ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure T, ‖F t‖ ≤ K) :
     (eLpNorm F q (PParabolic.FunctionSpaces.timeMeasure T)).toReal ≤ T ^ (1 / q.toReal) * K := by
   let ν := PParabolic.FunctionSpaces.timeMeasure T
+  by_cases hm : AEStronglyMeasurable F ν
+  swap
+  · rw [eLpNorm_of_not_aestronglyMeasurable hm, ENNReal.toReal_top]
+    exact mul_nonneg (Real.rpow_nonneg hT.le _) hK
   let _ : IsFiniteMeasure ν := isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
   have hconst := sourceA6_const_eLpNorm q hq T hT
   have hconstMem : MemLp (fun _ : ℝ => (1 : ℝ)) q ν :=
@@ -156,7 +160,7 @@ private theorem sourceA6_timeLp_bound {E : Type*} [NormedAddCommGroup E]
       (Eventually.of_forall fun _ => by norm_num)
   have hle : eLpNorm F q ν ≤ ENNReal.ofReal K *
       eLpNorm (fun _ : ℝ => (1 : ℝ)) q ν :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul hm
       (hF.mono fun t ht => by
         calc
           ‖F t‖ ≤ K := ht

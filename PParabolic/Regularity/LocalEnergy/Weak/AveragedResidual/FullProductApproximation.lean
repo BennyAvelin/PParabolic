@@ -110,9 +110,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Weak.Testing.bounded_s
     · simp [hs]
     · simp [hs,hfzero y hs]
   have hffull : MemLp f p.q μ :=
-    ((memLp_indicator_iff_restrict hS).2 hfrest).ae_eq hfind
+    ((memLp_indicator_iff_restrict hS.nullMeasurableSet).2 hfrest).ae_eq hfind
   have hfdualfull : MemLp f p.dual.q μ :=
-    ((memLp_indicator_iff_restrict hS).2 hfdualrest).ae_eq hfind
+    ((memLp_indicator_iff_restrict hS.nullMeasurableSet).2 hfdualrest).ae_eq hfind
   have hGfull : MemLp G p.q μ := hG
   have hzeroV (j : ℕ) (y : PParabolic.Space n × ℝ) (hy : y ∉ S) : v j y = 0 := by
     apply image_eq_zero_of_notMem_tsupport

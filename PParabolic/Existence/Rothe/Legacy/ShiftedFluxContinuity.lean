@@ -233,7 +233,7 @@ theorem _root_.PParabolic.Existence.Internal.regularizedFlux_memLp {α : Type*} 
     have hC : 0 ≤ C := (Real.rpow_pos_of_pos (by norm_num) _).le
     have hflux : MemLp (C • (fun x => PParabolic.Equation.pFlux p (u x))) p.dual.q μ := by
       simpa only [PParabolic.Exponent.dual_q] using (PParabolic.Equation.Internal.memLp_pFlux p hu).const_smul C
-    apply hflux.mono ((PParabolic.Existence.Internal.continuous_regularizedFlux p δ).comp_aestronglyMeasurable hu.1)
+    apply hflux.mono ((PParabolic.Existence.Internal.continuous_regularizedFlux p δ).comp_aestronglyMeasurable hu.aestronglyMeasurable)
     filter_upwards with x
     have hh := PParabolic.Equation.Internal.singular_shifted_growth p hp hn δ 0 (u x)
     simp only [zero_add, Wiener.regularizedFlux_zero, sub_zero] at hh
@@ -330,7 +330,7 @@ private theorem shiftedFlux_source_properties (p : PParabolic.Exponent) :
 private def sourceCylinderSet {n : ℕ} (x₀ : PParabolic.HilbertVec n) (R T : ℝ) : Set (PParabolic.HilbertVec n × ℝ) :=
   {y | y.1 ∈ Metric.ball x₀ R ∧ y.2 ∈ Set.Ioo 0 T}
 
-private def sourceCylinderBox {n : ℕ} (x₀ : PParabolic.HilbertVec n) (R T : ℝ) : Set (PParabolic.HilbertVec n × ℝ) :=
+private noncomputable def sourceCylinderBox {n : ℕ} (x₀ : PParabolic.HilbertVec n) (R T : ℝ) : Set (PParabolic.HilbertVec n × ℝ) :=
   Metric.closedBall x₀ R ×ˢ Set.Icc 0 T
 
 private theorem sourceCylinderSet_open {n : ℕ} (x₀ : PParabolic.HilbertVec n) (R T : ℝ) :

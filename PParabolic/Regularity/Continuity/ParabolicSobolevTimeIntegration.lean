@@ -96,16 +96,8 @@ private theorem dr22_time_integration_proof_step
     exact p.pos
   have hpqTop : p.q ≠ ⊤ := ENNReal.ofReal_ne_top
   have hGpow : (∫⁻ z, ‖g z‖ₑ ^ p.val ∂μ) < ⊤ := by
-    by_contra hnot
-    have hEq : (∫⁻ z, ‖g z‖ₑ ^ p.val ∂μ) = ⊤ := top_unique (le_of_not_gt hnot)
-    have hnorm := hg.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hpq0 hpqTop] at hnorm
-    simp only [PParabolic.Exponent.q_toReal] at hnorm
-    rw [hEq] at hnorm
-    have htop : (⊤ : ℝ≥0∞) ^ (1 / p.val) = ⊤ :=
-      ENNReal.top_rpow_of_pos (one_div_pos.mpr p.pos)
-    rw [htop] at hnorm
-    exact (lt_irrefl (⊤ : ℝ≥0∞)) hnorm
+    simpa only [p.q_toReal] using
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hpq0 hpqTop hg.eLpNorm_lt_top)
   have hBmeas : AEMeasurable B μt := by
     dsimp [B, μx, μt]
     exact hV2.lintegral_prod_left'
@@ -153,11 +145,7 @@ private theorem dr22_time_integration_proof_step
         ENNReal.ofReal (1 + 2*(p.val-1)/p.val)^p.val * S^p.val * E t := by
     filter_upwards [hslices, hSbound] with t hslice hB
     obtain ⟨u, huv, hug, hL2⟩ := hslice
-    have huL2 : MemLp u.toFun 2 μx := by
-      refine ⟨hL2.1.congr huv, ?_⟩
-      have hL2norm := hL2.2
-      rw [eLpNorm_congr_ae huv] at hL2norm
-      exact hL2norm
+    have huL2 : MemLp u.toFun 2 μx := hL2.ae_eq huv
     have hBv : B t = ∫⁻ x, ‖u.toFun x‖ₑ ^ (2:ℝ) ∂μx := by
       apply lintegral_congr_ae
       filter_upwards [huv] with x hx

@@ -167,6 +167,25 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerLoadProductBou
     (le_abs_self _).trans (by simpa only [Real.norm_eq_abs] using hcy)
   exact add_le_add hqabs hcoeff
 
+private theorem eulerLoadSection_aestronglyMeasurable {n : ℕ} {p : PParabolic.Exponent}
+    (d : PParabolic.RotheData n p) :
+    ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
+      AEStronglyMeasurable (fun x => |d.q (x,t)| + d.coefficient (x,t))
+        (PParabolic.FunctionSpaces.spatialMeasure d.D) := by
+  letI : IsFiniteMeasure (PParabolic.FunctionSpaces.spatialMeasure d.D) :=
+    isFiniteMeasure_restrict.mpr (PParabolic.Existence.Internal.Existence.Rothe.domain_bounded d).measure_lt_top.ne
+  letI : IsFiniteMeasure (PParabolic.FunctionSpaces.timeMeasure d.T) :=
+    isFiniteMeasure_restrict.mpr measure_Ioo_lt_top.ne
+  have hq := (PParabolic.Existence.Internal.Existence.Rothe.eulerQProduct_memLp d).aestronglyMeasurable
+  have hc := (PParabolic.Existence.Internal.Existence.Rothe.coefficient_memLp_product d).aestronglyMeasurable
+  have hload : AEStronglyMeasurable (fun y => |d.q y| + d.coefficient y)
+      (PParabolic.Existence.Rothe.productMeasure d) := by
+    apply (hq.norm.add hc).congr
+    filter_upwards with y
+    change ‖d.q y‖ + d.coefficient y = |d.q y| + d.coefficient y
+    rw [Real.norm_eq_abs]
+  exact hload.prodMk_right
+
 /-- A uniform spatial bound for almost every load section. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerLoadSectionNormBound {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
@@ -178,11 +197,11 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerLoadSectionNor
   let K := (eLpNorm (fun _ : PParabolic.Space n => M) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal
   refine ⟨K, ENNReal.toReal_nonneg, ?_⟩
   have hsections := PParabolic.Existence.Internal.Existence.Rothe.eulerAEProductSections d hbound
-  filter_upwards [hsections] with t ht
+  filter_upwards [hsections, eulerLoadSection_aestronglyMeasurable d] with t ht hm
   have hmono : eLpNorm (fun x => |d.q (x,t)| + d.coefficient (x,t))
       p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) ≤
       eLpNorm (fun _ : PParabolic.Space n => M) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) := by
-    apply eLpNorm_mono_ae_real
+    apply eLpNorm_mono_ae_real hm
     filter_upwards [ht] with x hx
     rw [Real.norm_eq_abs,
       abs_of_nonneg (add_nonneg (abs_nonneg _) (d.coefficient_nonneg _))]
@@ -299,11 +318,12 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerUniformLoadCel
   have hsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.timeMeasure d.T,
       (eLpNorm (fun x => |d.q (x,t)| + d.coefficient (x,t))
         p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D)).toReal ≤ M := by
-    filter_upwards [PParabolic.Existence.Internal.Existence.Rothe.eulerAEProductSections d hprod] with t ht
+    filter_upwards [PParabolic.Existence.Internal.Existence.Rothe.eulerAEProductSections d hprod,
+      eulerLoadSection_aestronglyMeasurable d] with t ht hm
     have hmono : eLpNorm (fun x => |d.q (x,t)| + d.coefficient (x,t))
         p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) ≤
         eLpNorm (fun _ : PParabolic.Space n => QH) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure d.D) := by
-      apply eLpNorm_mono_ae_real
+      apply eLpNorm_mono_ae_real hm
       filter_upwards [ht] with x hx
       rw [Real.norm_eq_abs,
         abs_of_nonneg (add_nonneg (abs_nonneg _) (d.coefficient_nonneg _))]

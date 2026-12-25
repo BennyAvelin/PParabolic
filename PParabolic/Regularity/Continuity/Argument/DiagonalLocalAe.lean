@@ -78,7 +78,7 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.exists_increasing_sub
   have hlocalMeasure (j : ℕ) :
       TendstoInMeasure (volume.restrict (K j)) f atTop g :=
     MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm hpqzero
-      (fun i => (hf i).restrict) hg.restrict (hlocal (K j) (hKcompact j) (hKsub j))
+      (hlocal (K j) (hKcompact j) (hKsub j))
   have hglobal : TendstoInMeasure (volume.restrict Θ) f atTop g := by
     intro ρ hρ
     apply ENNReal.tendsto_nhds_zero.mpr

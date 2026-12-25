@@ -44,7 +44,7 @@ private theorem rgu1_reaction_nonneg
     (Lp.memLp (mu i)).mono_exponent le_top
   have hmuint : Integrable (fun y => mu i y * P (v-u i) y)
       (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hmumem.integrable_mul (Lp.memLp (P (v-u i)))
-  have hmap : P (v-u i) = P v - P (u i) := map_sub P v (u i)
+  have hmap : P (v-u i) = P v - P (u i) := P.map_sub v (u i)
   have hmapAE : (P (v-u i) : PParabolic.Space n × ℝ → ℝ) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => P v y - P (u i) y := by
     calc

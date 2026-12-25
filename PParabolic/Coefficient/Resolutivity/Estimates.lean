@@ -318,7 +318,7 @@ private theorem integral_norm_power_restrict_le {α E : Type*} [MeasurableSpace 
       integral_mono_measure Measure.restrict_le_self
         (.of_forall fun _ => Real.rpow_nonneg (norm_nonneg _) _) hxint
     _ = _ := by
-      rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hx.1, p.q_toReal,
+      rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hx.aestronglyMeasurable, p.q_toReal,
         ← Real.rpow_mul (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _),
         inv_mul_cancel₀ p.pos.ne', Real.rpow_one]
 
@@ -337,7 +337,12 @@ private theorem unifIntegrable_of_integral_power_bound {α : Type*} [MeasurableS
     (hbound : ∀ ε : ℝ, 0 < ε → ∃ D : ℝ, 0 ≤ D ∧ ∀ S : Set α, ∀ i,
       (∫ z in S, f i z ∂μ) ≤ K * ε ^ q + D * ∫ z in S, g z ∂μ) :
     UnifIntegrable f 1 μ := by
-  intro η hη
+  apply unifIntegrable_iff'.2
+  intro ε₀ hε₀
+  by_cases hεtop : ε₀ = ⊤
+  · exact ⟨1, zero_lt_one, fun _ _ _ _ => hεtop ▸ le_top⟩
+  let η := ε₀.toReal
+  have hη : 0 < η := ENNReal.toReal_pos hε₀.ne' hεtop
   have hbase : 0 < η / (2 * (K + 1)) := by positivity
   let ε := (η / (2 * (K + 1))) ^ q⁻¹
   have hε : 0 < ε := Real.rpow_pos_of_pos hbase _
@@ -349,16 +354,16 @@ private theorem unifIntegrable_of_integral_power_bound {α : Type*} [MeasurableS
   obtain ⟨D, hD, hDint⟩ := hbound ε hε
   have hDg : Integrable (fun z => D * g z) μ := hg.const_mul _
   obtain ⟨δ, hδ, hrest⟩ := (memLp_one_iff_integrable.mpr hDg).eLpNorm_indicator_le
-    (le_refl 1) (by simp) (half_pos hη)
+    (le_refl 1) (by simp) (ENNReal.ofReal_pos.mpr (half_pos hη))
   refine ⟨δ, hδ, fun i S hS hμS => ?_⟩
-  have hfixed := hrest S hS hμS
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS,
+  have hfixed := hrest S hS.nullMeasurableSet hμS
+  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS.nullMeasurableSet,
     eLpNorm_one_eq_ofReal_integral_of_nonneg hDg.restrict (fun z => mul_nonneg hD (hg₀ z)),
     integral_const_mul] at hfixed
   have hfixed' : D * (∫ z in S, g z ∂μ) ≤ η / 2 :=
     (ENNReal.ofReal_le_ofReal_iff ((half_pos hη).le)).mp hfixed
-  rw [eLpNorm_indicator_eq_eLpNorm_restrict hS,
-    eLpNorm_one_eq_ofReal_integral_of_nonneg (hf i).restrict (hf₀ i)]
+  rw [eLpNorm_one_eq_ofReal_integral_of_nonneg (hf i).restrict (hf₀ i),
+    ← ENNReal.ofReal_toReal hεtop]
   apply ENNReal.ofReal_le_ofReal
   exact (hDint S i).trans (by linarith only [hsmall, hfixed'])
 
@@ -533,26 +538,27 @@ private theorem uniform_integrable_of_norm_power {α E : Type*} [MeasurableSpace
     (hui : UnifIntegrable (fun i z => ‖f i z‖ ^ r.val) 1 μ)
     {C : ℝ} (hC : ∀ i, (∫ z, ‖f i z‖ ^ r.val ∂μ) ≤ C) :
     UniformIntegrable f r.q μ := by
-  have hpower (i : ℕ) (ρ : Measure α) :
+  have hpower (i : ℕ) (ρ : Measure α) (hρ : ρ ≤ μ) :
       eLpNorm (fun z => ‖f i z‖ ^ r.val) 1 ρ = eLpNorm (f i) r.q ρ ^ r.val := by
-    rw [eLpNorm_norm_rpow (f i) r.pos, one_mul, Exponent.q]
-  refine ⟨fun i => (hf i).1, ?_, ?_⟩
+    rw [eLpNorm_norm_rpow (f i) ((hf i).mono_measure hρ).aestronglyMeasurable r.pos, one_mul, Exponent.q]
+  refine ⟨unifIntegrable_iff'.2 ?_, ?_⟩
   · intro ε hε
-    obtain ⟨δ, hδ, hS⟩ := hui (Real.rpow_pos_of_pos hε r.val)
+    by_cases hεtop : ε = ⊤
+    · exact ⟨1, zero_lt_one, fun _ _ _ _ => hεtop ▸ le_top⟩
+    obtain ⟨δ, hδ, hS⟩ := unifIntegrable_iff'.1 hui (ε ^ r.val)
+      (ENNReal.rpow_pos hε hεtop)
     refine ⟨δ, hδ, fun i S hSm hμS => ?_⟩
     have h := hS i S hSm hμS
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hSm, hpower, ← ENNReal.ofReal_rpow_of_pos hε] at h
-    rw [eLpNorm_indicator_eq_eLpNorm_restrict hSm]
+    rw [hpower i _ Measure.restrict_le_self] at h
     exact (ENNReal.rpow_le_rpow_iff r.pos).mp h
   · let K := ENNReal.ofReal C ^ r.val⁻¹
     have hK : K ≠ ⊤ :=
       ENNReal.rpow_ne_top_of_nonneg (inv_nonneg.mpr r.pos.le) ENNReal.ofReal_ne_top
-    refine ⟨K.toNNReal, fun i => ?_⟩
-    rw [ENNReal.coe_toNNReal hK]
+    refine (iSup_le fun i => ?_).trans_lt hK.lt_top
     apply (ENNReal.le_rpow_inv_iff r.pos).mpr
     have hi : Integrable (fun z => ‖f i z‖ ^ r.val) μ := by
       simpa only [Exponent.q_toReal] using (hf i).integrable_norm_rpow r.q_ne_zero r.q_lt_top.ne
-    rw [← hpower, eLpNorm_one_eq_ofReal_integral_of_nonneg hi
+    rw [← hpower i _ le_rfl, eLpNorm_one_eq_ofReal_integral_of_nonneg hi
       (fun z => Real.rpow_nonneg (norm_nonneg _) _)]
     exact ENNReal.ofReal_le_ofReal (hC i)
 
@@ -821,8 +827,8 @@ theorem matched_correction_slab_difference_test {n : ℕ} (hn : 1 ≤ n) (p : Ex
         integral_mono_ae hEG.neg (hE.norm.integrable_mul hG.norm) (Eventually.of_forall fun z =>
           (neg_le_abs _).trans (by simpa only [Real.norm_eq_abs] using norm_inner_le_norm (𝕜 := ℝ) (E z) (G z)))
       _ ≤ _ := by
-        rw [lpNorm_eq_integral_norm_rpow_toReal p.dual.q_ne_zero p.dual.q_lt_top.ne hE.1,
-          lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hG.1,
+        rw [lpNorm_eq_integral_norm_rpow_toReal p.dual.q_ne_zero p.dual.q_lt_top.ne hE.aestronglyMeasurable,
+          lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hG.aestronglyMeasurable,
           p.dual.q_toReal, p.q_toReal, Exponent.dual_val]
         simpa only [one_div] using integral_mul_norm_le_Lp_mul_Lq p.real_holder_conjugate.symm hE hG
 
@@ -1150,7 +1156,7 @@ private theorem correction_slab_budget {n : ℕ} (hn : 1 ≤ n) (p : Exponent) {
 private theorem correction_transfer_memLp {n : ℕ} {D : Set (Space n)}
     (hD : MeasurableSet D) (E : Set (Space n)) (v : ValueLp D) :
     MemLp (D.indicator (v : Space n → ℝ)) 2 (spatialMeasure E) :=
-  (((memLp_indicator_iff_restrict hD).2 (Lp.memLp v)).restrict E)
+  (((memLp_indicator_iff_restrict hD.nullMeasurableSet).2 (Lp.memLp v)).restrict E)
 
 private def correctionTransfer {n : ℕ} {D : Set (Space n)} (hD : MeasurableSet D)
     (E : Set (Space n)) (v : ValueLp D) : ValueLp E :=
@@ -1176,7 +1182,7 @@ private theorem correction_transfer_norm {n : ℕ} {D : Set (Space n)} (hD : Mea
   calc
     _ ≤ eLpNorm (D.indicator (v : Space n → ℝ)) 2 volume :=
       eLpNorm_mono_measure _ Measure.restrict_le_self
-    _ = _ := eLpNorm_indicator_eq_eLpNorm_restrict hD
+    _ = _ := eLpNorm_indicator_eq_eLpNorm_restrict hD.nullMeasurableSet
 
 /-- Zero extension followed by restriction contracts differences of section values. -/
 private theorem correction_transfer_continuous {n : ℕ} {D : Set (Space n)}
@@ -1436,11 +1442,21 @@ theorem interior_correction_energy {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (ν �
         change ∀ᵐ z ∂cylinderMeasure D₀ b (b + T), ‖W.value z‖ ≤ T * M
         rw [correction_cylinder_measure]
         exact hnorm
+      have hV : MemLp W.value p.q μ := by
+        apply memLp_finsetSum Finset.univ
+        intro i _
+        refine MemLp.mono_measure Measure.restrict_le_self ?_
+        apply (memLp_indicator_iff_restrict (hmI i).nullMeasurableSet).2
+        exact correction_cylinder_measure (O.sectionAt i) (O.time i.castSucc) (O.time i.succ) ▸
+          (W i).energy.value_memLp
+      have hV' : MemLp W.value p.q (cylinderMeasure D₀ b (b + T)) := by
+        rw [correction_cylinder_measure]
+        exact hV
       apply essSup_le_of_ae_le _
-      filter_upwards [hnorm'] with t ht
+      filter_upwards [hnorm', hV'.aestronglyMeasurable.prodMk_right] with t ht hmeas
       calc
         _ ≤ ((spatialMeasure D₀) univ ^ ((2 : ℝ≥0∞).toReal)⁻¹ *
-            ENNReal.ofReal (T * M)) ^ (2 : ℕ) := pow_le_pow_left' (eLpNorm_le_of_ae_bound ht) 2
+            ENNReal.ofReal (T * M)) ^ (2 : ℕ) := pow_le_pow_left' (eLpNorm_le_of_ae_bound hmeas ht) 2
         _ = _ := by
           have hpow : (((spatialMeasure D₀) univ) ^ ((2 : ℝ≥0∞).toReal)⁻¹) ^ (2 : ℕ) =
               (spatialMeasure D₀) univ := by
@@ -1493,7 +1509,7 @@ theorem interior_correction_energy {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (ν �
         (W i).energy.gradient_memLp
     have hGmem : MemLp W.gradient p.q μ := by
       apply memLp_finsetSum Finset.univ
-      exact fun i _ => (((memLp_indicator_iff_restrict (hmI i)).2 (hG i))).mono_measure
+      exact fun i _ => (((memLp_indicator_iff_restrict (hmI i).nullMeasurableSet).2 (hG i))).mono_measure
         Measure.restrict_le_self
     have hGon (i : Fin O.slabCount) {z : Space n × ℝ} (hz : z ∈ I i) :
         W.gradient z = (W i).gradient z := by
@@ -1556,7 +1572,7 @@ theorem interior_correction_energy {n : ℕ} (hn : 1 ≤ n) (p : Exponent) (ν �
       linarith only [hsum, hA, hV, hrestart]
     have hgrad : eLpNorm W.gradient p.q μ ^ p.val ≤ ENNReal.ofReal (((K + 1) / κ) * (D + B)) := by
       have hp : lpNorm W.gradient p.q μ ^ p.val = ∫ z, ‖W.gradient z‖ ^ p.val ∂μ := by
-        rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hGmem.1, p.q_toReal,
+        rw [lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hGmem.aestronglyMeasurable, p.q_toReal,
           ← Real.rpow_mul (integral_nonneg fun _ => by positivity),
           inv_mul_cancel₀ p.pos.ne', Real.rpow_one]
       rw [← ofReal_lpNorm hGmem, ENNReal.ofReal_rpow_of_nonneg lpNorm_nonneg p.pos.le, hp]
@@ -1663,7 +1679,7 @@ theorem correction_extended_gradient_memLp {n : ℕ} {p : Exponent} {b c : ℝ}
   apply memLp_finsetSum Finset.univ
   intro i _
   apply (memLp_indicator_iff_restrict
-    ((O.isOpen_sectionAt i).measurableSet.prod measurableSet_Ioo)).2
+    ((O.isOpen_sectionAt i).measurableSet.prod measurableSet_Ioo).nullMeasurableSet).2
   exact correction_cylinder_measure (O.sectionAt i) (O.time i.castSucc) (O.time i.succ) ▸
     (W i).energy.gradient_memLp
 
@@ -1742,8 +1758,8 @@ theorem interior_correction_matched_support_stability {n : ℕ} (hn : 1 ≤ n) (
   have hF : Integrable F μ := hE.norm.integrable_mul hG.norm
   have hF₀ (z : Space n × ℝ) : 0 ≤ F z := mul_nonneg (norm_nonneg _) (norm_nonneg _)
   have hHolder : (∫ z, F z ∂μ) ≤ lpNorm E p.dual.q μ * lpNorm G p.q μ := by
-    rw [lpNorm_eq_integral_norm_rpow_toReal p.dual.q_ne_zero p.dual.q_lt_top.ne hE.1,
-      lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hG.1,
+    rw [lpNorm_eq_integral_norm_rpow_toReal p.dual.q_ne_zero p.dual.q_lt_top.ne hE.aestronglyMeasurable,
+      lpNorm_eq_integral_norm_rpow_toReal p.q_ne_zero p.q_lt_top.ne hG.aestronglyMeasurable,
       p.dual.q_toReal, p.q_toReal, Exponent.dual_val]
     simpa only [one_div] using integral_mul_norm_le_Lp_mul_Lq p.real_holder_conjugate.symm hE hG
   let I := correctionSlabCylinder O
@@ -1844,7 +1860,7 @@ theorem interior_correction_matched_support_stability {n : ℕ} (hn : 1 ≤ n) (
         ENNReal.ofReal ‖u - v‖ := by
       rw [eLpNorm_congr_ae hcoe, ofReal_norm, Lp.enorm_def]
       exact (eLpNorm_mono_measure _ Measure.restrict_le_self).trans_eq
-        (eLpNorm_indicator_eq_eLpNorm_restrict (O.isOpen_sectionAt i).measurableSet)
+        (eLpNorm_indicator_eq_eLpNorm_restrict (O.isOpen_sectionAt i).measurableSet.nullMeasurableSet)
     calc
       S t.val ≤ (ENNReal.ofReal ‖u - v‖) ^ (2 : ℕ) := pow_le_pow_left' hnorm _
       _ ≤ bound := by

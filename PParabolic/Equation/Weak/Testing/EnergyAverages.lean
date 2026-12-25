@@ -61,9 +61,9 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.exists_zero
   let z := (Ioo b T).indicator z₀
   let F := (Ioo b T).indicator F₀
   have hz : MemLp z p.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hz₀
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hz₀
   have hF : MemLp F p.dual.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hF₀
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hF₀
   refine ⟨z, F, hz, hF, ?_, ?_⟩
   · filter_upwards [hzs, hFs, ae_restrict_mem measurableSet_Ioo] with t hzt hFt ht
     dsimp only [z, F]

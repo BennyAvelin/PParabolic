@@ -377,7 +377,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.excess_choose_nondecreasin
     (PParabolic.FunctionSpaces.Evolution.terminalTime hbt)) x
   have hw : AEStronglyMeasurable w μ :=
     (Lp.memLp ((u-v : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) R) b T)
-      (PParabolic.FunctionSpaces.Evolution.terminalTime hbt))).1
+      (PParabolic.FunctionSpaces.Evolution.terminalTime hbt))).aestronglyMeasurable
   have hposInt : Integrable (fun x => max (w x) 0) μ :=
     @PParabolic.Boundary.Internal.Necessity.source_terminal_positive_part_integrable n (PParabolic.euclideanBall (n := n) R)
       hμfinite ((u-v : PParabolic.FunctionSpaces.Evolution.HPath (PParabolic.euclideanBall (n := n) R) b T) (PParabolic.FunctionSpaces.Evolution.terminalTime hbt))

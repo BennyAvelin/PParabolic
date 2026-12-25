@@ -34,14 +34,14 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_
         (fun x => G (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.fst.val.snd) ∧
       (∀ᵐ z ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b, v z = c → G z = 0) := by
   obtain ⟨v,G,hv,hG,hvs,hGs,hlevel⟩ := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_source_graph_joint_level_zero p hD hDb a b q hq c
-  let V := hv.1.mk v
-  have hvV : v =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] V := hv.1.ae_eq_mk
+  let V := hv.aestronglyMeasurable.mk v
+  have hvV : v =ᵐ[PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a b] V := hv.aestronglyMeasurable.ae_eq_mk
   have hsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => v (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] fun x => V (x,t) :=
     Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hvV)
   have hVsec : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, (fun x => V (x,t)) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure D] (q t).val.snd := by
     filter_upwards [hsec,hvs] with t h1 h2
     exact h1.symm.trans h2
-  refine ⟨V,G,hv.1.stronglyMeasurable_mk.measurable,hv.ae_eq hvV,hG,hVsec,hGs,?_⟩
+  refine ⟨V,G,hv.aestronglyMeasurable.stronglyMeasurable_mk.measurable,hv.ae_eq hvV,hG,hVsec,hGs,?_⟩
   filter_upwards [hvV,hlevel] with z hz hl he
   exact hl (hz.trans he)
 end Wiener.Resolutivity.Dirichlet

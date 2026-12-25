@@ -316,7 +316,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.nproof_capacity_domain_com
   have hMuMassSupport : μSource (Subtype.val ⁻¹' K) = μSource Set.univ := by
     apply measure_congr
     filter_upwards [hMuAE] with z hz
-    exact propext (iff_of_true hz (Set.mem_univ z))
+    exact iff_of_true hz (Set.mem_univ z)
   have hMassCapacity : μSource Set.univ =
       PParabolic.Capacity.Internal.Legacy.Sufficiency.compactReductionFiniteCylinderRieszMeasure
         hn p hpStanding d (Subtype.val ⁻¹' K) := by

@@ -28,13 +28,13 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_scaled_centered_dila
     Tendsto (fun k => eLpNorm (fun x => a k*v k (x0+a k • (x-x0))-f x) q volume) atTop (𝓝 0) := by
   have ha0 (k : ℕ) : 0 < a k := lt_of_lt_of_le zero_lt_one (ha k)
   have hvm (k : ℕ) : AEStronglyMeasurable (fun x => v k (x0+a k • (x-x0))) volume :=
-    PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation (hv k).1 x0 (ha0 k)
+    PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation (hv k).aestronglyMeasurable x0 (ha0 k)
   have hfm (k : ℕ) : AEStronglyMeasurable (fun x => f (x0+a k • (x-x0))) volume :=
-    PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation hf.1 x0 (ha0 k)
+    PParabolic.Analysis.Internal.aestronglyMeasurable_centered_dilation hf.aestronglyMeasurable x0 (ha0 k)
   have hcomp : Tendsto (fun k => eLpNorm
       (fun x => v k (x0+a k • (x-x0))-f x) q volume) atTop (𝓝 0) := by
     apply PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error hq hlim
-      (fun k => (hvm k).sub (hfm k)) (fun k => (hfm k).sub hf.1) ?_ hdil
+      (fun k => (hvm k).sub (hfm k)) (fun k => (hfm k).sub hf.aestronglyMeasurable) ?_ hdil
     intro k
     exact PParabolic.Analysis.Internal.eLpNorm_centered_dilation_le x0 ((hv k).sub hf) (ha k)
   refine ⟨hcomp,?_⟩
@@ -72,7 +72,7 @@ theorem _root_.PParabolic.Analysis.Internal.tendsto_eLpNorm_scaled_centered_dila
   calc
     _ ≤ eLpNorm (a k • (fun x => v k (x0+a k • (x-x0))-f x)) q volume +
           eLpNorm ((a k-1) • f) q volume :=
-      eLpNorm_add_le (((hvm k).sub hf.1).const_smul (a k)) (hf.1.const_smul (a k-1)) hq
+      eLpNorm_add_le hq
     _ = _ := by rw [eLpNorm_const_smul,eLpNorm_const_smul]
 
 theorem _root_.PParabolic.Analysis.Internal.eventually_centered_dilation_maps_compact_into_open {d : ℕ}

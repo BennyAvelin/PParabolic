@@ -49,13 +49,13 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.integrable_raw_time_powe
   have hcr : ∀ᵐ y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T, 0 ≤ chi y.1 ∧ chi y.1 ≤ 1 := ae_of_all _ (fun y => hchi01 y.1)
   have hd : MemLp (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => PParabolic.FunctionSpaces.smoothSpatialGradient chi y.1) p.q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) :=
     (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hchi hcchi).comp_fst _
-  refine ⟨PParabolic.Regularity.Internal.Necessity.integrable_shifted_weighted_gradient _ p hv.1 hg (hr.mono fun _ h => h.1) hcm hcr hm hab hbeta1 heps,
-    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_cutoff_error _ p hv.1 hd hM hr hm hab hbeta heps,?_⟩
+  refine ⟨PParabolic.Regularity.Internal.Necessity.integrable_shifted_weighted_gradient _ p hv.aestronglyMeasurable hg (hr.mono fun _ h => h.1) hcm hcr hm hab hbeta1 heps,
+    PParabolic.Regularity.Internal.Necessity.integrable_shifted_power_cutoff_error _ p hv.aestronglyMeasurable hd hM hr hm hab hbeta heps,?_⟩
   have ht := (integrable_const (1 : ℝ) : Integrable (fun _ : PParabolic.Space n => (1 : ℝ)) (PParabolic.FunctionSpaces.spatialMeasure D)).mul_prod
     (PParabolic.Regularity.Internal.Necessity.integrable_source_time_power hbt hgamma)
   have htp : Integrable (fun y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => (y.2.val-b)^(gamma-1)) (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := by
     simpa only [PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure,one_mul] using ht
-  have hp := PParabolic.Regularity.Internal.Necessity.aestronglyMeasurable_shifted_power _ hv.1 (hr.mono fun _ h => h.1) heps (1+beta)
+  have hp := PParabolic.Regularity.Internal.Necessity.aestronglyMeasurable_shifted_power _ hv.aestronglyMeasurable (hr.mono fun _ h => h.1) heps (1+beta)
   have hpb : ∀ᵐ y : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T,
       ‖(V (y.1,y.2.val)+eps)^(1+beta)‖ ≤ (M+eps)^(1+beta) := by
     filter_upwards [hr] with y hy

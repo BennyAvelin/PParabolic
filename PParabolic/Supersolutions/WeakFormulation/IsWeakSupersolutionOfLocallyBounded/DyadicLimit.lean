@@ -135,7 +135,7 @@ private theorem integral_rate_tendstoInMeasure {n : ℕ}
       simp
     rw [heq]
     exact hLp
-  exact tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hAES aestronglyMeasurable_const hLp'
+  exact tendstoInMeasure_of_tendsto_eLpNorm p.q_ne_zero hLp'
 
 private theorem dyadic_cutoff_ae_lower_bound {n : ℕ}
     {U : Set (PParabolic.Space n × ℝ)} {v : PParabolic.Space n × ℝ → ℝ}

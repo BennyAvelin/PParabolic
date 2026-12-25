@@ -225,6 +225,7 @@ private theorem truncated_profile_eLpNorm_bound {n : ℕ} [NeZero n]
       ‖z‖ ≤ Cgraph * ‖z.val.snd‖)
     (ε : ℝ) (u : Space n × ℝ → ℝ) (G : Space n × ℝ → HilbertVec n)
     (w : ℝ → FunctionSpaces.ZeroTraceClass p D.geometry.1)
+    (hwmeas : AEStronglyMeasurable w (volume.restrict (Ioo b T)))
     (hwgradient : ∀ᵐ t ∂volume.restrict (Ioo b T),
       ((w t).val.snd : Space n → HilbertVec n) =ᵐ[
         FunctionSpaces.spatialMeasure D.carrier]
@@ -296,13 +297,13 @@ private theorem truncated_profile_eLpNorm_bound {n : ℕ} [NeZero n]
     Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections p.q_lt_top.ne
       hmeas Wgrad hwgradSections
   have hgradNorm : eLpNorm Wgrad p.q τ ≤ (ENNReal.ofReal A) ^ (1 / p.val) := by
-    rw [← heLp, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      p.q_ne_zero p.q_lt_top.ne, p.q_toReal, one_div]
+    rw [← heLp, eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      p.q_ne_zero p.q_lt_top.ne hmeas, p.q_toReal, one_div]
     exact ENNReal.rpow_le_rpow hmaskLin (inv_nonneg.mpr p.pos.le)
   have hwNorm : eLpNorm w p.q τ ≤
       ENNReal.ofReal Cgraph * eLpNorm Wgrad p.q τ := by
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
-    exact Eventually.of_forall fun t => hGraph (w t)
+    exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul hwmeas
+      (Eventually.of_forall fun t => hGraph (w t)) p.q
   calc
     eLpNorm w p.q τ ≤ ENNReal.ofReal Cgraph * eLpNorm Wgrad p.q τ := hwNorm
     _ ≤ ENNReal.ofReal Cgraph * (ENNReal.ofReal A) ^ (1 / p.val) :=
@@ -356,7 +357,7 @@ private theorem uniform_zeroTrace_truncation_profiles {n : ℕ} [NeZero n]
   have hwgradient k := truncated_profile_gradient_sections p D b T
     (zeroTraceLevel k) u G (w k) (hw k).2 (hgradient k) (hmask k)
   have hnorm k := truncated_profile_eLpNorm_bound p D b T A Cgraph
-    hGraph (zeroTraceLevel k) u G (w k) (hwgradient k) (hmask k)
+    hGraph (zeroTraceLevel k) u G (w k) (hw k).1.aestronglyMeasurable (hwgradient k) (hmask k)
     (henergy k) (hbound k)
   exact ⟨w, fun k => (hw k).1, fun k => (hw k).2, hwgradient,
     fun k => hnorm k⟩
@@ -1159,12 +1160,13 @@ theorem obstacle_zero_trace_limit
   have hwlim : ∀ᵐ t ∂τ, Tendsto (fun k => s k t) atTop (𝓝 (w t)) :=
     hw.mono fun t ht => ht.2.2
   have hwsm := aestronglyMeasurable_of_tendsto_ae atTop
-    (fun k => (hs k).1) hwlim
+    (fun k => (hs k).aestronglyMeasurable) hwlim
   have hwnorm : eLpNorm w p.q τ ≤
       ENNReal.ofReal Cgraph * (ENNReal.ofReal A) ^ (1 / p.val) :=
     Lp.eLpNorm_le_of_ae_tendsto (Eventually.of_forall hbounds)
-      (fun k => (hs k).1) hwlim
-  have hwmem : MemLp w p.q τ := ⟨hwsm, hwnorm.trans_lt hCfinite⟩
+      (fun k => (hs k).aestronglyMeasurable) hwsm hwlim
+  have hwmem : MemLp w p.q τ :=
+    (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).mpr (hwnorm.trans_lt hCfinite)
   have hwvalue : ∀ᵐ t ∂τ,
       ((w t).val.fst : Space n → ℝ) =ᵐ[ν] fun x => u (x, t) :=
     hw.mono fun t ht => ht.1

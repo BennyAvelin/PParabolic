@@ -58,7 +58,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α]
   have hupper : ∀ k, eLpNorm (F k) r μ ≤
       eLpNorm f r μ + eLpNorm (fun x => F k x - f x) r μ := by
     intro k
-    refine (le_of_eq ?_).trans (eLpNorm_add_le hf ((hF k).sub hf) hr)
+    refine (le_of_eq ?_).trans (eLpNorm_add_le hr)
     congr 1
     funext x
     simp only [Pi.add_apply]
@@ -76,7 +76,7 @@ private theorem tendsto_eLpNorm_of_tendsto_sub {α : Type*} [MeasurableSpace α]
       eLpNorm f r μ = eLpNorm (fun x => F k x + (f x - F k x)) r μ := by
         congr 1; funext x; ring
       _ ≤ eLpNorm (F k) r μ + eLpNorm (fun x => f x - F k x) r μ :=
-        eLpNorm_add_le (hF k) (hf.sub (hF k)) hr
+        eLpNorm_add_le hr
       _ = _ := by rw [hneg]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun k => eLpNorm f r μ - eLpNorm (fun x => F k x - f x) r μ)
@@ -115,20 +115,19 @@ private theorem approx_fderiv_eLpNorm_le_sum {n : ℕ} {D : Set (PParabolic.Spac
   calc
     eLpNorm (fderiv ℝ (u.approx k)) r volume ≤
         eLpNorm (fun x => ∑ i, ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume :=
-      eLpNorm_mono fun x => (clm_norm_le_sum_basisVec _).trans_eq
+      eLpNorm_mono hcont.aestronglyMeasurable fun x => (clm_norm_le_sum_basisVec _).trans_eq
         (Real.norm_of_nonneg (Finset.sum_nonneg fun i _ => norm_nonneg _)).symm
     _ ≤ ∑ i, eLpNorm (fun x => ‖fderiv ℝ (u.approx k) x (PParabolic.FunctionSpaces.Internal.basisVec i)‖) r volume := by
       rw [hsum_eq]
-      exact eLpNorm_sum_le
-        (fun i _ => ((hcont.clm_apply continuous_const).norm).aestronglyMeasurable)
-        hr
+      exact eLpNorm_sum_le hr
     _ = ∑ i, eLpNorm (fun x => (fderiv ℝ (u.approx k) x) (PParabolic.FunctionSpaces.Internal.basisVec i)) r
         (volume.restrict D) := by
       apply Finset.sum_congr rfl
       intro i hi
       have heq := eLpNorm_restrict_eq_of_support_subset (p := r) (μ := volume)
+        (hcont.clm_apply continuous_const).aestronglyMeasurable
         (fderiv_coord_support_subset (u.approx_support_subset k) i)
-      simpa only [eLpNorm_norm] using heq.symm
+      simpa only [eLpNorm_norm _ (hcont.clm_apply continuous_const).aestronglyMeasurable] using heq.symm
 
 
 /-- The quantitative critical inequality survives compact-smooth approximation.
@@ -168,7 +167,7 @@ theorem _root_.PParabolic.FunctionSpaces.W10pFunction.Internal.quantitative_sobo
       exact ((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply
         continuous_const |>.aestronglyMeasurable
     · exact (u.toW1pFunction.gradMemLp i).aestronglyMeasurable
-    · exact (u.toW1pFunction.gradMemLp i).2.ne
+    · exact (u.toW1pFunction.gradMemLp i).eLpNorm_ne_top
     · exact u.tendsto_approx_grad i
   have hG : Tendsto G atTop (𝓝 L) := by
     simpa only [G, L] using tendsto_finsetSum Finset.univ (fun i _ => hcoord i)
@@ -205,10 +204,7 @@ theorem _root_.PParabolic.FunctionSpaces.W10pFunction.Internal.quantitative_sobo
       u.toW1pFunction.toFun := by
     apply tendstoInMeasure_of_tendsto_eLpNorm (show p.q ≠ 0 by
       simp [PParabolic.Exponent.q, ENNReal.ofReal_eq_zero, not_le.mpr p.pos])
-    · intro k
-      exact (u.approx_smooth k).continuous.aestronglyMeasurable
-    · exact u.toW1pFunction.memLp.aestronglyMeasurable
-    · exact u.tendsto_approx
+    exact u.tendsto_approx
   have hlimit : Tendsto (fun k => C * (K * G k)) atTop (𝓝 (C * (K * L))) :=
     ENNReal.Tendsto.const_mul (ENNReal.Tendsto.const_mul hG (Or.inr hKfin))
       (Or.inr ENNReal.coe_ne_top)
@@ -247,7 +243,7 @@ private theorem quantitative_sobolev_of_zeroTraceClass
         ((volume D) ^ (1 / (r : ℝ) - 1 / p.val) *
           ∑ _i : Fin n, eLpNorm g p.q (volume.restrict D)) := by
       gcongr with i
-      apply eLpNorm_mono_ae
+      apply eLpNorm_mono_ae (u.toW1pFunction.gradMemLp i).aestronglyMeasurable
       filter_upwards [hgrad] with x hx
       rw [hx]
       exact PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) i
@@ -273,7 +269,7 @@ theorem _root_.PParabolic.FunctionSpaces.W10pFunction.Internal.quantitative_sobo
           ∑ _i : Fin n, eLpNorm
             (fun x => PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) p.q (volume.restrict D)) := by
       gcongr with i
-      exact eLpNorm_mono fun x =>
+      exact eLpNorm_mono (u.toW1pFunction.gradMemLp i).aestronglyMeasurable fun x =>
         PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) i
     _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       nsmul_eq_mul]; ring

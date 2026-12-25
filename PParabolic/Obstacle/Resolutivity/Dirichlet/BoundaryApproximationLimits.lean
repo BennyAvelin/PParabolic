@@ -283,7 +283,7 @@ private theorem dd41_lpnorm_bound {α : Type*} [MeasurableSpace α]
     calc
       eLpNorm f (⊤ : ℝ≥0∞) μ ≤
           μ Set.univ ^ (⊤ : ℝ≥0∞).toReal⁻¹ * ENNReal.ofReal C :=
-        eLpNorm_le_of_ae_bound (p := ⊤) hnorm
+        eLpNorm_le_of_ae_bound (p := ⊤) hf.aestronglyMeasurable hnorm
       _ = ENNReal.ofReal C := by
         simp only [ENNReal.toReal_top, inv_zero, ENNReal.rpow_zero, one_mul]
   calc

@@ -66,16 +66,13 @@ private theorem exists_of_tendsto
     apply ht.congr
     intro k
     exact eLpNorm_congr_ae ((huvalue k).sub EventuallyEq.rfl)
-  have hseqm (k : ℕ) : AEStronglyMeasurable
-      (uSeq k).toW1pFunction.toFun μ :=
-    (uSeq k).toW1pFunction.memLp.aestronglyMeasurable
   have hpf : TendstoInMeasure μ (fun k => (uSeq k).toW1pFunction.toFun) atTop f :=
     tendstoInMeasure_of_tendsto_eLpNorm
       (ne_of_gt (zero_lt_one.trans_le (inferInstance : Fact (1 ≤ p.q)).out))
-      hseqm hfm.aestronglyMeasurable hfp
+      hfp
   have h2v : TendstoInMeasure μ (fun k => (uSeq k).toW1pFunction.toFun) atTop v :=
     tendstoInMeasure_of_tendsto_eLpNorm (by simp : (2 : ℝ≥0∞) ≠ 0)
-      hseqm (Lp.memLp v).aestronglyMeasurable hv2
+      hv2
   have hfv : (f : PParabolic.Space n → ℝ) =ᵐ[μ] v := tendstoInMeasure_ae_unique hpf h2v
   have hfm2 : MemLp (f : PParabolic.Space n → ℝ) 2 μ := (memLp_congr_ae hfv).2 (Lp.memLp v)
   let Du : PParabolic.Space n → PParabolic.Space n := fun x i => g x i

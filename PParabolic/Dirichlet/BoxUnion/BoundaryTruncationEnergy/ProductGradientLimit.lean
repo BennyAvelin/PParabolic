@@ -36,9 +36,9 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
     exact Measurable.ite ((measurableSet_lt measurable_const hv).inter (measurableSet_lt hv measurable_const))
       measurable_const measurable_const
   have hconst : AEStronglyMeasurable (fun x => B x • ((if 0 < v x ∧ v x < ε then 1 / ε else 0) • G x)) μ :=
-    hBm.aestronglyMeasurable.smul (hmask.aestronglyMeasurable.smul hG.1)
+    hBm.aestronglyMeasurable.smul (hmask.aestronglyMeasurable.smul hG.aestronglyMeasurable)
   have hconst' : AEStronglyMeasurable (fun x => PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope ε (v x) • K x) μ :=
-    (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope_lipschitz hε).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hK.1)
+    (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlope_lipschitz hε).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hK.aestronglyMeasurable)
   have hm : ∀ᶠ δ : ℝ in nhdsWithin 0 (Ioi 0),
       AEStronglyMeasurable (fun x => B x • (deriv (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ) (v x) • G x) -
         B x • ((if 0 < v x ∧ v x < ε then 1 / ε else 0) • G x)) μ ∧
@@ -47,8 +47,8 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy
     have hφ : ContDiff ℝ 1 (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ) := (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε hδ).1.of_le (by simp)
     have hd : Continuous (deriv (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox ε δ)) := hφ.continuous_deriv (by norm_num)
     refine ⟨?_,?_⟩
-    · exact (hBm.aestronglyMeasurable.smul ((hd.measurable.comp hv).aestronglyMeasurable.smul hG.1)).sub hconst
-    · exact (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε hδ).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hK.1).sub hconst'
+    · exact (hBm.aestronglyMeasurable.smul ((hd.measurable.comp hv).aestronglyMeasurable.smul hG.aestronglyMeasurable)).sub hconst
+    · exact (((PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.entropySlopeApprox_spec hε hδ).1.continuous.measurable.comp hv).aestronglyMeasurable.smul hK.aestronglyMeasurable).sub hconst'
   exact PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_eLpNorm_sum_limit hr _ _ _ _ hm
     (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_weighted_entropy_gradient_field_limit hr0 hrt v hv G hG B hBm C hC hBb hε hzero)
     (PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_entropy_value_field_limit hr0 hrt v hv K hK hε)

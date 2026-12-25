@@ -1179,7 +1179,7 @@ private theorem reception_outer_same_family_e8_mass
   have hμuniv : μK Set.univ = μK (Subtype.val ⁻¹' K) := by
     apply measure_congr
     filter_upwards [μK.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (mem_univ z) (hμKsupp z hz))
+    exact iff_of_true (mem_univ z) (hμKsupp z hz)
   have hCap : μK Set.univ = PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp d := by
     rw [hμuniv,hμcanonical]
     rfl
@@ -1516,7 +1516,7 @@ private theorem reception_outer_limit_normalized_source
   have hμKall : μK Set.univ = μK (Subtype.val ⁻¹' K) := by
     apply measure_congr
     filter_upwards [μK.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true (mem_univ z) (hμKsupp hz))
+    exact iff_of_true (mem_univ z) (hμKsupp hz)
   have hμKcap : μK (Subtype.val ⁻¹' K) = PParabolic.Capacity.Internal.Legacy.Capacity.compactCapacity hn p hp cd := by
     rw [hμKcanonical]
     rfl

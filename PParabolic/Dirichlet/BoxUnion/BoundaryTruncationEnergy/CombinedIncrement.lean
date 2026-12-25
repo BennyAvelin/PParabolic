@@ -226,12 +226,7 @@ private theorem source_orderedLift_parent_dual_eval_continuous
   let _ : NormedSpace ℝ (PParabolic.MixedGraph p hD) :=
     PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD
   let ev : StrongDual ℝ (PParabolic.MixedGraph p hD) →L[ℝ] ℝ :=
-    @ContinuousLinearMap.apply ℝ (PParabolic.MixedGraph p hD) ℝ
-      (inferInstance : SeminormedAddCommGroup (PParabolic.MixedGraph p hD))
-      (inferInstance : SeminormedAddCommGroup ℝ)
-      (inferInstance : NontriviallyNormedField ℝ)
-      (PParabolic.FunctionSpaces.Internal.sourceMixedGraph_normedSpace p hD)
-      (inferInstance : NormedSpace ℝ ℝ) v
+    ContinuousLinearMap.apply ℝ ℝ v
   change Continuous (fun d => ev d)
   exact ev.continuous
 
@@ -245,7 +240,7 @@ private theorem source_orderedLift_parent_dual_eval_integrable
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by
   have hsm : AEStronglyMeasurable (fun t : PParabolic.FunctionSpaces.Evolution.Time a b => f t v)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
-    (source_orderedLift_parent_dual_eval_continuous p hD v).comp_aestronglyMeasurable hf.1
+    (source_orderedLift_parent_dual_eval_continuous p hD v).comp_aestronglyMeasurable hf.aestronglyMeasurable
   have hmem : MemLp (fun t : PParabolic.FunctionSpaces.Evolution.Time a b => f t v) p.dual.q
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := by
     apply (hf.norm.const_mul (‖v‖₊ : ℝ)).of_le hsm

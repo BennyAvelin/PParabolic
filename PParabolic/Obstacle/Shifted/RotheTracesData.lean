@@ -130,7 +130,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerFlu
   unfold PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerFluxPath
   exact memLp_finsetSum _ fun k _ =>
     (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataEulerFluxProduct_memLp d (u k.succ)).indicator
-      (measurableSet_Ioc.preimage measurable_snd)
+      (measurableSet_Ioc.preimage measurable_snd).nullMeasurableSet
 
 /-- The source flux step profile as its space-time Bochner class. -/
 def _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.sourceEulerFluxLp {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.ShiftedObstacleData n p)

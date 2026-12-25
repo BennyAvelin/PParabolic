@@ -76,6 +76,7 @@ private theorem cont_selection_deriv_tsupport_subset
 private theorem cont_selection_norm_window
     {E : Type*} [NormedAddCommGroup E]
     (b T : ℝ) (r : ℝ≥0∞) (f : ℝ → E)
+    (hf : AEStronglyMeasurable f (PParabolic.FunctionSpaces.Evolution.rayVolume b))
     (hs : Function.support f ⊆ Iio T) :
     eLpNorm f r (PParabolic.FunctionSpaces.Evolution.rayVolume b) =
       eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => f t.val)
@@ -83,7 +84,7 @@ private theorem cont_selection_norm_window
   calc
     eLpNorm f r (PParabolic.FunctionSpaces.Evolution.rayVolume b) =
         eLpNorm f r ((PParabolic.FunctionSpaces.Evolution.rayVolume b).restrict (Iio T)) :=
-      (eLpNorm_restrict_eq_of_support_subset hs).symm
+      (eLpNorm_restrict_eq_of_support_subset hf hs).symm
     _ = eLpNorm f r (volume.restrict (Ioo b T)) := by
       rw [PParabolic.FunctionSpaces.Evolution.rayVolume, Measure.restrict_restrict measurableSet_Iio,
         inter_comm, Ioi_inter_Iio]
@@ -398,7 +399,8 @@ theorem exists_continuation_smooth_majorant_with_floor_and_ray_cost_bound
         ‖hZmem.toLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T => Z τ.val) -
           hFmem.toLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T => f τ.val)‖ := by
     rw [cont_selection_norm_window b T p.q
-      (fun τ => Z τ - f τ) hZerrSupport]
+      (fun τ => Z τ - f τ)
+      (hZcont'.sub hf.continuous).aestronglyMeasurable hZerrSupport]
     rw [← Lp.norm_toLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T =>
       Z τ.val - f τ.val) (hZmem.sub hFmem)]
     rw [← MemLp.toLp_sub hZmem hFmem]
@@ -417,7 +419,9 @@ theorem exists_continuation_smooth_majorant_with_floor_and_ray_cost_bound
           hJfmem.toLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T =>
             j (deriv f τ.val))‖ := by
     rw [cont_selection_norm_window b T p.dual.q
-      (fun τ => H τ - j (deriv f τ)) hHerrSupport]
+      (fun τ => H τ - j (deriv f τ))
+      (hHcont'.sub (j.continuous.comp (hf.continuous_deriv (by simp)))).aestronglyMeasurable
+      hHerrSupport]
     rw [← Lp.norm_toLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T =>
       H τ.val - j (deriv f τ.val)) (hHmem.sub hJfmem)]
     rw [htoLpSub]

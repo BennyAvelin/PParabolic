@@ -83,6 +83,6 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevFoundations.exists_join
         filter_upwards [hg.coeFn_toLp] with t ht
         rw [ht, ← PParabolic.FunctionSpaces.DirichletSpace.norm_eq_gradient]
   · simpa only [ENNReal.toReal_ofReal p.pos.le] using lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top
-      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (Lp.memLp G).2
+      (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top (Lp.memLp G).eLpNorm_lt_top
 
 end Wiener.SobolevFoundations

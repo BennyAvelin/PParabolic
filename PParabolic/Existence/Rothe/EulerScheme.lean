@@ -91,7 +91,7 @@ scoped instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionGr
 
 scoped instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualContinuousENorm {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) : ContinuousENorm (StrongDual ℝ d.V) :=
-  SeminormedAddGroup.toContinuousENorm
+  SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualESeminormedAddMonoid {n : ℕ} {p : PParabolic.Exponent}
     (d : PParabolic.RotheData n p) : ESeminormedAddMonoid (StrongDual ℝ d.V) :=
@@ -112,7 +112,7 @@ local instance _root_.PParabolic.Existence.Internal.Existence.Rothe.evolutionGra
     @ContinuousENorm (StrongDual ℝ d.V) (PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualTopology d) := by
   letI : TopologicalSpace (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualTopology d
   letI : NormedAddCommGroup (StrongDual ℝ d.V) := PParabolic.Existence.Internal.Existence.Rothe.evolutionGraphDualNormedAddCommGroup d
-  exact SeminormedAddGroup.toContinuousENorm
+  exact SeminormedAddGroup.toESeminormedAddMonoid.toContinuousENorm
 
 /-- The Euler time step `T/N`. -/
 def _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerTau {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p) (N : ℕ)
@@ -1216,7 +1216,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerB_aePairing {n
         (PParabolic.Existence.Internal.Existence.Rothe.eulerPenaltyTimeDual d epsilon he v : ℝ → StrongDual ℝ d.V) t +
           (PParabolic.Existence.Internal.Existence.Rothe.eulerFluxTimeDual d v : ℝ → StrongDual ℝ d.V) t := by
     filter_upwards [hsum] with t ht
-    simpa [PParabolic.Existence.Internal.Existence.Rothe.eulerB] using ht
+    simpa only [PParabolic.Existence.Internal.Existence.Rothe.eulerB.eq_def] using ht
   filter_upwards [hflux, hpen, hsumB] with t hflux_t hpen_t hB
   intro w
   rcases hflux_t w with ⟨hfluxInt, hfluxEq⟩

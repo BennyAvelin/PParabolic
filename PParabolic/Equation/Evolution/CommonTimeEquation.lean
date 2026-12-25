@@ -671,7 +671,7 @@ theorem integral_homogeneous_residual_eq_zero
     filter_upwards with t
     exact hC t.val
   have hweighted : MemLp (fun t : Time δ τ => ψ t.val • R0 t) 1
-      (timeMeasure δ τ) := hR0mem.smul hψLp
+      (timeMeasure δ τ) := hψLp.smul hR0mem
   have hweightedInt : Integrable (fun t : Time δ τ => ψ t.val • R0 t)
       (timeMeasure δ τ) := hweighted.integrable (by norm_num)
   let J : DirichletDual hn p ho hb :=

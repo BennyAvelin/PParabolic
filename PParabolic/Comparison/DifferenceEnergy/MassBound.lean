@@ -79,7 +79,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.difference_mass_power_en
         0 ≤ v (x,t)-u (x,t) :=
       (Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae hB)).mono
         fun t ht => ht.mono fun x hx => hx.1
-    have hm := (hv.value_memLp.1.sub hu.value_memLp.1).prodMk_right
+    have hm := (hv.value_memLp.aestronglyMeasurable.sub hu.value_memLp.aestronglyMeasurable).prodMk_right
     filter_upwards [hmass,hnn,hm] with t ht hnt hmt
     have hzMass : (∫⁻ x in D, ENNReal.ofReal (v (x,t)-u (x,t))) = 0 := by
       rw [hM,ENNReal.ofReal_zero] at ht

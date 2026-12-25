@@ -85,7 +85,7 @@ private theorem rawEnergyOnCylinder_of_spatialDistribution {n : ℕ} (p : PParab
         PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)
           (fun y => f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y)) y -
             f (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y))
-      (((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfcoord _).sub hfcoord).1)
+      (((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hfcoord _).sub hfcoord).aestronglyMeasurable)
     change eLpNorm
       (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)
@@ -105,7 +105,7 @@ private theorem rawEnergyOnCylinder_of_spatialDistribution {n : ℕ} (p : PParab
         PParabolic.Analysis.Internal.SpatialLpMollification.smooth (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)
           (fun y => g (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y)) y -
             g (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.spaceTimeCoordinate.symm y))
-      (((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hgcoord _).sub hgcoord).1)
+      (((PParabolic.Analysis.Internal.SpatialLpMollification.memLp_smooth p hgcoord _).sub hgcoord).aestronglyMeasurable)
     change eLpNorm
       (fun z => PParabolic.Analysis.Internal.SpatialLpMollification.smooth
         (PParabolic.Analysis.Internal.SpatialLpMollification.sequenceRadius k)
@@ -239,9 +239,9 @@ private theorem sourceDatumCutoffSpatialData {n : ℕ} {p : PParabolic.Exponent}
   let g : PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun z =>
     χ z • D.gradient z + D.F z • PParabolic.Equation.LocalEnergy.Weak.testSpatialGradient χ z
   have hfμInf : MemLp f ∞ μ := by
-    exact hFμ.mul hχμ
+    exact hχμ.mul hFμ
   have hgμInf : MemLp g ∞ μ := by
-    exact (hGμ.smul hχμ).add (hgradχμ.smul hFμ)
+    exact (hχμ.smul hGμ).add (hFμ.smul hgradχμ)
   have hfμ2 : MemLp f 2 μ := hfμInf.mono_exponent le_top
   have hfμp : MemLp f p.q μ := hfμInf.mono_exponent le_top
   have hgμp : MemLp g p.q μ := hgμInf.mono_exponent le_top
@@ -331,19 +331,19 @@ private theorem sourceDatumCutoffSpatialData {n : ℕ} {p : PParabolic.Exponent}
         (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hψDerivVol.mono_measure hμle
     let _ : ENNReal.HolderTriple ∞ ∞ ∞ := (ENNReal.holderTriple_iff ∞ ∞ ∞).2 (by simp)
     have hA : MemLp (fun z => D.F z * fderiv ℝ ψ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) ∞
-        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hψDerivMem.mul hF
+        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hF.mul hψDerivMem
     have hFφ : MemLp (fun z => D.F z * φ z) ∞ (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) :=
-      hφMem.mul hF
+      hF.mul hφMem
     have hB : MemLp (fun z => D.F z * φ z * fderiv ℝ χ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) ∞
-        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hχDerivMem.mul hFφ
+        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hFφ.mul hχDerivMem
     have hC : MemLp (fun z => (D.gradient z).ofLp i * ψ z) ∞
-        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hψMem.mul (hG.eval_piLp i)
+        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := (hG.eval_piLp i).mul hψMem
     have hgProd : MemLp g ∞ (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := by
       change MemLp g ∞ ((PParabolic.FunctionSpaces.spatialMeasure d.D).prod (PParabolic.FunctionSpaces.timeMeasure d.T))
       rw [← PParabolic.Existence.Resolutivity.Obstacle.cData_cylinder_measure_eq d]
       exact hgμInf
     have hTarget : MemLp (fun z => (g z).ofLp i * φ z) ∞
-        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := hφMem.mul (hgProd.eval_piLp i)
+        (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := (hgProd.eval_piLp i).mul hφMem
     have hAint := hA.integrable (by norm_num : 1 ≤ (∞ : ℝ≥0∞))
     have hBint := hB.integrable (by norm_num : 1 ≤ (∞ : ℝ≥0∞))
     have hCint := hC.integrable (by norm_num : 1 ≤ (∞ : ℝ≥0∞))
@@ -2495,8 +2495,7 @@ private theorem source_representative_ae_and_limits {n : ℕ} (hn : 1 ≤ n)
   have hwtPair := hpaired.2.2.2.2.1
   have hwtMeasure : TendstoInMeasure (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)
       (fun j => PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue (wt j)) atTop (PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue w) :=
-    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (fun j => (hwtMem j).aestronglyMeasurable) hwMem.aestronglyMeasurable hwtPair
+    tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0) hwtPair
   obtain ⟨js, hjs, hwtAE⟩ := hwtMeasure.exists_seq_tendsto_ae
   have hsourceIds : ∀ᵐ z ∂volume.restrict Θ,
       (∀ m, upper m z = (PParabolic.Perron.Internal.Resolutivity.Argument.sourceUpperValue D c W H ns m z : EReal)) ∧
@@ -2517,7 +2516,7 @@ private theorem source_representative_ae_and_limits {n : ℕ} (hn : 1 ≤ n)
       have hH : Tendsto (fun _ : ℕ => PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue H z) atTop
           (𝓝 (PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue H z)) := tendsto_const_nhds
       have h := (hF.add hH).add hzNeg.2.2
-      simpa only [PParabolic.Perron.Internal.Resolutivity.Argument.sourceUpperValue, PParabolic.Perron.Internal.Resolutivity.Argument.negativeAt, PParabolic.Perron.Internal.Resolutivity.Argument.sourceProductValue] using h
+      exact h
     have hlowerReal : Tendsto
         (fun j => PParabolic.Perron.Internal.Resolutivity.Argument.sourceLowerValue D c W ns wt (js j) z) atTop
         (𝓝 (D.F z + PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue H z + PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue w z)) := by
@@ -2527,7 +2526,7 @@ private theorem source_representative_ae_and_limits {n : ℕ} (hn : 1 ≤ n)
         hzPos.2.2.1.comp (hpositive.1.tendsto_atTop.comp hjs.tendsto_atTop)
       have hF : Tendsto (fun _ : ℕ => D.F z) atTop (𝓝 (D.F z)) := tendsto_const_nhds
       have h := (hF.add hpositiveLimit).add hzWt
-      simpa only [PParabolic.Perron.Internal.Resolutivity.Argument.sourceLowerValue] using h
+      exact h
     have hupperE : Tendsto (fun m => (PParabolic.Perron.Internal.Resolutivity.Argument.sourceUpperValue D c W H ns m z : EReal)) atTop
         (𝓝 ((D.F z + PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue H z + PParabolic.Perron.Internal.Resolutivity.Argument.bochnerValue w z : ℝ) : EReal)) := by
       exact (continuous_coe_real_ereal.continuousAt.tendsto.comp hupperReal)

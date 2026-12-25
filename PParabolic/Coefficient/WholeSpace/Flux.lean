@@ -653,7 +653,7 @@ theorem exists_forcedCutoffGrowth {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (h₂ 
     exact slabGradient_memLp he.1 hG₀
   have hG : MemLp G p.q μ := hG'.mono_measure hμ
   have hgi : Integrable q μ := by
-    exact integrable_norm_rpow_of_le hG.1 (p := p.val - 1) (q := p.val)
+    exact integrable_norm_rpow_of_le hG.aestronglyMeasurable (p := p.val - 1) (q := p.val)
       (by linarith) p.pos.le (by linarith)
       (by simpa only [p.q_toReal] using hG.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne)
   have habound : ∀ᵐ z ∂μ, ‖a z‖ ≤ C / R * q z := by
@@ -677,7 +677,7 @@ theorem exists_forcedCutoffGrowth {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (h₂ 
       (volume.restrict (Ioo b c))).aestronglyMeasurable
   have hai : Integrable a μ :=
     (hgi.const_mul (C / R)).mono'
-      ((aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self hG.1).inner hgχ)
+      ((aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self hG.aestronglyMeasurable).inner hgχ)
       habound
   have htransport : -(∫ z in Q, a z) ≤ C / R * ∫ z in Q, q z := by
     rw [← integral_neg, ← integral_const_mul]
@@ -830,8 +830,8 @@ theorem exists_forcedShiftConditions {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (h�
       exact slabGradient_memLp hE.1 hG₀
     refine ⟨?_, ?_, ?_⟩
     · intro ξ
-      exact (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ (hG.1.add aestronglyMeasurable_const)).sub
-        (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.1)
+      exact (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ (hG.aestronglyMeasurable.add aestronglyMeasurable_const)).sub
+        (aestronglyMeasurable_flux p (ν := ν) (Λ := Λ) A hμ hG.aestronglyMeasurable)
     · filter_upwards [ae_mono hμ hA.continuous, ae_mono hμ hA.growth,
         ae_mono hμ (hA.uniformMono h₂)] with z hz hg hm
       have hmono (ξ η : HilbertVec n) :
@@ -968,8 +968,9 @@ private theorem memLp_mixed_graph_of_coherent_profiles
   have hF : MemLp F p.q μ := memLp_prodLp_iff.mpr ⟨hZ, hU⟩
   have hval : MemLp (fun t => (V t).val) p.q μ := hF.ae_eq heq.symm
   have hn : ∀ᵐ t ∂μ, ‖V t‖ = ‖(V t).val‖ := ae_of_all _ fun _ => rfl
-  refine ⟨V, ⟨Topology.IsEmbedding.subtypeVal.aestronglyMeasurable_comp_iff.mp hval.1,
-    (eLpNorm_congr_norm_ae hn).trans_lt hval.2⟩, ?_⟩
+  have hVm := Topology.IsEmbedding.subtypeVal.aestronglyMeasurable_comp_iff.mp
+    hval.aestronglyMeasurable
+  refine ⟨V, hval.congr_norm hVm (hn.mono fun _ hz => hz.symm), ?_⟩
   filter_upwards [heq] with t ht
   change (V t).val.fst = Z t ∧ (V t).val.snd = U t
   rw [ht]
@@ -982,13 +983,13 @@ private theorem memLp_of_bounded_nonnegative_finite_mass
     (hf : MemLp f ∞ μ) (hnonneg : ∀ᵐ x ∂μ, 0 ≤ f x)
     (hmass : (∫⁻ x, ENNReal.ofReal (f x) ∂μ) < ∞) {r : ℝ} (hr : 1 < r) :
     MemLp f (ENNReal.ofReal r) μ := by
-  have hi := (lintegral_ofReal_ne_top_iff_integrable hf.1 hnonneg).1 hmass.ne
+  have hi := (lintegral_ofReal_ne_top_iff_integrable hf.aestronglyMeasurable hnonneg).1 hmass.ne
   have hr0 : 0 < r := zero_lt_one.trans hr
   have hnorm := integrable_norm_rpow_iff (p := ENNReal.ofReal r)
-    hf.1 (ENNReal.ofReal_pos.mpr hr0).ne' ENNReal.ofReal_ne_top
+    hf.aestronglyMeasurable (ENNReal.ofReal_pos.mpr hr0).ne' ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hr0.le] at hnorm
   refine hnorm.mp ((hi.norm.mul_const (lpNorm f ∞ μ ^ (r - 1))).mono'
-    ((Real.continuous_rpow_const hr0.le).comp_aestronglyMeasurable hf.1.norm) ?_)
+    ((Real.continuous_rpow_const hr0.le).comp_aestronglyMeasurable hf.aestronglyMeasurable.norm) ?_)
   filter_upwards [ae_le_lpNorm_exponent_top hf] with x hx
   rw [Real.norm_of_nonneg (Real.rpow_nonneg (norm_nonneg _) _)]
   by_cases hx0 : ‖f x‖ = 0
@@ -1158,7 +1159,7 @@ private theorem aeMeasurable_flux_of_weak_data {n : ℕ} {p : Exponent}
       rw [weakIntegrand, ht, mul_zero, zero_add, hx]
       simpa using EuclideanSpace.inner_single_right i (1 : ℝ) (A z (G z))
     exact (WithLp.measurable_toLp 2 (Fin n → ℝ)).comp_aemeasurable
-      (aemeasurable_pi_lambda (fun z i => A z (G z) i) hc)
+      (aemeasurable_pi_iff.mpr hc)
   choose r hr hrU using fun z : U => Metric.mem_nhds_iff.mp (hu.isOpen.mem_nhds z.property)
   let W : U → Set (Space n × ℝ) := fun z => Metric.ball z.val (r z / 2)
   have hW (z : U) : W z ⊆ Metric.closedBall z.val (r z / 2) :=
@@ -1341,7 +1342,7 @@ private theorem memLp_shifted_slab_flux {n : ℕ} {p : Exponent}
     rw [cylinder_measure_eq]
     exact (aeMeasurable_flux_of_weak_data hw).aestronglyMeasurable
   apply hF.ae_eq
-  apply ae_eq_of_joint_sections hF.1 hFa
+  apply ae_eq_of_joint_sections hF.aestronglyMeasurable hFa
   filter_upwards [hJraw, hGraw] with t htJ htG
   filter_upwards [htJ, htG] with x hxJ hxG
   simp only [Pi.sub_apply, shiftedField, ← hxJ, ← hxG, add_sub_cancel]
@@ -1498,7 +1499,7 @@ private theorem memLp_mixed_cap {n : ℕ} (hn : 1 ≤ n) (p : Exponent) {D : Set
   have hm : AEMeasurable (fun t => j (mixedCap hn p hD k (Z t))) (timeMeasure b c) := by
     simp_rw [he]
     exact ((cap.continuous_compLp hz).comp_aestronglyMeasurable
-      (j.continuous.comp_aestronglyMeasurable hZ.1)).aemeasurable
+      (j.continuous.comp_aestronglyMeasurable hZ.aestronglyMeasurable)).aemeasurable
   have hmeas : AEStronglyMeasurable (fun t => mixedCap hn p hD k (Z t)) (timeMeasure b c) :=
     (hj.aemeasurable_comp_iff.mp hm).aestronglyMeasurable
   have hbound : MemLp (fun t => ‖Z t‖ + ‖-Z t‖) p.q (timeMeasure b c) :=
@@ -1579,7 +1580,7 @@ private theorem time_zero_extend_memLp {X : Type*} [NormedAddCommGroup X]
     MemLp (IntervalPartition.zeroExtend f) q volume := by
   have hres : MemLp (IntervalPartition.zeroExtend f) q (volume.restrict (Ioo b T)) :=
     time_mem_lp_iff.mp (by simpa only [time_zero_extend_coe] using hf)
-  rw [← memLp_indicator_iff_restrict measurableSet_Ioo] at hres
+  rw [← memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet] at hres
   exact hres.ae_eq (Eventually.of_forall fun x => by
     by_cases hx : x ∈ Ioo b T <;> simp [hx, IntervalPartition.zeroExtend])
 
@@ -1840,7 +1841,7 @@ private theorem integrable_centered_primitive
   have hJu : Continuous J := (show Differentiable ℝ J from fun s =>
     (hJ s).differentiableAt).continuous
   have hI := (hG.comp_memLp hG0 (Lp.memLp u)).norm.integrable_mul (Lp.memLp u).norm
-  refine hI.mono' (hJu.comp_aestronglyMeasurable (Lp.memLp u).1) (ae_of_all _ fun x => ?_)
+  refine hI.mono' (hJu.comp_aestronglyMeasurable (Lp.memLp u).aestronglyMeasurable) (ae_of_all _ fun x => ?_)
   have hb := primitive_sub_bounds hJ hm (u x) 0
   simp only [hJ0, hG0, sub_zero, zero_mul] at hb
   rw [Real.norm_of_nonneg hb.1]
@@ -2229,7 +2230,7 @@ theorem forcedDifferenceSignedTests {n : ℕ} (hn : 2 ≤ n) (p : Exponent) (h�
   have hfBound : MemLp f ∞ μ := hμ.symm ▸ hweak.1.source_memLp
   have hf₀' : ∀ᵐ z ∂μ, 0 ≤ f z := hμ.symm ▸ hf₀
   have hfi : Integrable f μ := by
-    apply (lintegral_ofReal_ne_top_iff_integrable hfBound.1 hf₀').mp
+    apply (lintegral_ofReal_ne_top_iff_integrable hfBound.aestronglyMeasurable hf₀').mp
     rw [hμ]
     exact hM.ne
   have hcapB : MemLp (fun z => cappedPositivePart k (w z)) ∞ μ := by
@@ -2366,7 +2367,7 @@ private theorem forced_source_integrable {n : ℕ} {Q : Set (Space n × ℝ)}
     {f : Space n × ℝ → ℝ} (hf : MemLp f ∞ (volume.restrict Q))
     (hf₀ : ∀ᵐ z ∂volume.restrict Q, 0 ≤ f z) (hM : sourceMass Q f < ⊤) :
     Integrable f (volume.restrict Q) :=
-  (lintegral_ofReal_ne_top_iff_integrable hf.1 hf₀).mp hM.ne
+  (lintegral_ofReal_ne_top_iff_integrable hf.aestronglyMeasurable hf₀).mp hM.ne
 
 private theorem capped_energy_nonnegative {k : ℝ} (hk : 0 ≤ k) (s : ℝ) :
     0 ≤ cappedPositiveEnergy k s := by
@@ -3464,7 +3465,7 @@ private theorem kp_compact_weighted_energy {n : ℕ} (hn : 2 ≤ n) (p : Exponen
     change cylinderMeasure D l r ≤ volume
     rw [cylinderMeasure, Measure.prod_restrict]
     exact Measure.restrict_le_self
-  have huM : AEStronglyMeasurable u μ := hloc.value_memLp.1
+  have huM : AEStronglyMeasurable u μ := hloc.value_memLp.aestronglyMeasurable
   have hv₀ : ∀ᵐ z ∂μ, 0 ≤ u z := hRange.mono fun _ hz => hz.1
   have hGχsp := continuous_spatialGradient (hχ.of_le (by simp) : ContDiff ℝ 1 χ)
   have hGχ := hGχsp.comp (continuous_fst (X := Space n) (Y := ℝ))
@@ -4246,7 +4247,7 @@ private theorem kp_finite_mass_and_ae_real_bound {n : ℕ} {D : Set (Space n)} (
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hvol)
   refine ⟨hS, ?_⟩
   have hSup : ∀ᵐ t ∂μt, sliceMass D u t ≤ S := ae_le_essSup ⟨_, hbound⟩
-  filter_upwards [hu'.1.prodMk_right, hCs, h0s, hSup] with t ht hCt h0t hSt
+  filter_upwards [hu'.aestronglyMeasurable.prodMk_right, hCs, h0s, hSup] with t ht hCt h0t hSt
   have hi : Integrable (fun x => u (x,t)) μx := by
     let : IsFiniteMeasure μx := ⟨hvol⟩
     exact memLp_one_iff_integrable.mp (MemLp.of_bound ht C hCt)
@@ -4262,7 +4263,7 @@ private theorem kp_shift_mass {n : ℕ} {D : Set (Space n)} (hDb : Bornology.IsB
     ∀ᵐ t ∂volume.restrict (Ioo b c),
       sliceMass D (fun z => u z + ρ) t ≤ ENNReal.ofReal (S + ρ * (volume D).toReal) := by
   let : IsFiniteMeasure (spatialMeasure D) := isFiniteMeasure_restrict.mpr hDb.measure_lt_top.ne
-  filter_upwards [hu.1.prodMk_right, ae_spatial_sections (ae_le_lpNorm_exponent_top hu),
+  filter_upwards [hu.aestronglyMeasurable.prodMk_right, ae_spatial_sections (ae_le_lpNorm_exponent_top hu),
     ae_spatial_sections h0, hS] with t ht htB ht0 htS
   have hi : Integrable (fun x => u (x,t)) (spatialMeasure D) :=
     memLp_one_iff_integrable.mp (MemLp.of_bound ht _ htB)
@@ -5195,7 +5196,7 @@ private theorem correction_initial_square_average {n : ℕ} {D : Set (Space n)}
         ∫⁻ x, ‖U.interior t x‖ₑ ^ (2 : ℝ) ∂spatialMeasure D := by
       rw [Lp.enorm_def]
       simpa using (eLpNorm_nnreal_pow_eq_lintegral (μ := spatialMeasure D)
-        (f := (U.interior t : Space n → ℝ)) (p := (2 : ℝ≥0)) (by norm_num))
+        (f := (U.interior t : Space n → ℝ)) (p := (2 : ℝ≥0)) (by norm_num) (Lp.aestronglyMeasurable _))
     rw [hpow]
     apply lintegral_congr
     intro x

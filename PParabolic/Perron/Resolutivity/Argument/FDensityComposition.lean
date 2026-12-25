@@ -285,8 +285,7 @@ private theorem source_data_approximant {n : ℕ} {p : PParabolic.Exponent}
     hAP.coeFn_toLp
   have hgradInf : MemLp (gradient : PParabolic.Space n × ℝ → PParabolic.HilbertVec n) (∞ : ℝ≥0∞)
       (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) :=
-    ⟨hAInf.1.congr hgradAE.symm, by
-      simpa only [eLpNorm_congr_ae hgradAE.symm] using hAInf.2⟩
+    hAInf.ae_eq hgradAE.symm
   let D : PParabolic.Perron.Internal.Resolutivity.Argument.BoundarySourceDatum d :=
     ⟨Fbar, b, gradient, source⟩
   have htimeId (φ : PParabolic.Analysis.smoothTestSubmodule d.Q) :

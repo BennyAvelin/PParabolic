@@ -61,11 +61,10 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_zeroTrace_highExponent_
       rw [← hval d]
       exact ht
     have hmu : MemLp u.toFun (ENNReal.ofReal d) μ := by
-      refine ⟨u.memLp.1, ?_⟩
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hd0).ne'
-        ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal hd0.le]
-      exact ENNReal.rpow_lt_top_of_nonneg (one_div_nonneg.mpr hd0.le)
-        (hmoment.trans_lt (lt_top_iff_ne_top.mpr hM)).ne
+      apply (memLp_iff_lintegral_rpow_eNorm_lt_top (ENNReal.ofReal_pos.mpr hd0).ne'
+        ENNReal.ofReal_ne_top u.memLp.aestronglyMeasurable).2
+      rw [ENNReal.toReal_ofReal hd0.le]
+      exact hmoment.trans_lt hM.lt_top
     have h := H d hd hdp D hD u hmu
     have hi := h.2
     rw [← hval (p.val + p.val * d / (n : ℝ)), ← hgr, ← hval d] at hi

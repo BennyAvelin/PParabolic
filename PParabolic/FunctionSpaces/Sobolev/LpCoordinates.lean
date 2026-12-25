@@ -45,14 +45,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.eLpNorm_hilbertVec_le_sum {α 
     rw [Finset.sum_apply]
   calc
     eLpNorm F p.q μ ≤ eLpNorm (fun x => ∑ i : Fin n, ‖F x i‖) p.q μ :=
-      eLpNorm_mono (fun x => (PParabolic.FunctionSpaces.Internal.hilbertVec_norm_le_sum (F x)).trans_eq
+      eLpNorm_mono hF (fun x => (PParabolic.FunctionSpaces.Internal.hilbertVec_norm_le_sum (F x)).trans_eq
         (Real.norm_of_nonneg (Finset.sum_nonneg (fun i _ => norm_nonneg _))).symm)
     _ ≤ ∑ i : Fin n, eLpNorm (fun x => ‖F x i‖) p.q μ := by
       rw [hsum]
-      exact eLpNorm_sum_le (fun i _ =>
-        ((PParabolic.FunctionSpaces.Internal.sobolevCoordinate i).continuous.comp_aestronglyMeasurable hF).norm)
-        (inferInstance : Fact (1 ≤ p.q)).out
-    _ = _ := by simp only [eLpNorm_norm]
+      exact eLpNorm_sum_le (inferInstance : Fact (1 ≤ p.q)).out
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro i _
+      exact eLpNorm_norm _ ((PParabolic.FunctionSpaces.Internal.sobolevCoordinate i).continuous.comp_aestronglyMeasurable hF)
 
 /-- Coordinate errors tending to zero force the actual Euclidean vector error to zero. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates

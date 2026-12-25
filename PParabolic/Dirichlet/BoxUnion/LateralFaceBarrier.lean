@@ -17,6 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 import Mathlib.Analysis.Calculus.Deriv.Abs
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import PParabolic.Regularity.Continuity.LocalSourceBounds
 import PParabolic.FunctionSpaces.Sobolev.BoundaryTrace.SmoothDensity.Restriction
 import PParabolic.Existence.HomogeneousReplacement.Degenerate.Order.ZeroTraceIdeal
@@ -81,7 +82,7 @@ private theorem faceExponentialProfile_smooth_positive {n : ℕ} (i : Fin n) (s 
     simp_rw [PParabolic.Analysis.spatialLength_eq_norm]
     exact hx.norm_sq ℝ
   have hd : ContDiff ℝ (⊤ : ℕ∞) (fun x : PParabolic.Space n => -(s*(x i-x0 i))) :=
-    (contDiff_const.mul ((contDiff_apply ℝ ℝ i).sub contDiff_const)).neg
+    (contDiff_const.mul ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).sub contDiff_const)).neg
   refine ⟨?_, ?_, ?_⟩
   · exact (contDiff_const.sub (Real.contDiff_exp.comp hd)).add (contDiff_const.mul hsq)
   · simp [PParabolic.Dirichlet.Internal.Comparison.faceExponentialProfile, PParabolic.Analysis.spatialLength_eq_norm]
@@ -1889,13 +1890,13 @@ private theorem dd32_time_cap_of_bounds {n : ℕ} (p : PParabolic.Exponent)
     · rw [show U = D ×ˢ Ioo a d by rfl, Measure.volume_eq_prod,
         ← Measure.prod_restrict]
       simpa [u, b, PParabolic.Elliptic.Internal.LocalEnergy.Degenerate.c1W1p,
-        PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure] using henergy.value_memLp.1
+        PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure] using henergy.value_memLp.aestronglyMeasurable
     · rw [show U = D ×ˢ Ioo a d by rfl, Measure.volume_eq_prod,
         ← Measure.prod_restrict]
       change AEStronglyMeasurable
         (fun z => A • PParabolic.HilbertVec.ofVec (b.grad z.1))
         (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a d)
-      exact henergy.gradient_memLp.1
+      exact henergy.gradient_memLp.aestronglyMeasurable
     · intro V hV hVc s T hst hsub
       have hVD : V ⊆ D := by
         intro x hx

@@ -38,7 +38,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.so
     (hf : MemLp f q (μ.prod (volume.restrict (Ioo a b)))) :
     MemLp (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension a b f) q (μ.prod volume) := by
   rw [PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.sourceTimeExtension, MeasureTheory.memLp_indicator_iff_restrict
-    (MeasurableSet.univ.prod measurableSet_Ioo)]
+    (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet]
   have hmeasure : (μ.prod volume).restrict (Set.univ ×ˢ Ioo a b) =
       μ.prod (volume.restrict (Ioo a b)) := by
     rw [← Measure.prod_restrict (μ := μ) (ν := volume)
@@ -111,7 +111,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.ti
   have hqshift : MemLp (fun z => q (z.1, z.2 - r)) pq.q (μ.prod volume) :=
     hq.comp_measurePreserving hshift
   have hp : MemLp (fun z => f z * q (z.1, z.2 - r)) 1 (μ.prod volume) := by
-    have h := hqshift.mul' hf (hpqr := hpq.symm)
+    have h := hqshift.fun_mul (r := 1) hf (hpqr := hpq)
     simpa [mul_comm] using h
   exact memLp_one_iff_integrable.mp hp
 
@@ -203,7 +203,7 @@ private theorem timeShift_memLp_product {α : Type*} [MeasurableSpace α]
       p.q ((μ.prod volume).prod ν) := by
   let g : (α × ℝ) × ℝ → ℝ := fun z => f (z.1.1, z.1.2 + z.2)
   have hgaesm : AEStronglyMeasurable g ((μ.prod volume).prod ν) := by
-    exact PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.timeShift_aestronglyMeasurable μ ν f hf.1
+    exact PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.timeShift_aestronglyMeasurable μ ν f hf.aestronglyMeasurable
   have hp0 : 0 ≤ p.val := le_of_lt (lt_trans zero_lt_one p.one_lt)
   have hfenergy : Integrable (fun z : α × ℝ => ‖f z‖ ^ p.val) (μ.prod volume) := by
     simpa only [p.q_toReal] using
@@ -287,8 +287,8 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.fo
   let raw : (α × ℝ) × ℝ → ℝ := fun w => f (w.1.1,w.1.2+w.2)*q w.1
   have hshift := Wiener.LocalEnergy.Weak.AveragedResidual.timeShift_memLp_product μ ν pf f hf
   have hqLift := hq.comp_fst ν
-  have hrawLp : MemLp raw 1 ((μ.prod volume).prod ν) :=
-    hqLift.mul' hshift (hpqr := hpq.symm)
+  have hrawLp : MemLp raw 1 ((μ.prod volume).prod ν) := by
+    simpa only [raw, mul_comm] using hqLift.fun_mul (r := 1) hshift (hpqr := hpq)
   have hraw : Integrable raw ((μ.prod volume).prod ν) :=
     memLp_one_iff_integrable.mp hrawLp
   have heq (z : α × ℝ) :

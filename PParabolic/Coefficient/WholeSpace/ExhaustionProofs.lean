@@ -331,7 +331,7 @@ theorem _root_.PParabolic.Coefficient.Internal.zeroCollarPenaltyExtension
   have hextMemLp {X : Type} [NormedAddCommGroup X] {q : ℝ≥0∞}
       {g : Space n × ℝ → X} (hg : MemLp g q (volume.restrict U)) :
       MemLp (S.indicator g) q (volume.restrict V) :=
-    (((memLp_indicator_iff_restrict hU.measurableSet).mpr hg).restrict V).ae_eq
+    (((memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hg).restrict V).ae_eq
       ((ae_restrict_mem hV.measurableSet).mono fun _ hz => (hmask g hz).symm)
   -- The pivot and the zero-trace profile extend by the spatial indicator.
   let P' := P.spatialZeroExtension hD hDD'
@@ -400,7 +400,7 @@ theorem _root_.PParabolic.Coefficient.Internal.zeroCollarPenaltyExtension
         hψzero z (fun hk => hzD (hKD hk))]
       simp
   have hf' : MemLp f' ∞ (volume.restrict V) :=
-    (((memLp_indicator_iff_restrict hU.measurableSet).mpr hweak.1.source_memLp).restrict V).ae_eq hfmask
+    (((memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hweak.1.source_memLp).restrict V).ae_eq hfmask
   have hcarrier := (HasEnergyOn.Internal.toLocalEnergy henergy').open_carriers
   refine ⟨⟨⟨hV, hcarrier.1, hcarrier.2,
     hasIntegrableTests_of_coherent (ν := ν) (Λ := Λ) hV hcarrier.2, hf'⟩, ?_⟩,
@@ -902,7 +902,7 @@ theorem _root_.PParabolic.Coefficient.Internal.penaltyWholeSpaceApplication
   refine ⟨hvanish, whole_space_weak_of_ball_extensions (ν := ν) (Λ := Λ)
     ((aestronglyMeasurable_indicator_iff hU.measurableSet).mpr hraw.1).restrict
     ((aestronglyMeasurable_indicator_iff hU.measurableSet).mpr hraw.2.1).restrict
-    ((((memLp_indicator_iff_restrict hU.measurableSet).mpr hdata.source_memLp).restrict V).ae_eq hsrc)
+    ((((memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hdata.source_memLp).restrict V).ae_eq hsrc)
     hext, ?_⟩
   intro R'' hR'' hLR'' ψ' hψ' v J hv
   let W := spaceTimeCylinder (euclideanBall (n := n) R'') b T

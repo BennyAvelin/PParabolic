@@ -191,8 +191,8 @@ theorem _root_.PParabolic.Boundary.Internal.Sufficiency.finite_accumulation_sour
   have hind : ∀ k : ℕ, ∀ hk : k < nstar, ∀ hi : k < N,
       ∀ z ∈ G ⟨k,hi⟩, (PParabolic.Boundary.Internal.Sufficiency.prefixSum δ (k+1) : EReal) ≤ w z := by
     intro k
-    induction k using Nat.strong_induction_on with
-    | h k ih =>
+    induction k using Nat.strongRecOn with
+    | ind k ih =>
       intro hk hi
       let i : Fin N := ⟨k,hi⟩
       let S : ℝ := PParabolic.Boundary.Internal.Sufficiency.prefixSum δ k

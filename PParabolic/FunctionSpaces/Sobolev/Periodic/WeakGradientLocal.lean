@@ -259,7 +259,7 @@ theorem graph_ext_value2 {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exponent}
   have hUsub : U ⊆ cube ℓ (0 : Space n) := by rfl
   have hvalue2AE : (value2 u : FlatTorus n ℓ → ℝ) =ᵐ[torusVolume n ℓ]
       (value2 v : FlatTorus n ℓ → ℝ) := Lp.ext_iff.mp h
-  have hvalue2Lift := (quasiMeasurePreserving_quotient ℓ).ae_eq hvalue2AE
+  have hvalue2Lift := MeasureTheory.QuasiMeasurePreserving.ae_eq_comp (quasiMeasurePreserving_quotient ℓ) hvalue2AE
   have hvalue2U : (fun x => value2 u (quotient ℓ x)) =ᵐ[volume.restrict U]
       (fun x => value2 v (quotient ℓ x)) := by
     have hbad : volume {x | ¬ value2 u (quotient ℓ x) = value2 v (quotient ℓ x)} = 0 :=

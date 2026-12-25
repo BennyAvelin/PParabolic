@@ -41,7 +41,6 @@ private theorem dr9_measure_real_half_of_ae_union {α : Type*}
     μ.real A ≥ μ.real univ / 2 ∨ μ.real B ≥ μ.real univ / 2 := by
   have hUnionAE : Set.union A B =ᵐ[μ] univ := by
     filter_upwards [hcover] with x hx
-    apply propext
     change (x ∈ A ∨ x ∈ B) ↔ True
     simpa using hx
   have hUnionMeasure : μ (Set.union A B) = μ univ := measure_congr hUnionAE

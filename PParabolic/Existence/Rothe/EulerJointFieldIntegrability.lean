@@ -53,9 +53,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerValueProduct_m
     (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius) (u k.succ))).comp_fst
     (PParabolic.FunctionSpaces.timeMeasure d.T)).indicator
   have hm : MeasurableSet (PParabolic.Existence.Internal.Existence.Rothe.eulerCell d N hN k) := measurableSet_Ioc
-  convert hm.preimage (measurable_snd : Measurable (Prod.snd : PParabolic.Space n × ℝ → ℝ)) using 1
-  ext z
-  simp
+  exact (MeasurableSet.univ.prod hm).nullMeasurableSet
 
 /-- On its indexed cell, the piecewise Euler value is the value of that cell. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerValueProduct_cell {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)
@@ -146,7 +144,8 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerSourcePenaltyP
       (PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceMixedGraphPValue p (D := d.D) (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius)
         (PParabolic.Existence.Internal.Existence.Rothe.eulerBarPathExt d N hN u y.2) y.1 - d.psiExtension y)) ∞ (PParabolic.Existence.Rothe.productMeasure d) ≤
       eLpNorm d.coefficient ∞ (PParabolic.Existence.Rothe.productMeasure d) := by
-  apply eLpNorm_mono_ae
+  apply eLpNorm_mono_ae (PParabolic.Existence.Internal.Existence.Rothe.eulerSourcePenaltyProduct_memLp
+    d epsilon he N hN u).aestronglyMeasurable
   filter_upwards [] with y
   let r := PParabolic.Existence.Internal.Resolutivity.Obstacle.sourceMixedGraphPValue p (D := d.D)
     (PParabolic.Existence.Resolutivity.Obstacle.cDataDomain_isOpen d.center d.radius) (PParabolic.Existence.Internal.Existence.Rothe.eulerBarPathExt d N hN u y.2) y.1 -
@@ -164,7 +163,7 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerFiniteStep_mem
     MemLp (fun t => ∑ k : Fin N, (cells k).indicator (fun _ => v k) t) q μ := by
   apply memLp_finsetSum
   intro k _
-  exact (memLp_const (v k)).indicator (hc k)
+  exact (memLp_const (v k)).indicator (hc k).nullMeasurableSet
 
 /-- The right-continuous Euler bar path belongs to its source time space. -/
 theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.eulerSourceBarTime_memLp {n : ℕ} {p : PParabolic.Exponent} (d : PParabolic.RotheData n p)

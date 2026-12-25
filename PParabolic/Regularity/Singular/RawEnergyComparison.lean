@@ -269,7 +269,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.raw_dual_sign
   have hK (j : ℕ) : MeasurableSet (K j) :=
     measurableSet_Icc.preimage measurable_subtype_coe
   have hsign (j : ℕ) : 0 ≤ ∫ t, (K j).indicator f t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c := by
-    have hψj := hψ.indicator (hK j)
+    have hψj := hψ.indicator (hK j).nullMeasurableSet
     have hpos : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
         0 ≤ ((K j).indicator ψ t).scalarLp x := by
       filter_upwards [hnonneg] with t ht
@@ -334,7 +334,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.raw_full_ener
         ((ψ t).gradientLp x) ∂PParabolic.FunctionSpaces.spatialMeasure D := by
   let g := fun t => (z t).val.snd
   have hg : MemLp g p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure a c) :=
-    he.1.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable he.1.1)
+    he.1.of_le (((WithLp.continuous_snd p.q _ _).comp continuous_subtype_val).comp_aestronglyMeasurable he.1.aestronglyMeasurable)
       (Eventually.of_forall (fun t => WithLp.norm_snd_le _ (z t).val))
   let K := PParabolic.FunctionSpaces.DirichletSpace.fluxDensityToDual (hn := hn) (p := p) (ho := ho) (hb := hb)
   let F := fun t => K (PParabolic.Equation.Internal.pFluxLp p (g t))
@@ -371,7 +371,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.raw_full_ener
   have hnonneg : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, 0 ≤ f t := by
     apply ae_nonneg_of_forall_setIntegral_nonneg hi
     intro E hEmeas _hEfinite
-    have hψE := hψ.indicator hEmeas
+    have hψE := hψ.indicator hEmeas.nullMeasurableSet
     have hposE : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a c, ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
         0 ≤ (E.indicator ψ t).scalarLp x := by
       filter_upwards [hpos] with t ht

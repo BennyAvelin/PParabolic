@@ -57,7 +57,7 @@ private theorem partitionCell_scalar_conditions
       (μst.prod ν) (μ.prod ν) :=
     MeasureTheory.QuasiMeasurePreserving.prodMap
       (quasiMeasurePreserving_fst (μ := μ) (ν := τ))
-      (QuasiMeasurePreserving.id ν)
+      (MeasureTheory.QuasiMeasurePreserving.id ν)
   have hνmass : ν.real Set.univ = P.point k.succ - P.point k.castSucc := by
     change (ν Set.univ).toReal = _
     rw [Measure.restrict_apply_univ]

@@ -350,7 +350,7 @@ theorem _root_.PParabolic.Boundary.Internal.Necessity.removal_raw_identifies_con
     rfl
   have hVm : AEStronglyMeasurable V (volume.restrict (PParabolic.spaceTimeCylinder (PParabolic.euclideanBall R) b T)) := by
     rw [← hμ]
-    exact hEV.value_memLp.1
+    exact hEV.value_memLp.aestronglyMeasurable
   have hQopen : IsOpen (PParabolic.spaceTimeCylinder (PParabolic.euclideanBall (n := n) R) b T) :=
     (PParabolic.Analysis.isOpen_euclideanBall R).prod isOpen_Ioo
   have hsubset : PParabolic.spaceTimeCylinder (PParabolic.euclideanBall (n := n) R) b T ⊆

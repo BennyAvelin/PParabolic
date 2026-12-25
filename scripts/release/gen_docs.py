@@ -1436,9 +1436,7 @@ def render(
             lines.extend(["**Plain-language statement**", ""])
         prose = prose_labels.sub(attribute_prose_labels, translations[name])
         lines.extend([github_math(prose, f"docs/statements.json: {name}"), ""])
-        # The catalogue has already checked the raw source declaration. Only
-        # comment text is filtered for the public display.
-        lines.extend(["```lean", render_lean(str(declaration["statement"]), name), "```", ""])
+        lines.extend(["```lean", str(declaration["statement"]), "```", ""])
         if main:
             links = [declaration_link(definition, catalogue[definition], page)
                      for definition in sorted(definitions_used.get(name, ()))]
@@ -1458,6 +1456,8 @@ def render(
             name = f"PParabolic.{suffix}"
             if name in main_names or catalogue.get(name, {}).get("kind") not in THEOREM_KINDS:
                 raise ValueError(f"missing or duplicate main result: {name}")
+            if name not in audit_names:
+                raise ValueError(f"main result missing from the axiom audit: {name}")
             main_names.add(name)
             main_lines.extend(entry(name, OUTPUT, main=True))
 

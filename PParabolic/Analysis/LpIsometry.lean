@@ -33,7 +33,7 @@ def _root_.PParabolic.Analysis.Internal.lpLinearIsometry (e : E →ₗᵢ[ℝ] F
       intro f
       rw [Lp.norm_def, Lp.norm_def]
       congr 1
-      apply eLpNorm_congr_norm_ae
+      apply eLpNorm_congr_norm_ae (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _)
       filter_upwards [e.toContinuousLinearMap.coeFn_compLp f] with x hx
       change ‖(e.toContinuousLinearMap.compLp f) x‖ = ‖f x‖
       rw [hx]

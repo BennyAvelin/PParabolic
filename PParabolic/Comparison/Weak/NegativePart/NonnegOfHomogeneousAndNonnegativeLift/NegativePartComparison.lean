@@ -199,8 +199,7 @@ theorem NonnegOfHomogeneousAndNonnegativeLift.nonneg_closedPath_of_negative_part
         θ (x, t) = deriv (fun s => φ (x, s)) t.val := by
       change fderiv ℝ φ (x, t.val) (0, 1) = _
       have hpath : HasDerivAt (fun s : ℝ => (x, s)) (0, 1) t.val := by
-        convert (hasDerivAt_const t.val x).prodMk (hasDerivAt_id t.val) using 1;
-          simp
+        exact (hasDerivAt_const t.val x).prodMk (hasDerivAt_id' t.val)
       exact ((hφ.differentiable (by simp)).differentiableAt.hasFDerivAt
         |>.comp_hasDerivAt t.val hpath).deriv.symm
     have hspaceSection (x : Space n) (t : Time b T) :

@@ -52,8 +52,9 @@ private theorem source_truncation_local_L2_bound {n : ℕ} (hn : 1 ≤ n)
     · simp [hxK,hxD,f]
     · simp [hxK,hxD,f]
   rw [heq]
-  refine ⟨ht.1.indicator hK.measurableSet, ?_⟩
-  have hle : eLpNorm (K.indicator f) 2 volume ≤ eLpNorm f 2 volume := eLpNorm_indicator_le _
+  refine ⟨ht.1.indicator hK.measurableSet.nullMeasurableSet, ?_⟩
+  have hle : eLpNorm (K.indicator f) 2 volume ≤ eLpNorm f 2 volume :=
+    eLpNorm_indicator_le f hK.measurableSet.nullMeasurableSet
   calc
     (eLpNorm (K.indicator f) 2 volume).toReal ≤ (eLpNorm f 2 volume).toReal :=
       ENNReal.toReal_mono ht.1.eLpNorm_ne_top hle

@@ -149,11 +149,11 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.weighted_holder {α :
   have hdmem : MemLp d p.q μ := (integrable_norm_rpow_iff (p := p.q) hd
     (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top).mp (by simpa only [p.q_toReal] using hdi)
   have hdL : (eLpNorm d p.q μ).toReal = (∫ x, ‖d x‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm hdmem.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.q) (ENNReal.ofReal_pos.mpr p.pos).ne'
         ENNReal.ofReal_ne_top hdmem.aestronglyMeasurable, p.q_toReal, one_div]
   have hsL : (eLpNorm S p.q μ).toReal = (∫ x, ‖S x‖ ^ p.val ∂μ) ^ (1 / p.val) := by
-    rw [toReal_eLpNorm hS.aestronglyMeasurable,
+    rw [toReal_eLpNorm,
       lpNorm_eq_integral_norm_rpow_toReal (p := p.q) (ENNReal.ofReal_pos.mpr p.pos).ne'
         ENNReal.ofReal_ne_top hS.aestronglyMeasurable, p.q_toReal, one_div]
   rw [hdL, hsL, ← Real.rpow_mul hD]

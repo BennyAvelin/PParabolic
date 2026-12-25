@@ -144,7 +144,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPo
       exact add_nonneg (by positivity) (hT0 y)
     have hAmeas : AEMeasurable (fun y => ENNReal.ofReal (A y)) ν :=
       (((hs.continuous.aemeasurable.pow_const (max p.val 2)).mul
-        (hwE.gradient_memLp.1.norm.aemeasurable.pow_const p.val)).ennreal_ofReal)
+        (hwE.gradient_memLp.aestronglyMeasurable.norm.aemeasurable.pow_const p.val)).ennreal_ofReal)
     have hterm : EF ≤ E :=
       essSup_mono_ae (Eventually.of_forall fun t => lintegral_mono fun x =>
         ENNReal.ofReal_le_ofReal
@@ -190,7 +190,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPo
       exact and_comm
     have hrhs := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPoint_cutoff_rhs_lintegral_bound p ν
       (le_max_left p.val 2) ((show (1:ℝ) ≤ 2 by norm_num).trans (le_max_right p.val 2))
-      hM.le hE.value_memLp.1.aemeasurable hfloor (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPointBackwardLevel_le hM.le ha1.le j)
+      hM.le hE.value_memLp.aestronglyMeasurable.aemeasurable hfloor (PParabolic.Regularity.Internal.LocalEnergy.Degenerate.measureToPointBackwardLevel_le hM.le ha1.le j)
       h01 hspace htime
     change RHS ≤ ENNReal.ofReal
       (M^p.val*(Csp*(2:ℝ)^j/r)^p.val+

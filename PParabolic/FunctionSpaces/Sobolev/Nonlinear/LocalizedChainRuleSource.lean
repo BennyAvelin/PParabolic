@@ -167,7 +167,7 @@ private theorem memLp_localizedChainRuleSourceVMap {n : ℕ} {α : Type*}
   have hzV := PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_localizedChainRuleVMap p ho hb q hq hK hKD hqK
     j hj hconv hM hz
   have hzstrong := (continuous_localizedChainRuleSourceVMap hn p ho hb q hq
-    hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hz.1
+    hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hz.aestronglyMeasurable
   apply hzV.of_le hzstrong
   filter_upwards with t
   exact localizedChainRuleSourceVMap_norm_le hn p ho hb q hq hK hKD hqK
@@ -210,7 +210,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
   have hv := Wiener.LocalEnergy.Nonlinear.Spatial.memLp_localizedChainRuleSourceVMap hn p ho hb q hq hK hKD hqK
     j hj hconv hM hu
   have hstrong := (Wiener.LocalEnergy.Nonlinear.Spatial.continuous_localizedChainRuleSourceVMap hn p ho hb q hq
-    hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hu.1
+    hK hKD hqK j hj hconv hM).comp_aestronglyMeasurable hu.aestronglyMeasurable
   have hint : Integrable (fun t => d t (v t)) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     PParabolic.FunctionSpaces.Internal.Evolution.integrable_dual_pairing_time p hd hv
   have habs : Integrable (fun t => |d t (v t)|) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by

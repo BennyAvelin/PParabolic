@@ -424,7 +424,7 @@ private theorem memLp_flux_timeExtension {p : Exponent} {D : Set (Space n)}
     (hG : MemLp G p.q (cylinderMeasure D a c)) :
     MemLp ((Set.univ ×ˢ Ioo a c).indicator (fun z => A z (G z))) p.dual.q
       ((volume.restrict D).prod volume) := by
-  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo),
+  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet,
     ← Measure.prod_restrict (μ := volume.restrict D) (ν := volume),
     Measure.restrict_univ]
   exact memLp_flux_on_cylinder p (ν := ν) (Λ := Λ) A hG
@@ -473,7 +473,7 @@ private theorem ae_nonpos_forward_pairing_smooth {p : Exponent} {D : Set (Space 
   have heF := movingTimeAverage_hilbertVec_coord_ae (volume.restrict D) p.dual
     (memLp_flux_timeExtension (ν := ν) (Λ := Λ) A hG) h
   have hr₀ : MemLp (I.indicator r) p.dual.q volume :=
-    (memLp_indicator_iff_restrict measurableSet_Ioo).2 hr
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hr
   have hsign := PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ae_nonpos_of_integral_nonneg_smooth p.dual hr₀
     (a := a) (b := c - h)
   have htests : ∀ (θ : ℝ → ℝ), ContDiff ℝ ∞ θ → HasCompactSupport θ →
@@ -697,10 +697,12 @@ theorem tendsto_weightedSliceMoment_zero {p : Exponent} {D : Set (Space n)}
     {s T : ℝ} {u : Space n × ℝ → ℝ} {η : Space n → ℝ}
     (hu : HasZeroInitialTrace D s T u) (hη : ∀ x, 0 ≤ η x ∧ η x ≤ 1) :
     Tendsto (weightedSliceMoment p D η u) (initialTraceFilter s T) (𝓝 0) := by
-  have he (t : ℝ) :
+  have he : ∀ᶠ t in initialTraceFilter s T,
       weightedSliceMoment p D η u t ≤ (eLpNorm (fun x => u (x,t)) 2 (volume.restrict D)) ^ (2 : ℝ) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ENNReal.toReal_ofNat, ← ENNReal.rpow_mul,
+    filter_upwards [(tendsto_order.1 hu.2.2).2 ∞ ENNReal.zero_lt_top] with t ht
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) (aestronglyMeasurable_of_eLpNorm_lt_top ht),
+      ENNReal.toReal_ofNat, ← ENNReal.rpow_mul,
       show (1 / (2 : ℝ)) * 2 = 1 by norm_num, ENNReal.rpow_one]
     apply lintegral_mono
     intro x
@@ -708,7 +710,8 @@ theorem tendsto_weightedSliceMoment_zero {p : Exponent} {D : Set (Space n)}
       rw [Real.enorm_eq_ofReal (hη x).1, ← ENNReal.one_rpow p.val]
       exact ENNReal.rpow_le_rpow (by simpa using ENNReal.ofReal_le_ofReal (hη x).2) p.pos.le
     exact mul_le_of_le_one_right' hηx
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds _ (fun _ => zero_le) he
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds _
+    (Eventually.of_forall fun _ => zero_le) he
   simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 2)] using
     (ENNReal.continuous_rpow_const (y := 2)).continuousAt.tendsto.comp hu.2.2
 
@@ -1002,13 +1005,12 @@ private theorem forward_square_energy {p : Exponent} {D : Set (Space n)}
     apply congrArg (fun F => movingTimeAverage _ F z.2)
     funext r
     by_cases hr : r ∈ Ioo a c <;> simp [hr]
-  have hvq : MemLp (fun z => q z.1 * V z) 2 μ := hv.smul hqtop
+  have hvq : MemLp (fun z => q z.1 * V z) 2 μ := hqtop.fun_mul hv
   have hi : Integrable (fun z => Q z * (q z.1 * V z)) μ := hQ.integrable_mul hvq
   have hj : Integrable (fun z => inner ℝ (Fh z) (q z.1 • H z +
       V z • smoothSpatialGradient q z.1)) μ :=
     Analysis.Internal.integrable_dual_inner p hFh
-      ((hG.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q)
-        hdqtop hE'.value_memLp))
+      ((hqtop.smul hG).add (hE'.value_memLp.smul hdqtop))
   have hs := localAveragedTestingAt (ν := ν) (Λ := Λ) (A := A) hn hp
     D ho hb a c h u G hh (ha.trans (hat.trans ht)) hu hE.value_memLp hE.gradient_memLp
   have hs' := ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo ha.le ht.le) hs
@@ -1095,7 +1097,7 @@ private theorem exists_weightedEnergy_absorption (p : Exponent) {ν Λ : ℝ}
     (by rw [show μ = volume.restrict (spaceTimeCylinder D a t)
       from Measure.prod_restrict D (Ioo a t)]; exact Measure.restrict_le_self) hG
   have hBi : MemLp B p.q μ :=
-    (hG.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q) htop hu)
+    (hqtop.smul hG).add (hu.smul htop)
   have hpair := Analysis.Internal.integrable_dual_inner p hF hBi
   have hg0 : ∀ z, 0 ≤ g z := fun z => mul_nonneg (Real.rpow_nonneg (hη01 z.1).1 _) (by positivity)
   have he0 : ∀ z, 0 ≤ e z := fun _ => by dsimp [e]; positivity
@@ -1214,7 +1216,7 @@ private theorem exists_weightedEnergy_endpoints {p : Exponent} (hp : 2 < p.val)
   have hf := hE.value_memLp.mono_exponent h2p
   obtain ⟨v, hv, hvs⟩ := Analysis.Internal.exists_lp_sections (μ := μx) (ν := μt) two u hf
   let Z := (Ioo a c).indicator v
-  have hZ : MemLp Z two.q volume := (memLp_indicator_iff_restrict measurableSet_Ioo).2 hv
+  have hZ : MemLp Z two.q volume := (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hv
   have hZs : ∀ᵐ b ∂volume, (Z b : Space n → ℝ) =ᵐ[μx] fun x => sourceTimeExtension a c u (x,b) := by
     filter_upwards [(ae_restrict_iff' measurableSet_Ioo).mp hvs] with b hb
     by_cases h : b ∈ Ioo a c
@@ -1293,7 +1295,7 @@ theorem tendsto_forwardAverages_on_cylinder {p : Exponent} {D : Set (Space n)}
   have hF := memLp_flux_timeExtension (ν := ν) (Λ := Λ) A hGlp
   have hU := sourceTimeExtension_memLp u hUlp
   have hH : MemLp H p.q μ₀ := by
-    rw [show H = S.indicator G from rfl, memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo),
+    rw [show H = S.indicator G from rfl, memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet,
       ← Measure.prod_restrict (μ := μx) (ν := volume), Measure.restrict_univ]
     exact hGlp
   have hHh (j : ℕ) : Hh j =ᵐ[μ₀] fun z => movingTimeAverage (ε j) (fun r => H (z.1,r)) z.2 := by
@@ -1368,7 +1370,7 @@ private theorem exists_good_weightedEnergy {p : Exponent} {D : Set (Space n)}
           ∂cylinderMeasure D a' t) ≤
       ∫ x in D, (1/2 : ℝ) * q x * (u (x,a'))^2 := by
   obtain ⟨hV, hgood⟩ := exists_weightedEnergy_endpoints hp hb hE q hq.continuous.measurable hq0 hq1
-  refine ⟨_, hgood, ?_⟩
+  refine ⟨{b | _}, hgood, ?_⟩
   intro a' t ha' ht' ha hat ht
   obtain ⟨ha2, halim⟩ := ha'
   obtain ⟨ht2, htlim⟩ := ht'
@@ -1402,7 +1404,7 @@ private theorem exists_good_weightedEnergy {p : Exponent} {D : Set (Space n)}
     fun z : Space n × ℝ => q z.1 • g z + v z • dq z.1
   have hBm {v : Space n × ℝ → ℝ} {g : Space n × ℝ → HilbertVec n}
       (hv : MemLp v p.q μ) (hg : MemLp g p.q μ) : MemLp (B v g) p.q μ :=
-    (hg.smul hqtop).add (MemLp.smul (p := p.q) (q := ⊤) (r := p.q) hdtop hv)
+    (hqtop.smul hg).add (hv.smul (q := ⊤) (r := p.q) hdtop)
   have hBt : Tendsto (fun j => eLpNorm (B (Uh j) (Hh j) - B u G) p.q μ) atTop (𝓝 0) := by
     obtain ⟨CQ, hCQ⟩ := hq.continuous.norm.bddAbove_range_of_hasCompactSupport hcq.norm
     obtain ⟨CD, hCD⟩ := hdc.norm.bddAbove_range_of_hasCompactSupport hdk.norm
@@ -1410,13 +1412,17 @@ private theorem exists_good_weightedEnergy {p : Exponent} {D : Set (Space n)}
       (C := CQ) (f := fun j z => q z.1 • (Hh j z - G z)) hHt
       (Eventually.of_forall fun j => Eventually.of_forall fun z => by
         rw [norm_smul]; exact mul_le_mul_of_nonneg_right (hCQ (mem_range_self _)) (norm_nonneg _))
+      (Eventually.of_forall fun j => hqtop.aestronglyMeasurable.smul
+        (((havg j).gradient_memLp).sub hG).aestronglyMeasurable)
     have h₂ := Regularity.Internal.LocalEnergy.Weak.Raw.tendsto_eLpNorm_of_eventual_norm_le_mul
       (C := CD) (f := fun j z => (Uh j z - u z) • dq z.1) hUt
       (Eventually.of_forall fun j => Eventually.of_forall fun z => by
         rw [norm_smul, mul_comm]; exact mul_le_mul_of_nonneg_right (hCD (mem_range_self _)) (norm_nonneg _))
+      (Eventually.of_forall fun j => (((havg j).value_memLp).sub hU).aestronglyMeasurable.smul
+        hdtop.aestronglyMeasurable)
     apply (Analysis.Internal.tendsto_eLpNorm_add_zero p.q_one_lt.le
-      (fun j => hqtop.1.smul (((havg j).gradient_memLp).sub hG).1)
-      (fun j => (((havg j).value_memLp).sub hU).1.smul hdtop.1)
+      (fun j => hqtop.aestronglyMeasurable.smul (((havg j).gradient_memLp).sub hG).aestronglyMeasurable)
+      (fun j => (((havg j).value_memLp).sub hU).aestronglyMeasurable.smul hdtop.aestronglyMeasurable)
       h₁ h₂).congr
     intro j
     apply eLpNorm_congr_ae

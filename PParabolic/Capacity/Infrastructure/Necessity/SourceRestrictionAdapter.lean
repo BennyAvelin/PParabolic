@@ -114,10 +114,10 @@ private theorem exists_finite_source_evolution
     intro y hy
     have hxy := hK hy
     exact ⟨hRsub hxy.1, hb₀b.trans hxy.2.1, hxy.2.2.trans hcT₀⟩
-  have hQMP : Measure.QuasiMeasurePreserving
+  have hQMP : QuasiMeasurePreserving
       (PParabolic.Equation.Internal.LocalEnergy.Weak.includeTime (b := b) (T := S))
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b S) (volume.prod volume) := by
-    refine ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (n := n) b S).measurable, ?_⟩
+    refine ⟨(PParabolic.Equation.Internal.LocalEnergy.Weak.measurableEmbedding_includeTime (n := n) b S).measurable.aemeasurable, ?_⟩
     apply Measure.absolutelyContinuous_of_le
     rw [PParabolic.Equation.Internal.LocalEnergy.Weak.map_spaceTimeMeasure]
     have hraw : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b S =

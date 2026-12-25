@@ -53,7 +53,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.difference_power_gradien
   obtain ⟨M, hM⟩ := hbounded
   have hcm : AEStronglyMeasurable (fun y : PParabolic.Space n × ℝ =>
       r*(v y-u y)^(r-1)) μ :=
-    ((Real.continuous_rpow_const hr0).comp_aestronglyMeasurable hw.1).const_mul r
+    ((Real.continuous_rpow_const hr0).comp_aestronglyMeasurable hw.aestronglyMeasurable).const_mul r
   have hcb : ∀ᵐ y ∂μ, ‖r*(v y-u y)^(r-1)‖ ≤ |r| *(max 1 M)^(r-1) := by
     filter_upwards [hM] with y hy
     rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (Real.rpow_nonneg hy.1 _)]
@@ -62,7 +62,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.difference_power_gradien
   have hcoeff : MemLp (fun y : PParabolic.Space n × ℝ => r*(v y-u y)^(r-1)) ⊤ μ :=
     memLp_top_of_bound hcm _ hcb
   have hgrad : MemLp (fun y : PParabolic.Space n × ℝ =>
-      (r*(v y-u y)^(r-1)) • (Gv y-Gu y)) p.q μ := hg.smul hcoeff
+      (r*(v y-u y)^(r-1)) • (Gv y-Gu y)) p.q μ := hcoeff.smul hg
   have hi : Integrable (fun y : PParabolic.Space n × ℝ =>
       ‖(r*(v y-u y)^(r-1)) • (Gv y-Gu y)‖^p.val) μ := by
     simpa only [PParabolic.Exponent.q, ENNReal.toReal_ofReal p.pos.le] using
@@ -225,13 +225,13 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.difference_originals_mem
       MemLp v 2 (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
   obtain ⟨C,hC⟩ := hL2
   constructor
-  · apply PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T u hu.value_memLp.1 C
+  · apply PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T u hu.value_memLp.aestronglyMeasurable C
     filter_upwards [hC] with t ht
     refine ⟨ht.1,?_⟩
     simp only [sq_abs] at ht
     have hn : 0 ≤ ∫ x in D, (v (x,t))^2 := integral_nonneg fun _ => sq_nonneg _
     linarith [ht.2.2]
-  · apply PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T v hv.value_memLp.1 C
+  · apply PParabolic.Comparison.Internal.Necessity.memLp_two_of_uniform_slice_square_bound D b T v hv.value_memLp.aestronglyMeasurable C
     filter_upwards [hC] with t ht
     refine ⟨ht.2.1,?_⟩
     simp only [sq_abs] at ht
@@ -244,7 +244,7 @@ lemma _root_.PParabolic.Comparison.Internal.Necessity.integrable_bounded_nonneg_
     (M ell : ℝ) (hell : 2 ≤ ell)
     (hb : ∀ᵐ y ∂μ, 0 ≤ w y ∧ w y ≤ M) :
     Integrable (fun y => (w y)^ell) μ := by
-  have hm := (Real.continuous_rpow_const (by linarith : 0 ≤ ell)).comp_aestronglyMeasurable hw.1
+  have hm := (Real.continuous_rpow_const (by linarith : 0 ≤ ell)).comp_aestronglyMeasurable hw.aestronglyMeasurable
   apply (hw.integrable_sq.const_mul ((max 1 M)^(ell-2))).mono' hm
   filter_upwards [hb] with y hy
   rw [Real.norm_of_nonneg (Real.rpow_nonneg hy.1 _)]

@@ -35,8 +35,8 @@ def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.dominatedPullback
     (((Lp.memLp f).mono_measure hmap).comp_of_map hF.aemeasurable).toLp (f ∘ F)
   have hP (f : Lp ℝ 2 ν) : (P f : α → ℝ) =ᵐ[μ] (f ∘ F) :=
     (((Lp.memLp f).mono_measure hmap).comp_of_map hF.aemeasurable).coeFn_toLp
-  have hQ : Measure.QuasiMeasurePreserving F μ ν :=
-    ⟨hF, Measure.absolutelyContinuous_of_le hmap⟩
+  have hQ : QuasiMeasurePreserving F μ ν :=
+    ⟨hF.aemeasurable, Measure.absolutelyContinuous_of_le hmap⟩
   let L : Lp ℝ 2 ν →ₗ[ℝ] Lp ℝ 2 μ :=
     { toFun := P
       map_add' := by
@@ -54,8 +54,8 @@ def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.dominatedPullback
   exact L.mkContinuous 1 (fun f => by
     change ‖P f‖ ≤ 1*‖f‖
     rw [one_mul, Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (hP f),
-      ← eLpNorm_map_measure ((Lp.memLp f).1.mono_measure hmap) hF.aemeasurable]
-    exact ENNReal.toReal_mono (Lp.memLp f).2.ne (eLpNorm_mono_measure _ hmap))
+      ← eLpNorm_map_measure ((Lp.aestronglyMeasurable f).mono_measure hmap) hF.aemeasurable]
+    exact ENNReal.toReal_mono (Lp.memLp f).eLpNorm_ne_top (eLpNorm_mono_measure _ hmap))
 
 /-- The bounded pullback has precisely the literal AE-composition meaning. -/
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.coeFn_dominatedPullbackL2 (F : α → β) (hF : Measurable F)

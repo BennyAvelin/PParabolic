@@ -118,7 +118,7 @@ private theorem positivePart_supportedSmooth_mem_closure
     have hgm := PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (D := D) hφ hc
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (hψ k) (hcψ k)).1)
+      (fun k => (PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p (hψ k) (hcψ k)).aestronglyMeasurable)
       (PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hφ.continuous.aestronglyMeasurable hgm 0) hgm
     · intro k
       filter_upwards with x

@@ -227,7 +227,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.bounded_supersolution_comp
     have hae : ∀ᵐ z ∂μ, z ∈ μ.support := μ.support_mem_ae_of_regular
     apply measure_congr
     filter_upwards [hae] with z hz
-    exact propext (iff_of_true (hμS hz) (mem_univ z))
+    exact iff_of_true (hμS hz) (mem_univ z)
   have hfin : (∫⁻ z, ENNReal.ofReal (‖H z‖ ^ p.val) ∂volume.restrict Ω) ≠ ⊤ :=
     ne_of_lt (hfinal.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hμfinite))
   have hnonneg : ∀ᵐ z ∂volume.restrict Ω, 0 ≤ ‖H z‖ ^ p.val :=

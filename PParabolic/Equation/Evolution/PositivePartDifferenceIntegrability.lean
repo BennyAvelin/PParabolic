@@ -62,14 +62,14 @@ theorem _root_.PParabolic.Equation.Internal.Evolution.positive_part_difference_p
   classical
   open BochnerFoundations Replacement.Order in
   obtain ⟨U, Gu, hU, hGu, husec, humom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T u hu.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T u hu.aestronglyMeasurable
   obtain ⟨V, Gv, hV, hGv, hvsec, hvmom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T v hv.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T v hv.aestronglyMeasurable
   let ws := fun t => PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap (wp t)
   have hws : MemLp ws p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     PParabolic.FunctionSpaces.DirichletSpace.toSobolevContinuousLinearMap.comp_memLp' hwp
   obtain ⟨W, Gw, _hW, hGw, hwsec, hwmom⟩ :=
-    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T ws hws.1
+    PParabolic.FunctionSpaces.Internal.BochnerFoundations.exists_fullSobolev_joint_representatives p ho b T ws hws.aestronglyMeasurable
   obtain ⟨hUm, hGum, _, _⟩ := (humom p.q p.q_lt_top.ne hu).2.2 rfl
   obtain ⟨hVm, hGvm, _, _⟩ := (hvmom p.q p.q_lt_top.ne hv).2.2 rfl
   obtain ⟨_, hGwm, _, _⟩ := (hwmom p.q p.q_lt_top.ne hws).2.2 rfl

@@ -32,14 +32,13 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_eLpNorm
       eLpNorm (fun x => g i x - G x) r μ) l (𝓝 0) := by simpa using hf.add hg
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsum
   · exact Filter.Eventually.of_forall fun _ => bot_le
-  · filter_upwards [hm] with i hi
-    have h := eLpNorm_add_le hi.1 hi.2 hr
+  · filter_upwards [hm] with i _
     have heq : (fun x => (f i x + g i x) - (F x + G x)) =
         (fun x => f i x - F x) + (fun x => g i x - G x) := by
       funext x
       simp only [Pi.add_apply]
       abel
     rw [heq]
-    exact h
+    exact eLpNorm_add_le hr
 end Wiener.Resolutivity.Dirichlet
 end

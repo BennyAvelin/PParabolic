@@ -1380,7 +1380,7 @@ private theorem exists_w11_cube_smooth_sequence_ae {n : ℕ} (y : PParabolic.Spa
     memLp_one_iff_integrable.mpr (hdiff j)
   have heq (j : ℕ) : eLpNorm (fun x => f j x-u x) 1 μ =
       ENNReal.ofReal (∫ x in Metric.ball y R, ‖f j x-u x‖) := by
-    rw [eLpNorm_one_eq_lintegral_enorm,
+    rw [eLpNorm_one_eq_lintegral_eNorm (hdiff j).aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm (hdiff j)]
   have hLp : Tendsto (fun j => eLpNorm (fun x => f j x-u x) 1 μ) atTop (𝓝 0) := by
     have h := (ENNReal.continuous_ofReal.tendsto 0).comp hvalue
@@ -1392,7 +1392,7 @@ private theorem exists_w11_cube_smooth_sequence_ae {n : ℕ} (y : PParabolic.Spa
       · rw [ENNReal.ofReal_zero]
     simpa only [heq, ENNReal.ofReal_zero] using h'
   have hmeasure := (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (1:ℝ≥0∞) ≠ 0)
-    (fun j => (hfi j).1) u.memLp.1 hLp).exists_seq_tendsto_ae
+    hLp).exists_seq_tendsto_ae
   obtain ⟨ms,hms,hae⟩ := hmeasure
   refine ⟨fun j => f (ms j), fun j => hf (ms j), ?_, ?_, hae⟩
   · exact hvalue.comp hms.tendsto_atTop
@@ -1428,7 +1428,7 @@ private theorem w11_cube_centeredApprox_weak {n : ℕ} (y : PParabolic.Space n) 
     integrableOn_continuous_convex_domain Metric.isBounded_ball (hf j).continuous
   have hqmem : MemLp q 1 μ := by
     apply MemLp.of_le u.memLp
-    · exact (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c δ).continuous.comp_aestronglyMeasurable u.memLp.1
+    · exact (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c δ).continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable
     · filter_upwards with x
       change |PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox c δ (u x)| ≤ ‖u x‖
       rw [Real.norm_eq_abs]
@@ -1461,8 +1461,8 @@ private theorem w11_cube_centeredApprox_weak {n : ℕ} (y : PParabolic.Space n) 
   have hwint (j : ℕ) (i : Fin n) : Integrable (fun x => w j x i) μ :=
     integrableOn_continuous_convex_domain Metric.isBounded_ball (hwcont j i)
   have hgmeas (i : Fin n) : AEStronglyMeasurable (fun x => g x i) μ := by
-    exact ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c δ).comp_aestronglyMeasurable u.memLp.1).mul
-      (u.gradMemLp i).1
+    exact ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c δ).comp_aestronglyMeasurable u.memLp.aestronglyMeasurable).mul
+      (u.gradMemLp i).aestronglyMeasurable
   have hgmem (i : Fin n) : MemLp (fun x => g x i) 1 μ := by
     apply MemLp.of_le (u.gradMemLp i)
     · exact hgmeas i
@@ -1519,8 +1519,8 @@ private theorem w11_cube_centeredApprox_weak {n : ℕ} (y : PParabolic.Space n) 
         dsimp only [A, a, d])
     have hBmeas (j : ℕ) : AEStronglyMeasurable (B j) μ := by
       exact (((((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c δ).comp (hf j).continuous).aestronglyMeasurable).sub
-        ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c δ).comp_aestronglyMeasurable u.memLp.1)).mul
-          (u.gradMemLp i).1).norm
+        ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c δ).comp_aestronglyMeasurable u.memLp.aestronglyMeasurable)).mul
+          (u.gradMemLp i).aestronglyMeasurable).norm
     have hBdom : Integrable (fun x => ‖u.grad x i‖) μ :=
       memLp_one_iff_integrable.mp ((u.gradMemLp i).norm)
     have hBbound (j : ℕ) : ∀ᵐ x ∂μ, ‖B j x‖ ≤ ‖u.grad x i‖ := by
@@ -1620,10 +1620,10 @@ private theorem w11_cube_centeredPositivePart {n : ℕ} (y : PParabolic.Space n)
   have hvlimMem : MemLp vlim 1 μ :=
     PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart u.memLp c
   have hglimMem (i : Fin n) : MemLp (fun x => glim x i) 1 μ := by
-    simpa only [glim] using PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.1 (u.gradMemLp i) c
+    simpa only [glim] using PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient u.memLp.aestronglyMeasurable (u.gradMemLp i) c
   have hvseqMem (j : ℕ) : MemLp (vseq j) 1 μ := by
     apply MemLp.of_le u.memLp
-    · exact (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c (δ j)).continuous.comp_aestronglyMeasurable u.memLp.1
+    · exact (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c (δ j)).continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable
     · filter_upwards with x
       dsimp only [vseq]
       change |PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox c (δ j) (u x)| ≤ ‖u x‖
@@ -1631,8 +1631,8 @@ private theorem w11_cube_centeredPositivePart {n : ℕ} (y : PParabolic.Space n)
       exact PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredApprox_le c (δ j) (u x)
   have hgseqMem (j : ℕ) (i : Fin n) : MemLp (fun x => gseq j x i) 1 μ := by
     apply MemLp.of_le (u.gradMemLp i)
-    · exact ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c (δ j)).comp_aestronglyMeasurable u.memLp.1).mul
-        (u.gradMemLp i).1
+    · exact ((PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_continuous c (δ j)).comp_aestronglyMeasurable u.memLp.aestronglyMeasurable).mul
+        (u.gradMemLp i).aestronglyMeasurable
     · filter_upwards with x
       dsimp only [gseq]
       rw [norm_mul, Real.norm_eq_abs,
@@ -1640,12 +1640,12 @@ private theorem w11_cube_centeredPositivePart {n : ℕ} (y : PParabolic.Space n)
       exact mul_le_of_le_one_left (norm_nonneg _) (PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep_le_one c (δ j) (u x))
   have hvalueMeas (j : ℕ) : AEStronglyMeasurable
       (fun x => ‖vseq j x-vlim x‖) μ := by
-    exact (((PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c (δ j)).continuous.comp_aestronglyMeasurable u.memLp.1).sub
+    exact (((PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox_contDiff c (δ j)).continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable).sub
       ((by
         have hc : Continuous (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c) := by
           fun_prop [PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart]
-        exact hc.comp_aestronglyMeasurable u.memLp.1))).norm
-  have hvlimMeas : AEStronglyMeasurable vlim μ := hvlimMem.1
+        exact hc.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable))).norm
+  have hvlimMeas : AEStronglyMeasurable vlim μ := hvlimMem.aestronglyMeasurable
   have hvalueBound (j : ℕ) : ∀ᵐ x ∂μ, ‖vseq j x-vlim x‖ ≤ 2*‖u x‖ := by
     filter_upwards with x
     dsimp only [vseq, vlim]
@@ -1670,7 +1670,7 @@ private theorem w11_cube_centeredPositivePart {n : ℕ} (y : PParabolic.Space n)
     simpa only [μ, integral_zero] using hvalueDCT
   have hgradMeas (j : ℕ) (i : Fin n) : AEStronglyMeasurable
       (fun x => ‖gseq j x i-glim x i‖) μ := by
-    exact ((hgseqMem j i).1.sub (hglimMem i).1).norm
+    exact ((hgseqMem j i).aestronglyMeasurable.sub (hglimMem i).aestronglyMeasurable).norm
   have hgradBound (j : ℕ) (i : Fin n) : ∀ᵐ x ∂μ,
       ‖gseq j x i-glim x i‖ ≤ 2*‖u.grad x i‖ := by
     filter_upwards with x
@@ -2071,7 +2071,7 @@ private theorem w11_cube_cappedDeficit_gradient_integral {n : ℕ} (y : PParabol
   let S : Set (PParabolic.Space n) := {x | x ∈ D ∧ k < u x ∧ u x < l}
   obtain ⟨cap, hcap, hgrad⟩ := w11_cube_cappedDeficit y hR u hkl
   have hD : MeasurableSet D := Metric.isOpen_ball.measurableSet
-  have huMeas : AEStronglyMeasurable u.toFun μ := u.memLp.1
+  have huMeas : AEStronglyMeasurable u.toFun μ := u.memLp.aestronglyMeasurable
   have hband : NullMeasurableSet {x | k < u x ∧ u x < l} μ :=
     (nullMeasurableSet_lt
       (aemeasurable_const : AEMeasurable (fun _ : PParabolic.Space n => k) μ)
@@ -2195,7 +2195,7 @@ private theorem dr88_step2_source_exports {n : ℕ} (_hn : 1 ≤ n) (y : PParabo
     exact hv.2.2
   have hμfinite : IsFiniteMeasure μ :=
     isFiniteMeasure_restrict.mpr Metric.isBounded_ball.measure_lt_top.ne
-  have hlow := capped_deficit_pair_lower_bound μ u.toFun u.memLp.1 hkl
+  have hlow := capped_deficit_pair_lower_bound μ u.toFun u.memLp.aestronglyMeasurable hkl
   have hlow' : (l-k) * (volume A).toReal * (volume B).toReal ≤
       ∫ x in D, ∫ z in D, |cap x-cap z| := by
     rw [hμA, hμB] at hlow

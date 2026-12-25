@@ -37,7 +37,7 @@ def _root_.PParabolic.FunctionSpaces.Internal.IsZeroTracePair {n : ℕ} (p : PPa
 /-- The zero-trace graph is a literal submodule of the source p-product. -/
 def _root_.PParabolic.FunctionSpaces.zeroTraceGraph {n : ℕ} (p : PParabolic.Exponent) {D : Set (PParabolic.Space n)} (hD : IsOpen D) :
     Submodule ℝ (PParabolic.FunctionSpaces.SobolevLpPair p D) where
-  carrier := PParabolic.FunctionSpaces.Internal.IsZeroTracePair p D
+  carrier := {z | PParabolic.FunctionSpaces.Internal.IsZeroTracePair p D z}
   zero_mem' := by
     obtain ⟨w, hwv, hwg⟩ := PParabolic.FunctionSpaces.Internal.exists_w10p_zero D p
     refine ⟨w, ?_, ?_⟩

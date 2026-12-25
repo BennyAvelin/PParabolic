@@ -10,6 +10,7 @@ public import PParabolic.FunctionSpaces.Sobolev.ZeroTraceClasses
 public import PParabolic.Analysis.ConjugateExponent
 public import PParabolic.Equation.Weak.Testing.IntegralSections
 public import PParabolic.Equation.Weak.AveragedResidual.Pairing
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 namespace Wiener
 end Wiener
 
@@ -75,7 +76,7 @@ theorem _root_.PParabolic.Existence.Internal.exists_raw_zeroTrace_profile {n : �
   have hzval : (fun t => (z t).val) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure b T] P := hz
   have hzm : AEStronglyMeasurable z (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     Topology.IsEmbedding.aestronglyMeasurable_comp_iff
-      Topology.IsEmbedding.subtypeVal |>.mp (hP.1.congr hzval.symm)
+      Topology.IsEmbedding.subtypeVal |>.mp (hP.aestronglyMeasurable.congr hzval.symm)
   refine ⟨z,hP.congr_norm hzm (hzval.symm.fun_comp norm),?_⟩
   filter_upwards [hvs,hGs,hz] with t ht hgt hzt
   exact ⟨by rw [hzt];exact ht,by rw [hzt];exact hgt⟩
@@ -94,7 +95,7 @@ theorem _root_.PParabolic.Existence.Internal.exists_zero_extended_time_profile {
   have hFm : MemLp F q (volume.restrict (Ioo b T)) :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_timeMeasure_iff.mp (by simpa only [hFt] using hz)
   refine ⟨(Ioo b T).indicator F,
-    (memLp_indicator_iff_restrict measurableSet_Ioo).mpr hFm,?_,?_⟩
+    (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr hFm,?_,?_⟩
   · intro t
     rw [indicator_of_mem t.property,hFt]
   · intro t ht
@@ -125,7 +126,7 @@ theorem _root_.PParabolic.Existence.Internal.integral_Lp_sections_sigmaFinite {�
     exact (hiS S hS hμS).integral_prod_left
   · intro S hS hμS
     have hb : MemLp (S.indicator (fun _ : α => (1 : ℝ))) p.dual.q μ :=
-      memLp_indicator_const p.dual.q hS 1 (Or.inr hμS.ne)
+      memLp_indicator_const p.dual.q hS.nullMeasurableSet 1 (Or.inr hμS.ne)
     let b := hb.toLp (S.indicator (fun _ : α => (1 : ℝ)))
     let B : E →L[ℝ] ℝ →L[ℝ] E := (ContinuousLinearMap.lsmul ℝ ℝ).flip
     let P := B.lpPairing μ p.q p.dual.q
@@ -209,9 +210,9 @@ theorem _root_.PParabolic.Existence.Internal.exists_global_raw_zeroTrace_profile
     simpa only [hew,heg] using ht htime
   · rw [hZout t htime]
     have hew (x : PParabolic.Space n) : (univ ×ˢ Ioo b T).indicator w (x,t) = 0 :=
-      indicator_of_notMem (fun hx => htime hx.2) _
+      indicator_of_notMem (fun hx => htime (Set.mem_prod.mp hx).2) _
     have heg (x : PParabolic.Space n) : (univ ×ˢ Ioo b T).indicator g (x,t) = 0 :=
-      indicator_of_notMem (fun hx => htime hx.2) _
+      indicator_of_notMem (fun hx => htime (Set.mem_prod.mp hx).2) _
     constructor
     · filter_upwards [Lp.coeFn_zero ℝ p.q (PParabolic.FunctionSpaces.spatialMeasure D)] with x hx
       simpa only [hew,ZeroMemClass.coe_zero,WithLp.zero_fst,Pi.zero_apply] using hx

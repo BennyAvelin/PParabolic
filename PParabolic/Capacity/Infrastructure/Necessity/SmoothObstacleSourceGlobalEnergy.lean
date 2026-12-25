@@ -125,7 +125,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.smooth_obstacle_source_glo
   have hMass : μ univ = μ (Subtype.val ⁻¹' S) := by
     apply measure_congr
     filter_upwards [μ.support_mem_ae_of_regular] with z hz
-    exact propext (iff_of_true trivial (hψS (hμsupp hz)))
+    exact iff_of_true trivial (hψS (hμsupp hz))
   have hμfull : μ univ < ⊤ := hMass ▸ hμfinite
   obtain ⟨G,hraw⟩ := (PParabolic.Equation.Internal.Legacy.LocalEnergy.Weak.weakSupersolution_iff_exists_raw p Ω hΩ U).mp hUweak
   have hg := PParabolic.Capacity.Internal.Necessity.coherent_energy_all_horizons p R b (a * (μ (Subtype.val ⁻¹' S)).toReal)

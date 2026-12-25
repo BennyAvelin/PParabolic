@@ -38,7 +38,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.normal
     (IsFiniteMeasure ((volume.restrict D).prod (volume.restrict (Ioo a c))))
   obtain ⟨C,hC⟩ := (isCompact_Icc.image ((hJ.sub continuous_const).norm)).bddAbove
   have hm : MemLp (fun y => J (V y)-J 0) r (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a c) := by
-    apply MemLp.of_bound ((hJ.comp_aestronglyMeasurable hE.value_memLp.1).sub
+    apply MemLp.of_bound ((hJ.comp_aestronglyMeasurable hE.value_memLp.aestronglyMeasurable).sub
       aestronglyMeasurable_const) C
     exact hr.mono (fun y hy => hC (mem_image_of_mem (fun x => ‖J x-J 0‖) hy))
   convert PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.globalExtension_memLp hD hm using 1

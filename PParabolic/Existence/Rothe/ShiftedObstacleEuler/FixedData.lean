@@ -904,14 +904,14 @@ theorem _root_.PParabolic.Existence.Internal.Existence.Rothe.c6BoundFromOneSelec
   let err := output.error.err
   have hb : (bN : ℝ → StrongDual ℝ d.V) =ᵐ[PParabolic.FunctionSpaces.timeMeasure d.T]
       PParabolic.Existence.Internal.Existence.Rothe.eulerPPath d N hN (PParabolic.Existence.Internal.Existence.Rothe.eulerBAtBarPath d epsilon he N hN u) := by
-    simpa [PParabolic.Existence.Internal.Existence.Rothe.eulerC6DualToFun, bN] using output.dual.b.path
+    exact output.dual.b.path
   have hd : (dN : ℝ → StrongDual ℝ d.V) =ᵐ[PParabolic.FunctionSpaces.timeMeasure d.T]
       PParabolic.Existence.Internal.Existence.Rothe.eulerDStepPath d N hN u := by
-    simpa [PParabolic.Existence.Internal.Existence.Rothe.eulerC6DualToFun, dN] using output.dual.dOutput.stepPath
+    exact output.dual.dOutput.stepPath
   have hflux := output.flux.path
   have herr := output.error.path
   have hinterpolantBound : ‖bN‖ + ‖dN‖ + ‖flux‖ ≤ CI := by
-    simpa [PParabolic.Existence.Internal.Existence.Rothe.eulerC6DualNorm, bN, dN] using output.flux.norm_bound
+    exact output.flux.norm_bound
   have hErrorEq := output.error.exact_error
   have hKnot : Finset.univ.sup'
       ⟨⟨0, lt_of_lt_of_le Nat.zero_lt_one hN⟩, Finset.mem_univ _⟩

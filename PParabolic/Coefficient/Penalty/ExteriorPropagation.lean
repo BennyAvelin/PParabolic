@@ -306,9 +306,9 @@ theorem _root_.PParabolic.Coefficient.Internal.penalty_exterior_weak_extension {
       rw [← propagation_cylinder_measure, ← neg_neg G, ← hG]
       exact W.energy.gradient_memLp.neg
     have hu₀M : MemLp (U.indicator u) p.q (volume : Measure (Space n × ℝ)) :=
-      (memLp_indicator_iff_restrict hU.measurableSet).mpr huM
+      (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr huM
     have hG₀M : MemLp (U.indicator G) p.q (volume : Measure (Space n × ℝ)) :=
-      (memLp_indicator_iff_restrict hU.measurableSet).mpr hGM
+      (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hGM
     have hmask {X : Type} [Zero X] {z : Space n × ℝ} (hz : z.2 ∈ Ioo s t) (v : Space n × ℝ → X) :
         U.indicator v z = (Prod.fst ⁻¹' D).indicator v z := by
       by_cases hx : z.1 ∈ D

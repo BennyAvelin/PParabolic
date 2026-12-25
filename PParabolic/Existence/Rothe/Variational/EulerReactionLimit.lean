@@ -163,14 +163,14 @@ private theorem euler_reaction_convergence
       (PParabolic.Existence.Internal.Evolution.eulerReactionStepProductProfile hbt (Nat.succ_pos j) g (u j))
       q (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) :=
     ((PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.frozenTimeAverage_memLp (hg := hg) hb hbt (Nat.succ_pos j)
-      (PParabolic.Existence.Internal.Evolution.memLp_dirichletScalarStepProductProfile hbt (Nat.succ_pos j) (w j)).1 q)).ae_eq
+      (PParabolic.Existence.Internal.Evolution.memLp_dirichletScalarStepProductProfile hbt (Nat.succ_pos j) (w j)).aestronglyMeasurable q)).ae_eq
         (heq.mono fun _ hy => hy j)
-  refine ⟨hg.1.comp_aestronglyMeasurable (Lp.memLp U).1,
-    fun q => (PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hb (Lp.memLp U).1 q), hmem, ?_⟩
+  refine ⟨hg.1.comp_aestronglyMeasurable (Lp.memLp U).aestronglyMeasurable,
+    fun q => (PParabolic.Equation.Evolution.IsBoundedNonincreasingReaction.Internal.comp_memLp (hg := hg) hb (Lp.memLp U).aestronglyMeasurable q), hmem, ?_⟩
   intro q hq
   have ht := (Wiener.Evolution.IsBoundedNonincreasingReaction.tendsto_eLpNorm_frozenTimeAverage_subsequence (hg := hg) hb hbt hσ
     (fun j => (PParabolic.Existence.Internal.Evolution.memLp_dirichletScalarStepProductProfile hbt (Nat.succ_pos (σ j))
-      (w (σ j))).1) (Lp.memLp U).1 hconv hq)
+      (w (σ j))).aestronglyMeasurable) (Lp.memLp U).aestronglyMeasurable hconv hq)
   have he (j : ℕ) : eLpNorm (fun y =>
       PParabolic.Existence.Internal.Evolution.eulerReactionStepProductProfile hbt (Nat.succ_pos (σ j)) g (u (σ j)) y -
         g y.1 y.2 (U y)) (ENNReal.ofReal q) (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) =

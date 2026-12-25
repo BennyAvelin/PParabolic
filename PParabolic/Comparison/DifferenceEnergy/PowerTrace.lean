@@ -35,7 +35,7 @@ namespace Wiener
     { toFun := fun x => G (a k x)
       grad := fun x i => deriv G (a k x) * (a k).grad x i
       memLp := PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound (a k).memLp hG hG0 hA
-      gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (a k).memLp.1
+      gradMemLp := fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound (a k).memLp.aestronglyMeasurable
         ((a k).gradMemLp i) hG hA
       hasWeakGradient := by
         simpa only [Function.comp_def] using PParabolic.Comparison.Internal.Necessity.weakGradient_comp_lipschitz_open D hD p (a k)
@@ -57,19 +57,21 @@ namespace Wiener
       (by simpa only [mul_zero] using ht) (fun _ => zero_le)
     intro k
     apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((hG.continuous.comp_aestronglyMeasurable (a k).memLp.aestronglyMeasurable).sub
+        (hG.continuous.comp_aestronglyMeasurable u.memLp.aestronglyMeasurable))
     filter_upwards with x
-    simpa only [Real.dist_eq, Real.norm_eq_abs,
+    simpa only [Pi.sub_apply, Real.dist_eq, Real.norm_eq_abs,
       Real.coe_toNNReal _ (PParabolic.FunctionSpaces.Internal.deriv_bound_nonneg hA)] using
       (PParabolic.FunctionSpaces.Internal.lipschitzWith_of_global_deriv_bound hG hA).dist_le_mul (a k x) (u x)
   have hgradient (i : Fin n) : Tendsto (fun k => eLpNorm
       (fun x => deriv G (a k x) * (a k).grad x i - deriv G (u x) * u.grad x i)
       p.q (volume.restrict D)) atTop (𝓝 0) := by
     exact PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.tendsto_deriv_smul p
-      (fun k => (a k).memLp.1) u.memLp.1 (fun k => (a k).gradMemLp i) (u.gradMemLp i)
+      (fun k => (a k).memLp.aestronglyMeasurable) u.memLp.aestronglyMeasurable (fun k => (a k).gradMemLp i) (u.gradMemLp i)
       u.tendsto_approx (u.tendsto_approx_grad i) hG hA
   apply PParabolic.FunctionSpaces.Internal.exists_w10p_of_eLpNorm_tendsto p
     (PParabolic.FunctionSpaces.Internal.memLp_comp_of_global_deriv_bound u.memLp hG hG0 hA)
-    (fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.1 (u.gradMemLp i) hG hA) w
+    (fun i => PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound u.memLp.aestronglyMeasurable (u.gradMemLp i) hG hA) w
   · apply hvalue.congr
     intro k
     exact eLpNorm_congr_ae ((hwv k).symm.sub EventuallyEq.rfl)

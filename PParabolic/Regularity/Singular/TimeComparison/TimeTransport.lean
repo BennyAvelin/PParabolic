@@ -38,7 +38,7 @@ private theorem map_dilateTime (hc : 0 < c) :
       ENNReal.ofReal c⁻¹ • PParabolic.FunctionSpaces.Evolution.timeMeasure 0 (c * T) := by
   apply (MeasurableEmbedding.subtype_coe measurableSet_Ioo).map_injective
   rw [Measure.map_map measurable_subtype_coe (continuous_dilateTime hc).measurable,
-    Measure.map_smul]
+    Measure.map_smul _ measurable_subtype_coe.aemeasurable]
   change (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 T).map ((c * ·) ∘ Subtype.val) = _
   rw [← Measure.map_map (measurable_const_mul c) measurable_subtype_coe]
   simp only [PParabolic.FunctionSpaces.Evolution.timeMeasure, map_comap_subtype_coe measurableSet_Ioo]
@@ -63,7 +63,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_dilateT
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_dilateTime (hc : 0 < c) :
     Measure.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.dilateTime (T := T) hc) (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 T)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 (c*T)) := by
-  refine ⟨(Wiener.LocalEnergy.Singular.continuous_dilateTime hc).measurable, ?_⟩
+  refine ⟨(Wiener.LocalEnergy.Singular.continuous_dilateTime hc).measurable.aemeasurable, ?_⟩
   rw [Wiener.LocalEnergy.Singular.map_dilateTime hc]
   exact Measure.smul_absolutelyContinuous
 

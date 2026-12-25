@@ -160,9 +160,7 @@ theorem _root_.PParabolic.Equation.Internal.fderiv_comp_centered_dilation {E : T
     have hc : HasFDerivAt (fun _ : E => x0) (0 : E →L[ℝ] E) x := hasFDerivAt_const x0 x
     have hs := (hi.sub hc).const_smul l
     convert hc.add hs using 1
-    · ext y
-      rfl
-    · simp only [sub_zero,zero_add]
+    simp only [sub_zero, zero_add]
   change fderiv ℝ (φ ∘ (fun y => x0+l • (y-x0))) x w = _
   rw [((hφ _).hasFDerivAt.comp x hD).fderiv]
   simp only [ContinuousLinearMap.comp_apply,smul_apply,

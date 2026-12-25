@@ -94,10 +94,10 @@ private theorem ae_eq_of_sections
     dsimp [μ, ν, PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure]
   have hUm : AEStronglyMeasurable U (μ.prod ν) := by
     rw [← hmeasure]
-    exact hU.value_memLp.1
+    exact hU.value_memLp.aestronglyMeasurable
   have hVm : AEStronglyMeasurable V (μ.prod ν) := by
     rw [← hmeasure]
-    exact hV.value_memLp.1
+    exact hV.value_memLp.aestronglyMeasurable
   have hmksections : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, hUm.mk U (x,t) = hVm.mk V (x,t) := by
     filter_upwards [hsections,
       PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hUm.ae_eq_mk,
@@ -304,17 +304,17 @@ theorem positive_sign_mass
   have hrUnionMeas : AEStronglyMeasurable rUnionRaw μ := by
     dsimp only [rUnionRaw]
     exact (aemeasurable_const.mul ((hχ.aemeasurable.sub
-      (hrawUnionEnergy.value_memLp.1.aemeasurable.max aemeasurable_const)).max
+      (hrawUnionEnergy.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max
         aemeasurable_const)).aestronglyMeasurable
   have hrRetainedMeas : AEStronglyMeasurable rRetainedRaw μ := by
     dsimp only [rRetainedRaw]
     exact (aemeasurable_const.mul ((hψ.aemeasurable.sub
-      (hrawRetainedEnergy.value_memLp.1.aemeasurable.max aemeasurable_const)).max
+      (hrawRetainedEnergy.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max
         aemeasurable_const)).aestronglyMeasurable
   have hrAddedMeas : AEStronglyMeasurable rAddedRaw μ := by
     dsimp only [rAddedRaw]
     exact (aemeasurable_const.mul ((hφ.aemeasurable.sub
-      (hrawAddedEnergy.value_memLp.1.aemeasurable.max aemeasurable_const)).max
+      (hrawAddedEnergy.value_memLp.aestronglyMeasurable.aemeasurable.max aemeasurable_const)).max
         aemeasurable_const)).aestronglyMeasurable
   have hrUnionBound (y : PParabolic.Space n × ℝ) : ‖rUnionRaw y‖ ≤ (N : ℝ) * h := by
     dsimp only [rUnionRaw]

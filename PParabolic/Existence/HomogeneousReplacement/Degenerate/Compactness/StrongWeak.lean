@@ -97,7 +97,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Compactness.exists_stro
   let Hhat := fun j (t : PParabolic.FunctionSpaces.Evolution.Time b T) =>
     PParabolic.FunctionSpaces.Internal.Evolution.affineProfile hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j)) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
   have hm (j : ℕ) : AEStronglyMeasurable (Hhat j) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
-    (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j)) p.q).1
+    (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j)) p.q).aestronglyMeasurable
   have hbound (j : ℕ) (t : PParabolic.FunctionSpaces.Evolution.Time b T) : ‖Hhat j t‖ ≤ Real.sqrt E :=
     PParabolic.FunctionSpaces.Internal.Evolution.norm_affineProfile_le hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j))
       (fun k => Real.le_sqrt_of_sq_le (hH j k)) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
@@ -122,7 +122,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.Compactness.exists_stro
       (PParabolic.Existence.Internal.Replacement.Compactness.affineH hp hbt (Nat.succ_pos j) (w j) p.q)
       (PParabolic.Existence.Internal.Replacement.Compactness.stepH hp hbt (Nat.succ_pos j) (w j) p.q)) atTop (𝓝 0) := by
     have hfin (j : ℕ) := (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hbt (Nat.succ_pos j)
-      (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j)) p.q).2.ne
+      (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hp (w j)) p.q).eLpNorm_ne_top
     have hr := (ENNReal.tendsto_toReal_zero_iff hfin).mpr
       (PParabolic.Existence.Internal.Replacement.Compactness.affine_step_gap hp hbt w E J hH hJ p.val p.one_lt.le)
     convert hr using 1

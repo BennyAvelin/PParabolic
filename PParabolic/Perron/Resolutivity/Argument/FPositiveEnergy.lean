@@ -98,11 +98,11 @@ private theorem source_maps_raw_energy {n : ℕ} {p : PParabolic.Exponent}
   have hv : AEStronglyMeasurable (maps.P u) (volume.restrict d.Q) :=
     Eq.mp (congrArg
       (fun ν : Measure (PParabolic.Space n × ℝ) => AEStronglyMeasurable (maps.P u) ν)
-      (PParabolic.Existence.Resolutivity.Obstacle.cData_cylinder_measure_eq d).symm) (Lp.memLp (maps.P u)).1
+      (PParabolic.Existence.Resolutivity.Obstacle.cData_cylinder_measure_eq d).symm) (Lp.memLp (maps.P u)).aestronglyMeasurable
   have hg : AEStronglyMeasurable (maps.G u) (volume.restrict d.Q) :=
     Eq.mp (congrArg
       (fun ν : Measure (PParabolic.Space n × ℝ) => AEStronglyMeasurable (maps.G u) ν)
-      (PParabolic.Existence.Resolutivity.Obstacle.cData_cylinder_measure_eq d).symm) (Lp.memLp (maps.G u)).1
+      (PParabolic.Existence.Resolutivity.Obstacle.cData_cylinder_measure_eq d).symm) (Lp.memLp (maps.G u)).aestronglyMeasurable
   exact raw_energy_of_cylinder d.D d.T (maps.P u) (maps.G u) hfull hv hg
 
 /-- The fixed source Bochner element has its identified joint weak gradient. -/

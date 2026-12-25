@@ -158,7 +158,7 @@ private theorem memLp_affineTimeCutoff_smul
     MemLp (fun τ : PParabolic.FunctionSpaces.Evolution.Time b T => PParabolic.FunctionSpaces.Internal.Evolution.affineTimeCutoff s t δ τ.val • w τ)
       p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
   apply hw.norm.mono'
-    (((PParabolic.FunctionSpaces.Internal.Evolution.continuous_affineTimeCutoff s t δ).comp continuous_subtype_val).aestronglyMeasurable.smul hw.1)
+    (((PParabolic.FunctionSpaces.Internal.Evolution.continuous_affineTimeCutoff s t δ).comp continuous_subtype_val).aestronglyMeasurable.smul hw.aestronglyMeasurable)
   apply Eventually.of_forall
   intro τ
   change ‖PParabolic.FunctionSpaces.Internal.Evolution.affineTimeCutoff s t δ τ.val • w τ‖ ≤ ‖w τ‖

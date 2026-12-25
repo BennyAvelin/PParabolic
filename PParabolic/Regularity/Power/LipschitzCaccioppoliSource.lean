@@ -292,9 +292,10 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Power.tendsto_weighted
   have heq (z : α → E) (hz : MemLp z q μ) :
       (∫⁻ x, ENNReal.ofReal (w x * ‖z x‖ ^ q.toReal) ∂μ) =
         (eLpNorm z q ν) ^ q.toReal := by
-    rw [eLpNorm_eq_eLpNorm' hq0 hqt, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' hqR]
+    rw [eLpNorm_eq_eLpNorm' hq0 hqt (hz.aestronglyMeasurable.mono_ac (withDensity_absolutelyContinuous _ _)),
+      ← lintegral_rpow_eNorm_eq_rpow_eLpNorm' hqR]
     rw [lintegral_withDensity_eq_lintegral_mul₀ hw.aemeasurable.ennreal_ofReal
-      (hz.1.enorm.pow_const _)]
+      (hz.aestronglyMeasurable.enorm.pow_const _)]
     apply lintegral_congr_ae
     filter_upwards [hw0] with x hx
     rw [ENNReal.ofReal_mul hx, ← ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hqR.le]
@@ -441,7 +442,7 @@ private theorem tendsto_power_rhs_joint_smoothing_source {n : ℕ} (p : PParabol
     (PParabolic.Equation.Internal.LocalEnergy.Weak.Density.tendsto_timeDerivative_jointSmooth hF hcF p.dual) (fun _ => zero_le)
     (fun j => eLpNorm_mono_measure (fun y => PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative (ψ j) y-PParabolic.Equation.LocalEnergy.Weak.testTimeDerivative F y) hμ)
   have htg := tendsto_eLpNorm_one_of_sub_source p.dual
-    (fun j => (htψ j).1.sub htF.1) ht
+    (fun j => (htψ j).aestronglyMeasurable.sub htF.aestronglyMeasurable) ht
   have hgp := PParabolic.Regularity.Internal.LocalEnergy.Power.tendsto_weighted_norm_rpow_source (Fact.out : 1 ≤ p.q) p.q_lt_top.ne
     hw hw0 hwB hgψ hgF hg
   have htp := PParabolic.Regularity.Internal.LocalEnergy.Power.tendsto_weighted_norm_rpow_source le_rfl (by simp : (1 : ℝ≥0∞) ≠ ⊤)
@@ -462,10 +463,10 @@ private theorem tendsto_power_rhs_joint_smoothing_source {n : ℕ} (p : PParabol
   simp only [PParabolic.Exponent.q_toReal] at hgp
   simp only [ENNReal.toReal_one,Real.rpow_one,Real.norm_eq_abs] at htp
   have hconv := hgp.add htp
-  rw [← heq F hgF.1] at hconv
+  rw [← heq F hgF.aestronglyMeasurable] at hconv
   apply hconv.congr
   intro j
-  exact (heq (ψ j) (hgψ j).1).symm
+  exact (heq (ψ j) (hgψ j).aestronglyMeasurable).symm
 
 
 private theorem cylinder_lintegral_eq_of_off_space_zero_source {n : ℕ} {U V : Set (PParabolic.Space n)}
@@ -479,7 +480,7 @@ private theorem cylinder_lintegral_eq_of_off_space_zero_source {n : ℕ} {U V : 
       intro y hy
       by_cases hx : y.1 ∈ U
       · rw [indicator_of_mem (show y ∈ U ×ˢ Ioo a c from ⟨hx,hy.2⟩)]
-      · rw [indicator_of_notMem (fun h => hx h.1), hq y.1 hx y.2]
+      · rw [indicator_of_notMem (s := U ×ˢ Ioo a c) (fun h => hx h.1), hq y.1 hx y.2]
     _ = _ := by
       rw [lintegral_indicator (hU.prod measurableSet_Ioo),
         Measure.restrict_restrict_of_subset (Set.prod_mono hUV Subset.rfl)]
@@ -547,7 +548,7 @@ private theorem exists_source_power_caccioppoli_constant (n : ℕ) (_hn : 2 ≤ 
         (fun _ ht => ⟨hba.trans ht.1,ht.2.trans hcT⟩)) hr
     let w := fun y => v y^(p.val-1+eps)
     have hwm : AEStronglyMeasurable w μ := PParabolic.Regularity.Internal.LocalEnergy.Power.aestronglyMeasurable_rpow_of_one_le
-      hEv.value_memLp.1 (hrv.mono (fun _ hy => hy.1)) _
+      hEv.value_memLp.aestronglyMeasurable (hrv.mono (fun _ hy => hy.1)) _
     have hw0 : ∀ᵐ y ∂μ, 0 ≤ w y := hrv.mono (fun _ hy => Real.rpow_nonneg (zero_le_one.trans hy.1) _)
     have hwB : ∀ᵐ y ∂μ, w y ≤ max 1 (M^(p.val-1+eps)) := hrv.mono (fun _ hy =>
       (le_abs_self _).trans (PParabolic.Regularity.Internal.LocalEnergy.Power.rpow_bound_of_one_le hy.1 hy.2))
@@ -566,11 +567,11 @@ private theorem exists_source_power_caccioppoli_constant (n : ℕ) (_hn : 2 ≤ 
       exact hsmooth D b T v g hD H V hV hcV hVD a c hba hac hcT M hr eps heps
         (ψ j) (hψ j).contDiffOn (fun y _ => hψ01 j y) (fun t _ => hj.1 t)
         ⟨d1,had1,fun x _ t ht => hj.2 x t (ht.2.trans_le (min_le_right _ _))⟩
-    have hvE := PParabolic.Regularity.Internal.LocalEnergy.Power.aestronglyMeasurable_rpow_of_one_le hEv.value_memLp.1
+    have hvE := PParabolic.Regularity.Internal.LocalEnergy.Power.aestronglyMeasurable_rpow_of_one_le hEv.value_memLp.aestronglyMeasurable
       (hrv.mono (fun _ hy => hy.1)) (1+eps)
-    have hvG := PParabolic.Regularity.Internal.LocalEnergy.Power.aestronglyMeasurable_rpow_of_one_le hEv.value_memLp.1
+    have hvG := PParabolic.Regularity.Internal.LocalEnergy.Power.aestronglyMeasurable_rpow_of_one_le hEv.value_memLp.aestronglyMeasurable
       (hrv.mono (fun _ hy => hy.1)) (eps-1)
-    have hgM := (Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable hEv.gradient_memLp.1.norm
+    have hgM := (Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable hEv.gradient_memLp.aestronglyMeasurable.norm
     have hψM (j : ℕ) : AEStronglyMeasurable (fun y => ψ j y^p.val) μ := (Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable
       (hψ j).continuous.aestronglyMeasurable
     have hlim (y : PParabolic.Space n × ℝ) : Tendsto (fun j => ψ j y^p.val) atTop (𝓝 (F y^p.val)) :=

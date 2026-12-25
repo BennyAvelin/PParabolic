@@ -86,7 +86,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.
     MemLp (fun t => PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.composition hb G hG hA (z t)) p.q μ := by
   obtain ⟨B, hB, hgrowth⟩ := Wiener.LocalEnergy.Nonlinear.Spatial.composition_growth (p := p) (ho := ho) hb G hG hA
   apply ((hz.norm.const_mul (2 * A)).add (memLp_const B)).of_le
-    ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.continuous_composition hb G hG hA).comp_aestronglyMeasurable hz.1)
+    ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.continuous_composition hb G hG hA).comp_aestronglyMeasurable hz.aestronglyMeasurable)
   filter_upwards with t
   simpa only [Pi.add_apply, Real.norm_eq_abs,
     abs_of_nonneg (add_nonneg (mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2)

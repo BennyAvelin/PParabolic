@@ -93,7 +93,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dc24_truncat
     have hsmallLow : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 ρ),
         (0 : EReal) ≤ ((D.indicator w x : ℝ) : EReal) := by
       filter_upwards [ae_mono
-        (Measure.restrict_mono_set volume (fun _ hx => hx.trans_le hρr)) hposR] with x hx
+        (Measure.restrict_mono_set volume hBall) hposR] with x hx
       exact EReal.coe_le_coe_iff.mpr hx
     have hlargeUp : ∀ᵐ x ∂volume.restrict (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 r),
         ((D.indicator w x : ℝ) : EReal) ≤ (max B 0 : EReal) := by

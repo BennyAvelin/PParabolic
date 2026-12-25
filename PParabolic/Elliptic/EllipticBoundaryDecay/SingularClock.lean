@@ -847,7 +847,9 @@ theorem _root_.PParabolic.Elliptic.Internal.Comparison.exists_elliptic_singular_
       · rw [indicator_of_notMem hxs]; exact ⟨le_rfl,hMpos.le⟩
     have hzsupport : ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Elliptic.Internal.Comparison.centeredBall x0 (6*R)), x ∉ PParabolic.Elliptic.Internal.Comparison.centeredBall x0 R → z0 x = 0 := by
       filter_upwards [hz0] with x hx hxR
-      rw [hx,indicator_of_notMem (fun h => hxR h.1)]
+      rw [hx]
+      exact indicator_of_notMem (s := PParabolic.Elliptic.Internal.Comparison.centeredBall x0 R \ D)
+        (fun h => hxR h.1) (fun _ => M)
     let t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 T := ⟨τ,hτ.le,hτT.le⟩
     have hl := hlower x0 R T M hR hT z0 z hzbound hzsupport hz hmasspos t hτ hmassClock
     have hsmall : PParabolic.Elliptic.Internal.Comparison.centeredBall x0 R ⊆ PParabolic.Elliptic.Internal.Comparison.centeredBall x0 (6*R) := by

@@ -349,7 +349,7 @@ private theorem extended_power_distance_eq_lp {X : Type*} [MeasurableSpace X]
         ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) p.pos.le]
     _ = eLpNorm' (hf.toLp f-v) p.val μ ^ p.val :=
       lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos
-    _ = _ := by rw [Lp.enorm_def, eLpNorm_eq_eLpNorm' hp0 hptop, PParabolic.Exponent.q_toReal]
+    _ = _ := by rw [Lp.enorm_def, eLpNorm_eq_eLpNorm' hp0 hptop (Lp.aestronglyMeasurable (hf.toLp f - v)), PParabolic.Exponent.q_toReal]
 
 theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.ae_strong_time_average_on_product {X : Type*} [MeasurableSpace X]
     (μ : Measure X) [SigmaFinite μ] (p : PParabolic.Exponent)
@@ -425,7 +425,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Hot.nullMeasurable_sli
       (μ.prod ν) S = ∫⁻ t, μ {x | (x,t) ∈ S} ∂ν := by
   let M := toMeasurable (μ.prod ν) S
   have hM : MeasurableSet M := measurableSet_toMeasurable _ _
-  have hsec : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, M (x,t) = S (x,t) :=
+  have hsec : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, ((x,t) ∈ M) ↔ ((x,t) ∈ S) :=
     Measure.ae_ae_of_ae_prod
       ((Measure.measurePreserving_swap (μ := ν) (ν := μ)).quasiMeasurePreserving.ae hS.toMeasurable_ae_eq)
   have heq : (fun t => μ {x | (x,t) ∈ M}) =ᵐ[ν] fun t => μ {x | (x,t) ∈ S} := by

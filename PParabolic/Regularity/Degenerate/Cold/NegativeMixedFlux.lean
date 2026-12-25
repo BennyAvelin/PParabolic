@@ -182,7 +182,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
     exact (mul_le_mul_of_nonneg_left hpow p.pos.le).trans_eq (mul_one _)
   have hq : MemLp q ∞ μ := memLp_top_of_bound hqc.aestronglyMeasurable 1 hqbound
   have hk : MemLp k ∞ μ := memLp_top_of_bound hkc.aestronglyMeasurable p.val hkbound
-  have hB : MemLp B ∞ μ := hgrad.smul hk
+  have hB : MemLp B ∞ μ := hk.smul hgrad
   let C : ℝ := p.val*((n : ℝ)*(L : ℝ))
   have hBbound : ∀ᵐ z ∂μ, ‖B z‖ ≤ C := by
     filter_upwards [hkbound] with z hz
@@ -192,8 +192,9 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
     q z • (deriv T (u z) • g z) + T (u z) • B z
   have htestmem (u : PParabolic.Space n × ℝ → ℝ) (g : PParabolic.Space n × ℝ → PParabolic.HilbertVec n)
       (hu : MemLp u p.q μ) (hg : MemLp g p.q μ) : MemLp (Ktest u g) p.q μ := by
-    exact ((PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hu.1 hg hT hTA).smul hq).add
-      (hB.smul (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hu hT hTA))
+    exact (hq.smul
+      (PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hu.aestronglyMeasurable hg hT hTA)).add
+      ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hu hT hTA).smul hB)
   have htesteq (u : PParabolic.Space n × ℝ → ℝ) (g : PParabolic.Space n × ℝ → PParabolic.HilbertVec n)
       (hu : ∀ᵐ z ∂μ, 1 ≤ u z) :
       Ktest u g =ᵐ[μ] fun z =>
@@ -231,20 +232,35 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
       eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (sub_pos.mpr hdb))] with h hh hhb
     exact ⟨hh,hhb⟩
   have hcomap : Tendsto (Subtype.val : I → ℝ) lI l := Filter.tendsto_comap
-  have hbase := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hvm.1 hGm hT hTA
-  have hmain := Wiener.LocalEnergy.Degenerate.tendsto_deriv_smul_filter (l := lI) p
-    (fun i => (hdata i.val i.property.1 i.property.2).1.1) hvm.1
-    (fun i => (hdata i.val i.property.1 i.property.2).2.1) hGm
-    (htv.comp hcomap) (htG.comp hcomap) hT hTA
-  have hmainq := Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound hmain (C := 1)
-    (f := fun i z => q z • (deriv T (vh i.val z) • Gh i.val z-deriv T (v z) • G z))
-    (fun i => by
-      filter_upwards [hqbound] with z hz
-      rw [norm_smul,one_mul]
-      exact mul_le_of_le_one_left (norm_nonneg _) hz)
+  have hbase := PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hvm.aestronglyMeasurable hGm hT hTA
+  let firstDiff (i : I) (z : PParabolic.Space n × ℝ) :=
+    deriv T (vh i.val z) • Gh i.val z - deriv T (v z) • G z
+  have hmain : Tendsto (fun i : I => eLpNorm (firstDiff i) p.q μ) lI (𝓝 0) :=
+    Wiener.LocalEnergy.Degenerate.tendsto_deriv_smul_filter p
+      (us := fun i : I => vh i.val) (gs := fun i : I => Gh i.val)
+      (fun i => (hdata i.val i.property.1 i.property.2).1.aestronglyMeasurable) hvm.aestronglyMeasurable
+      (fun i => (hdata i.val i.property.1 i.property.2).2.1) hGm
+      (htv.comp hcomap) (htG.comp hcomap) hT hTA
+  have hfirstMem (i : I) : MemLp (fun z => q z • firstDiff i z) p.q μ :=
+    hq.smul ((PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
+      (hdata i.val i.property.1 i.property.2).1.aestronglyMeasurable
+      (hdata i.val i.property.1 i.property.2).2.1 hT hTA).sub hbase)
+  have hsecondMem (i : I) : MemLp (fun z => (T (vh i.val z)-T (v z)) • B z) p.q μ :=
+    ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp
+      (hdata i.val i.property.1 i.property.2).1 hT hTA).sub
+      (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hvm hT hTA)).smul hB
+  have hmainq : Tendsto (fun i : I => eLpNorm (fun z => q z • firstDiff i z) p.q μ) lI (𝓝 0) := by
+    refine Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound
+      (g := firstDiff) hmain (C := 1) ?_ (fun i => (hfirstMem i).aestronglyMeasurable)
+    intro i
+    filter_upwards [hqbound] with z hz
+    calc
+      ‖q z • firstDiff i z‖ = ‖q z‖ * ‖firstDiff i z‖ := norm_smul _ _
+      _ ≤ 1 * ‖firstDiff i z‖ := mul_le_mul_of_nonneg_right hz (norm_nonneg _)
   have hsecond : Tendsto (fun i : I => eLpNorm
       (fun z => (T (vh i.val z)-T (v z)) • B z) p.q μ) lI (𝓝 0) := by
-    apply Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound (htv.comp hcomap) (C := A*C)
+    refine Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound (htv.comp hcomap) (C := A*C)
+      ?_ (fun i => (hsecondMem i).aestronglyMeasurable)
     intro i
     filter_upwards [hBbound] with z hz
     have hlip : ‖T (vh i.val z)-T (v z)‖ ≤ A*‖vh i.val z-v z‖ := by
@@ -261,21 +277,14 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
       (by simpa only [zero_add] using hmainq.add hsecond) (fun _ => zero_le)
     intro i
     have heq : (fun z => Ktest (vh i.val) (Gh i.val) z-Ktest v G z) = fun z =>
-        q z • (deriv T (vh i.val z) • Gh i.val z-deriv T (v z) • G z) +
-        (T (vh i.val z)-T (v z)) • B z := by
+        q z • firstDiff i z + (T (vh i.val z)-T (v z)) • B z := by
       funext z
-      dsimp only [Ktest]
+      dsimp only [Ktest, firstDiff]
       simp only [smul_sub,sub_smul]
       abel
     dsimp only
     rw [heq]
-    exact eLpNorm_add_le
-      (((PParabolic.FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound
-        (hdata i.val i.property.1 i.property.2).1.1
-        (hdata i.val i.property.1 i.property.2).2.1 hT hTA).sub hbase).smul (r := p.q) hq).1
-      (hB.smul (r := p.q) ((PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp
-        (hdata i.val i.property.1 i.property.2).1 hT hTA).sub
-          (PParabolic.FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hvm hT hTA))).1 Fact.out
+    exact eLpNorm_add_le Fact.out
   have hHlimI : Tendsto (fun i : I => eLpNorm (fun z => Hh i.val z-H z) p.q μ) lI (𝓝 0) := by
     apply hKlim.congr
     intro i
@@ -285,22 +294,33 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_negati
     (Filter.tendsto_comap'_iff (m := fun h => eLpNorm (fun z => Hh h z-H z) p.q μ) hI).mp hHlimI
   have hnormlim : Tendsto (fun i : I => eLpNorm
       (fun z => ‖Hh i.val z‖-‖H z‖) p.q μ) lI (𝓝 0) := by
-    apply Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound hHlimI (C := 1)
-    intro i
-    filter_upwards with z
-    simpa only [one_mul,Real.norm_eq_abs] using abs_norm_sub_norm_le (Hh i.val z) (H z)
+    refine Wiener.LocalEnergy.Degenerate.tendsto_eLpNorm_of_bound hHlimI (C := 1) ?_ ?_
+    · intro i
+      filter_upwards with z
+      simpa only [one_mul,Real.norm_eq_abs] using abs_norm_sub_norm_le (Hh i.val z) (H z)
+    · intro i
+      exact ((hHhm i.val i.property.1 i.property.2).norm.sub hHm.norm).aestronglyMeasurable
   have herrFlim : Tendsto (fun i : I => eLpNorm
       (fun z => ‖Ah i.val z-PParabolic.Equation.pFlux p (G z)‖-(0 : ℝ)) p.dual.q μ) lI (𝓝 0) := by
-    simpa only [sub_zero,eLpNorm_norm,Function.comp_def] using htF.comp hcomap
+    apply (htF.comp hcomap).congr
+    intro i
+    have hm : AEStronglyMeasurable (fun z => Ah i.val z-PParabolic.Equation.pFlux p (G z)) μ :=
+      ((hdata i.val i.property.1 i.property.2).2.2.1.sub hFm).aestronglyMeasurable
+    simp only [sub_zero, eLpNorm_norm _ hm, Function.comp_apply]
+    rfl
   have herrHlim : Tendsto (fun i : I => eLpNorm
       (fun z => ‖Hh i.val z-H z‖-(0 : ℝ)) p.q μ) lI (𝓝 0) := by
-    simpa only [sub_zero,eLpNorm_norm] using hHlimI
+    apply hHlimI.congr
+    intro i
+    have hm : AEStronglyMeasurable (fun z => Hh i.val z-H z) μ :=
+      ((hHhm i.val i.property.1 i.property.2).sub hHm).aestronglyMeasurable
+    simp only [sub_zero, eLpNorm_norm _ hm]
   have he₁ := Wiener.LocalEnergy.Degenerate.tendsto_integral_dual_mul p (MemLp.zero : MemLp (fun _ => (0 : ℝ)) p.dual.q μ)
     hHm.norm (fun i : I => ((hdata i.val i.property.1 i.property.2).2.2.1.sub hFm).norm)
     (fun i : I => (hHhm i.val i.property.1 i.property.2).norm) herrFlim hnormlim
   have he₂ := Wiener.LocalEnergy.Degenerate.tendsto_integral_dual_mul p hFm.norm (MemLp.zero : MemLp (fun _ => (0 : ℝ)) p.q μ)
     (fun _ : I => hFm.norm) (fun i : I => ((hHhm i.val i.property.1 i.property.2).sub hHm).norm)
-    (by simpa only [sub_self,eLpNorm_zero'] using
+    (by simpa only [sub_self,eLpNorm_fun_zero] using
       (tendsto_const_nhds : Tendsto (fun _ : I => (0 : ℝ≥0∞)) lI (𝓝 0))) herrHlim
   have he₁' : Tendsto (fun h => ∫ z, ‖Ah h z-PParabolic.Equation.pFlux p (G z)‖*‖Hh h z‖ ∂μ) l (𝓝 0) := by
     apply (Filter.tendsto_comap'_iff (m := fun h => ∫ z, ‖Ah h z-PParabolic.Equation.pFlux p (G z)‖*‖Hh h z‖ ∂μ) hI).mp

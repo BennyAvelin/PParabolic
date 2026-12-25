@@ -283,7 +283,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Evolution.Penalty.weakMajorant_cappe
         (Lp.aestronglyMeasurable (w τ).scalarLp)
     have hmeas (j : ℕ) : AEStronglyMeasurable
         (fun x => g x τ (u.interior τ x) * PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart ((j:ℝ)+1) (s x)) μ :=
-      hgm.1.mul (hcapMeas j)
+      hgm.aestronglyMeasurable.mul (hcapMeas j)
     have hpoint : ∀ᵐ x ∂μ, Tendsto
         (fun j : ℕ => g x τ (u.interior τ x) *
           PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart ((j:ℝ)+1) (s x)) atTop
@@ -334,7 +334,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Evolution.Penalty.weakMajorant_cappe
         (Lp.aestronglyMeasurable (w τ).scalarLp)
     have hmeas (j : ℕ) : AEStronglyMeasurable
         (fun x => g x τ (u.interior τ x) * PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart ((j:ℝ)+1) (s x)) μ :=
-      hgm.1.mul (hcapMeas j)
+      hgm.aestronglyMeasurable.mul (hcapMeas j)
     have hbaseDom (j : ℕ) : ∀ᵐ x ∂μ,
         ‖g x τ (u.interior τ x) * PParabolic.Equation.Internal.LocalEnergy.Weak.cappedPositivePart ((j:ℝ)+1) (s x)‖ ≤
           ‖g x τ (u.interior τ x) * (PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.toValueLp (u := (w τ)) hp x)‖ := by

@@ -47,8 +47,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataTimeFlux_
       (fun y => PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y + z) -
         PParabolic.Equation.Internal.regularizedFlux p d.delta (d.aExtension y)) μ
     exact (PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable
-      (hA.1.add aestronglyMeasurable_const) |>.sub
-        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.1)
+      (hA.aestronglyMeasurable.add aestronglyMeasurable_const) |>.sub
+        ((PParabolic.Existence.Internal.continuous_regularizedFlux p d.delta).comp_aestronglyMeasurable hA.aestronglyMeasurable)
   have hc : ∀ᵐ y ∂μ, Continuous (G y) := by
     filter_upwards with y
     change Continuous (fun z =>
@@ -63,7 +63,7 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.cDataTimeFlux_
   have hbase : MemLp (fun y => ‖d.aExtension y‖ + (d.delta : ℝ)) p.q μ :=
     hA.norm.add (memLp_const (d.delta : ℝ))
   have hg : MemLp g p.dual.q μ := by
-    have hp := hbase.norm_rpow_div (ENNReal.ofReal r)
+    have hp := hbase.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le] at hp
     have he : p.q / ENNReal.ofReal r = p.dual.q :=
       (ENNReal.ofReal_div_of_pos hr).symm

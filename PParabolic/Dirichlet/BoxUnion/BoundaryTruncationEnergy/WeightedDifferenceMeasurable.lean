@@ -35,7 +35,7 @@ theorem _root_.PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_weighte
       (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) := by
   obtain ⟨V,hV,hVs⟩ := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_L2_representative hDb v hv
   obtain ⟨W,hW,hWs⟩ := PParabolic.Dirichlet.Internal.Resolutivity.Dirichlet.dd36_joint_L2_representative hDb w hw
-  have hdiff := (hH.comp_aestronglyMeasurable hV.1).sub (hH.comp_aestronglyMeasurable hW.1)
+  have hdiff := (hH.comp_aestronglyMeasurable hV.aestronglyMeasurable).sub (hH.comp_aestronglyMeasurable hW.aestronglyMeasurable)
   have hc : AEStronglyMeasurable (fun _ : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T => c⁻¹)
       (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T) := aestronglyMeasurable_const
   have hm : AEStronglyMeasurable (fun z : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time b T =>

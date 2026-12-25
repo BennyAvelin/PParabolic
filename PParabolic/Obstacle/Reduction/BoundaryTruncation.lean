@@ -114,10 +114,8 @@ private theorem truncation_profile {n : ℕ} (hn : 2 ≤ n)
   · let K : Set (Space n) := closure D.carrier \ N
     have hclosureCompact : IsCompact (closure D.carrier) :=
       D.geometry.2.2.1.isCompact_closure
-    have hKcompact : IsCompact K := by
-      apply hclosureCompact.of_isClosed_subset
-      · exact isClosed_closure.inter hNopen.isClosed_compl
-      · exact inter_subset_left
+    have hKcompact : IsCompact K :=
+      hclosureCompact.of_isClosed_subset (isClosed_closure.sdiff hNopen) sdiff_subset
     have hKD : K ⊆ D.carrier := by
       intro x hx
       by_contra hxD
@@ -241,7 +239,7 @@ private theorem truncation_profile {n : ℕ} (hn : 2 ≤ n)
     let w : ℝ → FunctionSpaces.ZeroTraceClass p D.geometry.1 :=
       (Ioo c T).indicator wp
     have hwhole : MemLp w p.q volume :=
-      (memLp_indicator_iff_restrict measurableSet_Ioo).2 hwpMem
+      (memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hwpMem
     have hwMem : MemLp w p.q (volume.restrict (Ioo b T)) := hwhole.restrict _
     have hwVal : ∀ᵐ t ∂volume.restrict (Ioo b T),
         ((w t).val.fst : Space n → ℝ) =ᵐ[FunctionSpaces.spatialMeasure D.carrier]

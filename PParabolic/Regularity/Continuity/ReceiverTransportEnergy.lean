@@ -290,7 +290,7 @@ private theorem dr63_transport_local_energy {n : ℕ}
   · simpa only [PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure,Measure.prod_restrict,← Measure.volume_eq_prod] using
       PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exponential_transport_memLp p.val N κ S l r hp hN hκ D hD.measurableSet p.q G heg
   · have ht := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exponential_transport_time_quasiMeasurePreserving p.val N κ S l r hp hN hκ
-    have hw := ht.ae he.weakGradient
+    have hw := QuasiMeasurePreserving.ae ht he.weakGradient
     filter_upwards [hw] with s hs
     exact PParabolic.FunctionSpaces.Internal.weakGradient_smul (a s) hs
 
@@ -414,7 +414,7 @@ private theorem dr63_ae_pair {n : ℕ}
   have hq := PParabolic.Regularity.Internal.LocalEnergy.Degenerate.exponential_transport_cylinder_quasiMeasurePreserving p N κ S H hp hN hκ hSH D
   have hum' := (hum.mono_measure hm).comp_quasiMeasurePreserving hq
   have hGm' := (hGm.mono_measure hm).comp_quasiMeasurePreserving hq
-  have hun' := hq.ae (ae_mono hm hun)
+  have hun' := QuasiMeasurePreserving.ae hq (ae_mono hm hun)
   have ham : AEStronglyMeasurable (fun z : PParabolic.Space n × ℝ => N⁻¹*Real.exp (κ*z.2))
       (volume.restrict (D ×ˢ Ioo 0
         (Real.log (1+κ*(p-2)*N^(p-2)*(H-S))/(κ*(p-2))))) :=

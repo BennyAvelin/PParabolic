@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.SmoothLiftingLimits
 import PParabolic.Existence.HomogeneousReplacement.Degenerate.FullLift
 import PParabolic.Analysis.SmoothCompactCutoff
@@ -60,7 +62,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.exists_lifting_HPath
     apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun j => g (v j)) (fun j => hg (v j)) (g t) (hg t)).mpr
     let p₂ : PParabolic.Exponent := ⟨2,by norm_num⟩
     have hm (j : ℕ) : AEStronglyMeasurable (fun x => g (v j) x-g t x) μ :=
-      ((hg (v j)).sub (hg t)).1
+      ((hg (v j)).sub (hg t)).aestronglyMeasurable
     have hbnd (j : ℕ) : ∀ᵐ x ∂μ, ‖g (v j) x-g t x‖≤2*C := by
       filter_upwards [ae_restrict_mem ho.measurableSet] with x hx
       exact (norm_sub_le _ _).trans (by linarith only [hbound ⟨x,hx⟩ (v j),hbound ⟨x,hx⟩ t])
@@ -121,7 +123,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.continuous_spatialLp_of
   apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' (fun j => g (v j)) (fun j => hg (v j)) (g t) (hg t)).mpr
   simp only [Pi.sub_def]
   apply PParabolic.Existence.Internal.tendsto_eLpNorm_of_bounded_pointwise_zero p (fun j x => g (v j) x-g t x)
-    (fun j => ((hg (v j)).sub (hg t)).1) (2*C) (by positivity)
+    (fun j => ((hg (v j)).sub (hg t)).aestronglyMeasurable) (2*C) (by positivity)
   · intro j
     filter_upwards [hbound (v j),hbound t] with x hx ht
     exact (norm_sub_le _ _).trans (by linarith only [hx,ht])
@@ -227,7 +229,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.lifting_derivatives_of_
     rw [hx.fderiv_eq]
     rfl
   · have hcurve : HasDerivAt (fun s : ℝ => (x.val,s)) ((0 : PParabolic.Space n),(1 : ℝ)) t.val := by
-      simpa using (hasDerivAt_const t.val x.val).prodMk (hasDerivAt_id t.val)
+      simpa using HasDerivAt.prodMk (hasDerivAt_const t.val x.val) (hasDerivAt_id t.val)
     have hd : HasDerivAt (fun s => G (x.val,s))
         ((fderiv ℝ G (x.val,t.val)) ((0 : PParabolic.Space n),(1 : ℝ))) t.val :=
       (hG.differentiable (by norm_num) (x.val,t.val)).hasFDerivAt.comp_hasDerivAt t.val hcurve
@@ -272,7 +274,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.hasDerivAt_compact_smoo
       (hbound.mono (fun x hx s _ => hx s)) hKi
       (Eventually.of_forall (fun x s _ => by
         have hc : HasDerivAt (fun s : ℝ => (x,s)) ((0 : PParabolic.Space n),(1 : ℝ)) s := by
-          simpa using (hasDerivAt_const s x).prodMk (hasDerivAt_id s)
+          simpa using HasDerivAt.prodMk (hasDerivAt_const s x) (hasDerivAt_id s)
         exact ((hG.differentiable (by norm_num) (x,s)).hasFDerivAt.comp_hasDerivAt s hc).mul_const (v x)))).2
 
 end Wiener.Replacement

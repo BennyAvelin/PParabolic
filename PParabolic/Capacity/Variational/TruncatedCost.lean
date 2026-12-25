@@ -1391,7 +1391,7 @@ private theorem normLp_eq_integral_rpow {α E : Type*} [MeasurableSpace α]
     (hf : AEStronglyMeasurable f μ) :
     (eLpNorm f (.ofReal q) μ).toReal =
       (∫ x, ‖f x‖ ^ q ∂μ) ^ (1 / q) := by
-  rw [toReal_eLpNorm hf, lpNorm_eq_integral_norm_rpow_toReal
+  rw [toReal_eLpNorm, lpNorm_eq_integral_norm_rpow_toReal
     (by simp [hq.not_ge]) ENNReal.ofReal_ne_top hf,
     ENNReal.toReal_ofReal hq.le, one_div]
 
@@ -1447,10 +1447,13 @@ private theorem smooth_slice_poincare_integral {n : ℕ}
       (hbound x (hfsupport hx))
   have hPoincare := PParabolic.FunctionSpaces.Internal.smooth_poincare_coord
     (hfsmooth.of_le (by simp)) hfcompact i hR.le hcoord p.one_lt
+  have hdfCont : Continuous df := by
+    dsimp [df, f]
+    exact (hfsmooth.continuous_fderiv (by simp)).clm_apply continuous_const
   have hfRestrict := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
-    ((subset_tsupport f).trans hfsupport)
+    hfsmooth.continuous.aestronglyMeasurable ((subset_tsupport f).trans hfsupport)
   have hdfRestrict := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
-    (Wiener.deriv_support_subset hfsupport i)
+    hdfCont.aestronglyMeasurable (Wiener.deriv_support_subset hfsupport i)
   have hPoincare' :
       (eLpNorm f p.q μ).toReal ≤ p.val * R * (eLpNorm df p.q μ).toReal := by
     dsimp [μ] at *
@@ -1469,15 +1472,12 @@ private theorem smooth_slice_poincare_integral {n : ℕ}
         (fun j => (fderiv ℝ (fun y => ψ (y, τ)) x)
           (PParabolic.FunctionSpaces.Internal.basisVec j))) i
   have hdfMem : MemLp df p.q μ := by
-    have hcont : Continuous df := by
-      dsimp [df, f]
-      exact (hfsmooth.continuous_fderiv (by simp)).clm_apply continuous_const
-    exact (hcont.memLp_of_hasCompactSupport
+    exact (hdfCont.memLp_of_hasCompactSupport
       (hfcompact.fderiv_apply (𝕜 := ℝ) (PParabolic.FunctionSpaces.Internal.basisVec i))).restrict D.carrier
   have hgradMem : MemLp grad p.q μ :=
     PParabolic.FunctionSpaces.Internal.memLp_smoothSpatialGradient p hfsmooth hfcompact
   have hnormGrad : eLpNorm df p.q μ ≤ eLpNorm grad p.q μ :=
-    eLpNorm_mono hdfgrad
+    eLpNorm_mono hdfMem.aestronglyMeasurable hdfgrad
   have hroot :
       (∫ x, ‖f x‖ ^ p.val ∂μ) ^ (1 / p.val) ≤
         (p.val * R) * (∫ x, ‖grad x‖ ^ p.val ∂μ) ^ (1 / p.val) := by
@@ -1486,7 +1486,7 @@ private theorem smooth_slice_poincare_integral {n : ℕ}
       ← normLp_eq_integral_rpow (f := grad) (μ := μ) p.pos
         hgradMem.aestronglyMeasurable]
     exact hPoincare'.trans (mul_le_mul_of_nonneg_left
-      (ENNReal.toReal_mono hgradMem.2.ne hnormGrad) (mul_nonneg p.pos.le hR.le))
+      (ENNReal.toReal_mono hgradMem.eLpNorm_lt_top.ne hnormGrad) (mul_nonneg p.pos.le hR.le))
   have hleftNonneg : 0 ≤ ∫ x, ‖f x‖ ^ p.val ∂μ :=
     integral_nonneg fun x => by positivity
   have hrightNonneg : 0 ≤ ∫ x, ‖grad x‖ ^ p.val ∂μ :=

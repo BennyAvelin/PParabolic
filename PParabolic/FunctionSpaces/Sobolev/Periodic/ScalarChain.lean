@@ -198,7 +198,7 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
   have hsf2 : Tendsto (fun k => eLpNorm (sf k - f) 2 μ) atTop (𝓝 0) := hValue2Error
   have hsfMeasure : TendstoInMeasure μ sf atTop f :=
     tendstoInMeasure_of_tendsto_eLpNorm (p := 2) (by norm_num)
-      (fun k => (hsfCont k).aestronglyMeasurable) hf2.1 hsf2
+      hsf2
   obtain ⟨ns, hns, hsfAE⟩ := hsfMeasure.exists_seq_tendsto_ae
   have hsfSubAE : ∀ᵐ z ∂μ,
       Tendsto (fun j => sf (ns j) z) atTop (𝓝 (f z)) := hsfAE
@@ -209,9 +209,9 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
   let targetGradient : FlatTorus n ℓ → HilbertVec n := fun z => deriv H (f z) • g z
   have hderivCont : Continuous (deriv H) := hH.continuous_deriv (by norm_num)
   have hcoeffSM : AEStronglyMeasurable (fun z => deriv H (f z)) μ :=
-    hderivCont.comp_aestronglyMeasurable hfP.1
+    hderivCont.comp_aestronglyMeasurable hfP.aestronglyMeasurable
   have hTargetGradientSM : AEStronglyMeasurable targetGradient μ := by
-    exact hcoeffSM.smul hgP.1
+    exact hcoeffSM.smul hgP.aestronglyMeasurable
   have hTargetGradientBound : ∀ᵐ z ∂μ,
       ‖targetGradient z‖ ≤ C * ‖g z‖ := by
     filter_upwards with z
@@ -260,7 +260,9 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
           _ = (Real.toNNReal C : ℝ) * ‖sf k z - f z‖ := by rw [dist_eq_norm]
       exact_mod_cast hreal
     have hnorm (k : ℕ) :=
-      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (hbound k) q
+      eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul
+        ((hLip.continuous.comp_aestronglyMeasurable (hsfCont k).aestronglyMeasurable).sub
+          (hLip.continuous.comp_aestronglyMeasurable hfP.aestronglyMeasurable)) (hbound k) q
     have hmul : Tendsto (fun k =>
         (Real.toNNReal C : ℝ≥0∞) * eLpNorm (sf k - f) q μ)
         atTop (𝓝 0) := by
@@ -314,12 +316,12 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
     have hcoef : Continuous (fun z => deriv H (sf (ns j) z)) :=
       hderivCont.comp (hsfCont (ns j))
     exact hcoef.aestronglyMeasurable.smul
-      ((hsgCont (ns j)).aestronglyMeasurable.sub hgP.1)
+      ((hsgCont (ns j)).aestronglyMeasurable.sub hgP.aestronglyMeasurable)
   have hBseqSM (j : ℕ) : AEStronglyMeasurable (Bseq j) μ := by
     have hcoef : AEStronglyMeasurable
         (fun z => deriv H (sf (ns j) z) - deriv H (f z)) μ := by
       exact (hderivCont.comp (hsfCont (ns j))).aestronglyMeasurable.sub hcoeffSM
-    exact hcoef.smul hgP.1
+    exact hcoef.smul hgP.aestronglyMeasurable
   have hAseqBound (j : ℕ) : ∀ᵐ z ∂μ,
       ‖Aseq j z‖₊ ≤ Real.toNNReal C * ‖sg (ns j) z - g z‖₊ := by
     filter_upwards with z
@@ -336,7 +338,7 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
     exact_mod_cast hreal
   have hAnorm (j : ℕ) :
       eLpNorm (Aseq j) p.q μ ≤ Real.toNNReal C • eLpNorm (sg (ns j) - g) p.q μ :=
-    eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (hAseqBound j) p.q
+    eLpNorm_le_nnreal_smul_eLpNorm_of_ae_le_mul (hAseqSM j) (hAseqBound j) p.q
   have hAmul : Tendsto (fun j =>
       (Real.toNNReal C : ℝ≥0∞) * eLpNorm (sg (ns j) - g) p.q μ)
       atTop (𝓝 0) := by
@@ -398,7 +400,7 @@ theorem exists_graph_smooth_comp {n : ℕ} {ℓ : ℝ} [Fact (0 < ℓ)] {p : Exp
       eLpNorm (fun z => deriv H (sf (ns j) z) • sg (ns j) z - targetGradient z)
         p.q μ ≤ eLpNorm (Aseq j) p.q μ + eLpNorm (Bseq j) p.q μ := by
     rw [hdecomp j]
-    exact eLpNorm_add_le (hAseqSM j) (hBseqSM j) p.q_one_lt.le
+    exact eLpNorm_add_le p.q_one_lt.le
   have hsum : Tendsto (fun j => eLpNorm (Aseq j) p.q μ + eLpNorm (Bseq j) p.q μ)
       atTop (𝓝 0) := by
     simpa using hAError.add hBError

@@ -50,7 +50,7 @@ private theorem exists_nonneg_w10p_mixed_density {n : ℕ} (p : PParabolic.Expon
       · exact (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun k => (c k).memLp) _ u.memLp).mpr hcp
       · apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hcm _ hum).mpr
         exact PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-          (fun k => ((hcm k).sub hum).1) hcg
+          (fun k => ((hcm k).sub hum).aestronglyMeasurable) hcg
   have hCS (k : ℕ) : C k ∈ closure S := by
     have hzero : ∀ᵐ x ∂μ, x ∉ K k → c k x = 0 :=
       Eventually.of_forall fun x hx => Function.notMem_support.mp (fun hs => hx ((hc k).2.2.1 hs))
@@ -71,7 +71,7 @@ private theorem exists_nonneg_w10p_mixed_density {n : ℕ} (p : PParabolic.Expon
         · exact (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hamp _ (c k).memLp).mpr hap
         · apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hgm _ (hcm k)).mpr
           exact PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_hilbertVec_of_coordinates p
-            (fun j => ((hgm j).sub (hcm k)).1) hag
+            (fun j => ((hgm j).sub (hcm k)).aestronglyMeasurable) hag
     apply mem_closure_of_tendsto hA
     exact Eventually.of_forall fun j =>
       ⟨a j,(ha j).1,(ha j).2.1,(ha j).2.2.1,(ha j).2.2.2,

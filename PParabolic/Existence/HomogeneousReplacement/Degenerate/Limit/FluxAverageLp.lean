@@ -47,7 +47,7 @@ private theorem power_average_le (p : PParabolic.Exponent) (hbt : b < T) {N : �
   have hs : ∀ᵐ x ∂μ, MemLp (fun t => f (x, t)) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) :=
     by
       have he := integrable_power p hf
-      filter_upwards [hf.1.prodMk_left, he.prod_right_ae] with x hx he
+      filter_upwards [hf.aestronglyMeasurable.prodMk_left, he.prod_right_ae] with x hx he
       exact (integrable_norm_rpow_iff hx (ENNReal.ofReal_ne_zero_iff.mpr p.pos)
         ENNReal.ofReal_ne_top).mp (by simpa only [ENNReal.toReal_ofReal p.pos.le] using he)
   filter_upwards [Measure.quasiMeasurePreserving_fst.ae hs] with z hz

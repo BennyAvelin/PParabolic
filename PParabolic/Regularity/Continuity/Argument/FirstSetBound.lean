@@ -95,12 +95,13 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_set_flux_error_
       dsimp [PParabolic.Exponent.conjugate]
       field_simp
     have hfd : MemLp f (ENNReal.ofReal (p.val - 1)) μ := by
-      have hh := hD.norm_rpow_div (ENNReal.ofReal p.conjugate)
+      have hh := hD.norm_rpow_div (q := ENNReal.ofReal p.conjugate) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
       rw [heD] at hh
       simpa [f, d, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _),
         ENNReal.toReal_ofReal hp'.le] using hh
     have hgm : MemLp g (ENNReal.ofReal ((p.val - 1) / (p.val - 2))) μ := by
-      have hh := hSum.norm_rpow_div (ENNReal.ofReal ((p.val - 2) * p.conjugate))
+      have hh := hSum.norm_rpow_div (q := ENNReal.ofReal ((p.val - 2) * p.conjugate))
+        (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
       rw [heM] at hh
       simpa [g, m, Real.norm_eq_abs,
         abs_of_nonneg (add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) (norm_nonneg _)),
@@ -135,7 +136,8 @@ theorem _root_.PParabolic.Regularity.Internal.Resolutivity.first_set_flux_error_
         (ENNReal.ofReal p.conjugate) (volume.restrict Q)
       exact h12.sub h34
     have herrorOne : MemLp (fun z => ‖PParabolic.Regularity.Internal.Resolutivity.firstFluxError p a aj ξ z‖ ^ p.conjugate) 1 μ := by
-      have hh := herror.norm_rpow_div (ENNReal.ofReal p.conjugate)
+      have hh := herror.norm_rpow_div (q := ENNReal.ofReal p.conjugate)
+        (Or.inl (ENNReal.ofReal_pos.mpr hp').ne') ENNReal.ofReal_ne_top
       have he : ENNReal.ofReal p.conjugate / ENNReal.ofReal p.conjugate = 1 := by
         rw [← ENNReal.ofReal_div_of_pos hp']
         simp [hp'.ne']

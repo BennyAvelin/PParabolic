@@ -162,9 +162,8 @@ theorem _root_.PParabolic.Analysis.Internal.BochnerFoundations.exists_closedSubs
     have hmem : MemLp f q μ := hbudget.of_le hf.aestronglyMeasurable
       (hbound.mono (fun t ht => ht.trans (le_abs_self _)))
     have hnorm : lpNorm f q μ ≤ lpNorm (fun t => C * ‖g t‖) q μ := by
-      rw [← toReal_eLpNorm hf.aestronglyMeasurable,
-        ← toReal_eLpNorm hbudget.aestronglyMeasurable]
-      exact ENNReal.toReal_mono hbudget.eLpNorm_ne_top (eLpNorm_mono_ae_real hbound)
+      rw [← toReal_eLpNorm, ← toReal_eLpNorm]
+      exact ENNReal.toReal_mono hbudget.eLpNorm_ne_top (eLpNorm_mono_ae_real hf.aestronglyMeasurable hbound)
     have hscale : lpNorm (fun t => C * ‖g t‖) q μ = C * lpNorm g q μ := by
       change lpNorm (C • fun t => ‖g t‖) q μ = _
       rw [lpNorm_const_smul, coe_nnnorm, Real.norm_of_nonneg hCnonneg,
@@ -180,7 +179,7 @@ theorem _root_.PParabolic.Analysis.Internal.BochnerFoundations.exists_closedSubs
       filter_upwards [hAE] with t ht
       simpa only [hfzero, Pi.zero_apply, map_zero, ZeroMemClass.coe_zero] using ht.symm
     have hgNorm : lpNorm g q μ = 0 := by
-      rw [← toReal_eLpNorm hgLp.aestronglyMeasurable, eLpNorm_congr_ae hgzero]
+      rw [← toReal_eLpNorm, eLpNorm_congr_ae hgzero]
       change (eLpNorm (0 : α → X) q μ).toReal = 0
       rw [eLpNorm_zero, ENNReal.toReal_zero]
     rw [hfzero]

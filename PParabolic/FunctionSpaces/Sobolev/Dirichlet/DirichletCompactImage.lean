@@ -10,6 +10,8 @@ public import PParabolic.FunctionSpaces.API.DirichletValueEmbedding
 public import PParabolic.FunctionSpaces.Sobolev.Dirichlet.DirichletProjectionResidual
 public import PParabolic.FunctionSpaces.Sobolev.Dirichlet.DirichletReflexivity
 public import PParabolic.FunctionSpaces.Sobolev.Dirichlet.DirichletCompactness
+import Mathlib.Analysis.LocallyConvex.WeakSpace
+import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Analysis.Normed.Operator.NNNorm
 namespace Wiener
 end Wiener

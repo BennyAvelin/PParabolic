@@ -37,7 +37,7 @@ namespace Wiener.LocalEnergy.Upper.Continuous.Singular
   have hfin : ∀ᶠ i in l, eLpNorm (fun x => v i x-v0 x) 1 μ < ⊤ :=
     (tendsto_order.1 ht).2 ⊤ ENNReal.zero_lt_top
   filter_upwards [hv,hfin] with i hi hfi
-  have hd : MemLp (fun x => v i x-v0 x) 1 μ := ⟨hi.sub hv0.aestronglyMeasurable,hfi⟩
+  have hd : MemLp (fun x => v i x-v0 x) 1 μ := (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 hfi
   have hh := hd.add (memLp_one_iff_integrable.mpr hv0)
   have heq : (fun x => v i x-v0 x) + v0 = v i := by
     funext x
@@ -73,7 +73,7 @@ namespace Wiener.LocalEnergy.Upper.Continuous.Singular
     (PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Singular.initialTraceFilter_le_ae_restrict (a := a) (b := b))
   have hreal := PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.tendsto_integral_abs_sub_of_eLpNorm hm hi.1 ht
   exact ⟨PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.nonneg_of_tendsto_L1 hi hui hnn hreal, hui,
-    tendsto_integral_of_L1' u0 hi.1 hui ht⟩
+    tendsto_integral_of_L1' u0 hui ht⟩
 
  theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Upper.Continuous.Singular.closure_ball_subset {n : ℕ} (x0 : PParabolic.Space n) {r R : ℝ} (hrR : r < R) :
     closure (PParabolic.FunctionSpaces.quantitativePhysicalBall x0 r) ⊆ PParabolic.FunctionSpaces.quantitativePhysicalBall x0 R := by

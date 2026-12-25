@@ -27,7 +27,7 @@ theorem _root_.PParabolic.Comparison.Internal.memLp_zero_time_extension {n : ℕ
     (D : Set (PParabolic.Space n)) (b T : ℝ) (q : ℝ≥0∞) (f : PParabolic.Space n × ℝ → E)
     (hf : MemLp f q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T)) :
     MemLp ((univ ×ˢ Ioo b T).indicator f) q ((volume.restrict D).prod (volume : Measure ℝ)) := by
-  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo)]
+  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet]
   have he : ((volume.restrict D).prod (volume : Measure ℝ)).restrict (univ ×ˢ Ioo b T) =
       PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
     rw [← Measure.prod_restrict,Measure.restrict_univ]

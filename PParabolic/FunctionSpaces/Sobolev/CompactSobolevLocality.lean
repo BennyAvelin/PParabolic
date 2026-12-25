@@ -141,9 +141,9 @@ with exactly the zero-extended value and coordinate gradient. -/
     PParabolic.FunctionSpaces.W1pFunction (univ : Set (PParabolic.Space n)) p.q where
   toFun := D.indicator u.toFun
   grad := fun x i => D.indicator (fun y => u.grad y i) x
-  memLp := ((memLp_indicator_iff_restrict ho.measurableSet).2 u.memLp).restrict univ
+  memLp := ((memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 u.memLp).restrict univ
   gradMemLp := fun i =>
-    ((memLp_indicator_iff_restrict ho.measurableSet).2 (u.gradMemLp i)).restrict univ
+    ((memLp_indicator_iff_restrict ho.measurableSet.nullMeasurableSet).2 (u.gradMemLp i)).restrict univ
   hasWeakGradient := PParabolic.FunctionSpaces.Internal.CompactSobolev.weakGradient_zeroExtension p ho hK hKD u hu
 
 @[simp] theorem _root_.PParabolic.FunctionSpaces.Internal.CompactSobolev.zeroExtension_toFun {n : ℕ} (p : PParabolic.Exponent)

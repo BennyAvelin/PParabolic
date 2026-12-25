@@ -29,8 +29,8 @@ private theorem spatialTrace_continuous {n : ℕ} :
   apply continuous_finsetSum
   intro i hi
   exact ((PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.fluxCoordinate i).comp
-    ((ContinuousLinearMap.apply ℝ (E := PParabolic.Space n × ℝ)
-      (Fₗ := PParabolic.HilbertVec n))
+    ((ContinuousLinearMap.apply ℝ (E' := PParabolic.Space n × ℝ)
+      (Fₗ' := PParabolic.HilbertVec n))
       (PParabolic.FunctionSpaces.Internal.basisVec i, (0 : ℝ)))).continuous
 
 private theorem jointSpatialDivergence_eq_trace {n : ℕ}

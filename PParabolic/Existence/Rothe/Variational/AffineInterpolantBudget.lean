@@ -421,7 +421,7 @@ private theorem affine_interpolant_source_gap_tendsto {n : ℕ} (hn : 2 ≤ n) (
           hpEmb (PParabolic.FunctionSpaces.Internal.Evolution.affinePath hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hpEmb (w j)) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) -
             PParabolic.Existence.Internal.Evolution.eulerHStepProfile hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hpEmb (w j)) t))
         p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal) :=
-    (ENNReal.ofReal_toReal (hmem j).2.ne).symm
+    (ENNReal.ofReal_toReal (hmem j).eLpNorm_ne_top).symm
   have heqfun : (fun j : ℕ => eLpNorm (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => PParabolic.FunctionSpaces.Internal.Legacy.DirichletSpace.hToDual
       (hn := hn) (ho := ho) (hb := hb) hpEmb
       (PParabolic.FunctionSpaces.Internal.Evolution.affinePath hbt (Nat.succ_pos j) (PParabolic.Existence.Internal.Replacement.Compactness.valueKnots hpEmb (w j)) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) -
@@ -512,7 +512,7 @@ theorem _root_.PParabolic.Existence.Internal.Evolution.affine_interpolant_source
     simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hreal
   have heq (j : ℕ) : eLpNorm (gap j) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T) =
       ENNReal.ofReal ((eLpNorm (gap j) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal) :=
-    (ENNReal.ofReal_toReal (hmem j).2.ne).symm
+    (ENNReal.ofReal_toReal (hmem j).eLpNorm_ne_top).symm
   have heqfun : (fun j : ℕ => eLpNorm (gap j) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)) =
       (fun j : ℕ => ENNReal.ofReal
         ((eLpNorm (gap j) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal)) := funext heq

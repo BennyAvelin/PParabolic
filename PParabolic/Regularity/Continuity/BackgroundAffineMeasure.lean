@@ -75,11 +75,11 @@ private theorem time_interval_quasiMeasurePreserving {a b : ℝ} (f f' : ℝ →
       (volume.restrict (Ioo a b)))
     (hweightpos : ∀ᵐ x ∂volume.restrict (Ioo a b),
       ENNReal.ofReal |f' x| ≠ 0) :
-    Measure.QuasiMeasurePreserving f (volume.restrict (Ioo a b))
+    QuasiMeasurePreserving f (volume.restrict (Ioo a b))
       (volume.restrict (f '' Ioo a b)) := by
   have hAC := (withDensity_absolutelyContinuous' hweight hweightpos).map hf
   rw [map_time_interval_with_derivative f f' hder hmono] at hAC
-  exact ⟨hf, hAC⟩
+  exact ⟨hf.aemeasurable, hAC⟩
 
 private theorem map_time_set_with_derivative {I : Set ℝ} (hI : MeasurableSet I)
     (f f' : ℝ → ℝ) (hder : ∀ x ∈ I, HasDerivAt f (f' x) x)
@@ -98,11 +98,11 @@ private theorem time_set_quasiMeasurePreserving {I : Set ℝ} (hI : MeasurableSe
       (volume.restrict I))
     (hweightpos : ∀ᵐ x ∂volume.restrict I,
       ENNReal.ofReal |f' x| ≠ 0) :
-    Measure.QuasiMeasurePreserving f (volume.restrict I)
+    QuasiMeasurePreserving f (volume.restrict I)
       (volume.restrict (f '' I)) := by
   have hAC := (withDensity_absolutelyContinuous' hweight hweightpos).map hf
   rw [map_time_set_with_derivative hI f f' hder hinj] at hAC
-  exact ⟨hf, hAC⟩
+  exact ⟨hf.aemeasurable, hAC⟩
 
 theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePreserving_on_sets {n : ℕ}
     (y : PParabolic.Space n) {ρ : ℝ} (hρ : 0 < ρ)
@@ -115,7 +115,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
     (hweightpos : ∀ᵐ τ ∂volume.restrict I,
       ENNReal.ofReal |df τ| ≠ 0)
     (D : Set (PParabolic.Space n)) :
-    Measure.QuasiMeasurePreserving
+    QuasiMeasurePreserving
       (fun z : PParabolic.Space n × ℝ => (y + ρ • z.1, f z.2))
       ((volume.restrict D).prod (volume.restrict I))
       ((volume.restrict ((fun x : PParabolic.Space n => y + ρ • x) '' D)).prod
@@ -139,20 +139,20 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         change Measure.map s (volume.restrict (s ⁻¹' D')) = _ at hspaceMap0
         rw [hpre] at hspaceMap0
         exact hspaceMap0
-      have hspace : Measure.QuasiMeasurePreserving s (volume.restrict D)
+      have hspace : QuasiMeasurePreserving s (volume.restrict D)
           (volume.restrict D') := by
-        refine ⟨PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ, ?_⟩
+        refine ⟨(PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ).aemeasurable, ?_⟩
         rw [hspaceMap]
         exact Measure.smul_absolutelyContinuous
       have htime := Wiener.time_set_quasiMeasurePreserving hI f df hf hder hinj
         hweight hweightpos
-      have htime' : Measure.QuasiMeasurePreserving f (volume.restrict I)
+      have htime' : QuasiMeasurePreserving f (volume.restrict I)
           (volume.restrict J) := by simpa only [himage] using htime
       have hprod := MeasureTheory.QuasiMeasurePreserving.prodMap hspace htime'
-      change Measure.QuasiMeasurePreserving (Prod.map s f)
+      change QuasiMeasurePreserving (Prod.map s f)
         ((volume.restrict D).prod (volume.restrict I))
         ((volume.restrict D').prod (volume.restrict J)) at hprod
-      change Measure.QuasiMeasurePreserving (Prod.map s f)
+      change QuasiMeasurePreserving (Prod.map s f)
         ((volume.restrict D).prod (volume.restrict I))
         ((volume.restrict D').prod (volume.restrict J))
       exact hprod
@@ -177,7 +177,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         exact ENNReal.ofReal_le_ofReal ((hlower x hx).trans_eq
           (congrArg id (abs_of_pos (hpos x hx))).symm)
       have hle := Measure.map_mono (withDensity_mono hden) hf
-      rw [withDensity_const, Measure.map_smul, hweighted] at hle
+      rw [withDensity_const, Measure.map_smul _ hf.aemeasurable, hweighted] at hle
       have hc : ENNReal.ofReal m ≠ 0 := (ENNReal.ofReal_pos.mpr hm).ne'
       refine Measure.le_iff.mpr fun E hE => ?_
       have hi := Measure.le_iff.mp hle E hE
@@ -199,7 +199,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         (hdgpos : ∀ τ ∈ J, 0 < dg τ)
         (D : Set (PParabolic.Space n))
         (hD : D = (fun x : PParabolic.Space n => y + ρ • x) '' Ω) :
-        Measure.QuasiMeasurePreserving
+        QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (-ρ⁻¹ • y + ρ⁻¹ • z.1,
             J.piecewise g 0 z.2))
           ((volume.restrict D).prod (volume.restrict J))
@@ -270,7 +270,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
           _ = id '' Ω := by rw [hcomp]
           _ = Ω := by simp
       rw [hspaceInv] at hq
-      change Measure.QuasiMeasurePreserving
+      change QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (yi + ρi • z.1, ghat z.2))
           ((volume.restrict D).prod (volume.restrict J))
           ((volume.restrict Ω).prod (volume.restrict I))
@@ -292,9 +292,9 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
           ∃ M : ℝ, 0 < M ∧
             (∀ τ ∈ Icc (f a) (f b), |dg τ| ≤ M) ∧
             (∀ τ ∈ Icc (f a) (f b), J.piecewise g 0 τ = g τ) ∧
-            Measure.QuasiMeasurePreserving (J.piecewise g 0)
+            QuasiMeasurePreserving (J.piecewise g 0)
               (volume.restrict (Icc (f a) (f b))) (volume.restrict (Icc a b)) ∧
-            Measure.QuasiMeasurePreserving (J.piecewise g 0)
+            QuasiMeasurePreserving (J.piecewise g 0)
               (volume.restrict (Ioo (f a) (f b))) (volume.restrict (Ioo a b)) := by
       classical
       intro a b hab habI
@@ -446,7 +446,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
       have hqClosed0 := Wiener.time_set_quasiMeasurePreserving measurableSet_Icc
         ghat dg hmeas (fun τ hτ => hderHat τ (hrangeJ hτ))
         hinjInvClosed hweight hweightpos
-      have hqClosed : Measure.QuasiMeasurePreserving ghat
+      have hqClosed : QuasiMeasurePreserving ghat
           (volume.restrict (Icc (f a) (f b))) (volume.restrict (Icc a b)) := by
         simpa only [himageInvClosed] using hqClosed0
       have hweightfunOpen : ContinuousOn (fun τ => ENNReal.ofReal |dg τ|)
@@ -469,7 +469,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
       have hqOpen0 := Wiener.time_interval_quasiMeasurePreserving
         (a := f a) (b := f b) ghat dg hmeas hderOpen hmonoInv
         hweightOpen hweightPosOpen
-      have hqOpen : Measure.QuasiMeasurePreserving ghat
+      have hqOpen : QuasiMeasurePreserving ghat
           (volume.restrict (Ioo (f a) (f b))) (volume.restrict (Ioo a b)) := by
         simpa only [himageInvOpen] using hqOpen0
       have hcontAbs : ContinuousOn (fun τ => |dg τ|) (Icc (f a) (f b)) :=
@@ -681,7 +681,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         (hweightpos : ∀ᵐ x ∂volume.restrict (Ioo a b),
           ENNReal.ofReal |f' x| ≠ 0)
         (D : Set (PParabolic.Space n)) :
-        Measure.QuasiMeasurePreserving
+        QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (y + ρ • z.1, f z.2))
           (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D a b)
           (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure ((fun x : PParabolic.Space n => y + ρ • x) '' D) c d) := by
@@ -708,18 +708,18 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
       have hc : cx ≠ 0 := by
         dsimp [cx]
         exact (ENNReal.ofReal_pos.mpr (inv_pos.mpr (pow_pos hρ n))).ne'
-      have hspace : Measure.QuasiMeasurePreserving s (volume.restrict D)
+      have hspace : QuasiMeasurePreserving s (volume.restrict D)
           (volume.restrict D') := by
-        refine ⟨PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ, ?_⟩
+        refine ⟨(PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ).aemeasurable, ?_⟩
         rw [hspaceMap]
         exact Measure.smul_absolutelyContinuous
       have htime := Wiener.time_interval_quasiMeasurePreserving f f' hf hder hmono
         hweight hweightpos
-      have htime' : Measure.QuasiMeasurePreserving f (volume.restrict (Ioo a b))
+      have htime' : QuasiMeasurePreserving f (volume.restrict (Ioo a b))
           (volume.restrict (Ioo c d)) := by
         simpa only [himage] using htime
       have hprod := MeasureTheory.QuasiMeasurePreserving.prodMap hspace htime'
-      change Measure.QuasiMeasurePreserving (Prod.map s f)
+      change QuasiMeasurePreserving (Prod.map s f)
         ((volume.restrict D).prod (volume.restrict (Ioo a b)))
         ((volume.restrict D').prod (volume.restrict (Ioo c d))) at hprod
       exact hprod
@@ -846,26 +846,26 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         exact (ENNReal.ofReal_pos.mpr (abs_pos.mpr (ne_of_gt (hdfposWin τ hτ)))).ne'
       have hqtime := Wiener.time_interval_quasiMeasurePreserving f df hf
         hfderWin hmonoWin hweight hweightpos
-      have hqtime' : Measure.QuasiMeasurePreserving f (volume.restrict (Ioo l r))
+      have hqtime' : QuasiMeasurePreserving f (volume.restrict (Ioo l r))
           (volume.restrict (Ioo (f l) (f r))) := by
         simpa only [himageWin] using hqtime
       have e := PParabolic.Equation.LocalEnergy.Scaling.affineSpaceHomeomorph y hρ
-      have hqspace : Measure.QuasiMeasurePreserving s (volume.restrict D)
+      have hqspace : QuasiMeasurePreserving s (volume.restrict D)
           (volume.restrict D') := by
         have hmap := PParabolic.Equation.LocalEnergy.Scaling.map_affineSpace_restrict y hρ D'
         change Measure.map s (volume.restrict (s ⁻¹' D')) = _ at hmap
         rw [hpre] at hmap
-        refine ⟨PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ, ?_⟩
+        refine ⟨(PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpace y ρ).aemeasurable, ?_⟩
         rw [hmap]
         exact Measure.smul_absolutelyContinuous
       have hq := MeasureTheory.QuasiMeasurePreserving.prodMap hqspace hqtime'
-      have hqF : Measure.QuasiMeasurePreserving F
+      have hqF : QuasiMeasurePreserving F
           (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D l r)
           (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D' (f l) (f r)) := by
-        change Measure.QuasiMeasurePreserving (Prod.map s f)
+        change QuasiMeasurePreserving (Prod.map s f)
           ((volume.restrict D).prod (volume.restrict (Ioo l r)))
           ((volume.restrict D').prod (volume.restrict (Ioo (f l) (f r)))) at hq
-        change Measure.QuasiMeasurePreserving (Prod.map s f)
+        change QuasiMeasurePreserving (Prod.map s f)
           ((volume.restrict D).prod (volume.restrict (Ioo l r)))
           ((volume.restrict D').prod (volume.restrict (Ioo (f l) (f r))))
         exact hq
@@ -911,7 +911,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         rw [abs_of_pos (mul_pos hρ (hApos z.2 (hwindow ⟨hz.2.1.le, hz.2.2.le⟩)))]
         exact mul_le_mul_of_nonneg_left
           (hAupper z.2 ⟨hz.2.1, hz.2.2⟩) hρ.le
-      refine ⟨hucomp.smul hAmp, hGcomp.smul hAmpGrad, ?_⟩
+      refine ⟨hAmp.mul hucomp, hAmpGrad.smul hGcomp, ?_⟩
       have hgood := hqtime'.ae he.weakGradient
       have htime_mem : ∀ᵐ τ ∂volume.restrict (Ioo l r), τ ∈ Ioo l r :=
         ae_restrict_mem measurableSet_Ioo
@@ -984,7 +984,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
       have htarget0 : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure
           ((fun x : PParabolic.Space n => y + ρ • x) '' Ω) c d = volume.restrict U := by
         simpa [s, PParabolic.Equation.LocalEnergy.Scaling.affineSpace] using htarget
-      have hq : Measure.QuasiMeasurePreserving F
+      have hq : QuasiMeasurePreserving F
           (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure Ω a b) (volume.restrict U) := by
         have hq1 := hq0
         rw [htarget0] at hq1
@@ -1135,11 +1135,11 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
       have hμtarget : (volume.restrict (s '' Ω)).prod (volume.restrict J) =
           volume.restrict ((s '' Ω) ×ˢ J) := by
         rw [Measure.prod_restrict, ← Measure.volume_eq_prod]
-      have hq0' : Measure.QuasiMeasurePreserving F
+      have hq0' : QuasiMeasurePreserving F
           ((volume.restrict Ω).prod (volume.restrict I))
           ((volume.restrict (s '' Ω)).prod (volume.restrict J)) := by
         simpa [F, s, PParabolic.Equation.LocalEnergy.Scaling.affineSpace] using hq0
-      have hq : Measure.QuasiMeasurePreserving F
+      have hq : QuasiMeasurePreserving F
           (volume.restrict (Ω ×ˢ I)) (volume.restrict U) := by
         have hq' := hq0'
         rw [hμsource, hμtarget, ← himageProduct, ← hU'] at hq'
@@ -1364,8 +1364,8 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         apply ENNReal.mul_ne_top
         · exact ENNReal.ofReal_ne_top
         · exact ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr hm).ne'
-      have huMeas : AEStronglyMeasurable u ν := hsource.value_memLp.1
-      have hGMeas : AEStronglyMeasurable G ν := hsource.gradient_memLp.1
+      have huMeas : AEStronglyMeasurable u ν := hsource.value_memLp.aestronglyMeasurable
+      have hGMeas : AEStronglyMeasurable G ν := hsource.gradient_memLp.aestronglyMeasurable
       have huMapMeas : AEStronglyMeasurable u (Measure.map F μ) :=
         huMeas.mono_ac hqF.absolutelyContinuous
       have hGMapMeas : AEStronglyMeasurable G (Measure.map F μ) :=
@@ -1699,9 +1699,9 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
           (∀ z ∈ Ω ×ˢ I, (fderiv ℝ F z).det = ρ ^ n * df z.2) ∧
           (∀ z ∈ Ω ×ˢ I, 0 < (fderiv ℝ F z).det)) ∧
         (∀ z ∈ Ω ×ˢ I, Fext z = F z) ∧ (∀ z ∈ U, FInvExt z = FInv z) ∧
-        Measure.QuasiMeasurePreserving Fext (volume.restrict (Ω ×ˢ I))
+        QuasiMeasurePreserving Fext (volume.restrict (Ω ×ˢ I))
           (volume.restrict U) ∧
-        Measure.QuasiMeasurePreserving FInvExt (volume.restrict U)
+        QuasiMeasurePreserving FInvExt (volume.restrict U)
           (volume.restrict (Ω ×ˢ I)) ∧
         (∀ K : Set (PParabolic.Space n × ℝ), IsCompact K → K ⊆ Ω ×ˢ I →
           ∃ m dstar Astar : ℝ, 0 < m ∧ 0 < dstar ∧ 0 < Astar ∧
@@ -1713,9 +1713,9 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
           ∃ M : ℝ, 0 < M ∧
             (∀ τ ∈ Icc (f a) (f b), |dg τ| ≤ M) ∧
             (∀ τ ∈ Icc (f a) (f b), J.piecewise g 0 τ = g τ) ∧
-            Measure.QuasiMeasurePreserving (J.piecewise g 0)
+            QuasiMeasurePreserving (J.piecewise g 0)
               (volume.restrict (Icc (f a) (f b))) (volume.restrict (Icc a b)) ∧
-            Measure.QuasiMeasurePreserving (J.piecewise g 0)
+            QuasiMeasurePreserving (J.piecewise g 0)
               (volume.restrict (Ioo (f a) (f b))) (volume.restrict (Ioo a b))) ∧
         (PParabolic.Equation.Internal.LocalEnergy.Weak.Raw.HasEnergyOnOpen p (Ω ×ˢ I)
           (fun z => A z.2 * u (y + ρ • z.1, (I.piecewise f 0) z.2))
@@ -1725,7 +1725,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
               0 ≤ A z.2 * u (y + ρ • z.1, (I.piecewise f 0) z.2))) ∧
         Measure.map f ((volume.restrict I).withDensity
           (fun τ => ENNReal.ofReal |df τ|)) = volume.restrict J ∧
-        Measure.QuasiMeasurePreserving
+        QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (y + ρ • z.1, (I.piecewise f 0) z.2))
           ((volume.restrict Ω).prod (volume.restrict I))
           ((volume.restrict ((fun x : PParabolic.Space n => y + ρ • x) '' Ω)).prod
@@ -1894,7 +1894,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
           (volume.restrict D').prod (volume.restrict J) := by
         rw [hUrect, Measure.volume_eq_prod (PParabolic.Space n) ℝ]
         exact (Measure.prod_restrict D' J).symm
-      have hqForwardVol : Measure.QuasiMeasurePreserving
+      have hqForwardVol : QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (y + ρ • z.1, fhat z.2))
           (volume.restrict (Ω ×ˢ I)) (volume.restrict U) := by
         rw [hsourceRestrict, htargetRestrict]
@@ -1911,7 +1911,7 @@ theorem _root_.PParabolic.Regularity.Internal.affine_space_time_quasiMeasurePres
         · simp [sub_eq_add_neg, neg_smul, add_comm]
         · rfl
       rw [hinvFun] at hqInverseProd
-      have hqInverseVol : Measure.QuasiMeasurePreserving
+      have hqInverseVol : QuasiMeasurePreserving
           (fun z : PParabolic.Space n × ℝ => (ρ⁻¹ • (z.1-y), J.piecewise g 0 z.2))
           (volume.restrict U) (volume.restrict (Ω ×ˢ I)) := by
         rw [htargetRestrict, hsourceRestrict]

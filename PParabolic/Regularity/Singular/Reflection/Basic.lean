@@ -49,6 +49,12 @@ def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection {
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap {n : ℕ} (R : ℝ) (e : PParabolic.HilbertVec n) (a : ℝ) : Set (PParabolic.Space n) :=
   PParabolic.euclideanBall (6*R) ∩ {x | a < inner ℝ (PParabolic.HilbertVec.ofVec x) e}
 
+theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball
+    {n : ℕ} (R : ℝ) (e : PParabolic.HilbertVec n) (a : ℝ) :
+    PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a ⊆
+      PParabolic.euclideanBall (6 * R) :=
+  Set.inter_subset_left
+
 private theorem planeReflection_inner {n : ℕ} (e : PParabolic.HilbertVec n) (he : ‖e‖ = 1)
     (a : ℝ) (x : PParabolic.Space n) :
     inner ℝ (PParabolic.HilbertVec.ofVec (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a x)) e =

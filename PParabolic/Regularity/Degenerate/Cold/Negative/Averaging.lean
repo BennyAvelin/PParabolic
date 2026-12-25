@@ -121,8 +121,10 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_forwar
   have he := hv.2.2 E hE hEc a₀ b₀ ha₀b₀ hsub
   have hr₀ : ∀ᵐ z ∂PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E a₀ b₀, m ≤ v z ∧ v z ≤ M := by
     rw [Wiener.LocalEnergy.Degenerate.cylinder_measure_eq]
-    exact hr.filter_mono (ae_mono (Measure.restrict_mono
-      (fun _ hz => hsub ⟨subset_closure hz.1,hz.2.1.le,hz.2.2.le⟩) le_rfl))
+    have hopenSub : E ×ˢ Ioo a₀ b₀ ⊆ D ×ˢ Ioo a b := by
+      intro z hz
+      exact hsub ⟨subset_closure hz.1, hz.2.1.le, hz.2.2.le⟩
+    exact hr.filter_mono (ae_mono (Measure.restrict_mono hopenSub le_rfl))
   have hμ : PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure E c d ≤ (volume.restrict E).prod volume :=
     Measure.prod_mono le_rfl Measure.restrict_le_self
   have hwindow (z : PParabolic.Space n × ℝ) (hz : z ∈ E ×ˢ Ioo c d) :
@@ -150,7 +152,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_forwar
   let F := fun z => PParabolic.Equation.pFlux p (G z)
   let F₀ := (univ ×ˢ Ioo a₀ b₀).indicator F
   have hF : MemLp F₀ p.dual.q ((volume.restrict E).prod volume) := by
-    apply (memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo)).mpr
+    apply (memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet).mpr
     rw [← Measure.prod_restrict,Measure.restrict_univ]
     exact PParabolic.Equation.Internal.memLp_pFlux p he.gradient_memLp
   have hFavg := (PParabolic.Equation.Internal.LocalEnergy.Weak.memLp_joint_vector_average (volume.restrict E) p.dual hF hh).mono_measure hμ

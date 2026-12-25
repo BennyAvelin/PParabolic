@@ -116,12 +116,8 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rothe_cData_tr
     PParabolic.Existence.Internal.Resolutivity.Obstacle.rotheAffineKnotsLp_inclusion J p d.T_pos (hK j) (knots j)
   have hb (j : ℕ) (t : PParabolic.FunctionSpaces.Evolution.ClosedTime 0 d.T) : ‖A j t‖ ≤ B :=
     PParabolic.FunctionSpaces.Internal.Evolution.norm_affineProfile_le d.T_pos (hK j) _ (hbound j) t
-  have hV : ∀ L : Lp d.V p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
-      Tendsto (fun j => L (us j)) atTop (𝓝 (L u)) := huweak
-  have hF : ∀ L : Lp (StrongDual ℝ d.V) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure 0 d.T) →L[ℝ] ℝ,
-      Tendsto (fun j => L (fs j)) atTop (𝓝 (L f)) := hfweak
   let traceResult := PParabolic.Obstacle.Internal.Resolutivity.Obstacle.rotheCDataAbstractTrace d u f us fs A B
-  have ht := traceResult hb hA hformula hV hF hderiv
+  have ht := traceResult hb hA hformula huweak hfweak hderiv
   obtain ⟨U, hU, hU0, hrepr, _, hpoint, hterm, _, hliminf⟩ := ht
   refine ⟨U, hU, hU0, ?_, hrepr, ?_, ?_, ?_⟩
   · intro j

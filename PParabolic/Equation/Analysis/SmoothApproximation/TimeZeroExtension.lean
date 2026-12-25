@@ -185,7 +185,7 @@ theorem _root_.PParabolic.Equation.Internal.integrable_of_weak_timeDerivative_an
     · have hzC : z ∉ C := fun hc => hzU (hCU hc)
       simp only [F,indicator_of_notMem hzC,indicator_of_notMem hzU]
   have hFmem : MemLp F p.q volume :=
-    (memLp_indicator_iff_restrict hU.measurableSet).mpr hf |>.ae_eq hFae.symm
+    (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hf |>.ae_eq hFae.symm
   have hH : Integrable H volume := (integrable_indicator_iff hU.measurableSet).mpr hh
   have hFs : Function.support F ⊆ univ ×ˢ Icc a c := by
     intro z hz
@@ -220,8 +220,8 @@ theorem _root_.PParabolic.Equation.Internal.spatial_distribution_zeroExtension_o
   have hU : IsOpen U := hD.prod isOpen_Ioo
   let F := U.indicator f
   let G := U.indicator g
-  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).mpr hf
-  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet).mpr hg
+  have hF : MemLp F p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hf
+  have hG : MemLp G p.q volume := (memLp_indicator_iff_restrict hU.measurableSet.nullMeasurableSet).mpr hg
   let : ENNReal.HolderConjugate p.q p.dual.q := p.holder_conjugate
   intro i φ hφ hcφ
   have hL : Integrable (fun z => F z*fderiv ℝ φ z (PParabolic.FunctionSpaces.Internal.basisVec i,0)) volume :=
@@ -269,8 +269,8 @@ theorem _root_.PParabolic.Equation.Internal.spatial_distribution_zeroExtension_o
         integral_congr_ae (hFsec.mul EventuallyEq.rfl)
       _ = -(∫ x, w.grad x i*φ (x,t)) := he
       _ = _ := congrArg Neg.neg (integral_congr_ae (hGsec.mul EventuallyEq.rfl)).symm
-  · have hF0 (x : PParabolic.Space n) : F (x,t) = 0 := indicator_of_notMem (fun h => ht h.2) _
-    have hG0 (x : PParabolic.Space n) : G (x,t) = 0 := indicator_of_notMem (fun h => ht h.2) _
+  · have hF0 (x : PParabolic.Space n) : F (x,t) = 0 := indicator_of_notMem (s := U) (fun h => ht h.2) _
+    have hG0 (x : PParabolic.Space n) : G (x,t) = 0 := indicator_of_notMem (s := U) (fun h => ht h.2) _
     simp only [hF0,hG0,PiLp.zero_apply,zero_mul,integral_zero,neg_zero]
 
 end Wiener

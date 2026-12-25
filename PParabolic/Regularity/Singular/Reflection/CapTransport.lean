@@ -52,7 +52,9 @@ def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictionL2 
     PParabolic.FunctionSpaces.ValueLp (PParabolic.euclideanBall (n := n) (6*R)) →L[ℝ] PParabolic.FunctionSpaces.ValueLp (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a) :=
   PParabolic.Regularity.Internal.LocalEnergy.Singular.dominatedPullbackL2 id measurable_id (by
     rw [Measure.map_id]
-    exact Measure.restrict_mono (fun _ hx => hx.1) le_rfl)
+    exact Measure.restrict_mono
+      (show PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a ⊆
+        PParabolic.euclideanBall (6 * R) from Set.inter_subset_left) le_rfl)
 
 /-- Literal reflected pullback of the original L² class to the cap, as a continuous linear contraction. -/
 def _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.capReflectionL2 {n : ℕ} {R a : ℝ} (hR : 0 < R)
@@ -104,13 +106,15 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.initial_cap_o
     ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a),
       PParabolic.Regularity.Internal.LocalEnergy.Singular.capRestrictionL2 R e a f x ≤ PParabolic.Regularity.Internal.LocalEnergy.Singular.capReflectionL2 hR e he ha f x := by
   have hsub : PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a) ≤ PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R)) :=
-    Measure.restrict_mono (fun _ hx => hx.1) le_rfl
+    Measure.restrict_mono
+      (show PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a ⊆
+        PParabolic.euclideanBall (6 * R) from Set.inter_subset_left) le_rfl
   have hQ : Measure.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a)
       (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a)) (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R))) :=
-    ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable,
+    ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable.aemeasurable,
       Measure.absolutelyContinuous_of_le (PParabolic.Regularity.Internal.LocalEnergy.Singular.map_reflectionCap_le hR e he ha)⟩
   filter_upwards [PParabolic.Regularity.Internal.LocalEnergy.Singular.coeFn_capRestrictionL2 R e a f, PParabolic.Regularity.Internal.LocalEnergy.Singular.coeFn_capReflectionL2 hR e he ha f,
-    ae_mono hsub hs, hQ.ae hf,
+    ae_mono hsub hs, MeasureTheory.QuasiMeasurePreserving.ae hQ hf,
     ae_restrict_mem (PParabolic.Regularity.Internal.LocalEnergy.Singular.isOpen_reflectionCap R e a).measurableSet] with x hv hr hzero hnonneg hx
   rw [hv,hr,hzero (fun hy => Set.disjoint_left.mp (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_disjoint_inner e he ha) hx hy)]
   exact hnonneg

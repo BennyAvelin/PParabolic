@@ -29,35 +29,9 @@ variable {μ : Measure A} {ν : Measure B} [SFinite μ] [IsProbabilityMeasure ν
 private theorem scalar_average_bound (p : PParabolic.Exponent) {F : A × B → ℝ}
     (hF : AEStronglyMeasurable F (μ.prod ν)) {C : ℝ≥0∞}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) p.q μ ≤ C) :
-    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
-    (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-    (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal, one_div]
-  apply (ENNReal.rpow_inv_le_iff p.pos).2
-  calc
-    ∫⁻ t, ‖∫ s, F (t, s) ∂ν‖ₑ ^ p.val ∂μ ≤
-        ∫⁻ t, ∫⁻ s, ‖F (t, s)‖ₑ ^ p.val ∂ν ∂μ := by
-      apply lintegral_mono_ae
-      filter_upwards [hF.prodMk_left] with t ht
-      have hn : ‖∫ s, F (t, s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t, s)) p.q ν :=
-        (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le (show 1 ≤ p.q from Fact.out) ht)
-      convert ENNReal.rpow_le_rpow hn p.pos.le using 1
-      rw [eLpNorm_eq_eLpNorm'
-        (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top),
-        p.q_toReal, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-    _ = ∫⁻ s, ∫⁻ t, ‖F (t, s)‖ₑ ^ p.val ∂μ ∂ν :=
-      lintegral_lintegral_swap (hF.enorm.pow_const _)
-    _ ≤ ∫⁻ _s, C ^ p.val ∂ν := by
-      apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
-      rw [eLpNorm_eq_eLpNorm' (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top), p.q_toReal] at hs
-      rw [lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
-      exact ENNReal.rpow_le_rpow hs p.pos.le
-    _ = C ^ p.val := by simp only [lintegral_const, measure_univ, mul_one]
+    eLpNorm (fun t => ∫ s, F (t, s) ∂ν) p.q μ ≤ C :=
+  PParabolic.Analysis.Internal.MovingTimeAverages.eLpNorm_probability_average_le p hF hC
+
 end Average
 
 
@@ -84,8 +58,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.me
   have hb := Wiener.LocalEnergy.Weak.AveragedResidual.scalar_average_bound p hm (C := eLpNorm f p.q (μ.prod volume))
     (Eventually.of_forall fun r => (eLpNorm_comp_measurePreserving hf.aestronglyMeasurable
       (PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.spatialTimeTranslate_measurePreserving μ r)).le)
-  constructor
-  · simpa only [heq] using hm.integral_prod_right'
-  · simpa only [heq] using hb.trans_lt hf.eLpNorm_lt_top
+  apply (memLp_iff_eLpNorm_of_ne_zero (p := p.q) (ENNReal.ofReal_pos.mpr p.pos).ne').2
+  simpa only [heq] using hb.trans_lt hf.eLpNorm_lt_top
 
 end Wiener.LocalEnergy.Weak.AveragedResidual

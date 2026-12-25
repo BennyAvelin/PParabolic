@@ -288,7 +288,7 @@ private theorem memLp_of_support_subset {E : Type*} [NormedAddCommGroup E]
     (hS : MeasurableSet S) (hF : MemLp F r (volume.restrict S))
     (hfS : Function.support F ⊆ S) : MemLp F r volume := by
   rw [← indicator_eq_self.mpr hfS]
-  exact (memLp_indicator_iff_restrict hS).mpr hF
+  exact (memLp_indicator_iff_restrict hS.nullMeasurableSet).mpr hF
 
 /-- A smooth cutoff equal to one on the support of the given measure retains
 the original Radon source and adds only a compactly supported dual forcing. -/
@@ -316,15 +316,15 @@ private theorem cutoff_riesz_residual (p : Exponent) (ν Λ : ℝ)
   obtain ⟨huS, hGS⟩ := hμ.1.rawEnergy.memLp_compact hμ.1.isOpen hcS hSU
   have hFS := memLp_flux p (ν := ν) (Λ := Λ) A Measure.restrict_le_self hGS
   have hχS : MemLp χ.val ∞ μS := χ.property.1.continuous.memLp_of_hasCompactSupport χ.property.2.1
-  have hwt : MemLp (fun z => χ.val z * u z) p.q μS := huS.mul hχS
-  have hFt : MemLp (fun z => χ.val z • A z (G z)) p.dual.q μS := hFS.smul hχS
-  have huTop : MemLp u ∞ μS := MemLp.of_bound huS.1 M
+  have hwt : MemLp (fun z => χ.val z * u z) p.q μS := hχS.mul huS
+  have hFt : MemLp (fun z => χ.val z • A z (G z)) p.dual.q μS := hχS.smul hFS
+  have huTop : MemLp u ∞ μS := MemLp.of_bound huS.aestronglyMeasurable M
     ((ae_restrict_mem hmS).mono fun z hz => by simpa only [Real.norm_eq_abs] using hu z (hSU hz))
   have hdχ := memLp_testTimeDerivative χ.property.1 χ.property.2.1 p.dual.q μS
   have hgχ := memLp_testSpatialGradient χ.property.1 χ.property.2.1 ∞ μS
-  have htime : MemLp (fun z => u z * testTimeDerivative χ.val z) p.dual.q μS := hdχ.mul huTop
+  have htime : MemLp (fun z => u z * testTimeDerivative χ.val z) p.dual.q μS := huTop.mul hdχ
   have hspace : MemLp (fun z => inner ℝ (A z (G z)) (testSpatialGradient χ.val z)) p.dual.q μS :=
-    (hFS.norm.mul hgχ.norm).mono (hFS.1.inner hgχ.1)
+    (hFS.norm.mul hgχ.norm).mono (hFS.aestronglyMeasurable.inner hgχ.aestronglyMeasurable)
       (Eventually.of_forall fun z => by
         simpa only [Pi.mul_apply, norm_mul, norm_norm, mul_comm] using
           norm_inner_le_norm (𝕜 := ℝ) (A z (G z)) (testSpatialGradient χ.val z))
@@ -963,7 +963,7 @@ private theorem cutoff_lift_ray_profile (hn : 2 ≤ n) (p : Exponent)
     cutoff_lift_zero_lateral_profile hn p D.isOpen D.isBounded hu hq hqc hqs θ hθ.measurable C hC
   let Wext := (Ioo b T).indicator W
   have hWext : MemLp Wext p.q (volume.restrict (Ioi b)) :=
-    ((memLp_indicator_iff_restrict measurableSet_Ioo).2 hW).restrict _
+    ((memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).2 hW).restrict _
   have hx : ∀ t ∉ Ioo b T, θ t = 0 := fun t ht =>
     image_eq_zero_of_notMem_tsupport (fun h => ht (hθs h))
   have hsections : ∀ᵐ t ∂volume.restrict (Ioi b),
@@ -1040,8 +1040,11 @@ private theorem coordinate_poincare_on_slab (i : Fin n) (p : Exponent)
       exact congrArg (fun v : HilbertVec n => v i) h
     have hfull := FunctionSpaces.Internal.smooth_poincare_coord hf hfc i hR.le
       (fun x hx => (norm_le_pi_norm x i).trans (hRbound x (hfs hx))) p.one_lt
-    rw [← eLpNorm_restrict_eq_of_support_subset ((subset_tsupport _).trans hfs),
-      ← eLpNorm_restrict_eq_of_support_subset (Wiener.deriv_support_subset hfs i)] at hfull
+    have hdfc : Continuous df := (hf.continuous_fderiv one_ne_zero).clm_apply continuous_const
+    rw [← eLpNorm_restrict_eq_of_support_subset hf.continuous.aestronglyMeasurable
+      ((subset_tsupport _).trans hfs),
+      ← eLpNorm_restrict_eq_of_support_subset hdfc.aestronglyMeasurable
+        (Wiener.deriv_support_subset hfs i)] at hfull
     have hfmem := (hf.continuous.memLp_of_hasCompactSupport (μ := volume) hfc (p := p.q)).restrict D
     have hdfmem : MemLp df p.q μ :=
       (((hf.continuous_fderiv one_ne_zero).clm_apply continuous_const).memLp_of_hasCompactSupport (μ := volume)
@@ -1054,12 +1057,15 @@ private theorem coordinate_poincare_on_slab (i : Fin n) (p : Exponent)
   have hpow (g : Point n → ℝ) (hg : Continuous g) :
       eLpNorm g p.q (μ.prod τ) ^ p.val =
         ∫⁻ t, eLpNorm (fun x => g (x,t)) p.q μ ^ p.val ∂τ := by
-    have hnorm (α : Type) [MeasurableSpace α] (η : Measure α) (F : α → ℝ) :
+    have hnorm (α : Type) [MeasurableSpace α] (η : Measure α) (F : α → ℝ)
+        (hF : AEStronglyMeasurable F η) :
         eLpNorm F p.q η ^ p.val = ∫⁻ x, ‖F x‖ₑ ^ p.val ∂η := by
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne,
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hF,
         p.q_toReal, one_div, ENNReal.rpow_inv_rpow p.pos.ne']
-    rw [hnorm, lintegral_prod_symm _ (hg.aemeasurable.enorm.pow_const _)]
-    simp_rw [hnorm]
+    rw [hnorm _ _ _ hg.aestronglyMeasurable, lintegral_prod_symm _ (hg.aemeasurable.eNorm.pow_const _)]
+    congr 1
+    funext t
+    exact (hnorm _ _ _ (hg.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable).symm
   have hbound : eLpNorm φ.val p.q (μ.prod τ) ^ p.val ≤
       (ENNReal.ofReal C * eLpNorm dφ p.q (μ.prod τ)) ^ p.val := by
     rw [ENNReal.mul_rpow_of_nonneg _ _ p.pos.le, hpow _ hφm, hpow _ hdm,
@@ -1527,7 +1533,7 @@ private theorem flux_of_compact_time_load {n : ℕ} (i : Fin n) (p : Exponent)
   have hbound : MemLp (fun z : Space n × ℝ => timeCutoff z.2) ∞ (volume.restrict S) :=
     MemLp.of_bound (hcut.continuous.comp continuous_snd).aestronglyMeasurable 1
       (ae_of_all _ fun z => by rw [Real.norm_of_nonneg (hcut01 z.2).1]; exact (hcut01 z.2).2)
-  refine ⟨L', (memLp_indicator_iff_restrict hS).2 (hL.smul hbound), ?_⟩
+  refine ⟨L', (memLp_indicator_iff_restrict hS.nullMeasurableSet).2 (hbound.smul hL), ?_⟩
   intro φ
   let ψ : Space n × ℝ → ℝ := fun z => timeCutoff z.2 * φ.val z
   have hsupp : tsupport ψ ⊆ S := by
@@ -1606,8 +1612,8 @@ private theorem correction_profile_norm {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
     rw [← he, ← Real.mul_rpow hC (norm_nonneg _), ← ENNReal.ofReal_rpow_of_nonneg
       (mul_nonneg hC (norm_nonneg _)) p.pos.le, ← ofReal_norm]
     exact ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal (hnorm _)) p.pos.le
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero p.q_lt_top.ne, p.q_toReal, one_div,
-    ENNReal.rpow_inv_rpow p.pos.ne']
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero p.q_lt_top.ne hP.aestronglyMeasurable,
+    p.q_toReal, one_div, ENNReal.rpow_inv_rpow p.pos.ne']
   refine (lintegral_mono_ae hpow).trans_eq ?_
   have hi := hGp.integral_prod_right.const_mul (C ^ p.val)
   rw [← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun t =>
@@ -1747,7 +1753,7 @@ private structure FixedSourceSlab {n : ℕ} (p : Exponent) (A : StructureOperato
     ((profile t).val.snd : Space n → HilbertVec n) =ᵐ[spatialMeasure D.carrier] (fun x => gradient (x,t))
   energy : HasEnergyOn p D.carrier b T value gradient
   riesz : IsRieszMeasureWith p A (spaceTimeCylinder D.carrier b T) value gradient
-    (μ.comap (Set.inclusion (fun _ hz => ⟨hz.1, hz.2.1⟩ : spaceTimeCylinder D.carrier b T ⊆ continuation D b)))
+    (μ.comap (Set.inclusion (show spaceTimeCylinder D.carrier b T ⊆ continuation D b from Set.prod_mono subset_rfl Ioo_subset_Ioi_self)))
   initial : Tendsto (fun δ : {δ : ℝ // 0 < δ} => positiveInitialSquareAverage D.carrier b value δ δ.2)
     (comap Subtype.val (𝓝[>] (0 : ℝ))) (𝓝 0)
 
@@ -2054,7 +2060,7 @@ private theorem solve_ray_from_cutoff_lift {n : ℕ} (hn : 2 ≤ n) (p : Exponen
     exact (initial_average_of_path hbT W.path hstart W.value W.value_eq).congr'
       (initial_average_congr_slab hbc he)
   refine ⟨⟨w + W.value, a + W.gradient, P, hP, hPe, hE, hR, hInit⟩, ?_⟩
-  exact (eLpNorm_add_le hPm.1 hZmem.1 p.q_one_lt.le).trans (add_le_add hN'
+  exact (eLpNorm_add_le p.q_one_lt.le).trans (add_le_add hN'
     (eLpNorm_mono_measure _ htm))
 
 end PParabolic.Coefficient.Internal
@@ -2080,8 +2086,8 @@ private theorem localized_gradient_memLp {n : ℕ} (p : Exponent)
     χ.property.1.continuous.memLp_of_hasCompactSupport χ.property.2.1
   have hgrad := memLp_testSpatialGradient χ.property.1 χ.property.2.1 (⊤ : ℝ≥0∞) (volume.restrict S)
   have hmul : MemLp (fun z => u z • testSpatialGradient χ.val z) p.q (volume.restrict S) :=
-    hgrad.smul hu
-  apply memLp_of_support_subset hS ((hG.smul hχ).add hmul)
+    hu.smul hgrad
+  apply memLp_of_support_subset hS ((hχ.smul hG).add hmul)
   intro z hz
   by_contra hn
   have hχz := image_eq_zero_of_notMem_tsupport hn

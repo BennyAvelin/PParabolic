@@ -35,7 +35,7 @@ theorem _root_.PParabolic.Analysis.Internal.euclidean_lp_distance_rpow_eq_integr
   have hq0 : p.q ≠ 0 := ENNReal.ofReal_ne_zero_iff.mpr p.pos
   have hqtop : p.q ≠ ∞ := ENNReal.ofReal_ne_top
   rw [dist_eq_norm, ← MemLp.toLp_sub hf hg, Lp.norm_toLp,
-    toReal_eLpNorm (hf.sub hg).aestronglyMeasurable,
+    toReal_eLpNorm,
     lpNorm_eq_integral_norm_rpow_toReal hq0 hqtop (hf.sub hg).aestronglyMeasurable,
     p.q_toReal]
   exact Real.rpow_inv_rpow

@@ -161,11 +161,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpN
   have hFmeas : ∀ n, AEMeasurable (F n) μ := by
     intro n
     exact (ENNReal.continuous_rpow_const.measurable.comp_aemeasurable
-      (((hf n).sub hg.1).enorm))
+      (((hf n).sub hg.aestronglyMeasurable).enorm))
   have hHmeas : AEMeasurable (fun x => ‖h x‖ₑ ^ r) μ :=
-    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hh.1.enorm
+    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hh.aestronglyMeasurable.enorm
   have hGmeas : AEMeasurable (fun x => ‖g x‖ₑ ^ r) μ :=
-    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hg.1.enorm
+    ENNReal.continuous_rpow_const.measurable.comp_aemeasurable hg.aestronglyMeasurable.enorm
   have hBound : ∀ n, F n ≤ᵐ[μ] B := by
     intro n
     filter_upwards [hbound n] with x hx
@@ -227,7 +227,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpN
   have heq : ∀ n, eLpNorm (fun x => f n x - g x) p μ =
       (∫⁻ x, F n x ∂μ) ^ (1 / r) := by
     intro n
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpTop]
+    change eLpNorm (f n - g) p μ = _
+    exact eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpTop ((hf n).sub hg.aestronglyMeasurable)
   rw [show (fun n => eLpNorm (fun x => f n x - g x) p μ) =
       fun n => (∫⁻ x, F n x ∂μ) ^ (1 / r) from by funext n; exact heq n]
   have hrootpos : 0 < 1 / r := one_div_pos.mpr hrpos
@@ -267,7 +268,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_center
     MemLp (fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c (u x)) q μ := by
   apply MemLp.of_le hu
   · exact (((continuous_id.sub continuous_const).max continuous_const).sub continuous_const)
-      |>.comp_aestronglyMeasurable hu.1
+      |>.comp_aestronglyMeasurable hu.aestronglyMeasurable
   · exact Eventually.of_forall fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_le c (u x)
 
 /-- Masking preserves the physical target norm and Lp membership. -/
@@ -275,7 +276,7 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelG
     {μ : Measure α} {q : ℝ≥0∞} {u : α → ℝ} (hu : AEStronglyMeasurable u μ)
     {g : α → X} (hg : MemLp g q μ) (c : ℝ) : MemLp (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c u g) q μ := by
   apply MemLp.of_le hg
-  · exact hg.1.indicator₀ (hu.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
+  · exact hg.aestronglyMeasurable.indicator₀ (hu.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi)
   · exact Eventually.of_forall fun x => by
       dsimp only [PParabolic.FunctionSpaces.SobolevTruncation.levelGradient]
       by_cases hx : c < u x <;> simp only [Set.indicator_apply, Set.mem_ofPred_eq, hx,
@@ -284,12 +285,12 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelG
 /-- No dimension factor appears in the physical gradient contraction. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le {α X : Type*} [MeasurableSpace α]
     [NormedAddCommGroup X] {μ : Measure α} {q : ℝ≥0∞}
-    (c : ℝ) (u : α → ℝ) (g : α → X) :
+    (c : ℝ) (u : α → ℝ) (g : α → X)
+    (hu : AEStronglyMeasurable u μ) (hg : AEStronglyMeasurable g μ) :
     eLpNorm (PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c u g) q μ ≤ eLpNorm g q μ :=
-  eLpNorm_mono fun x => by
-    dsimp only [PParabolic.FunctionSpaces.SobolevTruncation.levelGradient]
-    by_cases hx : c < u x <;> simp only [Set.indicator_apply, Set.mem_ofPred_eq, hx,
-      ite_true, ite_false, norm_zero, norm_nonneg, le_refl]
+  eLpNorm_mono
+    (hg.indicator₀ (hu.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi))
+    (fun x => norm_indicator_le_norm_self _ _)
 
 /-- Normalized smooth approximation, with literal zero at the scalar zero. -/
 def _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredApprox (c δ t : ℝ) : ℝ := PParabolic.FunctionSpaces.Internal.SobolevTruncation.positiveApprox c δ t - PParabolic.FunctionSpaces.Internal.SobolevTruncation.positiveApprox c δ 0
@@ -350,18 +351,18 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.global_cente
   have hweak (k : ℕ) : PParabolic.FunctionSpaces.HasWeakGradientOn Set.univ (un k) (fun x => (gn k x).toVec) := by
     simpa only [un, gn, PParabolic.FunctionSpaces.Internal.SobolevTruncation.deriv_centeredApprox] using (hchain k).2.2
   have hval := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_centeredPositivePart hu c
-  have hgrad := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.1 hg c
+  have hgrad := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.aestronglyMeasurable hg c
   refine ⟨hval, hgrad, ?_⟩
   have hvalue : Tendsto (fun k => eLpNorm
       (fun x => un k x - PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c (u x)) p.q volume) atTop (𝓝 0) :=
     PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated hp0 ENNReal.ofReal_ne_top
-      (fun k => (hun k).1) hval hu
+      (fun k => (hun k).aestronglyMeasurable) hval hu
       (fun k => Eventually.of_forall fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredApprox_le c (δ k) (u x))
       (Eventually.of_forall fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_centeredApprox c (u x))
   have hgradient (i : Fin n) : Tendsto (fun k => eLpNorm
       (fun x => gn k x i - PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c u g x i) p.q volume) atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated hp0 ENNReal.ofReal_ne_top
-      (fun k => ((hgn k).eval_piLp i).1) (hgrad.eval_piLp i) (hg.eval_piLp i)
+      (fun k => ((hgn k).eval_piLp i).aestronglyMeasurable) (hgrad.eval_piLp i) (hg.eval_piLp i)
     · intro k
       filter_upwards with x
       change ‖PParabolic.FunctionSpaces.Internal.SobolevTruncation.gStep c (δ k) (u x) * g x i‖ ≤ ‖g x i‖
@@ -453,10 +454,15 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.global_gradi
 
 /-- Exact scalar Lp contraction between any two raw states. -/
 theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_centeredPositivePart_sub_le {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} {q : ℝ≥0∞} (c : ℝ) (u v : α → ℝ) :
+    {μ : Measure α} {q : ℝ≥0∞} (c : ℝ) (u v : α → ℝ)
+    (hu : AEStronglyMeasurable u μ) (hv : AEStronglyMeasurable v μ) :
     eLpNorm (fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c (u x) - PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c (v x)) q μ ≤
-      eLpNorm (fun x => u x - v x) q μ :=
-  eLpNorm_mono fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_sub_le c (u x) (v x)
+      eLpNorm (fun x => u x - v x) q μ := by
+  have hc : Continuous (PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart c) :=
+    ((continuous_id.sub continuous_const).max continuous_const).sub continuous_const
+  exact eLpNorm_mono
+    ((hc.comp_aestronglyMeasurable hu).sub (hc.comp_aestronglyMeasurable hv))
+    (fun x => PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_sub_le c (u x) (v x))
 
 private theorem tendsto_levelGradient_point {α X : Type*} [NormedAddCommGroup X]
     {uSeq : ℕ → α → ℝ} {u : α → ℝ} {g : α → X} (c : ℝ) (x : α)
@@ -501,12 +507,12 @@ private theorem global_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Exp
   let B : ℕ → PParabolic.Space n → PParabolic.HilbertVec n := fun k => PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (uSeq k) g
   let target := PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c u g
   have hBm (k : ℕ) : MemLp (B k) p.q volume := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient (huSeq k) hg c
-  have htm : MemLp target p.q volume := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.1 hg c
+  have htm : MemLp target p.q volume := PParabolic.FunctionSpaces.Internal.SobolevTruncation.memLp_levelGradient hu.aestronglyMeasurable hg c
   have hBlim : Tendsto (fun k => eLpNorm (fun x => B k x - target x) p.q volume)
       atTop (𝓝 0) := by
     apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
       (ENNReal.ofReal_pos.mpr p.pos).ne' ENNReal.ofReal_ne_top
-      (fun k => (hBm k).1) htm hg
+      (fun k => (hBm k).aestronglyMeasurable) htm hg
     · intro k
       exact Eventually.of_forall fun x => norm_indicator_le_norm_self _ _
     · filter_upwards [hvalue, hz] with x hx hzx
@@ -515,7 +521,7 @@ private theorem global_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Exp
     PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (uSeq k) (fun x => gSeq k x - g x)
   have hAlim : Tendsto (fun k => eLpNorm (A k) p.q volume) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hgradient
-      (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le c (uSeq k) _)
+      (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_levelGradient_le c (uSeq k) _ (huSeq k) ((hgSeq k).sub hg.aestronglyMeasurable))
   have hsplit (k : ℕ) : (fun x => PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (uSeq k) (gSeq k) x - target x) =
       fun x => A k x + (B k x - target x) := by
     funext x
@@ -527,10 +533,7 @@ private theorem global_levelGradient_tendsto_of_ae {n : ℕ} (p : PParabolic.Exp
       (fun x => PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (uSeq k) (gSeq k) x - target x) p.q volume ≤
       eLpNorm (A k) p.q volume + eLpNorm (fun x => B k x - target x) p.q volume := by
     rw [hsplit k]
-    exact eLpNorm_add_le
-      (((hgSeq k).sub hg.1).indicator₀
-        ((huSeq k).aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi))
-      ((hBm k).1.sub htm.1) Fact.out
+    exact eLpNorm_add_le Fact.out
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     (by simpa only [zero_add] using hAlim.add hBlim) (fun _ => zero_le) hbound
 
@@ -555,12 +558,11 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.SobolevTruncation.global_trunc
       (fun x => PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c (uSeq k) (gSeq k) x - PParabolic.FunctionSpaces.SobolevTruncation.levelGradient c u g x) p.q volume)
       atTop (𝓝 0) := by
   refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hvalue
-    (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_centeredPositivePart_sub_le c (uSeq k) u), ?_⟩
+    (fun _ => zero_le) (fun k => PParabolic.FunctionSpaces.Internal.SobolevTruncation.eLpNorm_centeredPositivePart_sub_le c (uSeq k) u (huSeq k) hu.aestronglyMeasurable), ?_⟩
   apply tendsto_of_subseq_tendsto
   intro ns hns
   obtain ⟨ms, hms, hae⟩ := (tendstoInMeasure_of_tendsto_eLpNorm
-    (ENNReal.ofReal_pos.mpr p.pos).ne' (fun k => huSeq (ns k)) hu.1
-    (hvalue.comp hns)).exists_seq_tendsto_ae
+    (ENNReal.ofReal_pos.mpr p.pos).ne' (hvalue.comp hns)).exists_seq_tendsto_ae
   exact ⟨ms, Wiener.SobolevTruncation.global_levelGradient_tendsto_of_ae p hu hg hw c
     (fun k => huSeq (ns (ms k))) (fun k => hgSeq (ns (ms k))) hae (hgradient.comp (hns.comp hms.tendsto_atTop))⟩
 

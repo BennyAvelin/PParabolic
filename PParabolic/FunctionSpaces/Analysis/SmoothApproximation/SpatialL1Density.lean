@@ -64,13 +64,14 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
   have hac (k : ℕ) : HasCompactSupport (a k) := (hb (j k)).2.1.mul_left
   have hameas (k : ℕ) : AEStronglyMeasurable (a k) μ := (has k).continuous.aestronglyMeasurable
   have hvErr : Tendsto (fun k => eLpNorm (fun x => χ k x*(b (j k) x-u x)) p.q μ) atTop (𝓝 0) :=
-    PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hχb k)) hbvl
+    PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hχb k))
+      (fun k => (hχm k).smul ((hbm (j k)).aestronglyMeasurable.sub u.memLp.aestronglyMeasurable)) hbvl
   have hvTail := PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_cutoff_mul_sub (ENNReal.ofReal_pos.mpr p.pos).ne'
     p.q_lt_top.ne hχm (fun k => (hχ k).2.2.1) (Eventually.of_forall hχlim) u.memLp
   have hvalue : Tendsto (fun k => eLpNorm (fun x => a k x-u x) p.q μ) atTop (𝓝 0) := by
     have ht := PParabolic.Analysis.Internal.tendsto_eLpNorm_add_zero (show 1 ≤ p.q from Fact.out)
-      (fun k => (hχm k).mul ((hbm (j k)).1.sub u.memLp.1))
-      (fun k => ((hχm k).smul u.memLp.1).sub u.memLp.1) hvErr hvTail
+      (fun k => (hχm k).mul ((hbm (j k)).aestronglyMeasurable.sub u.memLp.aestronglyMeasurable))
+      (fun k => ((hχm k).smul u.memLp.aestronglyMeasurable).sub u.memLp.aestronglyMeasurable) hvErr hvTail
     apply ht.congr
     intro k
     apply eLpNorm_congr_ae
@@ -80,8 +81,8 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
       ENNReal.one_ne_top hχm (fun k => (hχ k).2.2.1) (Eventually.of_forall hχlim)
       (memLp_one_iff_integrable.mpr hu1)
     apply PParabolic.Analysis.Internal.tendsto_eLpNorm_sub_of_diagonal_error le_rfl hε
-      (fun k => (hameas k).sub ((hχm k).mul u.memLp.1))
-      (fun k => ((hχm k).mul u.memLp.1).sub u.memLp.1) ?_ ht
+      (fun k => (hameas k).sub ((hχm k).mul u.memLp.aestronglyMeasurable))
+      (fun k => ((hχm k).mul u.memLp.aestronglyMeasurable).sub u.memLp.aestronglyMeasurable) ?_ ht
     intro k
     have he : (fun x => a k x-χ k x*u x) = fun x => χ k x*(b (j k) x-u x) := by
       funext x; dsimp [a]; ring
@@ -105,28 +106,28 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.exists_bounded_zeroTrace_smoot
       have hc : Continuous (fun L : PParabolic.Space n →L[ℝ] ℝ => L (PParabolic.FunctionSpaces.Internal.basisVec i)) := continuous_id.clm_apply continuous_const
       have ht := hc.continuousAt.tendsto.comp (hDχlim x)
       simpa only [d,Function.comp_def,zero_apply] using ht
+    have hbdm (k : ℕ) : AEStronglyMeasurable (fun x => fderiv ℝ (b (j k)) x (PParabolic.FunctionSpaces.Internal.basisVec i)) μ :=
+      ((((hb (j k)).1).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable
     have hbase : Tendsto (fun k => eLpNorm
         (fun x => fderiv ℝ (b (j k)) x (PParabolic.FunctionSpaces.Internal.basisVec i)-u.grad x i) p.q μ) atTop (𝓝 0) := by
       have ht := hbg.comp hjlim
       apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun _ => zero_le)
       intro k
-      apply eLpNorm_mono
+      apply eLpNorm_mono ((hbdm k).sub (u.gradMemLp i).aestronglyMeasurable)
       intro x
       exact PiLp.norm_apply_le (PParabolic.FunctionSpaces.smoothSpatialGradient (b (j k)) x-PParabolic.HilbertVec.ofVec (u.grad x)) i
-    have hbdm (k : ℕ) : AEStronglyMeasurable (fun x => fderiv ℝ (b (j k)) x (PParabolic.FunctionSpaces.Internal.basisVec i)) μ :=
-      ((((hb (j k)).1).continuous_fderiv (by norm_num)).clm_apply continuous_const).aestronglyMeasurable
     let E1 := fun k x => χ k x*(fderiv ℝ (b (j k)) x (PParabolic.FunctionSpaces.Internal.basisVec i)-u.grad x i)
     let E2 := fun k x => d k x*(b (j k) x-u x)
     let E3 := fun k x => χ k x*u.grad x i-u.grad x i
     let E4 := fun k x => d k x*u x
-    have hm1 (k : ℕ) : AEStronglyMeasurable (E1 k) μ := (hχm k).mul ((hbdm k).sub (u.gradMemLp i).1)
-    have hm2 (k : ℕ) : AEStronglyMeasurable (E2 k) μ := (hdm k).mul ((hbm (j k)).1.sub u.memLp.1)
-    have hm3 (k : ℕ) : AEStronglyMeasurable (E3 k) μ := ((hχm k).mul (u.gradMemLp i).1).sub (u.gradMemLp i).1
-    have hm4 (k : ℕ) : AEStronglyMeasurable (E4 k) μ := (hdm k).mul u.memLp.1
+    have hm1 (k : ℕ) : AEStronglyMeasurable (E1 k) μ := (hχm k).mul ((hbdm k).sub (u.gradMemLp i).aestronglyMeasurable)
+    have hm2 (k : ℕ) : AEStronglyMeasurable (E2 k) μ := (hdm k).mul ((hbm (j k)).aestronglyMeasurable.sub u.memLp.aestronglyMeasurable)
+    have hm3 (k : ℕ) : AEStronglyMeasurable (E3 k) μ := ((hχm k).mul (u.gradMemLp i).aestronglyMeasurable).sub (u.gradMemLp i).aestronglyMeasurable
+    have hm4 (k : ℕ) : AEStronglyMeasurable (E4 k) μ := (hdm k).mul u.memLp.aestronglyMeasurable
     have hl1 : Tendsto (fun k => eLpNorm (E1 k) p.q μ) atTop (𝓝 0) :=
-      PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hχb k)) hbase
+      PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hχb k)) hm1 hbase
     have hl2 : Tendsto (fun k => eLpNorm (E2 k) p.q μ) atTop (𝓝 0) :=
-      PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hdb k)) hbvl
+      PParabolic.Analysis.Internal.tendsto_eLpNorm_bounded_smul_zero (fun k => Eventually.of_forall (hdb k)) hm2 hbvl
     have hl3 : Tendsto (fun k => eLpNorm (E3 k) p.q μ) atTop (𝓝 0) :=
       PParabolic.FunctionSpaces.Internal.tendsto_eLpNorm_cutoff_mul_sub (ENNReal.ofReal_pos.mpr p.pos).ne' p.q_lt_top.ne
         hχm (fun k => (hχ k).2.2.1) (Eventually.of_forall hχlim) (u.gradMemLp i)

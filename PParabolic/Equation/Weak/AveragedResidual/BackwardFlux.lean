@@ -177,10 +177,10 @@ private theorem HasEnergyOn.capped_difference_flux_pairing_tendsto_shifted_cutof
         exact (hη01 (y.2+s j)).2)
   have hHη : MemLp Hη p.q μ := by
     change MemLp (fun y => η y.2 • H0 y) p.q μ
-    exact hHbase.smul hηLp
+    exact hηLp.smul hHbase
   have hHηs (j : ℕ) : MemLp (Hηs j) p.q μ := by
     change MemLp (fun y => η (y.2+s j) • Hs j y) p.q μ
-    exact (hHsbase j).smul (hηshiftLp j)
+    exact (hηshiftLp j).smul (hHsbase j)
   obtain ⟨L, hL⟩ := ContDiff.lipschitzWith_of_hasCompactSupport hcη hη (by simp)
   have hcut (j : ℕ) (y : PParabolic.Space n × ℝ) :
       |η (y.2+s j)-η y.2| ≤ (L : ℝ)*s j := by
@@ -200,6 +200,8 @@ private theorem HasEnergyOn.capped_difference_flux_pairing_tendsto_shifted_cutof
       (mul_le_mul_of_nonneg_right
         (abs_le.mpr ⟨by linarith [(hη01 (y.2+s j)).1], (hη01 (y.2+s j)).2⟩)
         (norm_nonneg _))
+    exact fun j => (hηshiftLp j).aestronglyMeasurable.smul
+      (((hHsbase j).sub hHbase).aestronglyMeasurable)
   let Hmove : ℕ → PParabolic.Space n × ℝ → PParabolic.HilbertVec n := fun j y =>
     (η (y.2+s j)-η y.2) • H0 y
   have hsecondBound (j : ℕ) : ∀ᵐ y ∂μ,
@@ -210,7 +212,9 @@ private theorem HasEnergyOn.capped_difference_flux_pairing_tendsto_shifted_cutof
     exact mul_le_mul_of_nonneg_right (hcut j y) (norm_nonneg _)
   have hsecondNorm (j : ℕ) : eLpNorm (Hmove j) p.q μ ≤
       ENNReal.ofReal ((L : ℝ)*s j)*eLpNorm H0 p.q μ :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hsecondBound j) p.q
+    eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      (((hηshiftLp j).aestronglyMeasurable.sub hηLp.aestronglyMeasurable).smul
+        hHbase.aestronglyMeasurable) (hsecondBound j) p.q
   have hLnonneg : 0 ≤ (L : ℝ) := L.property
   have hsReal : Tendsto (fun j => (L : ℝ)*s j) atTop (𝓝 0) := by
     simpa only [mul_zero] using hst.const_mul (L : ℝ)
@@ -231,10 +235,10 @@ private theorem HasEnergyOn.capped_difference_flux_pairing_tendsto_shifted_cutof
     simpa only [zero_add] using hfirst.add hsecond
   have hmoveMem (j : ℕ) : MemLp (Hmove j) p.q μ := by
     change MemLp (fun y => (η (y.2+s j)-η y.2) • H0 y) p.q μ
-    exact hHbase.smul ((hηshiftLp j).sub hηLp)
+    exact ((hηshiftLp j).sub hηLp).smul hHbase
   have hfirstMem (j : ℕ) : MemLp
       (fun y => η (y.2+s j) • (Hs j y-H0 y)) p.q μ := by
-    exact ((hHsbase j).sub hHbase).smul (hηshiftLp j)
+    exact (hηshiftLp j).smul ((hHsbase j).sub hHbase)
   have hdecomp (j : ℕ) :
       (fun y => Hηs j y-Hη y) = fun y =>
         η (y.2+s j) • (Hs j y-H0 y)+Hmove j y := by
@@ -252,7 +256,7 @@ private theorem HasEnergyOn.capped_difference_flux_pairing_tendsto_shifted_cutof
         congr 1
         exact hdecomp j
       _ ≤ eLpNorm (fun y => η (y.2+s j) • (Hs j y-H0 y)) p.q μ+
-          eLpNorm (Hmove j) p.q μ := eLpNorm_add_le (hfirstMem j).1 (hmoveMem j).1 Fact.out
+          eLpNorm (Hmove j) p.q μ := eLpNorm_add_le (show 1 ≤ p.q from Fact.out)
   have hflux := (PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.difference_flux_pairing_tendsto (hU := hU) hV hb
     (H := Hη) (Hs := Hηs) hHη hHηs hHt hs hst)
   have hgradAE := (PParabolic.Equation.LocalEnergy.Weak.HasEnergyOn.Internal.capped_difference_gradient_ae (hU := hU) hD hb hV k)
@@ -307,7 +311,7 @@ private theorem tendsto_backward_shifted_capped_pairing_of_forward
     have hHmem : MemLp H p.q ((volume.restrict D).prod volume) := by
       change MemLp (fun y : PParabolic.Space n × ℝ => η y.2 • Hs j (y.1,y.2-s j)) p.q
         ((volume.restrict D).prod volume)
-      exact hHsShift.smul hη
+      exact hη.smul hHsShift
     have hpair := backward_inner_pairing_integral_eq_forward_shift p (Fs j) H
       (hF j) hHmem (s j)
     simpa only [H, add_sub_cancel_right] using hpair

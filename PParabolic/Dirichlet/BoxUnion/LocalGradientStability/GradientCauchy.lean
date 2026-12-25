@@ -336,7 +336,7 @@ private theorem dd51_fixed_cutoff_terms_integrable {n : ℕ} (p : PParabolic.Exp
     MemLp.of_bound hACoeffCont.aestronglyMeasurable 1
       (ae_of_all _ hACoeffBound)
   have hdWeighted : MemLp (fun y => aCoeff y • d y) p.q μ :=
-    hd.smul (p := ∞) (q := p.q) (r := p.q) hACoeff
+    hACoeff.smul hd
   have hAInner : Integrable (fun y => inner ℝ (H y) (aCoeff y • d y)) μ :=
     PParabolic.Analysis.Internal.integrable_dual_inner p hH hdWeighted
   have hA : Integrable (fun y => aCoeff y * inner ℝ (H y) (d y)) μ := by
@@ -410,7 +410,7 @@ private theorem dd51_fixed_cutoff_terms_integrable {n : ℕ} (p : PParabolic.Exp
   have hCCoeffMem : MemLp CCoeff ∞ μ :=
     MemLp.of_bound hCCoeffMeas (2 * M) hCCoeffBound
   have hCGradMem : MemLp (fun y => CCoeff y • PParabolic.FunctionSpaces.smoothSpatialGradient chi y.1)
-      p.q μ := hgradChiST.smul (p := ∞) (q := p.q) (r := p.q) hCCoeffMem
+      p.q μ := hCCoeffMem.smul hgradChiST
   have hCInner : Integrable (fun y => inner ℝ (H y)
       (CCoeff y • PParabolic.FunctionSpaces.smoothSpatialGradient chi y.1)) μ :=
     PParabolic.Analysis.Internal.integrable_dual_inner p hH hCGradMem

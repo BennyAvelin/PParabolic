@@ -159,12 +159,12 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Moser.Singular.energy_
     rw [intervalIntegral.integral_of_le hs.1.le, intervalIntegral.integral_of_le hab.le,
       integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
     exact setIntegral_mono_set hP (ae_mono (Measure.restrict_mono Ioo_subset_Icc_self le_rfl) hP0)
-      hseg.eventuallyLE
+      (Eventually.of_forall fun _ hx => hseg hx)
   have hQmono : (∫ t in a..s, Q t) ≤ ∫ t in a..b, Q t := by
     rw [intervalIntegral.integral_of_le hs.1.le, intervalIntegral.integral_of_le hab.le,
       integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
     exact setIntegral_mono_set hQ (ae_mono (Measure.restrict_mono Ioo_subset_Icc_self le_rfl) hQ0)
-      hseg.eventuallyLE
+      (Eventually.of_forall fun _ hx => hseg hx)
   have hPbound := mul_le_mul_of_nonneg_left hPmono hCP
   have hQbound := mul_le_mul_of_nonneg_left hQmono (div_nonneg hp0 heps1.le)
   linarith only [ht, hPbound, hQbound]

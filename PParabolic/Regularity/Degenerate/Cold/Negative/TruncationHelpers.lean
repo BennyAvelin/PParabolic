@@ -495,9 +495,9 @@ private theorem cold_HC08_dominated_lp_limit {α X ι : Type*}
       (∫⁻ x, ‖F i x-f x‖ₑ ^ p.val ∂μ)^(1/p.val)) l
       (𝓝 ((0 : ℝ≥0∞)^(1/p.val))) at h
     simpa only [ENNReal.zero_rpow_of_pos (one_div_pos.mpr p.pos)] using h
-  have hnorm (i : ι) : eLpNorm (fun x => F i x-f x) p.q μ =
-      (∫⁻ x, ‖F i x-f x‖ₑ ^ p.val ∂μ)^(1/p.val) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hpTop, p.q_toReal]
-  simpa only [hnorm] using hroot
+  apply hroot.congr'
+  filter_upwards [hF] with i hi
+  have hm : AEStronglyMeasurable (fun x => F i x - f x) μ := hi.sub hf
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hpTop hm, p.q_toReal]
 
 end Wiener.LocalEnergy.Degenerate

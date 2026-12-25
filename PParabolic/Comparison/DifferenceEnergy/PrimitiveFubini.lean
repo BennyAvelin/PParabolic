@@ -61,8 +61,8 @@ theorem _root_.PParabolic.Comparison.Internal.integral_steklov_power_product {n 
   have hq : MemLp qh 2 ((volume.restrict D).prod volume) :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.AveragedResidual.memLp_forwardDifferenceQuotient hf h
   have hwb : ∀ᵐ y ∂(volume.restrict D).prod volume, 0 ≤ wh y ∧ wh y ≤ A :=
-    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ hw.1
-      (Eventually.of_forall (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.1 A hb hh))
+    PParabolic.Comparison.Internal.ae_product_range_of_sections _ _ hw.aestronglyMeasurable
+      (Eventually.of_forall (PParabolic.Comparison.Internal.raw_moving_average_range (volume.restrict D) f hf.aestronglyMeasurable A hb hh))
   have hd : Continuous (deriv eta) := heta.continuous_deriv (by simp)
   obtain ⟨B,hB⟩ := heta.continuous.norm.bddAbove_range_of_hasCompactSupport hc.norm
   obtain ⟨C,hC⟩ := hd.norm.bddAbove_range_of_hasCompactSupport hc.deriv.norm

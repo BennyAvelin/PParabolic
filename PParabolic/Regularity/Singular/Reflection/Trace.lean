@@ -93,10 +93,10 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Singular.capDifference
   apply PParabolic.Existence.Internal.Replacement.Order.isZeroTracePair_of_w10p_value _ w
   rw [hw]
   have hsub : PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a) ≤ PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R)) :=
-    Measure.restrict_mono (fun _ hx => hx.1) le_rfl
-  have hQ : Measure.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a)
+    Measure.restrict_mono (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap_subset_ball R e a) le_rfl
+  have hQ : MeasureTheory.QuasiMeasurePreserving (PParabolic.Regularity.Internal.LocalEnergy.Singular.planeReflection e a)
       (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.Regularity.Internal.LocalEnergy.Singular.reflectionCap R e a)) (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R))) :=
-    ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable,
+    ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.measurePreserving_planeReflection e he a).measurable.aemeasurable,
       Measure.absolutelyContinuous_of_le (PParabolic.Regularity.Internal.LocalEnergy.Singular.map_reflectionCap_le hR e he ha)⟩
   have hz : (z.scalarLp : PParabolic.Space n → ℝ) =ᵐ[PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall (6*R))] φ k :=
     PParabolic.Equation.Internal.LocalEnergy.Weak.Testing.ofSupportedSmooth_value_ae (φ k) (hφ k) (hc k) (hs k)

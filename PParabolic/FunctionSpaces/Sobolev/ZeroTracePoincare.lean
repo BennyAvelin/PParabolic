@@ -76,8 +76,11 @@ theorem _root_.PParabolic.FunctionSpaces.W10pFunction.Internal.exists_zeroTrace_
     have hs := PParabolic.FunctionSpaces.Internal.smooth_poincare_coord ((u.approx_smooth k).of_le (by simp))
       (u.approx_hasCompactSupport k) i hR.le hcoord p.one_lt
     have hv := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
+      (u.approx_smooth k).continuous.aestronglyMeasurable
       ((subset_tsupport _).trans (u.approx_support_subset k))
     have hd := eLpNorm_restrict_eq_of_support_subset (p := p.q) (μ := volume)
+      (((u.approx_smooth k).continuous_fderiv (by simp)).clm_apply
+        continuous_const).aestronglyMeasurable
       (deriv_support_subset_aux (u.approx_support_subset k) i)
     rw [hv, hd]
     exact hs
@@ -110,9 +113,10 @@ theorem _root_.PParabolic.FunctionSpaces.W10pFunction.Internal.exists_zeroTrace_
       (volume.restrict D) ≤
       eLpNorm (fun x => PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) p.q
         (volume.restrict D) :=
-    eLpNorm_mono (fun x => PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) 0)
+    eLpNorm_mono (u.toW1pFunction.gradMemLp 0).aestronglyMeasurable
+      (fun x => PiLp.norm_apply_le (PParabolic.HilbertVec.ofVec (u.toW1pFunction.grad x)) 0)
   exact (hineq u).trans (mul_le_mul_of_nonneg_left
-    (ENNReal.toReal_mono hvec.2.ne hnorm) hC)
+    (ENNReal.toReal_mono hvec.eLpNorm_ne_top hnorm) hC)
 
 end Wiener
 

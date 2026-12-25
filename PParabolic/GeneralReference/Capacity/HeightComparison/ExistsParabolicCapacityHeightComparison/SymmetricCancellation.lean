@@ -8,6 +8,7 @@ module
 import PParabolic.FunctionSpaces.TimeDependent.SymmetricConvolution
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
+import Mathlib.MeasureTheory.Integral.Prod
 
 public import PParabolic.Analysis.Euclidean
 public import Mathlib.Analysis.Calculus.ContDiff.Convolution
@@ -118,8 +119,8 @@ theorem symmetric_finite_time_cancellation {n : ℕ}
     ∫ v : ℝ, (∫ u : ℝ, F_R (z.1,u) * k (v-u)) * deriv k (z.2-v)
   have hDmeas : MeasurableSet D := hD.measurableSet
   have hFRmeas : AEStronglyMeasurable F_R X := by
-    apply hF.indicator
-    exact measurable_snd measurableSet_Icc
+    change AEStronglyMeasurable ((Prod.snd ⁻¹' Icc A R).indicator F) X
+    exact hF.indicator (measurable_snd measurableSet_Icc)
   have hCFRmeas := PParabolic.FunctionSpaces.Internal.Evolution.aestronglyMeasurable_time_convolution μD F_R hFRmeas k hk.continuous
   have hJFRmeas := PParabolic.FunctionSpaces.Internal.Evolution.aestronglyMeasurable_time_convolution μD
     (fun z => ∫ s : ℝ, F_R (z.1,s) * k (z.2-s)) hCFRmeas (deriv k)

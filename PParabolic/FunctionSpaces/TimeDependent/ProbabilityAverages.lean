@@ -33,12 +33,13 @@ theorem probability_average_energy_le
       filter_upwards [hF.prodMk_left] with t ht
       have hn : ‖∫ s, F (t,s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t,s)) p.q ν :=
         (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le (show 1 ≤ p.q from Fact.out) ht)
+          (by simpa only [eLpNorm_one_eq_lintegral_eNorm ht] using
+            eLpNorm_le_eLpNorm_of_exponent_le (μ := ν) (f := fun s => F (t,s))
+               (show 1 ≤ p.q from Fact.out))
       convert ENNReal.rpow_le_rpow hn p.pos.le using 1
       rw [eLpNorm_eq_eLpNorm'
         (show p.q ≠ 0 from ne_of_gt (ENNReal.ofReal_pos.mpr p.pos))
-        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top),
+        (show p.q ≠ ∞ from ENNReal.ofReal_ne_top) ht,
         p.q_toReal, ← lintegral_rpow_enorm_eq_rpow_eLpNorm' p.pos]
     _ = _ := lintegral_lintegral_swap (hF.enorm.pow_const _)
 

@@ -29,7 +29,7 @@ private theorem map_affineSpace_volume {n : ℕ} (x0 : PParabolic.Space n) {R : 
     Measure.map (PParabolic.Equation.LocalEnergy.Scaling.affineSpace x0 R) volume = ENNReal.ofReal ((R ^ n)⁻¹) • volume := by
   change Measure.map ((x0 + ·) ∘ (R • ·)) volume = _
   rw [← Measure.map_map (measurable_const_add x0) (measurable_const_smul R),
-    Measure.map_addHaar_smul volume hR.ne', Measure.map_smul,
+    Measure.map_addHaar_smul volume hR.ne', Measure.map_smul _ (measurable_const_add x0).aemeasurable,
     Measure.IsAddLeftInvariant.map_add_left_eq_self]
   simp only [Module.finrank_pi, Fintype.card_fin, abs_of_pos (inv_pos.mpr (pow_pos hR n))]
 
@@ -37,7 +37,7 @@ theorem _root_.PParabolic.Equation.Internal.LocalEnergy.Scaling.map_affineTime_v
     Measure.map (PParabolic.Equation.LocalEnergy.Scaling.affineTime t0 T) volume = ENNReal.ofReal T⁻¹ • volume := by
   change Measure.map ((t0 + ·) ∘ (T * ·)) volume = _
   rw [← Measure.map_map (measurable_const_add t0) (measurable_const_mul T),
-    Real.map_volume_mul_left hT.ne', Measure.map_smul, Measure.IsAddLeftInvariant.map_add_left_eq_self,
+    Real.map_volume_mul_left hT.ne', Measure.map_smul _ (measurable_const_add t0).aemeasurable, Measure.IsAddLeftInvariant.map_add_left_eq_self,
     abs_of_pos (inv_pos.mpr hT)]
 
 theorem _root_.PParabolic.Equation.LocalEnergy.Scaling.map_affineSpace_restrict {n : ℕ} (x0 : PParabolic.Space n) {R : ℝ}
@@ -128,7 +128,8 @@ private theorem map_scaled_affineSpaceTime_cylinder {n : ℕ} (x0 : PParabolic.S
       (ENNReal.ofReal (R ^ n * T) • PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.euclideanBall r) a b) =
       PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure (PParabolic.FunctionSpaces.quantitativePhysicalBall x0 (R * r))
         (t0 + T * a) (t0 + T * b) := by
-  rw [Measure.map_smul, PParabolic.Equation.Internal.LocalEnergy.Scaling.map_affineSpaceTime_cylinder x0 t0 hR hT, smul_smul,
+  rw [Measure.map_smul _ (PParabolic.Equation.LocalEnergy.Scaling.measurable_affineSpaceTime x0 t0 R T).aemeasurable,
+    PParabolic.Equation.Internal.LocalEnergy.Scaling.map_affineSpaceTime_cylinder x0 t0 hR hT, smul_smul,
     ← ENNReal.ofReal_mul (le_of_lt (mul_pos (pow_pos hR n) hT)),
     mul_inv_cancel₀ (mul_pos (pow_pos hR n) hT).ne', ENNReal.ofReal_one, one_smul]
 

@@ -452,11 +452,11 @@ private theorem eLpNorm_interpolate {α E : Type*} [MeasurableSpace α]
   have hholder := ENNReal.lintegral_mul_norm_pow_le hf.enorm (hf.enorm.pow_const s)
     ha hb hab
   simp_rw [hpoint] at hholder
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ne_of_gt (ENNReal.ofReal_pos.mpr hr0)) ENNReal.ofReal_ne_top,
-    eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num),
-    eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ne_of_gt (ENNReal.ofReal_pos.mpr hs)) ENNReal.ofReal_ne_top]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      (ne_of_gt (ENNReal.ofReal_pos.mpr hr0)) ENNReal.ofReal_ne_top hf,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hf,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal
+      (ne_of_gt (ENNReal.ofReal_pos.mpr hs)) ENNReal.ofReal_ne_top hf]
   simp only [ENNReal.toReal_ofReal hr0.le, ENNReal.toReal_ofReal hs.le]
   norm_num
   calc
@@ -522,10 +522,10 @@ private theorem tendsto_eLpNorm_q_zero_of_one_of_q_le_one
   have hbound (i : ι) : eLpNorm (f i) (ENNReal.ofReal q) μ ≤
       eLpNorm (f i) 1 μ * C := by
     have hqEq : eLpNorm (f i) (ENNReal.ofReal q) μ = eLpNorm' (f i) q μ := by
-      rw [eLpNorm_eq_eLpNorm' (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top]
+      rw [eLpNorm_eq_eLpNorm' (ne_of_gt (ENNReal.ofReal_pos.mpr hq)) ENNReal.ofReal_ne_top (hf i)]
       simp [ENNReal.toReal_ofReal hq.le]
     have h1Eq : eLpNorm (f i) 1 μ = eLpNorm' (f i) 1 μ := by
-      rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num)]
+      rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) (hf i)]
       norm_num
     rw [hqEq, h1Eq]
     calc
@@ -662,14 +662,14 @@ private theorem global_gradient_with_q {n : ℕ} {p : PParabolic.Exponent}
     calc
       eLpNorm (fun z => G j z-H z) p.q (volume.restrict K) ≤
           eLpNorm (G j) p.q (volume.restrict K) + eLpNorm H p.q (volume.restrict K) :=
-        eLpNorm_sub_le hGj.1 hH.1 (Fact.out : 1 ≤ p.q)
+        eLpNorm_sub_le (Fact.out : 1 ≤ p.q)
       _ ≤ _ := add_le_add (hGbound j) le_rfl
   have hdiffSM (j : ℕ) : AEStronglyMeasurable (fun z => G j z-H z)
       (volume.restrict K) := by
     have hsourceV := (hweak j).restrict_open (hVC.trans hCU) hV
     have hGj : MemLp (G j) p.q (volume.restrict K) :=
       (hsourceV.1.memLp_compact hV hK hKV).2
-    exact hGj.1.sub hH.1
+    exact hGj.aestronglyMeasurable.sub hH.aestronglyMeasurable
   have hq (q : ℝ) (hqpos : 0 < q) (hqp : q < p.val) :
       Tendsto (fun j => eLpNorm (fun z => G j z-H z) (ENNReal.ofReal q)
         (volume.restrict K)) atTop (𝓝 0) := by

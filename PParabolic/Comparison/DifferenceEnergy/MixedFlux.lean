@@ -154,7 +154,7 @@ theorem _root_.PParabolic.Comparison.Internal.LocalEnergy.Weak.AveragedResidual.
   refine ⟨hqi, ?_⟩
   rw [integral_prod _ hqi, integral_prod _ havg, ← integral_neg]
   apply integral_congr_ae
-  filter_upwards [hv2.integrable_sq.prod_right_ae,hv2.1.prodMk_left] with x hx hxm
+  filter_upwards [hv2.integrable_sq.prod_right_ae,hv2.aestronglyMeasurable.prodMk_left] with x hx hxm
   have hx2 : MemLp (fun t => v (x,t)) 2 volume :=
     (memLp_two_iff_integrable_sq hxm).mpr hx
   have hs : tsupport (fun t => φ.val (x,t)) ⊆ Ioo a c := by

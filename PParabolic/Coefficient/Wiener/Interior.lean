@@ -902,9 +902,14 @@ private theorem slice_norm_limit {n : ℕ} {μ : Measure (Space n)} [IsFiniteMea
     (F := fun t x => ‖f t x - g x‖ₑ ^ (2 : ℝ)) (f := fun _ => 0) (fun _ => c)
     (hfg.mono fun t ht => hpw.measurable.comp_aemeasurable ht) ?_ ?_ ?_
   · rw [lintegral_zero] at H
-    simpa only [Function.comp_def, eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤), ENNReal.toReal_ofNat, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      using (ENNReal.continuous_rpow_const (y := 1 / 2)).continuousAt.tendsto.comp H
+    have hpow : Tendsto (fun t => (∫⁻ x, ‖f t x - g x‖ₑ ^ (2 : ℝ) ∂μ) ^ (1 / 2 : ℝ))
+        l (𝓝 0) := by
+      simpa only [Function.comp_def, ENNReal.zero_rpow_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+        using (ENNReal.continuous_rpow_const (y := 1 / 2)).continuousAt.tendsto.comp H
+    refine hpow.congr' ?_
+    filter_upwards [hfg] with t ht
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num : (2 : ℝ≥0∞) ≠ 0)
+      (by norm_num : (2 : ℝ≥0∞) ≠ ⊤) ht.aestronglyMeasurable, ENNReal.toReal_ofNat]
   · filter_upwards [hbound] with t ht
     filter_upwards [ht] with x hx
     apply ENNReal.rpow_le_rpow _ (by norm_num)
@@ -2419,9 +2424,9 @@ private theorem slice_pairing_of_L2 {X : Type*} [TopologicalSpace X] [Measurable
       _ ≤ ENNReal.ofReal (∫ x, ‖(u t - v) x * φ x‖ ∂m) :=
         ENNReal.ofReal_le_ofReal (norm_integral_le_integral_norm _)
       _ = eLpNorm (fun x => (u t - v) x * φ x) 1 m := by
-        rw [eLpNorm_one_eq_lintegral_enorm, ofReal_integral_norm_eq_lintegral_enorm hI]
+        rw [eLpNorm_one_eq_lintegral_eNorm hI.aestronglyMeasurable, ofReal_integral_norm_eq_lintegral_enorm hI]
       _ ≤ ENNReal.ofReal C * eLpNorm (u t - v) 1 m :=
-        eLpNorm_le_mul_eLpNorm_of_ae_le_mul (ae_of_all _ fun x => by
+        eLpNorm_le_mul_eLpNorm_of_ae_le_mul hI.aestronglyMeasurable (ae_of_all _ fun x => by
           rw [norm_mul, mul_comm]
           exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)) _
       _ ≤ _ := by
@@ -2429,7 +2434,7 @@ private theorem slice_pairing_of_L2 {X : Type*} [TopologicalSpace X] [Measurable
         exact eLpNorm_le_eLpNorm_mul_rpow_measure_univ (by norm_num : (1 : ℝ≥0∞) ≤ 2)
           (ht.sub hv).aestronglyMeasurable
   have hfin : ENNReal.ofReal C * (eLpNorm (u t - v) 2 m * M) ≠ ∞ :=
-    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top (ht.sub hv).2.ne hM)
+    ENNReal.mul_ne_top ENNReal.ofReal_ne_top (ENNReal.mul_ne_top (ht.sub hv).eLpNorm_ne_top hM)
   exact (ENNReal.ofReal_le_iff_le_toReal hfin).mp hnorm
 
 private theorem slice_atom_indicator {n : ℕ} {B D : Set (Space n)}
@@ -2525,7 +2530,7 @@ theorem _root_.PParabolic.Coefficient.Internal.pure_slice_jump
   have hLp {t : ℝ} (ht : d.bottom < t) :
       MemLp (fun x => pure (x,t)) 2 (volume.restrict D) :=
     capacity_slice_memLp e hval ht
-  have hr : MemLp r 2 (volume.restrict D) := (memLp_const a).indicator hB
+  have hr : MemLp r 2 (volume.restrict D) := (memLp_const a).indicator hB.nullMeasurableSet
   have hl : MemLp (fun _ : Space n => (0 : ℝ)) 2 (volume.restrict D) := memLp_const 0
   have hneg : ∀ᶠ t in 𝓝[<] (0 : ℝ), MemLp (fun x => pure (x,t)) 2 (volume.restrict D) :=
     by filter_upwards [Ioo_mem_nhdsLT hb] with t ht using hLp ht.1
@@ -2627,7 +2632,7 @@ theorem _root_.PParabolic.Coefficient.Internal.mixed_slice_jump
     exact ((compactPotential_characterization hn p hp ν Λ ν₁ A f _).mpr rfl) z
   have hl : MemLp l 2 (volume.restrict D) := capacity_slice_memLp d hO hb
   have hr : MemLp r 2 (volume.restrict D) :=
-    MemLp.piecewise isClosed_closure.measurableSet (memLp_const a) (hl.restrict (closure B)ᶜ)
+    MemLp.piecewise isClosed_closure.measurableSet.nullMeasurableSet (memLp_const a) (hl.restrict (closure B)ᶜ)
   have hLp {t : ℝ} (ht : d.bottom < t) :
       MemLp (fun x => mixed (x,t)) 2 (volume.restrict D) :=
     capacity_slice_memLp f hM ht

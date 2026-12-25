@@ -109,7 +109,7 @@ private theorem c18_flux_pair_neg_ae {n : ℕ} {p : PParabolic.Exponent} (d : PP
     (fun y => inner ℝ (PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u y))
       (G (-r) y)) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => -(inner ℝ (PParabolic.Existence.Internal.shiftedFlux p d.delta d.aExtension y (G u y)) (G r y)) := by
-  have hmap : G (-r) = -G r := map_neg G r
+  have hmap : G (-r) = -G r := G.toLinearMap.toAddMonoidHom.map_neg r
   have hcoe : (G (-r) : PParabolic.Space n × ℝ → PParabolic.HilbertVec n) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => -(G r y) := by
     exact (Lp.ext_iff.mp hmap).trans (Lp.coeFn_neg (G r))
@@ -130,7 +130,7 @@ private theorem c18_q_pair_neg {n : ℕ} {p : PParabolic.Exponent} (d : PParabol
     (P : d.X →L[ℝ] Lp ℝ p.q (PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d)) (r : d.X) :
     (∫ y, d.q y * P (-r) y ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) =
       -(∫ y, d.q y * P r y ∂PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d) := by
-  have hmap : P (-r) = -P r := map_neg P r
+  have hmap : P (-r) = -P r := P.toLinearMap.toAddMonoidHom.map_neg r
   have hcoe : (P (-r) : PParabolic.Space n × ℝ → ℝ) =ᵐ[PParabolic.Existence.Internal.Resolutivity.Obstacle.cDataProductMeasure d]
       fun y => -(P r y) := by
     exact (Lp.ext_iff.mp hmap).trans (Lp.coeFn_neg (P r))

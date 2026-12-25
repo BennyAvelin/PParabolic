@@ -205,12 +205,14 @@ private theorem lintegral_enorm_rpow_eq_iSup_lintegral_scalarTruncatedMoment
 conjugate moment as its `r`-th power. -/
 theorem _root_.PParabolic.Analysis.Internal.LpDuality.eLpNorm_scalarRadialTruncation_rpow_eq_scalarTruncatedMoment
     {alpha : Type*} [MeasurableSpace alpha] {mu : Measure alpha}
-    (r : PParabolic.Exponent) (n : Nat) (g : alpha → Real) :
+    (r : PParabolic.Exponent) (n : Nat) (g : alpha → Real)
+    (hg : AEStronglyMeasurable g mu) :
     (eLpNorm (PParabolic.Analysis.Internal.LpDuality.scalarRadialTruncation r.dual.q.toReal n g)
       r.q mu) ^ r.q.toReal =
       ∫⁻ x, PParabolic.Analysis.Internal.LpDuality.scalarTruncatedMoment r.dual.q.toReal n g x ∂mu := by
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (zero_lt_one.trans r.q_one_lt).ne'
-    r.q_lt_top.ne, ← ENNReal.rpow_mul]
+    r.q_lt_top.ne (Wiener.LpDuality.aestronglyMeasurable_scalarRadialTruncation hg),
+    ← ENNReal.rpow_mul]
   have hrZero : r.q.toReal ≠ 0 :=
     (ENNReal.toReal_pos (zero_lt_one.trans r.q_one_lt).ne'
       r.q_lt_top.ne).ne'
@@ -271,7 +273,7 @@ theorem _root_.PParabolic.Analysis.Internal.LpDuality.eLpNorm_le_of_scalarTrunca
       _ ≤ B ^ q := ENNReal.rpow_le_rpow hroot (by linarith)
   rw [eLpNorm_eq_lintegral_rpow_enorm_toReal
     (ENNReal.ofReal_pos.mpr (by linarith : 0 < q)).ne'
-    ENNReal.ofReal_ne_top, ENNReal.toReal_ofReal (by linarith : 0 ≤ q)]
+    ENNReal.ofReal_ne_top hg, ENNReal.toReal_ofReal (by linarith : 0 ≤ q)]
   have hmoment : (∫⁻ x, ‖g x‖ₑ ^ q ∂mu) ≤ A ^ q := by
     rw [Wiener.LpDuality.lintegral_enorm_rpow_eq_iSup_lintegral_scalarTruncatedMoment hg]
     apply iSup_le

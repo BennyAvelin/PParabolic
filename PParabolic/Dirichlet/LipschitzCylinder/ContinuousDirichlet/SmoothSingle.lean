@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Supersolutions.Classes
 public import PParabolic.Analysis.LipschitzBoundary
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.SmoothLiftingSolution
@@ -605,7 +606,7 @@ private theorem memLp_parametric_hasDerivAt
     simpa using hpointNorm x
   have hlim : Tendsto (fun j => eLpNorm (rem j) p.q μ) atTop (𝓝 0) :=
     PParabolic.Existence.Internal.tendsto_eLpNorm_of_bounded_pointwise_zero p rem
-      (fun j => (hrem j).1) (2*C) (by positivity)
+      (fun j => (hrem j).aestronglyMeasurable) (2*C) (by positivity)
       (fun j => Eventually.of_forall (hremBound j))
       (Eventually.of_forall (fun x => hremPoint x))
   let F : ℝ → Lp E p.q μ := fun s => (hg s).toLp (g s)
@@ -1482,7 +1483,8 @@ private theorem smoothLifting_weakSolution_sliceBound
   have hpoint : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a (b+δ), ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       |u (x,t.val)| ≤ M := by
     filter_upwards [hbound] with t ht
-    rw [eLpNorm_exponent_top] at ht
+    have htmeas := aestronglyMeasurable_of_eLpNorm_lt_top (ht.trans_lt ENNReal.ofReal_lt_top)
+    rw [eLpNorm_exponent_top htmeas] at ht
     filter_upwards [ae_le_eLpNormEssSup (f := fun x => u (x,t.val))
       (μ := PParabolic.FunctionSpaces.spatialMeasure D)] with x hx
     have hx' : ENNReal.ofReal |u (x,t.val)| ≤ eLpNormEssSup
@@ -1506,12 +1508,12 @@ private theorem smoothLifting_weakSolution_sliceBound
     filter_upwards [ht,hzeroSlice t] with x hx hz
     exact ⟨hx,hz⟩
   have hnorm0 := hcontract.2 U1 (fun _ : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time a (b+δ) => (0:ℝ))
-    hU1mem.1 aestronglyMeasurable_const hrepJoint
+    hU1mem.aestronglyMeasurable aestronglyMeasurable_const hrepJoint
   have hnorm : eLpNorm U1 ⊤ (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ)) ≤ ENNReal.ofReal M := by
     have h := hnorm0.trans htrace
     simpa only [Pi.zero_apply, sub_zero] using h
   have hjoint : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ), |U1 y| ≤ M := by
-    rw [eLpNorm_exponent_top] at hnorm
+    rw [eLpNorm_exponent_top hU1mem.aestronglyMeasurable] at hnorm
     filter_upwards [ae_le_eLpNormEssSup (f := U1)
       (μ := PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ))] with y hy
     have hy' : ENNReal.ofReal |U1 y| ≤
@@ -3076,7 +3078,8 @@ theorem _root_.PParabolic.Dirichlet.Internal.Comparison.exists_closed_cylinder_s
   have hpoint : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a (b+δ), ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D,
       |u (x,t.val)| ≤ M := by
     filter_upwards [hbound] with t ht
-    rw [eLpNorm_exponent_top] at ht
+    have htmeas := aestronglyMeasurable_of_eLpNorm_lt_top (ht.trans_lt ENNReal.ofReal_lt_top)
+    rw [eLpNorm_exponent_top htmeas] at ht
     filter_upwards [ae_le_eLpNormEssSup (f := fun x => u (x,t.val))
       (μ := PParabolic.FunctionSpaces.spatialMeasure D)] with x hx
     have hx' : ENNReal.ofReal |u (x,t.val)| ≤ eLpNormEssSup
@@ -3100,12 +3103,12 @@ theorem _root_.PParabolic.Dirichlet.Internal.Comparison.exists_closed_cylinder_s
     filter_upwards [ht,hzeroSlice t] with x hx hz
     exact ⟨hx,hz⟩
   have hnorm0 := hcontract.2 U1 (fun _ : PParabolic.Space n × PParabolic.FunctionSpaces.Evolution.Time a (b+δ) => (0:ℝ))
-    hU1mem.1 aestronglyMeasurable_const hrepJoint
+    hU1mem.aestronglyMeasurable aestronglyMeasurable_const hrepJoint
   have hnorm : eLpNorm U1 ⊤ (PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ)) ≤ ENNReal.ofReal M := by
     have h := hnorm0.trans htrace
     simpa only [Pi.zero_apply, sub_zero] using h
   have hjoint : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ), |U1 y| ≤ M := by
-    rw [eLpNorm_exponent_top] at hnorm
+    rw [eLpNorm_exponent_top hU1mem.aestronglyMeasurable] at hnorm
     filter_upwards [ae_le_eLpNormEssSup (f := U1)
       (μ := PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D a (b+δ))] with y hy
     have hy' : ENNReal.ofReal |U1 y| ≤

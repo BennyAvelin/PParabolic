@@ -83,7 +83,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_nonneg_scalar_smooth_sequen
     apply (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hpm f hf).mpr
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim (fun _ => zero_le)
     intro k
-    apply eLpNorm_mono_ae
+    apply eLpNorm_mono_ae ((hpm k).sub hf).aestronglyMeasurable
     filter_upwards [hf0] with t ht
     have he := PParabolic.FunctionSpaces.Internal.SobolevTruncation.abs_centeredPositivePart_sub_le 0 (g k t.val) (f t)
     simpa only [Real.norm_eq_abs,PParabolic.FunctionSpaces.Internal.SobolevTruncation.centeredPositivePart,sub_zero,neg_zero,
@@ -102,7 +102,7 @@ theorem _root_.PParabolic.Comparison.Internal.exists_nonneg_scalar_smooth_sequen
     have ht : Tendsto (fun j => eLpNorm
         (fun t : PParabolic.FunctionSpaces.Evolution.Time b T => a j t.val-max (g k t.val) 0) p.q ν) atTop (𝓝 0) := by
       apply PParabolic.FunctionSpaces.Internal.SobolevTruncation.tendsto_eLpNorm_sub_zero_of_tendsto_ae_of_dominated
-        p.q_ne_zero p.q_lt_top.ne (fun j => (ham j).1) (hpm k) (hgm k)
+        p.q_ne_zero p.q_lt_top.ne (fun j => (ham j).aestronglyMeasurable) (hpm k) (hgm k)
       · intro j
         exact Eventually.of_forall fun t => Wiener.norm_smoothPositiveValue_le j (g k t.val)
       · exact Eventually.of_forall fun t => Wiener.tendsto_smoothPositiveValue (g k t.val)

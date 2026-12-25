@@ -6,6 +6,7 @@ Authors: Benny Avelin
 module
 
 public import PParabolic.Regularity.Entropy.Calculus.ODE
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 namespace Wiener
 end Wiener
 namespace Wiener.LocalEnergy
@@ -58,7 +59,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Entropy.Estimate.ac_an
       (hf.absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc)
   refine ⟨Wiener.LocalEnergy.Entropy.Estimate.absolutelyContinuous_congr_on_interval hZ
     (by simpa only [uIcc_of_le hac] using heq), ?_⟩
-  filter_upwards [hf.ae_hasDerivAt_integral] with r hr hri
+  filter_upwards [IntervalIntegrable.ae_hasDerivAt_integral hf] with r hr hri
   have hdZ : HasDerivAt Z (f r) r :=
     (hr (by simpa only [uIcc_of_le hac] using Ioo_subset_Icc_self hri)
       a left_mem_uIcc).const_add (Y a)

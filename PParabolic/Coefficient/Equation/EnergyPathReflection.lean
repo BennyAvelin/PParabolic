@@ -67,11 +67,12 @@ private theorem exists_separable_smoothing_carrier {X : Type*}
   have hfe : (fun s => (fs s : X)) =ᵐ[timeMeasure b c] f :=
     hfg.trans hf.aestronglyMeasurable.ae_eq_mk.symm
   have hnorm : eLpNorm fs q (timeMeasure b c) = eLpNorm f q (timeMeasure b c) := by
-    apply eLpNorm_congr_norm_ae
+    apply eLpNorm_congr_norm_ae hfs.aestronglyMeasurable hf.aestronglyMeasurable
     filter_upwards [hfe] with s hs
     exact congrArg norm hs
   have hfsLp : MemLp fs q (timeMeasure b c) :=
-    ⟨hfs.aestronglyMeasurable, hnorm.symm ▸ hf.eLpNorm_lt_top⟩
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq).ne').2
+      (hnorm.symm ▸ hf.eLpNorm_lt_top)
   let : CompleteSpace S := hS.completeSpace_coe
   refine ⟨S, hS, hSep.separableSpace, fs, hfsLp, hnorm, hfe, ?_⟩
   intro ε t
@@ -172,19 +173,29 @@ private theorem tendsto_smoothing_on_inner_interval {X : Type*}
         (ae_restrict_of_ae_restrict_of_subset hsub hext)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hlim
     (fun _ => zero_le) fun ε => ?_
+  have hconvS : MemLp (timeSmoothing ε (zeroExtend gs)) q.q volume :=
+    PParabolic.Analysis.Internal.memLp_convolution q hgs0 (contDiff_timeKernel ε).continuous
+      (hasCompactSupport_timeKernel ε) (timeKernel_nonneg ε) (integral_timeKernel ε)
+  have hsmeas : AEStronglyMeasurable
+      (fun t : Time b c => timeSmoothing ε (zeroExtend gs) t.val - zeroExtend gs t.val)
+      (timeMeasure b c) :=
+    (PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.R2WorkConvolution.width_restriction
+      (b := b) (T := c) q.q_lt_top.ne (hconvS.sub hgs0)).1.aestronglyMeasurable
+  have heq : (fun t : Time b c => timeSmoothing ε (zeroExtend g) t.val - zeroExtend g t.val)
+      =ᵐ[timeMeasure b c] fun t =>
+        S.subtypeL (timeSmoothing ε (zeroExtend gs) t.val - zeroExtend gs t.val) := by
+    filter_upwards [hinner] with t ht
+    rw [← hconv ε t.val, ← ht]
+    rfl
   have hnorm :
       eLpNorm (fun t : Time b c => timeSmoothing ε (zeroExtend g) t.val - zeroExtend g t.val)
           q.q (timeMeasure b c) =
         eLpNorm (fun t : Time b c => timeSmoothing ε (zeroExtend gs) t.val - zeroExtend gs t.val)
           q.q (timeMeasure b c) := by
-    apply eLpNorm_congr_norm_ae
-    filter_upwards [hinner] with t ht
-    rw [← hconv ε t.val, ← ht]
-    rfl
+    exact eLpNorm_congr_norm_ae
+      ((S.subtypeL.continuous.comp_aestronglyMeasurable hsmeas).congr heq.symm) hsmeas
+      (heq.mono fun _ ht => congrArg norm ht)
   rw [hnorm]
-  have hconvS : MemLp (timeSmoothing ε (zeroExtend gs)) q.q volume :=
-    PParabolic.Analysis.Internal.memLp_convolution q hgs0 (contDiff_timeKernel ε).continuous
-      (hasCompactSupport_timeKernel ε) (timeKernel_nonneg ε) (integral_timeKernel ε)
   exact (PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.R2WorkConvolution.width_restriction
     q.q_lt_top.ne (hconvS.sub hgs0)).2
 
@@ -298,7 +309,8 @@ theorem reflectedEnergyMollification {V H : Type*} [NormedAddCommGroup V] [Norme
     rw [show j (f ε t) = timeSmoothing ε (j ∘ Z) t from
       map_timeSmoothing ε j hZi.locallyIntegrable t]
     exact norm_timeSmoothing_le ε hbound t
-  obtain ⟨B, hB⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp hH.eLpNorm_lt_top
+  obtain ⟨B, hB⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp
+    ((memLp_exponent_top hH.aestronglyMeasurable).mp hH)
   have hBorig : ∀ᵐ t ∂timeMeasure b c, ‖j (z t)‖ ≤ (B : ℝ) := by
     filter_upwards [hB] with t ht
     exact_mod_cast ht
@@ -309,8 +321,13 @@ theorem reflectedEnergyMollification {V H : Type*} [NormedAddCommGroup V] [Norme
     simp only [mul_zero] at hupper
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
       (fun _ => zero_le) fun ε => ?_
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
-    exact Eventually.of_forall fun t => by simpa only [← map_sub] using j.le_opNorm (f ε t.val - z t)
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((j.comp_memLp' (memLp_time_restriction (hf ε).continuous p.q)).sub
+        (j.comp_memLp' hz)).aestronglyMeasurable _ p.q
+    exact Eventually.of_forall fun t => by
+      change ‖j (f ε t.val) - j (z t)‖ ≤ ‖j‖ * ‖f ε t.val - z t‖
+      rw [← map_sub]
+      exact j.le_opNorm _
   have hBdiff (ε : {ε : ℝ // 0 < ε}) :
       ∀ᵐ t ∂timeMeasure b c, ‖j (f ε t.val) - j (z t)‖ ≤ 2 * (B : ℝ) := by
     filter_upwards [hBorig] with t ht

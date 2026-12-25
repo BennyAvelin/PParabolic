@@ -150,7 +150,7 @@ private theorem tendsto_integral_cappedPositiveEnergy_Lp
       (𝓝 (PParabolic.Analysis.Internal.Analysis.positivePartEnergy u 0)) := by
   have hm : MemLp (fun x => max (u x) 0) 2 μ :=
     (memLp_congr_ae (Lp.coeFn_posPart u)).mp (Lp.memLp (Lp.posPart u))
-  have ht := tendsto_integral_cappedPositiveEnergy (Lp.memLp u).1 hm
+  have ht := tendsto_integral_cappedPositiveEnergy (Lp.memLp u).aestronglyMeasurable hm
   have he : (∫ x, (max (u x) 0)^2/2 ∂μ) = PParabolic.Analysis.Internal.Analysis.positivePartEnergy u 0 := by
     rw [PParabolic.Analysis.Internal.Analysis.positivePartEnergy_eq_integral_max]
     apply integral_congr_ae

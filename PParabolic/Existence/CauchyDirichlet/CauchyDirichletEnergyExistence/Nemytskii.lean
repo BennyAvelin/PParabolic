@@ -368,7 +368,7 @@ private theorem rn147_pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace �
       _ = (2 : ℝ) ^ (2 - p.val) * ‖d x‖ ^ (p.val - 1) := by rw [← hd']
       _ = (2 : ℝ) ^ (2 - p.val) * ‖g x‖ := by rw [hg]
   have hsmall := eLpNorm_le_mul_eLpNorm_of_ae_le_mul
-    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) hpoint p.dual.q
+    (f := fun x => E x) (g := g) (c := (2 : ℝ) ^ (2 - p.val)) (Lp.memLp E).aestronglyMeasurable hpoint p.dual.q
   have hqpos : 0 < p.val - 1 := sub_pos.mpr p.one_lt
   have hexp : p.dual.q * ENNReal.ofReal (p.val - 1) = p.q := by
     rw [PParabolic.Exponent.dual_q, PParabolic.Exponent.q,
@@ -376,7 +376,7 @@ private theorem rn147_pFluxLp_sub_singular_local {α : Type*} [MeasurableSpace �
     congr 1
     dsimp [PParabolic.Exponent.conjugate]
     field_simp [ne_of_gt hqpos]
-  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d hqpos
+  have hpow := eLpNorm_norm_rpow (p := p.dual.q) (μ := μ) d (Lp.memLp d).aestronglyMeasurable hqpos
   rw [hexp] at hpow
   have hsmall' : (eLpNorm g p.dual.q μ).toReal ≤ ‖d‖ ^ (p.val - 1) := by
     rw [hpow, ← ENNReal.toReal_rpow, Lp.norm_def]
@@ -479,7 +479,7 @@ private theorem rn147_shifted_flux_growth {α β : Type*} [MeasurableSpace α] [
     rw [PParabolic.Exponent.q, PParabolic.Exponent.dual_q, ← ENNReal.ofReal_div_of_pos hr]
     congr 1
   have hmemPow : MemLp (fun t => ‖g t‖ ^ r) p.dual.q μt := by
-    have h := hg.norm.norm_rpow_div (ENNReal.ofReal r)
+    have h := hg.norm.norm_rpow_div (q := ENNReal.ofReal r) (Or.inl p.q_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal hr.le, hratio'] at h
     simpa only [Real.norm_of_nonneg (norm_nonneg _)] using h
   have hmemA : MemLp a p.dual.q μt := by
@@ -666,7 +666,9 @@ private theorem rn147_source_dual_profile_tendsto {n : ℕ} {D : Set (PParabolic
   calc
     eLpNorm (fun t => L (HSeq j t) - L (H t)) p.dual.q μ ≤
         ENNReal.ofReal ‖L‖ * eLpNorm (fun t => HSeq j t - H t) p.dual.q μ :=
-      eLpNorm_le_mul_eLpNorm_of_ae_le_mul hpoint p.dual.q
+      eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+        ((L.continuous.comp_aestronglyMeasurable (Lp.memLp (HSeq j)).aestronglyMeasurable).sub
+          (L.continuous.comp_aestronglyMeasurable (Lp.memLp H).aestronglyMeasurable)) hpoint p.dual.q
     _ = ENNReal.ofReal ‖L‖ * eLpNorm
         ((HSeq j : α → Lp (PParabolic.HilbertVec n) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure D)) -
           (H : α → Lp (PParabolic.HilbertVec n) p.dual.q (PParabolic.FunctionSpaces.spatialMeasure D)))
@@ -787,9 +789,7 @@ theorem _root_.PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphShi
   have hmem' : MemLp (fun t => PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12SourceGraphFluxDual p M (H t))
       p.dual.q (volume.restrict (Set.Ioc a b)) := by
     simpa only [Function.comp_apply, map_neg, neg_neg] using hmem
-  refine ⟨hmem'.1.congr hraw.symm, ?_⟩
-  rw [eLpNorm_congr_ae hraw]
-  exact hmem'.2
+  exact hmem'.ae_eq hraw.symm
 
 /-- The shifted flux as an element of the source dual Bochner space. -/
 noncomputable def _root_.PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphFluxOperator {n : ℕ} (hn : 1 ≤ n) (p : PParabolic.Exponent)
@@ -1034,7 +1034,7 @@ private theorem rn147_dd12GraphFluxOperator_monotone {n : ℕ} (hn : 1 ≤ n)
       0 ≤ (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphShiftedFluxFn hn p hD g v t -
         PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphShiftedFluxFn hn p hD g w t) (v t - w t) := by
   filter_upwards [] with t
-  simpa only [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphShiftedFluxFn, PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12ShiftedFluxFn] using
+  simpa only [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphShiftedFluxFn.eq_def, PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12ShiftedFluxFn.eq_def] using
     rn147_shiftedFluxPairing_monotone p (PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12SpatialGradientCLM p hD)
       (g t) (v t) (w t)
 
@@ -1120,9 +1120,6 @@ private theorem rn147_dd12CompositionAverage_tendsto {n : ℕ} (hn : 1 ≤ n)
             PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphDualCellAverageProfile p hD (a := a) (b := b) j
               (fun t => B₀ t) t := by
       simpa only [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphDualCellAverageProfile, PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12CellAverageProfile] using hprofileSub
-    have hmeasDiff := (havgDiff.1 j).1.1
-    have hfixedMem := (hfixed.1 j).1
-    have hmeasFixedSub := (hfixedMem.sub (Lp.memLp B₀)).1
     have hdecomp :
         (fun t => PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphDualCellAverageProfile p hD (a := a) (b := b) j
           (fun s => B j s) t - B₀ t) =
@@ -1159,7 +1156,7 @@ private theorem rn147_dd12CompositionAverage_tendsto {n : ℕ} (hn : 1 ≤ n)
         eLpNorm (fun t => PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphDualCellAverageProfile p hD
           (a := a) (b := b) j (fun s => B₀ s) t - B₀ t)
             p.dual.q (volume.restrict (Set.Ioc a b)) :=
-        eLpNorm_add_le hmeasDiff hmeasFixedSub hdualFact.out
+        eLpNorm_add_le hdualFact.out
       _ ≤ eLpNorm (fun t => B j t - B₀ t) p.dual.q
             (volume.restrict (Set.Ioc a b)) +
           eLpNorm (fun t => PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphDualCellAverageProfile p hD
@@ -1179,7 +1176,7 @@ private theorem rn147_dd12CompositionAverage_tendsto {n : ℕ} (hn : 1 ≤ n)
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum
       (fun _ => zero_le)
       hbound
-  simpa only [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphCompositionCellAverageProfile, A, B, B₀] using hnorm
+  simpa only [PParabolic.Existence.Internal.Resolutivity.Dirichlet.dd12GraphCompositionCellAverageProfile.eq_def, A, B, B₀] using hnorm
 
 
 /-- The shifted Nemytskii map is norm-continuous and monotone, and its

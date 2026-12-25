@@ -895,9 +895,9 @@ theorem _root_.PParabolic.Coefficient.Internal.continueAcrossTop
       (B : EReal) ≤ v z ∧ v z ≤ (M : EReal) := by
     have := hleft hz ht
     rw [htop z hz ht]
-    exact ⟨le_liminf_of_le (h := eventually_mem_nhdsWithin.mono fun y hy => hB y hy.1 hy.2),
-      liminf_le_of_frequently_le'
-        (eventually_mem_nhdsWithin.mono (fun y hy => habove y hy.1 hy.2)).frequently⟩
+    have hmem : ∀ᶠ y in 𝓝[past] z, y ∈ past := self_mem_nhdsWithin
+    exact ⟨le_liminf_of_le (h := hmem.mono fun y hy => hB y hy.1 hy.2),
+      liminf_le_of_frequently_le' (hmem.mono (fun y hy => habove y hy.1 hy.2)).frequently⟩
   have hcap (z : Space n × ℝ) (hz : z ∈ Ω.carrier) : w z ≤ (M : EReal) := by
     rcases lt_trichotomy z.2 τ with ht | ht | ht
     · simpa only [w, if_pos ht.le] using habove z hz ht

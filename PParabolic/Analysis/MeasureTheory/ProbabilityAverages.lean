@@ -36,7 +36,7 @@ theorem eLpNorm_integral_prod_le_of_ae_eLpNorm_le {A B X : Type*}
     (hC : ∀ᵐ s ∂ν, eLpNorm (fun t => F (t, s)) q μ ≤ C) :
     eLpNorm (fun t => ∫ s, F (t, s) ∂ν) q μ ≤ C := by
   letI : Fact (1 ≤ q) := ⟨hq1⟩
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal hq0 hqtop, one_div]
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hq0 hqtop hF.integral_prod_right', one_div]
   apply (ENNReal.rpow_inv_le_iff (ENNReal.toReal_pos hq0 hqtop)).2
   calc
     ∫⁻ t, ‖∫ s, F (t, s) ∂ν‖ₑ ^ q.toReal ∂μ ≤
@@ -45,17 +45,17 @@ theorem eLpNorm_integral_prod_le_of_ae_eLpNorm_le {A B X : Type*}
       filter_upwards [hF.prodMk_left] with t ht
       have hn : ‖∫ s, F (t, s) ∂ν‖ₑ ≤ eLpNorm (fun s => F (t, s)) q ν :=
         (enorm_integral_le_lintegral_enorm _).trans
-          (by simpa only [eLpNorm_one_eq_lintegral_enorm] using
-            eLpNorm_le_eLpNorm_of_exponent_le hq1 ht)
+          (by simpa only [eLpNorm_one_eq_lintegral_eNorm ht] using
+            eLpNorm_le_eLpNorm_of_exponent_le (μ := ν) (f := fun s => F (t, s)) hq1)
       convert ENNReal.rpow_le_rpow hn (ENNReal.toReal_pos hq0 hqtop).le using 1
-      rw [eLpNorm_eq_eLpNorm' hq0 hqtop,
+      rw [eLpNorm_eq_eLpNorm' hq0 hqtop ht,
         ← lintegral_rpow_enorm_eq_rpow_eLpNorm' (ENNReal.toReal_pos hq0 hqtop)]
     _ = ∫⁻ s, ∫⁻ t, ‖F (t, s)‖ₑ ^ q.toReal ∂μ ∂ν :=
       lintegral_lintegral_swap (hF.enorm.pow_const _)
     _ ≤ ∫⁻ _s, C ^ q.toReal ∂ν := by
       apply lintegral_mono_ae
-      filter_upwards [hC] with s hs
-      rw [eLpNorm_eq_eLpNorm' hq0 hqtop] at hs
+      filter_upwards [hC, hF.prodMk_right] with s hs hsm
+      rw [eLpNorm_eq_eLpNorm' hq0 hqtop hsm] at hs
       rw [lintegral_rpow_enorm_eq_rpow_eLpNorm'
         (ENNReal.toReal_pos hq0 hqtop)]
       exact ENNReal.rpow_le_rpow hs (ENNReal.toReal_pos hq0 hqtop).le

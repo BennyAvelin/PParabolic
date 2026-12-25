@@ -47,7 +47,6 @@ private theorem map_hilbert_radial_eq_toSphere (n : ℕ) (hn : 0 < n) :
   apply measure_congr
   filter_upwards [ae_iff.mpr (show volume {x : PParabolic.HilbertVec n | ¬ x ≠ 0} = 0 by simp)] with x hx
   have hn0 : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  apply propext
   change (‖x‖⁻¹ • x ∈ s ∧ x ∈ Metric.ball 0 1) ↔
     x ∈ Ioo (0:ℝ) 1 • (Subtype.val '' (Subtype.val ⁻¹' s : Set (Metric.sphere (0 : PParabolic.HilbertVec n) 1)))
   constructor
@@ -86,7 +85,7 @@ private theorem map_reflectionSphereArea_ofVec (n : ℕ) (hn : 0 < n) :
   have hv : Measure.map (PParabolic.HilbertVec.ofVec (n := n)) (PParabolic.FunctionSpaces.spatialMeasure (PParabolic.euclideanBall 1)) =
       volume.restrict (Metric.ball (0 : PParabolic.HilbertVec n) 1) := by
     rw [← volume_ofVec_eq_euclidean n, Measure.restrict_map hm Metric.isOpen_ball.measurableSet, hb]
-  rw [PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.reflectionSphereArea, Measure.map_smul, Measure.map_map hm hr]
+  rw [PParabolic.FunctionSpaces.Internal.LocalEnergy.Singular.reflectionSphereArea, Measure.map_smul _ hm.aemeasurable, Measure.map_map hm hr]
   have he : (PParabolic.HilbertVec.ofVec (n := n)) ∘ (fun x : PParabolic.Space n => (PParabolic.spatialLength x)⁻¹ • x) =
       (fun x : PParabolic.HilbertVec n => ‖x‖⁻¹ • x) ∘ PParabolic.HilbertVec.ofVec := by
     funext x

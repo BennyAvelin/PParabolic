@@ -62,10 +62,10 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_full_time_power_e
     filter_upwards [ht.1,htr] with x hx hxr
     rwa [hx]
   have hlow := PParabolic.Regularity.Internal.Necessity.ae_prod_le_of_ae_sections (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    (fun _ => 0) (fun y => V0 (y.1,y.2.val)) aestronglyMeasurable_const hv.1
+    (fun _ => 0) (fun y => V0 (y.1,y.2.val)) aestronglyMeasurable_const hv.aestronglyMeasurable
     (hsections.mono fun _ h => h.mono fun _ k => k.1)
   have hhigh := PParabolic.Regularity.Internal.Necessity.ae_prod_le_of_ae_sections (PParabolic.FunctionSpaces.spatialMeasure D) (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)
-    (fun y => V0 (y.1,y.2.val)) (fun _ => M) hv.1 aestronglyMeasurable_const
+    (fun y => V0 (y.1,y.2.val)) (fun _ => M) hv.aestronglyMeasurable aestronglyMeasurable_const
     (hsections.mono fun _ h => h.mono fun _ k => k.2)
   have hvr : ∀ᵐ y ∂PParabolic.FunctionSpaces.Evolution.spaceTimeMeasure D b T, 0 ≤ V0 (y.1,y.2.val) ∧ V0 (y.1,y.2.val) ≤ M := hlow.and hhigh
   obtain ⟨hi,he,hc⟩ := PParabolic.Regularity.Internal.Necessity.integrable_raw_time_power_densities p hb hbt V0 G0 hraw0 M hM hvr
@@ -97,7 +97,7 @@ theorem _root_.PParabolic.Regularity.Internal.Necessity.exists_full_time_power_e
       ((Real.continuous_rpow_const p.pos.le).comp hchi.continuous).aestronglyMeasurable
     have hcr : ∀ᵐ x ∂PParabolic.FunctionSpaces.spatialMeasure D, 0 ≤ (chi x)^p.val ∧ (chi x)^p.val ≤ 1 :=
       ae_of_all _ (fun x => ⟨Real.rpow_nonneg (hchi01 x).1 _,Real.rpow_le_one (hchi01 x).1 (hchi01 x).2 p.pos.le⟩)
-    have hbnd := (PParabolic.Regularity.Internal.Necessity.bounded_shifted_initial_primitive (PParabolic.FunctionSpaces.spatialMeasure D) (Lp.memLp (P s)).1 hcm hM hbeta heps (hclosed s) hcr).2.2
+    have hbnd := (PParabolic.Regularity.Internal.Necessity.bounded_shifted_initial_primitive (PParabolic.FunctionSpaces.spatialMeasure D) (Lp.memLp (P s)).aestronglyMeasurable hcm hM hbeta heps (hclosed s) hcr).2.2
     calc
       _ = (s.val-b)^gamma*(∫ x, (chi x)^p.val*((P s x+eps)^(1+beta)/(1+beta)) ∂PParabolic.FunctionSpaces.spatialMeasure D) := by
         rw [← integral_const_mul]

@@ -164,10 +164,9 @@ theorem _root_.PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.R2Wor
       (fun _ => zero_le) (fun ij => ?_)
     have he : F ij.1-F ij.2 = (F ij.1-z)-(F ij.2-z) := by abel
     rw [he]
-    exact eLpNorm_sub_le ((hF _).sub hz).aestronglyMeasurable
-      ((hF _).sub hz).aestronglyMeasurable hq
+    exact eLpNorm_sub_le hq
   have hr := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hu
-  simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm ((hF _).sub (hF _)).aestronglyMeasurable] using hr
+  simpa only [Function.comp_def, ENNReal.toReal_zero, toReal_eLpNorm] using hr
 
 /-- Integral squares via the public scalar rpow formula for lpNorm. -/
 private theorem width_integral_square {α X : Type*} [MeasurableSpace α] [NormedAddCommGroup X]
@@ -193,8 +192,7 @@ private theorem width_path_norm_bound (j : V →L[ℝ] H) (hbt : b < T)
     ((PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.hToDual j).continuous.comp (j.continuous.comp (hg.continuous_deriv (by norm_num)))) p.dual.q
   have hH := PParabolic.FunctionSpaces.Internal.Evolution.memLp_time_restriction (b := b) (T := T) (j.continuous.comp hg.continuous) 2
   dsimp only [Function.comp_def] at hH hD
-  rw [width_integral_square hH, toReal_eLpNorm hD.aestronglyMeasurable,
-    toReal_eLpNorm hV.aestronglyMeasurable] at hb
+  rw [width_integral_square hH, toReal_eLpNorm, toReal_eLpNorm] at hb
   exact Real.le_sqrt_of_sq_le hb
 
 section MoreTransport
@@ -328,7 +326,8 @@ private theorem arbitrary_width_approximation
     have he (i : ι) (t : PParabolic.FunctionSpaces.Evolution.Time b T) : PParabolic.FunctionSpaces.Internal.Evolution.AbstractEnergy.hToDual Jmap (Jmap (deriv (f i) t.val)) =
         PParabolic.FunctionSpaces.Internal.Evolution.timeSmoothing (ε i) D t.val := hdual i (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)
     simpa only [he, fun t => (hmid t).2] using hc
-  obtain ⟨B, hB⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp hH.eLpNorm_lt_top
+  obtain ⟨B, hB⟩ := eLpNormEssSup_lt_top_iff_isBoundedUnder.mp
+    (by simpa only [eLpNorm_exponent_top hH.aestronglyMeasurable] using hH.eLpNorm_lt_top)
   have hzBound : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure b T, ‖Jmap (z t)‖ ≤ (B : ℝ) :=
     by
       filter_upwards [hB] with t ht
@@ -355,8 +354,12 @@ private theorem arbitrary_width_approximation
     simp only [mul_zero] at hupper
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hupper
       (fun _ => zero_le) (fun i => ?_)
-    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul _ p.q
-    exact Eventually.of_forall fun t => by simpa only [← map_sub] using Jmap.le_opNorm (f i t.val-z t)
+    apply eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+      ((Jmap.comp_memLp' (hVmem i)).aestronglyMeasurable.sub (Jmap.comp_memLp' hz).aestronglyMeasurable) _ p.q
+    exact Eventually.of_forall fun t => by
+      change ‖Jmap (f i t.val) - Jmap (z t)‖ ≤ ‖Jmap‖ * ‖f i t.val-z t‖
+      rw [← map_sub]
+      exact Jmap.le_opNorm (f i t.val-z t)
   have hL2 := PParabolic.FunctionSpaces.Internal.Evolution.tendsto_time_L2_of_Lp_uniform_bound (K := 2*(B : ℝ)) p
     (fun i => (Jmap.comp_memLp' (hVmem i)).sub (Jmap.comp_memLp' hz))
     (fun i => hzBound.mono fun t ht => by
@@ -648,7 +651,6 @@ private theorem original_data_real_widths [CompleteSpace V] [CompleteSpace H]
       (fun t => U (PParabolic.FunctionSpaces.Evolution.Time.toClosed t)) := by
     apply tendstoInMeasure_ae_unique
       (tendstoInMeasure_of_tendsto_eLpNorm (by norm_num : (2 : ℝ≥0∞) ≠ 0)
-        (fun n => (hHLp (seq n)).aestronglyMeasurable) hH2.aestronglyMeasurable
         (hHlim.comp hseq))
     exact tendstoInMeasure_of_tendsto_ae (fun n => (hHLp (seq n)).aestronglyMeasurable)
       (Eventually.of_forall fun t => hpoint (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
@@ -805,8 +807,7 @@ private theorem original_data_two_width_rhs_limits [CompleteSpace V] [CompleteSp
     simp only [hder, Pi.sub_apply, map_sub]
     change 2 * (eLpNorm (G ij.1-G ij.2) p.dual.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal *
       (eLpNorm (F ij.1-F ij.2) p.q (PParabolic.FunctionSpaces.Evolution.timeMeasure b T)).toReal = _
-    rw [toReal_eLpNorm ((hG ij.1).sub (hG ij.2)).aestronglyMeasurable,
-      toReal_eLpNorm ((hF ij.1).sub (hF ij.2)).aestronglyMeasurable]
+    rw [toReal_eLpNorm, toReal_eLpNorm]
 
 
 private theorem original_data_width_FTC [CompleteSpace V] [CompleteSpace H]

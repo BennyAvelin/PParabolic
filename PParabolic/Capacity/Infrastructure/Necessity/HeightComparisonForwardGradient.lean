@@ -189,7 +189,7 @@ theorem _root_.PParabolic.Capacity.Internal.Necessity.forward_exponential_averag
     exact hi
   have hw := PParabolic.Capacity.Internal.Necessity.integrableOn_weighted_future_of_bounded hτ hf hbound
   have hi : IntegrableOn (fun s => f s * Real.exp ((t-s)/τ)) (Ioi t) := by
-    have hw' := (hw.mono_set (by intro s hs; exact ht.trans hs)).const_mul (Real.exp (t/τ))
+    have hw' := (hw.mono_set (Ioi_subset_Ioi ht.le)).const_mul (Real.exp (t/τ))
     have heq : (fun s => f s * Real.exp ((t-s)/τ)) =
         (fun s => Real.exp (t/τ) * (f s * Real.exp (-s/τ))) := by
       funext s
@@ -521,16 +521,16 @@ private theorem forward_average_cutoff_memLp {n : ℕ} (p : PParabolic.Exponent)
       (Eventually.of_forall fun z => hD (mem_range_self z.2))
   have hp : MemLp (fun z => θ z.2 * u z) p.q μ := by
     change MemLp ((fun z : PParabolic.Space n × ℝ => θ z.2) * u) p.q μ
-    exact hu.mul (p := ∞) (q := p.q) (r := p.q) hθtop
+    exact hθtop.mul hu
   have h2 : MemLp (fun z => θ z.2 * u z) 2 μ := by
     change MemLp ((fun z : PParabolic.Space n × ℝ => θ z.2) * u) 2 μ
-    exact hu2.mul (p := ∞) (q := 2) (r := 2) hθtop
+    exact hθtop.mul hu2
   have hd1 : MemLp (fun z => deriv θ z.2 * u z) 2 μ := by
     change MemLp ((fun z : PParabolic.Space n × ℝ => deriv θ z.2) * u) 2 μ
-    exact hu2.mul (p := ∞) (q := 2) (r := 2) hθdtop
+    exact hθdtop.mul hu2
   have hd2 : MemLp (fun z => θ z.2 * d z) 2 μ := by
     change MemLp ((fun z : PParabolic.Space n × ℝ => θ z.2) * d) 2 μ
-    exact hd.mul (p := ∞) (q := 2) (r := 2) hθtop
+    exact hθtop.mul hd
   exact ⟨hp,h2,hd1.add hd2⟩
 
 end Wiener.Necessity
@@ -2338,7 +2338,7 @@ private theorem weighted_zeroTrace_integral_has_spatial_gradient
     · simp [k, hts, hM]
   have hk : MemLp k ∞ (volume.restrict (Ioo b T)) :=
     MemLp.of_bound hkmeas.aestronglyMeasurable M hbound
-  have hF : MemLp (fun s => k s • Z s) p.q (volume.restrict (Ioo b T)) := hZ.smul hk
+  have hF : MemLp (fun s => k s • Z s) p.q (volume.restrict (Ioo b T)) := hk.smul hZ
   let W : PParabolic.FunctionSpaces.ZeroTraceClass p hD := ∫ s, k s • Z s ∂volume.restrict (Ioo b T)
   have hW : W = ∫ s, k s • Z s ∂volume.restrict (Ioo b T) := rfl
   refine ⟨W, ?_, ?_⟩
@@ -2386,7 +2386,7 @@ private theorem weighted_zeroTrace_integral_components
     · simp [k, hts, hM]
   have hk : MemLp k ∞ (volume.restrict (Ioo b T)) :=
     MemLp.of_bound hkmeas.aestronglyMeasurable M hbound
-  have hF : MemLp (fun s => k s • Z s) p.q (volume.restrict (Ioo b T)) := hZ.smul hk
+  have hF : MemLp (fun s => k s • Z s) p.q (volume.restrict (Ioo b T)) := hk.smul hZ
   let Lval : PParabolic.FunctionSpaces.ZeroTraceClass p hD →L[ℝ] Lp ℝ p.q (volume.restrict D) :=
     (WithLp.fstL p.q ℝ _ _).comp (PParabolic.FunctionSpaces.zeroTraceGraph p hD).subtypeL
   let Lgrad : PParabolic.FunctionSpaces.ZeroTraceClass p hD →L[ℝ]

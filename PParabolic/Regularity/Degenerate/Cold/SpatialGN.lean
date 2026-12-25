@@ -17,6 +17,7 @@ import PParabolic.FunctionSpaces.Sobolev.CompactSobolevZeroTrace
 import PParabolic.FunctionSpaces.Sobolev.ZeroTraceClosure
 import PParabolic.FunctionSpaces.Sobolev.LipschitzSobolevComposition
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.InnerProductSpace.NormPow
 import PParabolic.FunctionSpaces.Sobolev.QuantitativeSobolev.Spatial
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 namespace Wiener
@@ -853,7 +854,7 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_spatia
     have haabs : ‖a‖ₑ=ENNReal.ofReal a := by
       rw [Real.enorm_eq_ofReal_abs,abs_of_pos (by linarith only [hapos])]
     rw [haabs,eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ne_of_gt (ENNReal.ofReal_pos.mpr hspos)) ENNReal.ofReal_ne_top]
+      (ne_of_gt (ENNReal.ofReal_pos.mpr hspos)) ENNReal.ofReal_ne_top hFmeas]
     have hlin : ∫⁻ x, ‖‖u.toW1pFunction.toFun x‖ ^ (a-1)‖ₑ ^ s ∂μ = Y := by
       apply lintegral_congr_ae
       filter_upwards with x
@@ -870,8 +871,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_spatia
     Wiener.LocalEnergy.Degenerate.cold_gn_holder_triple (by linarith only [hr1]) p.pos hspos hHolderReal
   have hgradNorm (i : Fin n) :
       eLpNorm (fun x => u.toW1pFunction.grad x i) p.q μ ≤ E ^ (1/P) := by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top,
-      p.q_toReal]
+    rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal p.q_ne_zero ENNReal.ofReal_ne_top
+      (u.toW1pFunction.gradMemLp i).aestronglyMeasurable, p.q_toReal]
     apply ENNReal.rpow_le_rpow _ (div_nonneg zero_le_one p.pos.le)
     apply lintegral_mono
     intro x
@@ -890,12 +891,12 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_spatia
       eLpNorm (fun x => F0 x * u.toW1pFunction.grad x i) rExp.q μ ≤
         eLpNorm F0 (ENNReal.ofReal s) μ * eLpNorm
           (fun x => u.toW1pFunction.grad x i) p.q μ := by
-    have h := eLpNorm_le_eLpNorm_mul_eLpNorm_of_nnnorm
+    have h := eLpNorm_le_eLpNorm_mul_eLpNorm
       (p := ENNReal.ofReal s) (q := p.q) (r := rExp.q)
       (f := F0) (g := fun x => u.toW1pFunction.grad x i)
+      (fun x y : ℝ => x*y) 1 continuous_mul
       hF0meas (u.toW1pFunction.gradMemLp i).aestronglyMeasurable
-      (fun x y : ℝ => x*y) 1 (Eventually.of_forall fun _ => by simp)
-      (hpqr := hHolder)
+      (Eventually.of_forall fun _ => by simp) (hpqr := hHolder)
     simpa using h
   have hderiv (i : Fin n) :
       eLpNorm (fun x => w.toW1pFunction.grad x i) rExp.q μ ≤
@@ -943,7 +944,8 @@ theorem _root_.PParabolic.Regularity.Internal.LocalEnergy.Degenerate.cold_spatia
         (Qs : ℝ≥0∞) = ↑(NNReal.mk q hqpos.le) := rfl
         _ = ENNReal.ofReal q := (ENNReal.ofReal_eq_coe_nnreal hqpos.le).symm
     rw [hQsEq, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ne_of_gt (ENNReal.ofReal_pos.mpr hqpos)) ENNReal.ofReal_ne_top]
+      (ne_of_gt (ENNReal.ofReal_pos.mpr hqpos)) ENNReal.ofReal_ne_top
+      w.toW1pFunction.memLp.aestronglyMeasurable]
     rw [ENNReal.toReal_ofReal hqpos.le, hpowmem]
   have hYroot : Y^(1/s) ≤ X^(theta/s)*M^((1-theta)/s) := by
     have h := ENNReal.rpow_le_rpow hYbound (div_nonneg zero_le_one hspos.le)

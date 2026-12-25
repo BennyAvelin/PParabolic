@@ -85,6 +85,7 @@ private theorem local_source_normalized_distribution {n : ℕ} {p : PParabolic.E
     filter_upwards with y
     change ‖(dg k y-dg0 y) i‖ ≤ 1*‖dg k y-dg0 y‖
     simpa only [one_mul] using PiLp.norm_apply_le (dg k y-dg0 y) i
+    exact fun j => (((hdg j).sub hdg0).eval_piLp i).aestronglyMeasurable
   have hfluxt (i : Fin n) := PParabolic.Equation.Internal.LocalEnergy.Weak.Renormalized.tendsto_integral_spatialMovingAverage_mul p (hF i)
     (hdg0.eval_piLp i) (fun k => (hdg k).eval_piLp i) (hdgti i) hs hst
   have hw1 : MemLp w 1 ((volume.restrict (univ : Set (PParabolic.Space n))).prod volume) := by

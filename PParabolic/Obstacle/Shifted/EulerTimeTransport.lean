@@ -25,10 +25,10 @@ theorem _root_.PParabolic.Obstacle.Internal.Resolutivity.Obstacle.eulerTimeLpNor
     (hf : MemLp f p.q μ) (B : ℝ)
     (hB : (∫ x, ‖f x‖ ^ p.val ∂μ) ≤ B) :
     ‖hf.toLp f‖ ≤ B ^ (1 / p.val) := by
-  rw [Lp.norm_toLp, toReal_eLpNorm hf.1]
+  rw [Lp.norm_toLp, toReal_eLpNorm]
   change lpNorm f (.ofReal p.val) μ ≤ B ^ (1 / p.val)
   rw [lpNorm_eq_integral_norm_rpow_toReal (by simp [p.pos.not_ge])
-    ENNReal.ofReal_ne_top hf.1, ENNReal.toReal_ofReal p.pos.le]
+    ENNReal.ofReal_ne_top hf.aestronglyMeasurable, ENNReal.toReal_ofReal p.pos.le]
   simpa only [one_div] using Real.rpow_le_rpow
     (integral_nonneg fun _ => Real.rpow_nonneg (norm_nonneg _) _)
     hB (div_nonneg (show (0 : ℝ) ≤ 1 by norm_num) p.pos.le)

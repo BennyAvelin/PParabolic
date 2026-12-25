@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Normed.Module.DoubleDual
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Analysis.Convex.Function
 import PParabolic.Analysis.BidualTransfer
+import Mathlib.Analysis.LocallyConvex.WeakSpace
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.Algebra.Module.Basic
 import Mathlib.Topology.MetricSpace.PiNat
@@ -181,7 +182,7 @@ private theorem weak_lsc_of_continuous_convex {X : Type*}
     · rintro ⟨y,hy,rfl⟩
       simpa only [LinearEquiv.symm_apply_apply] using hy
   rw [heq]
-  have he := hconv.toWeakSpace_closure ℝ
+  have he := Convex.toWeakSpace_closure ℝ hconv
   rw [hclosed.closure_eq] at he
   rw [he]
   exact isClosed_closure

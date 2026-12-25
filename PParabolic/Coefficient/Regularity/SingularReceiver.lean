@@ -109,15 +109,15 @@ private theorem integral_positive_part_nonpos {n : ℕ} {p : Exponent}
   let S (j : ℕ) (z : Space n × ℝ) := N j (u z) * inner ℝ (F z) (dφ z)
   let B (j : ℕ) (z : Space n × ℝ) := φ z * deriv (N j) (u z) * inner ℝ (F z) (G z)
   have hS (j : ℕ) : Integrable (S j) μ := hi.norm.mono'
-    (((hN j).continuous.comp_aestronglyMeasurable hUm.1).mul hi.1)
+    (((hN j).continuous.comp_aestronglyMeasurable hUm.aestronglyMeasurable).mul hi.1)
     (Eventually.of_forall fun z => by
       dsimp only [S]
       rw [norm_mul, Real.norm_of_nonneg (hN0 j _)]
       exact mul_le_of_le_one_left (norm_nonneg _) (hN1 j _))
   have hB (j : ℕ) : Integrable (B j) μ := by
-    have hm := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hUm.1 hGm (hN j) (hNder j)
+    have hm := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hUm.aestronglyMeasurable hGm (hN j) (hNder j)
     have hf := Analysis.Internal.integrable_dual_inner p hFm
-      (hm.smul (hφ.continuous.memLp_of_hasCompactSupport hcφ : MemLp φ ⊤ μ))
+      ((hφ.continuous.memLp_of_hasCompactSupport hcφ : MemLp φ ⊤ μ).smul hm)
     apply hf.congr
     filter_upwards with z
     change inner ℝ (F z) (φ z • (deriv (N j) (u z) • G z)) = B j z
@@ -157,7 +157,7 @@ private theorem integral_positive_part_nonpos {n : ℕ} {p : Exponent}
           (le_of_not_gt hr) (hepos j).le)).symm
   have ht := tendsto_integral_filter_of_dominated_convergence
     (fun z => ‖u z‖ * ‖dₜφ z‖)
-    (Eventually.of_forall fun j => ((hJ j).continuous.comp_aestronglyMeasurable hUm.1).mul hdt.1)
+    (Eventually.of_forall fun j => ((hJ j).continuous.comp_aestronglyMeasurable hUm.aestronglyMeasurable).mul hdt.aestronglyMeasurable)
     (Eventually.of_forall fun j => Eventually.of_forall fun z => by
       change ‖J j (u z) * dₜφ z‖ ≤ _
       have hJ0 : 0 ≤ J j (u z) := (Harnack.Internal.integral_smoothTransition_bounds (hepos j) (u z)).1
@@ -177,12 +177,12 @@ private theorem integral_positive_part_nonpos {n : ℕ} {p : Exponent}
   have hlimit := le_of_tendsto (ht.neg.add hs) (Eventually.of_forall hsign)
   have hIt : Integrable (fun z => -(max (u z) 0 * dₜφ z)) μ := by
     apply ((hUm.integrable p.q_one_lt.le).norm.mul_of_top_left hdt.norm).mono'
-    · exact (((continuous_id.max continuous_const).comp_aestronglyMeasurable hUm.1).mul hdt.1).neg
+    · exact (((continuous_id.max continuous_const).comp_aestronglyMeasurable hUm.aestronglyMeasurable).mul hdt.aestronglyMeasurable).neg
     · filter_upwards with z
       simp only [norm_neg, norm_mul, Real.norm_of_nonneg (le_max_right (u z) 0)]
       exact mul_le_mul_of_nonneg_right (max_le (le_abs_self _) (norm_nonneg _)) (norm_nonneg _)
   have hIs : Integrable (fun z => (if 0 < u z then 1 else 0) * inner ℝ (F z) (dφ z)) μ := by
-    have hm := hUm.1.aemeasurable
+    have hm := hUm.aestronglyMeasurable.aemeasurable
     have hmask : AEMeasurable (fun z => if 0 < u z then (1 : ℝ) else 0) μ := by
       have hs : MeasurableSet {z | 0 < hm.mk u z} :=
         measurableSet_lt measurable_const hm.measurable_mk
@@ -571,8 +571,8 @@ private theorem renormalized_cutoff_balance {n : ℕ} {p : Exponent}
     exact Eventually.of_forall fun z => mul_comm _ _
   have hNU := FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp hUm hN hL
   have hG₁ : MemLp (fun z => η z.1 • (deriv N (u z) • G z)) p.q μ :=
-    (FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hUm.1 hGm hN hL).smul hηm
-  have hG₂ : MemLp (fun z => N (u z) • smoothSpatialGradient η z.1) p.q μ := hdηm.smul hNU
+    hηm.smul (FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound hUm.aestronglyMeasurable hGm hN hL)
+  have hG₂ : MemLp (fun z => N (u z) • smoothSpatialGradient η z.1) p.q μ := hNU.smul hdηm
   have hFi : Integrable F μ := by
     apply (Analysis.Internal.integrable_dual_inner p
       (Propagation.memLp_flux_on_cylinder p (ν := ν) (Λ := Λ) A hGm)
@@ -948,7 +948,7 @@ private theorem integral_rpow_product_le {X : Type*} [MeasurableSpace X] {μ : M
       (∫ x, E x ∂μ)^(1/q) * (∫ x, V x ∂μ)^(1/p) := by
   have hm {a : ℝ} (ha : 0 < a) {f : X → ℝ} (hf : Integrable f μ) (hf0 : ∀ x, 0 ≤ f x) :
       MemLp (fun x => f x^(1/a)) (ENNReal.ofReal a) μ := by
-    have h := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (ENNReal.ofReal a⁻¹)
+    have h := (memLp_one_iff_integrable.mpr hf).norm_rpow_div (q := ENNReal.ofReal a⁻¹) (Or.inl one_ne_zero) ENNReal.ofReal_ne_top
     rw [ENNReal.toReal_ofReal (inv_nonneg.mpr ha.le),
       ENNReal.ofReal_inv_of_pos ha, div_eq_mul_inv, inv_inv, one_mul] at h
     have haeq (x : X) : ‖f x‖ = f x := Real.norm_of_nonneg (hf0 x)
@@ -1132,8 +1132,8 @@ private theorem exists_nested_cube_cutoff (n : ℕ) :
   have hf (i : Fin n) : ContDiff ℝ ∞ (f i) := by
     dsimp only [f]
     refine (Real.smoothTransition.contDiff.comp ?_).mul (Real.smoothTransition.contDiff.comp ?_)
-    · exact (contDiff_const.sub ((contDiff_apply ℝ ℝ i).sub contDiff_const)).div_const _
-    · exact (contDiff_const.add ((contDiff_apply ℝ ℝ i).sub contDiff_const)).div_const _
+    · exact (contDiff_const.sub ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).sub contDiff_const)).div_const _
+    · exact (contDiff_const.add ((contDiff_apply ℝ (fun _ : Fin n => ℝ) i).sub contDiff_const)).div_const _
   have hξ : ContDiff ℝ ∞ ξ := contDiff_prod (fun i _ => hf i)
   have hf01 (i : Fin n) (x : Space n) : 0 ≤ f i x ∧ f i x ≤ 1 := by
     dsimp only [f]
@@ -1158,7 +1158,7 @@ private theorem exists_nested_cube_cutoff (n : ℕ) :
     exact hx (Finset.prod_eq_zero (Finset.mem_univ i) hz)
   have hξ01 (x : Space n) : 0 ≤ ξ x ∧ ξ x ≤ 1 :=
     ⟨Finset.prod_nonneg (fun i _ => (hf01 i x).1),
-      Finset.prod_le_one (fun i _ => (hf01 i x).1) (fun i _ => (hf01 i x).2)⟩
+      Finset.prod_le_one₀ (fun i _ => (hf01 i x).1) (fun i _ => (hf01 i x).2)⟩
   refine ⟨ξ, hξ, (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport ξ) hs,
     hs.trans (Metric.closedBall_subset_ball hcR), hξ01, ?_, ?_⟩
   · intro x hx
@@ -1218,7 +1218,7 @@ private theorem exists_nested_cube_cutoff (n : ℕ) :
           abs_of_nonneg (hf01 i z).1]
         calc
           _ ≤ K*dist x z*1 + 1*((S.card:ℝ)*K*dist x z) := add_le_add
-            (mul_le_mul (hfd i x z) (Finset.prod_le_one (fun j _ => (hf01 j x).1)
+            (mul_le_mul (hfd i x z) (Finset.prod_le_one₀ (fun j _ => (hf01 j x).1)
               (fun j _ => (hf01 j x).2)) (Finset.prod_nonneg (fun j _ => (hf01 j x).1)) (by positivity))
             (mul_le_mul (hf01 i z).2 ih (abs_nonneg _) zero_le_one)
           _ = _ := by ring
@@ -1285,7 +1285,7 @@ private theorem abs_cutoff_mass_sub_le {n : ℕ} {p : Exponent}
     refine ((integrable_const 1).add hGpow).mono' ?_ ?_
     · apply AEStronglyMeasurable.mul
       · exact (((Real.continuous_rpow_const hq).comp hξ).comp continuous_fst).aestronglyMeasurable
-      · exact ((Real.continuous_rpow_const (sub_nonneg.mpr p.one_lt.le)).comp_aestronglyMeasurable hG.1.norm)
+      · exact ((Real.continuous_rpow_const (sub_nonneg.mpr p.one_lt.le)).comp_aestronglyMeasurable hG.aestronglyMeasurable.norm)
     · filter_upwards with z
       rw [Real.norm_of_nonneg (hV0 z)]
       have hξp := Real.rpow_le_one (hξ01 z.1).1 (hξ01 z.1).2 hq
@@ -3945,11 +3945,11 @@ private theorem dgv_log_cutoff_balance {n : ℕ} (p : Exponent)
   have hW : MemLp W ⊤ μ := by
     refine memLp_top_of_bound ?_ (K/k) (Eventually.of_forall fun z => ?_)
     · exact ((hΨ.continuous_deriv (by simp)).comp (continuous_id.div_const k)
-        |>.div_const k).comp_aestronglyMeasurable (hE.value_memLp.mono_measure hsub).1
+        |>.div_const k).comp_aestronglyMeasurable (hE.value_memLp.mono_measure hsub).aestronglyMeasurable
     · rw [Real.norm_eq_abs, show W z = deriv Ψ (u z/k)/k from rfl, abs_div, abs_of_pos hk]
       exact div_le_div_of_nonneg_right (hbound _).2.2.2 hk.le
   have hEi : Integrable E μ := by
-    have hwg : MemLp (fun z => W z • G z) p.q μ := hG.smul hW
+    have hwg : MemLp (fun z => W z • G z) p.q μ := hW.smul hG
     have h := hwg.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
     rw [p.q_toReal] at h
     have hηm : MemLp (fun z : Space n × ℝ => η z.1) ⊤ μ :=
@@ -4065,7 +4065,7 @@ private theorem dgv_log_slice_poincare {n : ℕ} (hn : 1 ≤ n) (p : Exponent)
   let v : FunctionSpaces.W1pFunction D p.q :=
     ⟨fun x => u (x,τ), fun x i => G (x,τ) i, huv, fun i => hG.eval_piLp i, hgrad⟩
   have hv := FunctionSpaces.Internal.LocalEnergy.Nonlinear.Spatial.memLp_comp huv hf hL
-  have hH := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound huv.1 hG hf hL
+  have hH := FunctionSpaces.Internal.memLp_deriv_smul_of_global_deriv_bound huv.aestronglyMeasurable hG hf hL
   have hHp : Integrable (fun x => ‖H (x,τ)‖^p.val) μ := by
     simpa only [p.q_toReal, H] using hH.integrable_norm_rpow p.q_ne_zero p.q_lt_top.ne
   refine ⟨hHp, ?_⟩
@@ -5283,15 +5283,17 @@ private theorem dirichlet_full_energy {n : ℕ} (p : Exponent)
   have hG₀ : AEStronglyMeasurable G (cylinderMeasure D a c) :=
     (cylinder_measure_eq_restrict D a c).symm ▸ hu.2.1
   have hvLp : MemLp (u - F) p.q (cylinderMeasure D a c) := by
-    have hm := hu₀.sub hFmem.1
+    have hm := hu₀.sub hFmem.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lv (z t)) (hzrep.mono fun _ ht => ht.1)
-    exact ⟨hm, heq ▸ (Lv.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lv.comp_memLp' hz).eLpNorm_lt_top)
   have hgvLp : MemLp (G - testSpatialGradient F) p.q (cylinderMeasure D a c) := by
-    have hm := hG₀.sub hFG.1
+    have hm := hG₀.sub hFG.aestronglyMeasurable
     have heq := PParabolic.Analysis.Internal.eLpNorm_prod_eq_of_Lp_sections
       p.q_lt_top.ne hm (fun t => Lg (z t)) (hzrep.mono fun _ ht => ht.2)
-    exact ⟨hm, heq ▸ (Lg.comp_memLp' hz).2⟩
+    exact (memLp_iff_eLpNorm_of_ne_zero p.q_ne_zero).2
+      (heq ▸ (Lg.comp_memLp' hz).eLpNorm_lt_top)
   exact full_energy_of_local_and_memLp hD hac hu
     (by simpa only [sub_add_cancel] using hvLp.add hFmem)
     (by simpa only [sub_add_cancel] using hgvLp.add hFG)

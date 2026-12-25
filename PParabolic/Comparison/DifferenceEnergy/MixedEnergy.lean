@@ -118,7 +118,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.difference_power_mixed_i
   have hgt : MemLp gtest p.q (PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T) := by
     have hx := hG.2.1
     change MemLp ((univ ×ˢ Ioo b T).indicator gtest) p.q ((volume.restrict D).prod volume) at hx
-    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo)] at hx
+    rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet] at hx
     have hm0 : ((volume.restrict D).prod (volume : Measure ℝ)).restrict (univ ×ˢ Ioo b T) =
         PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
       rw [← Measure.prod_restrict,Measure.restrict_univ]

@@ -339,7 +339,7 @@ theorem _root_.PParabolic.Equation.Internal.Resolutivity.Data.difference_quotien
     exact Wiener.Resolutivity.Data.measurable_forwardDifferenceQuotientLimit hFbar_cont (PParabolic.FunctionSpaces.Internal.basisVec i, 0)
   have hcoords : Measurable (fun z : PParabolic.Space n × ℝ => fun i : Fin n =>
       PParabolic.Equation.Internal.Resolutivity.Data.forwardDifferenceQuotientLimit Fbar (PParabolic.FunctionSpaces.Internal.basisVec i, 0) z) := by
-    exact measurable_pi_lambda _ hcoord_meas
+    exact measurable_pi_iff.mpr hcoord_meas
   have hameas : Measurable a := by
     change Measurable (fun z => PParabolic.HilbertVec.ofVec (fun i =>
       PParabolic.Equation.Internal.Resolutivity.Data.forwardDifferenceQuotientLimit Fbar (PParabolic.FunctionSpaces.Internal.basisVec i, 0) z))

@@ -520,12 +520,12 @@ private def signEquiv {n : ℕ} (σ : Fin n → Bool) :
         funext i
         by_cases hi : σ i <;> simp [hi] }
   measurable_toFun := by
-    exact measurable_pi_lambda _ (fun i =>
+    exact measurable_pi_iff.mpr (fun i =>
       Measurable.ite (p := fun _ : PParabolic.Space n => σ i)
         (MeasurableSet.const (σ i)) (measurable_pi_apply i)
         (measurable_neg.comp (measurable_pi_apply i)))
   measurable_invFun := by
-    exact measurable_pi_lambda _ (fun i =>
+    exact measurable_pi_iff.mpr (fun i =>
       Measurable.ite (p := fun _ : PParabolic.Space n => σ i)
         (MeasurableSet.const (σ i)) (measurable_pi_apply i)
         (measurable_neg.comp (measurable_pi_apply i)))

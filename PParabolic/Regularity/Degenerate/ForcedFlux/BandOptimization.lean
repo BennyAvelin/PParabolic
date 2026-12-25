@@ -433,6 +433,7 @@ theorem integral_flux_norm_on_band_le
   let : IsFiniteMeasure μband :=
     ⟨by simpa only [μband, Measure.restrict_apply_univ] using hband_finite⟩
   have hcapNull : NullMeasurableSet cap μ := by
+    change NullMeasurableSet ({y | 0 < w y} ∩ {y | w y < 4 * k}) μ
     apply (nullMeasurableSet_lt aemeasurable_const hw.aemeasurable).inter
     exact nullMeasurableSet_lt hw.aemeasurable aemeasurable_const
   have hcapInt : Integrable capFun μ := by

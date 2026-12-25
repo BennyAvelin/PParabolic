@@ -56,9 +56,9 @@ private theorem integral_norm_mul_norm_le (x y : Lp ℝ 2 μ) :
   let nx := (Lp.memLp x).norm.toLp (fun a => ‖x a‖)
   let ny := (Lp.memLp y).norm.toLp (fun a => ‖y a‖)
   have hnx : ‖nx‖ = ‖x‖ := by
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable x), ← Lp.norm_def]
   have hny : ‖ny‖ = ‖y‖ := by
-    rw [Lp.norm_toLp, eLpNorm_norm, ← Lp.norm_def]
+    rw [Lp.norm_toLp, eLpNorm_norm _ (Lp.aestronglyMeasurable y), ← Lp.norm_def]
   have he : (∫ a, ‖x a‖ * ‖y a‖ ∂μ) = inner ℝ nx ny := by
     rw [L2.inner_def]
     apply integral_congr_ae

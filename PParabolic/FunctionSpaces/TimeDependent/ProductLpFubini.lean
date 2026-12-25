@@ -127,7 +127,7 @@ private theorem surjective_of_sections [NormedSpace ℝ E] [CompleteSpace E]
     -- on the entire inner Lp space is asserted to be measurable.
     let u : α × β → E := (Prod.snd ⁻¹' s).indicator (fun z => c z.1)
     have hu : MemLp u p.q (μ.prod ν) :=
-      ((Lp.memLp c).comp_fst ν).indicator (hs.preimage measurable_snd)
+      ((Lp.memLp c).comp_fst ν).indicator (hs.preimage measurable_snd).nullMeasurableSet
     refine ⟨hu.toLp u, ?_⟩
     apply Lp.ext
     filter_upwards [hsec (hu.toLp u),

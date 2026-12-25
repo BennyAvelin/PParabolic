@@ -453,7 +453,7 @@ private theorem plateau_flux_component_contDiff {n : ℕ} (p : {p : PParabolic.E
     (contDiffOn_const.sub (plateau_radial_power_contDiff p).contDiffOn).rpow_const_of_ne
       (fun x hx => (plateau_base_pos p hx).ne')
   simpa only [Pi.mul_def] using
-    ((contDiffOn_const (c := c)).mul hbase).mul (contDiff_apply ℝ ℝ i).contDiffOn
+    ((contDiffOn_const (c := c)).mul hbase).mul (contDiff_apply ℝ (fun _ : Fin n => ℝ) i).contDiffOn
 
 private theorem plateau_dilated_flux_divergence {n : ℕ} (p : {p : PParabolic.Exponent // p.val < 2})
     (K R : ℝ) (hR : 0 < R) {x : PParabolic.Space n} (hx : PParabolic.spatialLength x < R) :
@@ -588,7 +588,7 @@ private theorem plateau_scaled_fields_measurable {n : ℕ} (p : {p : PParabolic.
   have hP : Measurable P := (plateau_real_power_measurable (-β)).comp
     ((continuous_const.sub (plateau_radial_power_contDiff p).continuous).measurable)
   have hcoords : Measurable (fun x : PParabolic.Space n => fun i : Fin n => fderiv ℝ P x (Pi.single i 1)) :=
-    measurable_pi_lambda _ (fun i => measurable_fderiv_apply_const ℝ P (Pi.single i 1))
+    Measurable.of_eval (fun i => measurable_fderiv_apply_const ℝ P (Pi.single i 1))
   have hH : Measurable H := (PParabolic.HilbertVec.ofVecL n).continuous.measurable.comp hcoords
   have hspace : Continuous (fun z : PParabolic.Space n × ℝ => R⁻¹ • z.1) := continuous_fst.const_smul R⁻¹
   have hamp : Measurable (fun z : PParabolic.Space n × ℝ => C * (z.2 - s) ^ δ) :=

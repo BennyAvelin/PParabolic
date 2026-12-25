@@ -25,6 +25,8 @@ noncomputable section
 
 namespace Wiener.Resolutivity.Dirichlet
 
+-- Elaborate the generated SizeOf instance separately from the structure.
+set_option genSizeOf false in
 /-- The source energy-solution data for one smooth lift: its zero-trace
 correction, continuous L² path, time derivative, actual weak equation, and
 zero initial correction. -/
@@ -42,6 +44,9 @@ structure _root_.PParabolic.BoxUnionEnergySolution {n : ℕ} (p : PParabolic.Exp
   weakEquation : PParabolic.Existence.Internal.Resolutivity.Dirichlet.HasDD2LiftedWeakEquation p hD F correction derivative
   initialZero : path (⟨a, le_rfl, le_add_of_nonneg_right hH.le⟩ :
     PParabolic.FunctionSpaces.Evolution.ClosedTime a (a + H)) = 0
+
+
+deriving instance SizeOf for PParabolic.BoxUnionEnergySolution
 
 end Wiener.Resolutivity.Dirichlet
 

@@ -34,7 +34,7 @@ theorem _root_.PParabolic.Comparison.Internal.Necessity.source_power_test_gradie
   have hx := hgrad.2.1
   change MemLp ((univ ×ˢ Ioo b T).indicator (fun y => (ell*(ell-1)*eta y.2*(w y)^(ell-2)) • g y))
     p.q ((volume.restrict D).prod volume) at hx
-  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo)] at hx
+  rw [memLp_indicator_iff_restrict (MeasurableSet.univ.prod measurableSet_Ioo).nullMeasurableSet] at hx
   have hm : ((volume.restrict D).prod (volume : Measure ℝ)).restrict (univ ×ˢ Ioo b T) =
       PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure D b T := by
     rw [← Measure.prod_restrict,Measure.restrict_univ]

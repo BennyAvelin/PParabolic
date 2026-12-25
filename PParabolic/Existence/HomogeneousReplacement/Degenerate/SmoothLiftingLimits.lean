@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 module
+
+import Mathlib.Analysis.Calculus.Deriv.Prod
 public import PParabolic.Existence.HomogeneousReplacement.Degenerate.SmoothLiftingStep
 import PParabolic.Existence.HomogeneousReplacement.Degenerate.Discrete.FiniteBounds
 import PParabolic.Analysis.EpsilonYoung
@@ -729,7 +731,7 @@ private theorem exists_strong_step_limit_with_H_initial
     (fun j (t : PParabolic.FunctionSpaces.Evolution.Time a b) => PParabolic.FunctionSpaces.Internal.Evolution.affineProfile hab (Nat.succ_pos j) (v j) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t))
     (fun j => PParabolic.Existence.Internal.Evolution.memLp_affineProfile hab (Nat.succ_pos j) (v j) p.q)
     ((2:ℝ)^(p.val-1)*(3*A)) hVbound Hhat
-    (fun j => (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hab (Nat.succ_pos j) (z j) p.q).1)
+    (fun j => (PParabolic.Existence.Internal.Evolution.memLp_affineProfile hab (Nat.succ_pos j) (z j) p.q).aestronglyMeasurable)
     hbound hshare hmod
   obtain ⟨U,_,σ,hσ,hlim⟩ := htot.closure.isCompact_of_isClosed isClosed_closure |>.tendsto_subseq
     (fun j => subset_closure (mem_range_self j))
@@ -744,7 +746,7 @@ private theorem exists_strong_step_limit_with_H_initial
   have hdist : Tendsto (fun j => dist
       ((PParabolic.Existence.Internal.Evolution.memLp_affineProfile hab (Nat.succ_pos j) (z j) p.q).toLp (Hhat j))
       (PParabolic.Existence.Internal.Replacement.Compactness.stepH he hab (Nat.succ_pos j) (w j) p.q)) atTop (𝓝 0) := by
-    have hfin (j : ℕ) := (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hab (Nat.succ_pos j) (z j) p.q).2.ne
+    have hfin (j : ℕ) := (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hab (Nat.succ_pos j) (z j) p.q).eLpNorm_ne_top
     have ht := (ENNReal.tendsto_toReal_zero_iff hfin).mpr hgap
     convert ht using 1
     funext j
@@ -977,7 +979,7 @@ private theorem memLp_raw_uniform_cell_field
       exact (h (Finset.mem_univ _)).elim
   rw [he]
   exact memLp_finsetSum _ (fun k _ => ((hf k).comp_fst (PParabolic.FunctionSpaces.Evolution.timeMeasure a b)).indicator
-    ((PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hab hN k).preimage measurable_snd))
+    (((PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber hab hN k).preimage measurable_snd).nullMeasurableSet))
 
 /-- The literal source average-gradient steps converge strongly to the original lifting gradient. -/
 private theorem tendsto_liftingAverageGradient_strong
@@ -1061,7 +1063,7 @@ private theorem tendsto_liftingAverageGradient_strong
     ((PParabolic.FunctionSpaces.Internal.Evolution.continuous_timeToClosed a b).comp continuous_snd))
   obtain ⟨K,hK,hKbound⟩ := exists_uniform_liftingAverageGradient_bound hb hab F
   have hdiffmeas (j : ℕ) : AEStronglyMeasurable (fun y => A j y-G y)
-      (PParabolic.Existence.Internal.Replacement.liftingSpaceTimeMeasure D ho a b) := (hAmem j).1.sub hGc.aestronglyMeasurable
+      (PParabolic.Existence.Internal.Replacement.liftingSpaceTimeMeasure D ho a b) := (hAmem j).aestronglyMeasurable.sub hGc.aestronglyMeasurable
   have hdiffbound (j : ℕ) : ∀ᵐ y ∂PParabolic.Existence.Internal.Replacement.liftingSpaceTimeMeasure D ho a b, ‖A j y-G y‖≤K+M :=
     Eventually.of_forall (fun y => (norm_sub_le _ _).trans (add_le_add
       (hKbound (j+1) (Nat.succ_pos j) (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hab (Nat.succ_pos j) y.2) y.1)
@@ -1478,7 +1480,7 @@ private theorem tendsto_liftedStrongWeakFamily_forcing_density_strong
       (F.smooth.differentiableOn (by norm_num)).differentiableAt
         (F.isOpen.mem_nhds hpt)
     have hcurve : HasDerivAt (fun s : ℝ => (x.val,s)) ((0 : PParabolic.Space n),(1 : ℝ)) t.val := by
-      simpa using (hasDerivAt_const t.val x.val).prodMk (hasDerivAt_id t.val)
+      simpa using HasDerivAt.prodMk (hasDerivAt_const t.val x.val) (hasDerivAt_id t.val)
     have hcomp := hwhole.hasFDerivAt.comp_hasDerivAt_of_eq t.val hcurve rfl
     change HasDerivAt (fun s : ℝ => F.toFun (x.val,s))
       (fderiv ℝ F.toFun (x.val,t.val) ((0 : PParabolic.Space n),(1 : ℝ))) t.val at hcomp
@@ -1496,7 +1498,7 @@ private theorem tendsto_liftedStrongWeakFamily_forcing_density_strong
       Filter.mem_of_superset hIoo (fun _ ht => ⟨ht.1.le,ht.2.le⟩)
     exact norm_deriv_le_of_lipschitzOn hIcc (hC y.1)
   have hdiffmeas (j : ℕ) : AEStronglyMeasurable (fun y => A j y-G y) ν :=
-    (hAmem j).1.sub hGcont.aestronglyMeasurable
+    (hAmem j).aestronglyMeasurable.sub hGcont.aestronglyMeasurable
   have hdiffbound (j : ℕ) : ∀ᵐ y ∂ν, ‖A j y-G y‖≤M+C := by
     apply Eventually.of_forall
     intro y
@@ -1564,6 +1566,8 @@ private theorem tendsto_liftedStrongWeakFamily_firstCell_forcing_defect
         (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hab (Nat.succ_pos (σ j)) y.2).castSucc y.1) /
         PParabolic.FunctionSpaces.Internal.Evolution.uniformStep a b (σ j+1) -
       PParabolic.Existence.Internal.Replacement.liftingTimeDerivative F y.1 (PParabolic.FunctionSpaces.Evolution.Time.toClosed y.2))
+    (((PParabolic.FunctionSpaces.Internal.Evolution.measurableSet_uniformCellIndex_fiber
+      hab (Nat.succ_pos (σ j)) 0).preimage measurable_snd).nullMeasurableSet)
 
 /-- Literal average gradients converge strongly on the exact lifted product
 carrier along the same σ and arrays supplied by the source StrongFamily. -/
@@ -1688,7 +1692,7 @@ private theorem exists_liftedStrongWeakFamily_forcing_strong
     have hwhole : DifferentiableAt ℝ F.toFun (x.val,t.val) :=
       (F.smooth.differentiableOn (by norm_num)).differentiableAt (F.isOpen.mem_nhds hpt)
     have hcurve : HasDerivAt (fun s : ℝ => (x.val,s)) ((0 : PParabolic.Space n),(1 : ℝ)) t.val := by
-      simpa using (hasDerivAt_const t.val x.val).prodMk (hasDerivAt_id t.val)
+      simpa using HasDerivAt.prodMk (hasDerivAt_const t.val x.val) (hasDerivAt_id t.val)
     have hcomp := hwhole.hasFDerivAt.comp_hasDerivAt_of_eq t.val hcurve rfl
     change HasDerivAt (fun s : ℝ => F.toFun (x.val,s))
       (fderiv ℝ F.toFun (x.val,t.val) ((0 : PParabolic.Space n),(1 : ℝ))) t.val at hcomp
@@ -1743,7 +1747,7 @@ private theorem exists_liftedStrongWeakFamily_forcing_strong
     let K (j : ℕ) := PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hab (Nat.succ_pos (σ j)) t
     let R (j : ℕ) : PParabolic.Space n → ℝ := fun x => A (σ j) (K j) x - H t x
     have hmeas (j : ℕ) : AEStronglyMeasurable (R j) μ :=
-      (Lp.memLp (A (σ j) (K j))).1.sub (Lp.memLp (H t)).1
+      (Lp.memLp (A (σ j) (K j))).aestronglyMeasurable.sub (Lp.memLp (H t)).aestronglyMeasurable
     have hbound (j : ℕ) : ∀ᵐ x ∂μ, ‖R j x‖ ≤ M+C := by
       apply (ae_restrict_iff_subtype ho.measurableSet).mpr
       filter_upwards [hA (σ j) (K j),hH t] with x hx hxt
@@ -1780,7 +1784,7 @@ private theorem exists_liftedStrongWeakFamily_forcing_strong
     exact (J.continuous.tendsto (H t)).comp (hHlim t)
   have hgmeas : AEStronglyMeasurable g₀ (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) :=
     aestronglyMeasurable_of_tendsto_ae atTop
-      (fun j => (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (f (σ j)) p.dual.q).1)
+      (fun j => (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (f (σ j)) p.dual.q).aestronglyMeasurable)
       (Eventually.of_forall hgpoint)
   have hgnorm (t : PParabolic.FunctionSpaces.Evolution.Time a b) : ‖g₀ t‖ ≤ ‖J‖*(S*C) :=
     (J.le_opNorm (H t)).trans (mul_le_mul_of_nonneg_left (hHnorm t) J.opNorm_nonneg)
@@ -1794,7 +1798,7 @@ private theorem exists_liftedStrongWeakFamily_forcing_strong
   let g := hgm.toLp g₀
   have hdiff := PParabolic.Existence.Internal.tendsto_eLpNorm_of_bounded_pointwise_zero p.dual
     (fun j t => PParabolic.FunctionSpaces.Internal.Evolution.uniformStepProfile hab (Nat.succ_pos (σ j)) (f (σ j)) t-g₀ t)
-    (fun j => (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (f (σ j)) p.dual.q).1.sub hgmeas)
+    (fun j => (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (f (σ j)) p.dual.q).aestronglyMeasurable.sub hgmeas)
     (‖J‖*(S*M)+‖J‖*(S*C))
     (add_nonneg (mul_nonneg J.opNorm_nonneg (mul_nonneg hS hM))
       (mul_nonneg J.opNorm_nonneg (mul_nonneg hS C.2)))
@@ -2295,7 +2299,7 @@ private theorem exists_liftedStrongWeakFamily_energy_path
   have hgap := PParabolic.Existence.Internal.Evolution.tendsto_eLpNorm_affineProfile_sub_step_zero hab u B B
     (fun j => (hbudget j).1) hJ p.val p.one_lt.le
   have hgapDist : Tendsto (fun j => dist (bar j) (hat j)) atTop (𝓝 0) := by
-    have hfin (j : ℕ) := (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hab (Nat.succ_pos j) (u j) p.q).2.ne
+    have hfin (j : ℕ) := (PParabolic.Existence.Internal.Evolution.memLp_affineProfile_sub_step hab (Nat.succ_pos j) (u j) p.q).eLpNorm_ne_top
     have hr := (ENNReal.tendsto_toReal_zero_iff hfin).mpr hgap
     convert hr using 1
     funext j
@@ -2305,7 +2309,7 @@ private theorem exists_liftedStrongWeakFamily_energy_path
     hbarlim.congr_dist (hgapDist.comp hσ.tendsto_atTop)
   have hbound : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, ‖U t‖ ≤ Real.sqrt B :=
     PParabolic.FunctionSpaces.Internal.Evolution.ae_norm_le_of_tendsto_timeLp p (fun j => Hbar (σ j))
-      (fun j => (hBar (σ j)).1)
+      (fun j => (hBar (σ j)).aestronglyMeasurable)
       (fun j t => Real.le_sqrt_of_sq_le ((hbudget (σ j)).1
         (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hab (Nat.succ_pos (σ j)) t).succ)) U hbarlim
   have hDint (j : ℕ) : (∫ t, ‖dbar j t‖^p.conjugate ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b) ≤ B := by
@@ -2363,7 +2367,7 @@ private theorem exists_liftedStrongWeakFamily_energy_path
       (fun j => (congrArg L (hcanonical (σ (ρ j)))).symm))
   have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top
     (show p.q ≠ 0 from (ENNReal.ofReal_pos.mpr p.pos).ne') ENNReal.ofReal_ne_top
-    (fun j => (hBar (σ (ρ j))).1) (PParabolic.FunctionSpaces.Evolution.HPath.memLp_interior W p.q).1 hstepW
+    hstepW
   obtain ⟨η,hη,hηpoint⟩ := hmeasure.exists_seq_tendsto_ae
   obtain ⟨N,hNsub,hNmeas,hNzero⟩ := exists_measurable_superset_of_null (ae_iff.mp hηpoint)
   refine ⟨ρ ∘ η,W,e,Nᶜ,hρ.comp hη,hσ.comp (hρ.comp hη),hWshare,hinit,hWderiv,hpair,henergy,
@@ -3111,8 +3115,8 @@ private theorem lifted_scalar_measure_convergence
   have hR (j : ℕ) : MemLp (R j) 2 μ := (hraw (σ j)).sub (Lp.memLp Z)
   have hm (j : ℕ) : AEStronglyMeasurable (fun t => ‖Hbar (σ j) t-W.interior t‖^2)
       (PParabolic.FunctionSpaces.Evolution.timeMeasure a b) := (continuous_pow 2).comp_aestronglyMeasurable
-    (((PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (fun k => u (σ j) k.succ) 2).1.sub
-      (PParabolic.FunctionSpaces.Evolution.HPath.memLp_interior W 2).1).norm)
+    (((PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j)) (fun k => u (σ j) k.succ) 2).aestronglyMeasurable.sub
+      (PParabolic.FunctionSpaces.Evolution.HPath.memLp_interior W 2).aestronglyMeasurable).norm)
   have hcap (j : ℕ) : ∀ᵐ t ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b,
       ‖‖Hbar (σ j) t-W.interior t‖^2‖≤(Real.sqrt K+‖W‖)^2 := by
     apply Eventually.of_forall
@@ -3159,7 +3163,7 @@ private theorem lifted_scalar_measure_convergence
     simpa only [hn,ENNReal.ofReal_zero,Function.comp_def] using ENNReal.continuous_ofReal.tendsto 0 |>.comp hr
   have hmeasure := tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top
     (by norm_num : (2 : ℝ≥0∞)≠0) (by norm_num : (2 : ℝ≥0∞)≠⊤)
-    (fun j => (hraw (σ j)).1) (Lp.memLp Z).1 hLp
+    hLp
   intro ε hε
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
     ((tendstoInMeasure_iff_norm.mp hmeasure) ε hε) (fun _ => zero_le) (fun j => ?_)
@@ -3329,7 +3333,6 @@ private theorem lifted_physical_prefix_energy
   have hslice : PParabolic.FunctionSpaces.Internal.Evolution.timeSlice (PParabolic.FunctionSpaces.Evolution.initialTime hab) (PParabolic.FunctionSpaces.Evolution.Time.toClosed t) =ᵐ[PParabolic.FunctionSpaces.Evolution.timeMeasure a b] s := by
     filter_upwards [show ∀ᵐ r ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, r≠t from ae_iff.mpr (by simp only [not_not,ofPred_eq_eq_singleton]; rw [PParabolic.FunctionSpaces.Internal.Evolution.timeMeasure_apply a b _ (measurableSet_singleton t)]; simp only [image_singleton,measure_singleton])] with r hr
     have hne : r.val≠t.val := fun h => hr (Subtype.ext h)
-    apply propext
     change (a<r.val ∧ r.val≤t.val) ↔ r.val<t.val
     exact ⟨fun h => lt_of_le_of_ne h.2 hne,fun h => ⟨r.property.1,h.le⟩⟩
   have hprod : (∫ y in {y : D × PParabolic.FunctionSpaces.Evolution.Time a b | y.2.val<t.val}, inner ℝ (Xi y) (G y) ∂μ)=
@@ -3377,7 +3380,7 @@ private theorem tendsto_indicator_eLpNorm_zero
   have hpt : p.q≠⊤ := ENNReal.ofReal_ne_top
   have hm (j : ℕ) : AEStronglyMeasurable (fun x => ‖(s j).indicator f₀ x‖^p.val) μ :=
     (Real.continuous_rpow_const p.pos.le).comp_aestronglyMeasurable
-      (hf₀.1.indicator (hs j)).norm
+      (hf₀.aestronglyMeasurable.indicator (hs j)).norm
   have hb (j : ℕ) : ∀ᵐ x ∂μ, ‖‖(s j).indicator f₀ x‖^p.val‖≤‖f₀ x‖^p.val := by
     apply Eventually.of_forall
     intro x
@@ -3397,7 +3400,7 @@ private theorem tendsto_indicator_eLpNorm_zero
     rw [Real.zero_rpow (inv_ne_zero p.pos.ne')] at hr
     have he (j : ℕ) : eLpNorm ((s j).indicator f₀) p.q μ=ENNReal.ofReal
         ((∫ x, ‖(s j).indicator f₀ x‖^p.val ∂μ)^p.val⁻¹) := by
-      simpa only [PParabolic.Exponent.q_toReal,one_div] using (hf₀.indicator (hs j)).eLpNorm_eq_integral_rpow_norm hp0 hpt
+      simpa only [PParabolic.Exponent.q_toReal,one_div] using (hf₀.indicator (hs j).nullMeasurableSet).eLpNorm_eq_integral_rpow_norm hp0 hpt
     simpa only [he,Function.comp_def,ENNReal.ofReal_zero] using
       (ENNReal.continuous_ofReal.tendsto 0).comp hr
   have hsum : Tendsto (fun j => eLpNorm (fun x => f j x-f₀ x) p.q μ+
@@ -3413,9 +3416,8 @@ private theorem tendsto_indicator_eLpNorm_zero
     · simp only [indicator_of_notMem hx,zero_add]
   change eLpNorm ((s j).indicator (f j)) p.q μ ≤ _
   rw [he]
-  exact (eLpNorm_add_le (((hf j).sub hf₀).1.indicator (hs j))
-    (hf₀.1.indicator (hs j)) (Fact.out : 1≤p.q)).trans
-      (add_le_add (eLpNorm_indicator_le _) le_rfl)
+  exact (eLpNorm_add_le (Fact.out : 1≤p.q)).trans
+      (add_le_add (eLpNorm_indicator_le _ (hs j).nullMeasurableSet) le_rfl)
 
 /-- On common moving tails, a strongly convergent forcing pairs to zero
 against the same weakly convergent V family. -/
@@ -3429,7 +3431,7 @@ private theorem tendsto_tail_dual_pairings
     (hvan : ∀ᵐ x ∂μ, ∀ᶠ j in atTop, x∉s j) :
     Tendsto (fun j => ∫ x in s j, f j x (u j x) ∂μ) atTop (𝓝 0) := by
   let := p.holder_conjugate
-  let g := fun j => ((Lp.memLp (f j)).indicator (hs j)).toLp ((s j).indicator (f j))
+  let g := fun j => ((Lp.memLp (f j)).indicator (hs j).nullMeasurableSet).toLp ((s j).indicator (f j))
   have hl := tendsto_indicator_eLpNorm_zero μ p.dual (fun j => f j) f₀
     (fun j => Lp.memLp (f j)) (Lp.memLp f₀)
     ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ f₀).mp hc) s hs hvan
@@ -3442,7 +3444,7 @@ private theorem tendsto_tail_dual_pairings
   have he (j : ℕ) : (∫ x, g j x (u j x) ∂μ)=∫ x in s j, f j x (u j x) ∂μ := by
     rw [← integral_indicator (hs j)]
     apply integral_congr_ae
-    filter_upwards [((Lp.memLp (f j)).indicator (hs j)).coeFn_toLp] with x hx
+    filter_upwards [((Lp.memLp (f j)).indicator (hs j).nullMeasurableSet).coeFn_toLp] with x hx
     rw [hx]
     by_cases hxs : x∈s j
     · simp only [indicator_of_mem hxs]
@@ -3475,7 +3477,7 @@ private theorem tendsto_tail_inner_pairings
     (hc : Tendsto A atTop (𝓝 A₀)) (s : ℕ → Set α) (hs : ∀ j, MeasurableSet (s j))
     (hvan : ∀ᵐ x ∂μ, ∀ᶠ j in atTop, x∉s j) :
     Tendsto (fun j => ∫ x in s j, inner ℝ (X j x) (A j x) ∂μ) atTop (𝓝 0) := by
-  let g := fun j => ((Lp.memLp (A j)).indicator (hs j)).toLp ((s j).indicator (A j))
+  let g := fun j => ((Lp.memLp (A j)).indicator (hs j).nullMeasurableSet).toLp ((s j).indicator (A j))
   have hl := tendsto_indicator_eLpNorm_zero μ p (fun j => A j) A₀
     (fun j => Lp.memLp (A j)) (Lp.memLp A₀)
     ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ A₀).mp hc) s hs hvan
@@ -3489,7 +3491,7 @@ private theorem tendsto_tail_inner_pairings
       ∫ x in s j, inner ℝ (X j x) (A j x) ∂μ := by
     rw [← integral_indicator (hs j)]
     apply integral_congr_ae
-    filter_upwards [((Lp.memLp (A j)).indicator (hs j)).coeFn_toLp] with x hx
+    filter_upwards [((Lp.memLp (A j)).indicator (hs j).nullMeasurableSet).coeFn_toLp] with x hx
     rw [hx]
     by_cases hxs : x∈s j
     · simp only [indicator_of_mem hxs]
@@ -3733,7 +3735,6 @@ private theorem setIntegral_time_prefix_split
     filter_upwards [show ∀ᵐ r ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b, r≠t from ae_iff.mpr
       (by simpa only [not_not,ofPred_eq_eq_singleton] using hz)] with r hr
     have hne : r.val≠t.val := fun h => hr (Subtype.ext h)
-    apply propext
     change r.val≤c ↔ r.val<t.val ∨ (t.val<r.val ∧ r.val≤c)
     constructor
     · intro hrc
@@ -3836,7 +3837,7 @@ private theorem lifted_chain_shortened_energy_upper
     linarith only [hsum,htel]
   have hshort : (∫ r in {r : PParabolic.FunctionSpaces.Evolution.Time a b | r.val<t.val}, PParabolic.FunctionSpaces.Internal.Evolution.uniformStepProfile hab hN aa r ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b)≤
       ∫ r in {r : PParabolic.FunctionSpaces.Evolution.Time a b | r.val≤c}, PParabolic.FunctionSpaces.Internal.Evolution.uniformStepProfile hab hN aa r ∂PParabolic.FunctionSpaces.Evolution.timeMeasure a b := by
-    apply integral_mono_measure (Measure.restrict_mono (fun r hr => hr.le.trans htc) le_rfl)
+    apply integral_mono_measure (Measure.restrict_mono (fun r hr => (show r.val < t.val from hr).le.trans htc) le_rfl)
     · exact Eventually.of_forall (fun r => haa (PParabolic.FunctionSpaces.Internal.Evolution.uniformCellIndex hab hN r))
     · exact (PParabolic.FunctionSpaces.Internal.Evolution.integrable_uniformStepProfile hab hN aa).restrict
   have hload : (∫ r in {r : PParabolic.FunctionSpaces.Evolution.Time a b | r.val≤c},
@@ -4085,7 +4086,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.exists_lifted_euler_lim
     have hinner (A : D × PParabolic.FunctionSpaces.Evolution.Time a b → PParabolic.HilbertVec n) (hA : MemLp A p.q μ) :
         Integrable (fun y => inner ℝ (Xi y) (A y)) μ :=
       ((Lp.memLp Xi).norm.integrable_mul hA.norm).mono'
-        ((Lp.memLp Xi).1.inner hA.1) (Eventually.of_forall (fun y => norm_inner_le_norm _ _))
+        ((Lp.memLp Xi).aestronglyMeasurable.inner hA.aestronglyMeasurable) (Eventually.of_forall (fun y => norm_inner_le_norm _ _))
     have hiG := hinner (fun y => G y) (Lp.memLp G)
     have hiA := hinner (fun y => PParabolic.Existence.Internal.Replacement.liftingGradient F y.1 (PParabolic.FunctionSpaces.Evolution.Time.toClosed y.2))
       (Wiener.Replacement.memLp_liftingGradient_product ho hb p F)
@@ -4177,8 +4178,7 @@ theorem _root_.PParabolic.Existence.Internal.Replacement.exists_lifted_euler_lim
       {t | ε<‖Hbar (σ j) t-W.interior t‖}) atTop (𝓝 0) := by
     have hm := tendstoInMeasure_of_tendsto_eLpNorm_of_ne_top
       (show p.q≠0 from (ENNReal.ofReal_pos.mpr p.pos).ne') ENNReal.ofReal_ne_top
-      (fun j => (PParabolic.FunctionSpaces.Internal.Evolution.memLp_uniformStepProfile hab (Nat.succ_pos (σ j))
-        (fun k => u (σ j) k.succ) p.q).1) (PParabolic.FunctionSpaces.Evolution.HPath.memLp_interior W p.q).1 hstep
+      hstep
     intro ε hε
     apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       ((tendstoInMeasure_iff_norm.mp hm) ε hε) (fun _ => zero_le) (fun j => ?_)

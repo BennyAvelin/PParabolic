@@ -42,12 +42,12 @@ private theorem evolutionWitness_scaledEnergyPath
   have hq := PParabolic.Regularity.Internal.LocalEnergy.Singular.quasiMeasurePreserving_dilateTime (T := T) hc
   refine ⟨(PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_dilateTime hc hw.1).const_smul A,
     (PParabolic.Regularity.Internal.LocalEnergy.Singular.memLp_dilateTime hc hw.2.1).const_smul (A*c), ?_, ?_, ?_⟩
-  · filter_upwards [hq.ae hw.2.2.1] with t ht
+  · filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.1] with t ht
     rw [PParabolic.FunctionSpaces.DirichletSpace.toValueLp_smul, ht]
     rfl
   · exact PParabolic.Regularity.Internal.LocalEnergy.Singular.derivative_scaledEnergyPath hp hc A
       (hw.2.1.integrable (ENNReal.one_le_ofReal.mpr (Real.HolderConjugate.conjExponent p.one_lt).symm.lt.le)) hw.2.2.2.1
-  · filter_upwards [hq.ae hw.2.2.2.2] with t ht
+  · filter_upwards [MeasureTheory.QuasiMeasurePreserving.ae hq hw.2.2.2.2] with t ht
     intro v
     have hflux : (∫ x, inner ℝ (PParabolic.Equation.pFlux p ((A • z (PParabolic.Regularity.Internal.LocalEnergy.Singular.dilateTime hc t)).gradientLp x))
         (v.gradientLp x) ∂PParabolic.FunctionSpaces.spatialMeasure D) =

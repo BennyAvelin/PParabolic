@@ -48,10 +48,10 @@ private theorem penalty_ae_eq_of_sections
     dsimp [μ, ν, PParabolic.Equation.LocalEnergy.Weak.cylinderMeasure]
   have hUm : AEStronglyMeasurable U (μ.prod ν) := by
     rw [← hmeasure]
-    exact hU.value_memLp.1
+    exact hU.value_memLp.aestronglyMeasurable
   have hVm : AEStronglyMeasurable V (μ.prod ν) := by
     rw [← hmeasure]
-    exact hV.value_memLp.1
+    exact hV.value_memLp.aestronglyMeasurable
   have hmksections : ∀ᵐ t ∂ν, ∀ᵐ x ∂μ, hUm.mk U (x,t) = hVm.mk V (x,t) := by
     filter_upwards [hsections,
       PParabolic.Equation.Internal.LocalEnergy.Weak.ae_spatial_sections hUm.ae_eq_mk,
